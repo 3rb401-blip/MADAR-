@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111714">
+  <meta name="description" content="HAJAR FUSION - Global Natural Stone Marketplace">
+  <title>HAJAR FUSION | Natural Stone Marketplace</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HAJAR <b>FUSION</b></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" data-i18n="nav_home">الرئيسية</a>
+        <a href="#catalog" data-i18n="nav_catalog">كتالوج الأحجار</a>
+        <a href="#marketplace" data-i18n="nav_market">السوق</a>
+        <a href="#companies" data-i18n="nav_companies">الشركات</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="language-btn" id="langBtn" type="button">EN</button>
+        <button class="btn btn-outline" id="authBtn" type="button" data-i18n="login">تسجيل الدخول</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <span class="eyebrow" data-i18n="hero_eyebrow">عالم الأحجار الطبيعية</span>
+        <h1 data-i18n="hero_title">اكتشف عالم الأحجار<br>الطبيعية بلا حدود</h1>
+        <p data-i18n="hero_text">
+          منصة تجمع المحاجر والمصانع والشركات والتجار والمشترين في مكان واحد.
+        </p>
+
+        <form class="hero-search" id="heroSearch">
+          <input id="searchInput" type="search" placeholder="ابحث عن حجر أو منتج..." data-i18n-placeholder="search_placeholder">
+          <button type="submit" class="btn btn-primary" data-i18n="search">بحث</button>
+        </form>
+
+        <div class="hero-stats">
+          <div><strong>Global</strong><span data-i18n="stat_market">سوق عالمي</span></div>
+          <div><strong>Premium</strong><span data-i18n="stat_quality">جودة متميزة</span></div>
+          <div><strong>Direct</strong><span data-i18n="stat_trade">تواصل مباشر</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-i18n="catalog_eyebrow">اكتشف مجموعتنا</span>
+            <h2 data-i18n="catalog_title">كتالوج الأحجار</h2>
+            <p data-i18n="catalog_text">اكتشف أنواع الأحجار الطبيعية ومصادرها وألوانها.</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input id="stoneSearch" type="search" placeholder="ابحث عن اسم الحجر..." data-i18n-placeholder="stone_search">
+          <select id="fOrigin">
+            <option value="" data-i18n="all_origins">كل الدول</option>
+            <option value="Egypt">Egypt</option>
+            <option value="Italy">Italy</option>
+            <option value="Turkey">Turkey</option>
+            <option value="India">India</option>
+          </select>
+          <select id="fColor">
+            <option value="" data-i18n="all_colors">كل الألوان</option>
+            <option value="White">White</option>
+            <option value="Beige">Beige</option>
+            <option value="Black">Black</option>
+            <option value="Grey">Grey</option>
+            <option value="Red">Red</option>
+          </select>
+        </div>
+
+        <div class="cards-grid" id="stoneGrid">
+          <div class="loading-state" data-i18n="loading">جاري تحميل الأحجار...</div>
+        </div>
+
+        <div class="section-footer">
+          <button class="btn btn-outline" id="otherBtn" type="button" data-i18n="suggest_stone">اقترح حجرًا جديدًا</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="marketplace">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-i18n="market_eyebrow">السوق التجاري</span>
+            <h2 data-i18n="market_title">أحدث المنتجات</h2>
+            <p data-i18n="market_text">منتجات الأحجار الطبيعية المعروضة من البائعين.</p>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="productGrid">
+          <div class="loading-state" data-i18n="loading">جاري تحميل المنتجات...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="companies">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-i18n="companies_eyebrow">شركاء النجاح</span>
+            <h2 data-i18n="companies_title">الشركات والموردون</h2>
+            <p data-i18n="companies_text">تعرّف على الشركات والموردين في قطاع الأحجار.</p>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="companyGrid">
+          <div class="loading-state" data-i18n="loading">جاري تحميل الشركات...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dashboard-section" id="dashboard">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-i18n="dashboard_eyebrow">مساحة البائع</span>
+            <h2 data-i18n="dashboard_title">لوحة التحكم</h2>
+            <p data-i18n="dashboard_text">أدر منتجاتك وتابع نشاط حسابك.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-panel">
+          <div class="dashboard-top">
+            <h3 data-i18n="my_products">منتجاتي</h3>
+            <button class="btn btn-primary" id="newProductBtn" type="button" data-i18n="add_product">إضافة منتج</button>
+          </div>
+
+          <div id="myProducts">
+            <p class="empty-state" data-i18n="login_to_manage">سجّل الدخول لإدارة منتجاتك.</p>
+          </div>
+
+          <button class="btn btn-outline" id="refreshMine" type="button" data-i18n="refresh">تحديث</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container cta-content">
+        <h2 data-i18n="cta_title">كن جزءًا من سوق الأحجار العالمي</h2>
+        <p data-i18n="cta_text">اعرض منتجاتك وتواصل مع المشترين والشركات.</p>
+        <button class="btn btn-primary" id="joinBtn" type="button" data-i18n="join_now">انضم الآن</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HAJAR <b>FUSION</b></span>
+      </a>
+      <p>© <span id="year"></span> HAJAR FUSION. <span data-i18n="rights">جميع الحقوق محفوظة.</span></p>
+    </div>
+  </footer>
+
+  <!-- AUTHENTICATION DIALOG -->
+  <dialog id="dlg" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="dlgX" type="button" aria-label="Close">×</button>
+      <h2 id="authTitle" data-i18n="login">تسجيل الدخول</h2>
+
+      <form id="authForm">
+        <label data-i18n="email">البريد الإلكتروني</label>
+        <input type="email" id="authEmail" required autocomplete="email">
+
+        <label data-i18n="password">كلمة المرور</label>
+        <input type="password" id="authPassword" required minlength="6" autocomplete="current-password">
+
+        <div id="signupFields" hidden>
+          <label data-i18n="full_name">الاسم بالكامل</label>
+          <input type="text" id="authName" autocomplete="name">
+
+          <label data-i18n="account_type">نوع الحساب</label>
+          <select id="accountType">
+            <option value="individual" data-i18n="individual">فرد</option>
+            <option value="trader" data-i18n="trader">تاجر</option>
+            <option value="supplier" data-i18n="supplier">مورد</option>
+            <option value="company" data-i18n="company">شركة</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="authSubmit" type="submit" data-i18n="login">تسجيل الدخول</button>
+      </form>
+
+      <button class="text-btn" id="toggleAuth" type="button" data-i18n="create_account">إنشاء حساب جديد</button>
+      <button class="text-btn" id="forgotPassword" type="button" data-i18n="forgot_password">نسيت كلمة المرور؟</button>
+      <p id="authMessage" class="form-message" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- PRODUCT DIALOG -->
+  <dialog id="productDlg" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="productDlgX" type="button" aria-label="Close">×</button>
+      <h2 data-i18n="add_product">إضافة منتج</h2>
+
+      <form id="prodForm">
+        <label data-i18n="title_ar">اسم المنتج بالعربية</label>
+        <input id="productTitleAr" required>
+
+        <label data-i18n="title_en">اسم المنتج بالإنجليزية</label>
+        <input id="productTitleEn">
+
+        <label data-i18n="description_ar">الوصف بالعربية</label>
+        <textarea id="productDescriptionAr" rows="3"></textarea>
+
+        <label data-i18n="description_en">الوصف بالإنجليزية</label>
+        <textarea id="productDescriptionEn" rows="3"></textarea>
+
+        <label data-i18n="stone_type">نوع الحجر</label>
+        <select id="productStoneType">
+          <option value="" data-i18n="select_stone">اختر الحجر</option>
+        </select>
+
+        <label data-i18n="price">السعر</label>
+        <input type="number" id="productPrice" min="0" step="0.01">
+
+        <label data-i18n="currency">العملة</label>
+        <select id="productCurrency">
+          <option value="EGP">EGP</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+        </select>
+
+        <label data-i18n="quantity">الكمية</label>
+        <input type="number" id="productQuantity" min="0" step="0.01" value="0">
+
+        <label data-i18n="images">صور المنتج</label>
+        <input type="file" id="productImages" accept="image/*" multiple>
+
+        <button class="btn btn-primary btn-block" type="submit" data-i18n="publish_product">نشر المنتج</button>
+        <p id="productMessage" class="form-message" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- STONE SUGGESTION DIALOG -->
+  <dialog id="suggestDlg" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="suggestDlgX" type="button" aria-label="Close">×</button>
+      <h2 data-i18n="suggest_stone">اقترح حجرًا جديدًا</h2>
+
+      <form id="suggestForm">
+        <label data-i18n="name_ar">اسم الحجر بالعربية</label>
+        <input id="suggestNameAr" required>
+
+        <label data-i18n="name_en">اسم الحجر بالإنجليزية</label>
+        <input id="suggestNameEn">
+
+        <label data-i18n="origin">بلد المنشأ</label>
+        <input id="suggestOrigin">
+
+        <label data-i18n="description">الوصف</label>
+        <textarea id="suggestDescription" rows="3"></textarea>
+
+        <button class="btn btn-primary btn-block" type="submit" data-i18n="send_suggestion">إرسال الاقتراح</button>
+        <p id="suggestMessage" class="form-message" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
