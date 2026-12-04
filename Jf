@@ -1,0 +1,141 @@
+"use strict";
+
+/* HAJAR FUSION - single-page frontend.
+   Supabase schema is read defensively because deployments may have optional columns. */
+const SUPABASE_URL = "https://oomfogjtaxdydecucmne.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uFg834aRJMcLDpQEHCmDWA_jMMxODOG";
+
+const TABLES = {
+  families: "stone_families",
+  catalog: "stone_catalog",
+  submissions: "stone_submissions",
+  products: "products",
+  companies: "companies",
+  contacts: "company_contacts",
+  accounts: "accounts"
+};
+const BUCKET = "product-images";
+const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const I18N = {
+  ar: {
+    catalog:"كتالوج الأحجار",products:"المنتجات",companies:"الشركات",dashboard:"لوحة الشركة",login:"دخول / حساب جديد",
+    eyebrow:"من قلب صناعة الحجر الطبيعي",heroTitle:'كتالوج الرخام والجرانيت <em>وسوقه</em> في مكان واحد',
+    heroDesc:"تصفح أصناف الأحجار الطبيعية المتداولة في مصر، واعرف المنشأ واللون، ثم أنشئ حسابًا مجانيًا لتصل إلى بيانات التواصل مع الشركات.",
+    search:"بحث",catalogEyebrow:"اكتشف الخامات",catalogTitle:"كتالوج الأحجار الطبيعية",catalogDesc:"اختر العائلة ثم صفّ حسب المنشأ واللون",
+    allOrigins:"كل المناشئ",allColors:"كل الألوان",other:"نوع آخر؟ أرسله للمراجعة",noStones:"لا توجد أحجار مطابقة لبحثك.",
+    marketEyebrow:"من المورد مباشرة",productsTitle:"المنتجات المعروضة",productsDesc:"بضاعة فعلية من الشركات، بصور ترفعها كل شركة",
+    noProducts:"لا توجد منتجات معروضة حاليًا.",networkEyebrow:"شبكة الموردين",companiesTitle:"الشركات والموردون",
+    companiesDesc:"الشركات المسجلة على المنصة",noCompanies:"لا توجد شركات ظاهرة حاليًا.",
+    dashboardEyebrow:"إدارة نشاطك",dashboardDesc:"أضف منتجاتك وأدرها من مكان واحد",addProduct:"إضافة منتج جديد",
+    requiredHint:"الحقول المعلّمة بنجمة مطلوبة",productName:"اسم المنتج *",stoneType:"الصنف من الكتالوج",
+    notSpecified:"غير محدد",price:"السعر",currency:"العملة",quantity:"الكمية",unit:"الوحدة",sqm:"متر مربع",cbm:"متر مكعب",
+    ton:"طن",piece:"قطعة",availability:"التوفر",available:"متوفر",limited:"كمية محدودة",onRequest:"عند الطلب",
+    unavailable:"غير متوفر",description:"الوصف",images:"صور البضاعة",imageHint:"يمكنك اختيار أكثر من صورة. الحد الأقصى 5 صور، 5 ميجابايت للصورة.",
+    publish:"نشر المنتج",myProducts:"منتجاتي",refresh:"تحديث",footerText:"منصة تجمع عالم الحجر الطبيعي في مكان واحد.",
+    statOne:"جودة تبدأ من المصدر",statTwo:"سوق واحد وموردون متعددون",statThree:"تواصل مباشر بين الشركات والعملاء",
+    loginTitle:"تسجيل الدخول",signupTitle:"إنشاء حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",
+    fullName:"الاسم بالكامل",accountType:"نوع الحساب",buyer:"مشتري",trader:"تاجر",company:"شركة / مورد",
+    signIn:"دخول",signUp:"إنشاء الحساب",forgot:"نسيت كلمة المرور؟",switchSignup:"ليس لديك حساب؟ إنشاء حساب",
+    switchLogin:"لديك حساب بالفعل؟ تسجيل الدخول",logout:"تسجيل الخروج",contact:"بيانات التواصل متاحة بعد تسجيل الدخول",
+    contactCompany:"تواصل مع الشركة",noContact:"لم تضف الشركة بيانات تواصل عامة.",origin:"المنشأ",color:"اللون",
+    family:"العائلة",details:"التفاصيل",sendReview:"إرسال للمراجعة",otherName:"اسم الحجر أو النوع المقترح",
+    send:"إرسال",cancel:"إلغاء",successSignup:"تم إنشاء الحساب. افحص بريدك إذا طُلب تأكيده.",
+    successLogin:"تم تسجيل الدخول بنجاح.",successProduct:"تم نشر المنتج بنجاح.",error:"حدث خطأ: ",
+    loginRequired:"سجّل الدخول أولًا.",companyRequired:"هذه الخاصية متاحة لحسابات الشركات فقط.",
+    noMine:"لم تنشر أي منتجات بعد.",delete:"حذف",confirmDelete:"هل تريد حذف هذا المنتج؟",
+    product:"منتج",companyName:"الشركة",noDescription:"لا يوجد وصف متاح.",noImage:"لا توجد صورة",
+    priceOnRequest:"السعر عند التواصل",imageTooLarge:"حجم الصورة يجب ألا يتجاوز 5 ميجابايت.",
+    maxImages:"يمكن رفع 5 صور كحد أقصى.",resetSent:"تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.",
+    searchPlaceholder:"ابحث عن الأحجار أو المنتجات...",submitted:"تم إرسال اقتراحك للمراجعة.",
+    signOutDone:"تم تسجيل الخروج.",empty:"لا توجد بيانات متاحة.",unknown:"غير محدد",
+    productDetails:"تفاصيل المنتج",companyDetails:"تفاصيل الشركة",accountCreated:"تم إنشاء الحساب"
+  },
+  en: {
+    catalog:"Stone Catalog",products:"Products",companies:"Companies",dashboard:"Company Dashboard",login:"Login / Sign up",
+    eyebrow:"At the heart of the natural stone industry",heroTitle:'Marble & granite <em>catalog and marketplace</em> in one place',
+    heroDesc:"Explore natural stones traded in Egypt, discover their origin and color, and create a free account to connect with suppliers.",
+    search:"Search",catalogEyebrow:"Explore materials",catalogTitle:"Natural Stone Catalog",catalogDesc:"Choose a family, then filter by origin and color",
+    allOrigins:"All origins",allColors:"All colors",other:"Suggest another stone",noStones:"No stones match your search.",
+    marketEyebrow:"Direct from suppliers",productsTitle:"Listed Products",productsDesc:"Real stock from companies, with photos uploaded by each supplier",
+    noProducts:"No products are currently listed.",networkEyebrow:"Supplier network",companiesTitle:"Companies & Suppliers",
+    companiesDesc:"Companies registered on the platform",noCompanies:"No companies are currently listed.",
+    dashboardEyebrow:"Manage your business",dashboardDesc:"Add and manage your products in one place",addProduct:"Add a new product",
+    requiredHint:"Fields marked with an asterisk are required",productName:"Product name *",stoneType:"Catalog stone",
+    notSpecified:"Not specified",price:"Price",currency:"Currency",quantity:"Quantity",unit:"Unit",sqm:"Square meter",cbm:"Cubic meter",
+    ton:"Ton",piece:"Piece",availability:"Availability",available:"Available",limited:"Limited quantity",onRequest:"On request",
+    unavailable:"Unavailable",description:"Description",images:"Product photos",imageHint:"Select multiple photos. Maximum 5 images, 5 MB each.",
+    publish:"Publish product",myProducts:"My products",refresh:"Refresh",footerText:"Bringing the natural stone world together in one place.",
+    statOne:"Quality starts at the source",statTwo:"One marketplace, multiple suppliers",statThree:"Direct business-to-customer connections",
+    loginTitle:"Login",signupTitle:"Create an account",email:"Email address",password:"Password",
+    fullName:"Full name",accountType:"Account type",buyer:"Buyer",trader:"Trader",company:"Company / Supplier",
+    signIn:"Login",signUp:"Create account",forgot:"Forgot password?",switchSignup:"No account? Sign up",
+    switchLogin:"Already have an account? Login",logout:"Log out",contact:"Contact details are available after login",
+    contactCompany:"Contact company",noContact:"This company has not added public contact details.",origin:"Origin",color:"Color",
+    family:"Family",details:"Details",sendReview:"Submit for review",otherName:"Suggested stone name or type",
+    send:"Submit",cancel:"Cancel",successSignup:"Account created. Check your email if confirmation is required.",
+    successLogin:"Successfully logged in.",successProduct:"Product published successfully.",error:"Error: ",
+    loginRequired:"Please log in first.",companyRequired:"This feature is available to company accounts only.",
+    noMine:"You have not published any products yet.",delete:"Delete",confirmDelete:"Delete this product?",
+    product:"Product",companyName:"Company",noDescription:"No description available.",noImage:"No image",
+    priceOnRequest:"Price on request",imageTooLarge:"Each image must be 5 MB or smaller.",
+    maxImages:"You can upload up to 5 images.",resetSent:"Password reset link sent to your email.",
+    searchPlaceholder:"Search stones or products...",submitted:"Your suggestion was submitted for review.",
+    signOutDone:"You have been logged out.",empty:"No data available.",unknown:"Not specified",
+    productDetails:"Product details",companyDetails:"Company details",accountCreated:"Account created"
+  }
+};
+
+let lang = localStorage.getItem("hf-language") || "ar";
+let currentUser = null;
+let currentAccount = null;
+let families = [];
+let stones = [];
+let products = [];
+let companies = [];
+let selectedFamily = "all";
+let searchTerm = "";
+
+const $ = (id) => document.getElementById(id);
+const tr = (key) => I18N[lang][key] || I18N.ar[key] || key;
+const val = (obj, keys, fallback = "") => {
+  for (const key of keys) if (obj && obj[key] !== undefined && obj[key] !== null && obj[key] !== "") return obj[key];
+  return fallback;
+};
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const localized = (row, base) => lang === "en"
+  ? val(row, [`${base}_en`, `${base}_ar`, base, "name_en", "name_ar", "name"], tr("unknown"))
+  : val(row, [`${base}_ar`, base, `${base}_en`, "name_ar", "name", "name_en"], tr("unknown"));
+
+function toast(message, error = false) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.toggle("error", error);
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 3400);
+}
+function setLanguage(next) {
+  lang = next;
+  localStorage.setItem("hf-language", lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
+  });
+  $("q").placeholder = tr("searchPlaceholder");
+  renderFamilies(); renderStones(); renderProducts(); renderCompanies();
+  if (currentUser) renderMyProducts();
+}
+function showDialog(title, html) {
+  $("dlgT").textContent = title;
+  $("dlgB").innerHTML = html;
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function closeDialog() { if ($("dlg").open) $("dlg").close(); }
+function safeImage(url) {
+  if (!url || typeof url !== "string") return `<div class="image-placeholder">◆</div>`;
+  return `<img src="${escapeHtml(url)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=&quot;image-placeholder&quot;>◆</div>'">`;
+}
