@@ -1,150 +1,466 @@
 
 /* =========================================
    HAJAR FUSION
-   Main Application
+   Supabase + Catalog + Marketplace + Accounts
 ========================================= */
 
-// Supabase
 const SUPABASE_URL = "https://oomfogjtaxdydecucmne.supabase.co";
 const SUPABASE_KEY = "sb_publishable_uFg834aRJMcLDpQEHCmDWA_jMMxODOG";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Global State
-let currentLanguage = localStorage.getItem("hajar-language") || "ar";
-let allProducts = [];
-let allCompanies = [];
+const $ = (id) => document.getElementById(id);
 
-// =========================================
-// TRANSLATIONS
-// =========================================
+let currentUser = null;
+let currentRole = null;
+let categories = [];
+let stones = [];
+let listings = [];
+let selectedStoneId = null;
+let currentLanguage = "ar";
+
+/* =========================================
+   Helpers
+========================================= */
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showToast(message) {
+  const toast = $("toast");
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+function openModal(html) {
+  $("modalBody").innerHTML = html;
+  $("modal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  $("modal").hidden = true;
+  $("modalBody").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function formatPrice(price, currency = "EGP") {
+  if (price === null || price === undefined || price === "") {
+    return "السعر عند التواصل";
+  }
+
+  return `${Number(price).toLocaleString("ar-EG")} ${escapeHTML(currency)}`;
+}
+
+function getStoneName(stoneId) {
+  const stone = stones.find(item => item.id === stoneId);
+  return stone ? stone.name_ar : "";
+}
+
+function fallbackImage() {
+  return "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80";
+}
+
+/* =========================================
+   Translation
+========================================= */
 
 const translations = {
   ar: {
     navHome: "الرئيسية",
-    navCatalog: "الأحجار",
-    navCompanies: "الشركات",
-    navAbout: "من نحن",
+    navCatalog: "كتالوج الأحجار",
+    navMarket: "السوق والأسعار",
+    navCompanies: "الموردون",
+    navAbout: "عن المنصة",
     login: "تسجيل الدخول",
     register: "إنشاء حساب",
-
+    dashboard: "لوحتي",
+    logout: "خروج",
     heroEyebrow: "عالم الأحجار الطبيعية",
-    heroTitle: "اكتشف قيمة الحجر الطبيعي",
-    heroText: "منصة تجمع الموردين والشركات والتجار والمشترين في سوق واحد للأحجار الطبيعية.",
-    explore: "استكشف الأحجار",
+    heroTitle: "الحجر الطبيعي.. قيمة تدوم",
+    heroText: "اكتشف أنواع الرخام والجرانيت والأحجار الطبيعية، وقارن عروض الموردين في سوق واحد.",
+    explore: "اكتشف الكتالوج",
     startSelling: "ابدأ البيع",
-
-    discover: "اكتشف مجموعتنا",
-    catalogTitle: "سوق الأحجار الطبيعية",
-    searchPlaceholder: "ابحث عن حجر أو منتج...",
-    allCategories: "كل التصنيفات",
-    allCountries: "كل البلدان",
+    catalogEyebrow: "اكتشف مجموعتنا",
+    catalogTitle: "كتالوج الأحجار الطبيعية",
+    catalogLead: "تصفح التصنيفات والأنواع، ثم انتقل إلى عروض البيع المتاحة لكل حجر.",
+    searchPlaceholder: "ابحث عن اسم الحجر...",
     search: "بحث",
-
+    stoneTypes: "أنواع الأحجار",
+    marketEyebrow: "السوق المفتوح",
+    marketTitle: "عروض الأحجار والأسعار",
+    marketLead: "اختر نوع الحجر لمشاهدة العروض المنشورة من التجار والشركات.",
+    allOffers: "كل العروض المتاحة",
+    showAll: "عرض الكل",
     partners: "شركاؤنا",
-    companiesTitle: "الشركات والموردون",
-
-    loading: "جاري تحميل المنتجات...",
-    loadingCompanies: "جاري تحميل الشركات...",
-
-    aboutEyebrow: "HAJAR FUSION",
-    aboutTitle: "منصة واحدة لعالم الحجر الطبيعي",
-    aboutText: "نعمل على تسهيل التواصل بين المشترين والموردين والشركات، وتوفير مساحة منظمة لعرض واكتشاف المنتجات الحجرية.",
-
-    noProducts: "لا توجد منتجات متاحة حاليًا.",
-    noCompanies: "لا توجد شركات متاحة حاليًا.",
-    connectionError: "تعذر تحميل البيانات. حاول مرة أخرى.",
-
-    loginTitle: "تسجيل الدخول",
-    registerTitle: "إنشاء حساب جديد",
-
-    email: "البريد الإلكتروني",
-    password: "كلمة المرور",
-    fullName: "الاسم الكامل",
-
-    submitLogin: "دخول",
-    submitRegister: "إنشاء الحساب",
-
-    accountCreated: "تم إنشاء الحساب. تحقق من بريدك الإلكتروني.",
-    loginSuccess: "تم تسجيل الدخول بنجاح.",
-
-    logout: "تسجيل الخروج",
-    sellLogin: "سجل الدخول أولًا لبدء البيع.",
-
-    priceUnavailable: "السعر غير محدد",
-    companyUnavailable: "شركة غير محددة"
+    companiesTitle: "التجار والشركات والموردون",
+    companiesLead: "تظهر بيانات التواصل الخاصة بالمورد بعد تسجيل الدخول وبحسب صلاحيات الحساب.",
+    supplierTitle: "مجتمع واحد لقطاع الحجر الطبيعي",
+    supplierText: "يمكن للتجار والشركات إنشاء حسابات متعددة الأنشطة ونشر عروضهم بعد مراجعتها.",
+    joinSuppliers: "انضم كمورد",
+    aboutTitle: "WHERE STONE MEETS THE WORLD",
+    aboutText: "منصة تجمع عالم الأحجار الطبيعية في مكان واحد؛ كتالوج للاكتشاف وسوق لمقارنة العروض وربط المشترين بالموردين."
   },
 
   en: {
     navHome: "Home",
-    navCatalog: "Stones",
-    navCompanies: "Companies",
+    navCatalog: "Stone Catalog",
+    navMarket: "Marketplace",
+    navCompanies: "Suppliers",
     navAbout: "About",
-
     login: "Login",
-    register: "Register",
-
-    heroEyebrow: "THE WORLD OF NATURAL STONE",
-    heroTitle: "Discover the Value of Natural Stone",
-    heroText: "A marketplace connecting suppliers, companies, traders and buyers.",
-
-    explore: "Explore Stones",
-    startSelling: "Start Selling",
-
-    discover: "DISCOVER OUR COLLECTION",
-    catalogTitle: "Natural Stone Marketplace",
-    searchPlaceholder: "Search for a stone or product...",
-    allCategories: "All Categories",
-    allCountries: "All Countries",
-    search: "Search",
-
-    partners: "OUR PARTNERS",
-    companiesTitle: "Companies & Suppliers",
-
-    loading: "Loading products...",
-    loadingCompanies: "Loading companies...",
-
-    aboutEyebrow: "HAJAR FUSION",
-    aboutTitle: "One Platform for the Natural Stone World",
-    aboutText: "We connect buyers, suppliers and companies in one organized marketplace.",
-
-    noProducts: "No products available right now.",
-    noCompanies: "No companies available right now.",
-    connectionError: "Unable to load data. Please try again.",
-
-    loginTitle: "Login",
-    registerTitle: "Create Account",
-
-    email: "Email Address",
-    password: "Password",
-    fullName: "Full Name",
-
-    submitLogin: "Login",
-    submitRegister: "Create Account",
-
-    accountCreated: "Account created. Please check your email.",
-    loginSuccess: "Successfully logged in.",
-
+    register: "Create Account",
+    dashboard: "Dashboard",
     logout: "Logout",
-    sellLogin: "Please log in first to start selling.",
-
-    priceUnavailable: "Price not specified",
-    companyUnavailable: "Company not specified"
+    heroEyebrow: "Natural Stone World",
+    heroTitle: "Natural Stone. Lasting Value.",
+    heroText: "Discover marble, granite and natural stones. Compare supplier offers in one marketplace.",
+    explore: "Explore Catalog",
+    startSelling: "Start Selling",
+    catalogEyebrow: "Discover Our Collection",
+    catalogTitle: "Natural Stone Catalog",
+    catalogLead: "Browse categories and stone types, then explore available offers.",
+    searchPlaceholder: "Search stone name...",
+    search: "Search",
+    stoneTypes: "Stone Types",
+    marketEyebrow: "Open Marketplace",
+    marketTitle: "Stone Offers & Prices",
+    marketLead: "Choose a stone type to explore offers from traders and companies.",
+    allOffers: "All Available Offers",
+    showAll: "Show All",
+    partners: "Our Partners",
+    companiesTitle: "Traders, Companies & Suppliers",
+    companiesLead: "Supplier contact information is available after login according to account permissions.",
+    supplierTitle: "One Community for Natural Stone",
+    supplierText: "Traders and companies can create multi-activity accounts and publish offers after review.",
+    joinSuppliers: "Join as Supplier",
+    aboutTitle: "WHERE STONE MEETS THE WORLD",
+    aboutText: "A platform connecting the natural stone industry through a discovery catalog and a marketplace."
   }
 };
 
-// =========================================
-// ACCOUNT TYPES AND ACTIVITIES
-// =========================================
+function applyLanguage() {
+  const dict = translations[currentLanguage];
 
-const accountOptions = {
-  buyer: {
-    title: "مشتري",
-    titleEn: "Buyer",
-    description: "أبحث عن الأحجار والمنتجات المناسبة لمشروعاتي.",
+  document.documentElement.lang = currentLanguage;
+  document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (dict[key]) element.textContent = dict[key];
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+    const key = element.dataset.i18nPlaceholder;
+    if (dict[key]) element.placeholder = dict[key];
+  });
+
+  $("languageBtn").textContent = currentLanguage === "ar" ? "EN" : "AR";
+}
+
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "ar" ? "en" : "ar";
+  applyLanguage();
+}
+
+/* =========================================
+   Categories
+========================================= */
+
+async function loadCategories() {
+  const grid = $("categoriesGrid");
+  const filter = $("categoryFilter");
+
+  const { data, error } = await db
+    .from("hf_categories")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Categories error:", error);
+    grid.innerHTML = `<div class="error-state">تعذر تحميل التصنيفات. راجع إعدادات Supabase.</div>`;
+    return;
+  }
+
+  categories = data || [];
+
+  grid.innerHTML = categories.length
+    ? categories.map(category => `
+      <article class="category-card"
+        data-category-id="${escapeHTML(category.id)}"
+        tabindex="0"
+        role="button">
+        <div class="category-icon">◆</div>
+        <h3>${escapeHTML(category.name_ar)}</h3>
+        <p>${escapeHTML(category.name_en || "")}</p>
+      </article>
+    `).join("")
+    : `<div class="empty-state">لا توجد تصنيفات حاليًا.</div>`;
+
+  filter.innerHTML =
+    `<option value="">كل التصنيفات</option>` +
+    categories.map(category => `
+      <option value="${escapeHTML(category.id)}">
+        ${escapeHTML(category.name_ar)}
+      </option>
+    `).join("");
+
+  grid.querySelectorAll(".category-card").forEach(card => {
+    card.addEventListener("click", () => {
+      filter.value = card.dataset.categoryId;
+      loadStones();
+    });
+
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        filter.value = card.dataset.categoryId;
+        loadStones();
+      }
+    });
+  });
+}
+
+/* =========================================
+   Stone Catalog
+========================================= */
+
+async function loadStones() {
+  const grid = $("stonesGrid");
+  const search = $("searchInput").value.trim();
+  const categoryId = $("categoryFilter").value;
+  const country = $("countryFilter").value;
+
+  grid.innerHTML = `<div class="loading-state">جاري تحميل الأحجار...</div>`;
+
+  let query = db
+    .from("hf_stone_types")
+    .select("*")
+    .eq("is_active", true)
+    .order("name_ar");
+
+  if (categoryId) {
+    query = query.eq("category_id", categoryId);
+  }
+
+  if (search) {
+    query = query.or(
+      `name_ar.ilike.%${search.replace(/[%_,]/g, "")}%,name_en.ilike.%${search.replace(/[%_,]/g, "")}%`
+    );
+  }
+
+  if (country) {
+    query = query.eq("origin_country", country);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error("Stones error:", error);
+    grid.innerHTML = `<div class="error-state">تعذر تحميل أنواع الأحجار.</div>`;
+    return;
+  }
+
+  stones = data || [];
+
+  $("stoneCount").textContent = `${stones.length} نوع`;
+
+  updateCountryFilter(stones);
+
+  if (!stones.length) {
+    grid.innerHTML = `<div class="empty-state">لا توجد نتائج مطابقة للبحث.</div>`;
+    return;
+  }
+
+  grid.innerHTML = stones.map(stone => `
+    <article class="stone-card">
+      <img
+        src="${escapeHTML(stone.image_url || fallbackImage())}"
+        alt="${escapeHTML(stone.name_ar)}"
+        loading="lazy"
+        onerror="this.src='${fallbackImage()}'">
+      <div class="stone-info">
+        <h3>${escapeHTML(stone.name_ar)}</h3>
+        <p>${escapeHTML(stone.name_en || "")}</p>
+        <p>${escapeHTML(stone.origin_country || "بلد المنشأ غير محدد")}</p>
+        <div class="card-actions">
+          <button class="btn btn-primary discover-btn"
+            data-stone-id="${escapeHTML(stone.id)}"
+            type="button">
+            اكتشف الأسعار والبيع
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  grid.querySelectorAll(".discover-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      showStoneListings(button.dataset.stoneId);
+    });
+  });
+}
+
+function updateCountryFilter(items) {
+  const filter = $("countryFilter");
+  const selected = filter.value;
+
+  const countries = [...new Set(
+    items.map(item => item.origin_country).filter(Boolean)
+  )].sort();
+
+  filter.innerHTML =
+    `<option value="">كل البلدان</option>` +
+    countries.map(country => `
+      <option value="${escapeHTML(country)}">${escapeHTML(country)}</option>
+    `).join("");
+
+  filter.value = countries.includes(selected) ? selected : "";
+}
+
+/* =========================================
+   Marketplace
+========================================= */
+
+async function loadListings(stoneId = null) {
+  const grid = $("listingsGrid");
+
+  grid.innerHTML = `<div class="loading-state">جاري تحميل العروض...</div>`;
+
+  let query = db
+    .from("hf_listings")
+    .select(`
+      id,
+      stone_type_id,
+      seller_id,
+      title,
+      description,
+      price,
+      currency,
+      unit,
+      quantity,
+      governorate,
+      finish,
+      dimensions,
+      image_url,
+      status,
+      created_at,
+      hf_stone_types (
+        name_ar,
+        name_en
+      )
+    `)
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
+
+  if (stoneId) {
+    query = query.eq("stone_type_id", stoneId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error("Listings error:", error);
+    grid.innerHTML = `<div class="error-state">تعذر تحميل العروض. تأكد من إعدادات قاعدة البيانات.</div>`;
+    return;
+  }
+
+  listings = data || [];
+  renderListings();
+}
+
+function renderListings() {
+  const grid = $("listingsGrid");
+
+  if (!listings.length) {
+    grid.innerHTML = `<div class="empty-state">لا توجد عروض منشورة لهذا النوع حاليًا.</div>`;
+    return;
+  }
+
+  grid.innerHTML = listings.map(listing => {
+    const stoneName = listing.hf_stone_types?.name_ar || "حجر طبيعي";
+
+    return `
+      <article class="listing-card">
+        <img
+          src="${escapeHTML(listing.image_url || fallbackImage())}"
+          alt="${escapeHTML(listing.title)}"
+          loading="lazy"
+          onerror="this.src='${fallbackImage()}'">
+        <div class="listing-info">
+          <h3>${escapeHTML(listing.title)}</h3>
+          <p>${escapeHTML(stoneName)}</p>
+          <strong class="price">
+            ${formatPrice(listing.price, listing.currency)}
+            <small> / ${escapeHTML(listing.unit || "متر مربع")}</small>
+          </strong>
+          <div class="listing-meta">
+            ${listing.governorate ? `<span>${escapeHTML(listing.governorate)}</span>` : ""}
+            ${listing.finish ? `<span>${escapeHTML(listing.finish)}</span>` : ""}
+            ${listing.quantity ? `<span>الكمية: ${escapeHTML(listing.quantity)}</span>` : ""}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-outline contact-btn"
+              data-seller-id="${escapeHTML(listing.seller_id)}"
+              type="button">
+              بيانات المورد
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".contact-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      showSupplierContact(button.dataset.sellerId);
+    });
+  });
+}
+
+async function showStoneListings(stoneId) {
+  selectedStoneId = stoneId;
+
+  const stoneName = getStoneName(stoneId);
+
+  $("selectedStoneLabel").textContent =
+    stoneName ? `عروض: ${stoneName}` : "عروض الحجر المحدد";
+
+  $("marketplace").scrollIntoView({ behavior: "smooth" });
+
+  await loadListings(stoneId);
+}
+
+/* =========================================
+   Country Filter
+========================================= */
+
+function handleCountryChange() {
+  loadStones();
+}
+
+/* =========================================
+   Account Registration
+========================================= */
+
+const accountTypes = [
+  {
+    id: "buyer",
+    name: "مشتري",
     activities: [
       "فرد",
       "مقاول",
@@ -154,14 +470,12 @@ const accountOptions = {
       "مشتري تجاري"
     ]
   },
-
-  trader: {
-    title: "تاجر",
-    titleEn: "Trader",
-    description: "أعمل في تجارة الأحجار والرخام والجرانيت.",
+  {
+    id: "trader",
+    name: "تاجر",
     activities: [
-      "تجارة جملة",
-      "تجارة قطاعي",
+      "تاجر جملة",
+      "تاجر قطاعي",
       "استيراد وتصدير",
       "وسيط",
       "تاجر رخام",
@@ -169,11 +483,9 @@ const accountOptions = {
       "تاجر أحجار طبيعية"
     ]
   },
-
-  company: {
-    title: "شركة",
-    titleEn: "Company",
-    description: "أمثل شركة أو مصنعًا أو جهة تعمل في قطاع الأحجار.",
+  {
+    id: "company",
+    name: "شركة",
     activities: [
       "مصنع",
       "محجر",
@@ -187,927 +499,660 @@ const accountOptions = {
       "مقاولات وتركيب"
     ]
   }
-};
+];
 
-// =========================================
-// HELPERS
-// =========================================
+function showRegisterForm() {
+  openModal(`
+    <h2 class="modal-title">إنشاء حساب جديد</h2>
+    <form id="registerForm">
+      <div class="form-group">
+        <label>الاسم بالكامل</label>
+        <input class="form-control" name="full_name" required>
+      </div>
 
-function t(key) {
-  return translations[currentLanguage]?.[key] || key;
-}
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input class="form-control" name="phone" type="tel" required>
+      </div>
 
-function getElement(id) {
-  return document.getElementById(id);
-}
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input class="form-control" name="email" type="email" required>
+      </div>
 
-function createElement(tag, className, text) {
-  const element = document.createElement(tag);
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input class="form-control" name="password" type="password" minlength="8" required>
+      </div>
 
-  if (className) {
-    element.className = className;
-  }
+      <div class="form-group">
+        <label>نوع الحساب (يمكن اختيار أكثر من نوع)</label>
+        <div class="form-checks">
+          ${accountTypes.map(type => `
+            <label class="form-check">
+              <input type="checkbox" name="account_type" value="${type.id}">
+              ${type.name}
+            </label>
+          `).join("")}
+        </div>
+      </div>
 
-  if (text !== undefined && text !== null) {
-    element.textContent = text;
-  }
+      <div id="activitiesContainer"></div>
 
-  return element;
-}
+      <button class="btn btn-primary modal-submit" type="submit">
+        إنشاء الحساب
+      </button>
+    </form>
 
-// =========================================
-// LANGUAGE
-// =========================================
+    <button class="form-switch" id="switchToLogin" type="button">
+      لدي حساب بالفعل
+    </button>
+  `);
 
-function applyLanguage() {
-  document.documentElement.lang = currentLanguage;
-
-  document.documentElement.dir =
-    currentLanguage === "ar" ? "rtl" : "ltr";
-
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-
-    if (translations[currentLanguage]?.[key]) {
-      element.textContent = t(key);
-    }
+  document.querySelectorAll('input[name="account_type"]').forEach(input => {
+    input.addEventListener("change", renderActivityChoices);
   });
 
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-    element.placeholder = t(element.dataset.i18nPlaceholder);
-  });
-
-  const languageBtn = getElement("languageBtn");
-
-  if (languageBtn) {
-    languageBtn.textContent =
-      currentLanguage === "ar" ? "EN" : "AR";
-  }
+  $("registerForm").addEventListener("submit", handleRegister);
+  $("switchToLogin").addEventListener("click", showLoginForm);
 }
 
-// =========================================
-// NOTIFICATIONS
-// =========================================
+function renderActivityChoices() {
+  const selected = [
+    ...document.querySelectorAll('input[name="account_type"]:checked')
+  ].map(input => input.value);
 
-function showToast(message) {
-  const toast = getElement("toast");
+  const container = $("activitiesContainer");
 
-  if (!toast) {
-    console.log(message);
-    return;
-  }
+  container.innerHTML = selected.map(typeId => {
+    const type = accountTypes.find(item => item.id === typeId);
 
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(showToast.timer);
-
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
+    return `
+      <div class="form-group">
+        <label>أنشطة ${type.name}</label>
+        <div class="form-checks">
+          ${type.activities.map(activity => `
+            <label class="form-check">
+              <input type="checkbox"
+                name="activity_${typeId}"
+                value="${escapeHTML(activity)}">
+              ${escapeHTML(activity)}
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
-// =========================================
-// MODAL
-// =========================================
+async function handleRegister(event) {
+  event.preventDefault();
 
-function openModal(content) {
-  const modal = getElement("modal");
-  const modalBody = getElement("modalBody");
-
-  if (!modal || !modalBody) {
-    showToast("تعذر فتح النافذة.");
-    return;
-  }
-
-  modalBody.replaceChildren(content);
-  modal.hidden = false;
-}
-
-function closeModal() {
-  const modal = getElement("modal");
-  const modalBody = getElement("modalBody");
-
-  if (modal) modal.hidden = true;
-  if (modalBody) modalBody.replaceChildren();
-}
-
-// =========================================
-// PRODUCTS
-// =========================================
-
-function renderProducts(products) {
-  const grid = getElement("productsGrid");
-
-  if (!grid) return;
-
-  grid.replaceChildren();
-
-  if (!products.length) {
-    grid.append(
-      createElement("div", "empty-state", t("noProducts"))
-    );
-    return;
-  }
-
-  products.forEach(product => {
-    const card = createElement("article", "product-card");
-
-    const image = createElement("img", "product-image");
-
-    const media = product.product_media?.[0]?.media_url;
-
-    image.src = media ||
-      "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800";
-
-    image.alt =
-      product.title_ar || product.title_en || "Natural stone";
-
-    image.loading = "lazy";
-
-    const info = createElement("div", "product-info");
-
-    const title = currentLanguage === "ar"
-      ? product.title_ar || product.title_en
-      : product.title_en || product.title_ar;
-
-    info.append(
-      createElement("h3", "", title || "Natural Stone")
-    );
-
-    const description = currentLanguage === "ar"
-      ? product.description_ar || product.description_en
-      : product.description_en || product.description_ar;
-
-    if (description) {
-      info.append(createElement("p", "", description));
-    }
-
-    const price =
-      product.price !== null && product.price !== undefined
-        ? `${product.price} ${product.currency || ""} / ${product.unit || ""}`
-        : t("priceUnavailable");
-
-    info.append(
-      createElement("div", "product-price", price)
-    );
-
-    card.append(image, info);
-    grid.append(card);
-  });
-}
-
-async function loadProducts() {
-  const grid = getElement("productsGrid");
-
-  if (grid) {
-    grid.replaceChildren(
-      createElement("div", "loading-state", t("loading"))
-    );
-  }
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
 
   try {
-    const { data, error } = await db
-      .from("products")
-      .select(`
-        id,
-        title_ar,
-        title_en,
-        description_ar,
-        description_en,
-        price,
-        currency,
-        unit,
-        origin_country,
-        status,
-        product_media(media_url, media_type, sort_order)
-      `)
-      .eq("status", "active")
-      .order("created_at", { ascending: false })
-      .limit(30);
+    const formData = new FormData(form);
 
-    if (error) throw error;
+    const selectedTypes = formData.getAll("account_type");
 
-    allProducts = data || [];
-
-    renderProducts(allProducts);
-    populateFilters();
-
-  } catch (error) {
-    console.error("Products error:", error);
-
-    if (grid) {
-      grid.replaceChildren(
-        createElement("div", "empty-state", t("connectionError"))
-      );
-    }
-  }
-}
-
-// =========================================
-// COMPANIES
-// =========================================
-
-function renderCompanies(companies) {
-  const grid = getElement("companiesGrid");
-
-  if (!grid) return;
-
-  grid.replaceChildren();
-
-  if (!companies.length) {
-    grid.append(
-      createElement("div", "empty-state", t("noCompanies"))
-    );
-    return;
-  }
-
-  companies.forEach(company => {
-    const card = createElement("article", "company-card");
-
-    const logo = createElement("div", "company-logo", "H");
-
-    if (company.logo_url) {
-      const image = createElement("img");
-
-      image.src = company.logo_url;
-      image.alt = company.name_en || company.name_ar || "Company";
-      image.width = 58;
-      image.height = 58;
-      image.style.objectFit = "cover";
-      image.style.borderRadius = "14px";
-
-      logo.replaceChildren(image);
+    if (!selectedTypes.length) {
+      throw new Error("اختر نوع حساب واحدًا على الأقل.");
     }
 
-    const info = createElement("div", "company-info");
+    const activities = {};
 
-    const name = currentLanguage === "ar"
-      ? company.name_ar || company.name_en
-      : company.name_en || company.name_ar;
-
-    info.append(
-      createElement("h3", "", name || t("companyUnavailable"))
-    );
-
-    if (company.city || company.country) {
-      info.append(
-        createElement(
-          "p",
-          "",
-          [company.city, company.country].filter(Boolean).join("، ")
-        )
-      );
-    }
-
-    if (company.verified) {
-      info.append(
-        createElement(
-          "p",
-          "",
-          currentLanguage === "ar"
-            ? "✓ شركة موثقة"
-            : "✓ Verified Company"
-        )
-      );
-    }
-
-    card.append(logo, info);
-    grid.append(card);
-  });
-}
-
-async function loadCompanies() {
-  const grid = getElement("companiesGrid");
-
-  if (grid) {
-    grid.replaceChildren(
-      createElement("div", "loading-state", t("loadingCompanies"))
-    );
-  }
-
-  try {
-    const { data, error } = await db
-      .from("companies")
-      .select("id, name_ar, name_en, city, country, logo_url, verified")
-      .eq("status", "active")
-      .order("created_at", { ascending: false })
-      .limit(12);
-
-    if (error) throw error;
-
-    allCompanies = data || [];
-
-    renderCompanies(allCompanies);
-
-  } catch (error) {
-    console.error("Companies error:", error);
-
-    if (grid) {
-      grid.replaceChildren(
-        createElement("div", "empty-state", t("connectionError"))
-      );
-    }
-  }
-}
-
-// =========================================
-// SEARCH AND FILTERS
-// =========================================
-
-function populateFilters() {
-  const countryFilter = getElement("countryFilter");
-
-  if (!countryFilter) return;
-
-  const selectedCountry = countryFilter.value;
-
-  const countries = [
-    ...new Set(
-      allProducts
-        .map(product => product.origin_country)
-        .filter(Boolean)
-    )
-  ];
-
-  countryFilter.replaceChildren();
-
-  const allOption = document.createElement("option");
-
-  allOption.value = "";
-  allOption.textContent = t("allCountries");
-
-  countryFilter.append(allOption);
-
-  countries.forEach(country => {
-    const option = document.createElement("option");
-
-    option.value = country;
-    option.textContent = country;
-
-    countryFilter.append(option);
-  });
-
-  countryFilter.value = countries.includes(selectedCountry)
-    ? selectedCountry
-    : "";
-}
-
-function searchProducts() {
-  const searchInput = getElement("searchInput");
-  const countryFilter = getElement("countryFilter");
-  const categoryFilter = getElement("categoryFilter");
-
-  const query = searchInput
-    ? searchInput.value.trim().toLowerCase()
-    : "";
-
-  const country = countryFilter
-    ? countryFilter.value
-    : "";
-
-  const category = categoryFilter
-    ? categoryFilter.value
-    : "";
-
-  const filtered = allProducts.filter(product => {
-    const title =
-      `${product.title_ar || ""} ${product.title_en || ""}`.toLowerCase();
-
-    const description =
-      `${product.description_ar || ""} ${product.description_en || ""}`.toLowerCase();
-
-    const matchesQuery =
-      !query ||
-      title.includes(query) ||
-      description.includes(query);
-
-    const matchesCountry =
-      !country || product.origin_country === country;
-
-    // لا نطبق تصنيفًا غير متوفر في بيانات المنتجات الحالية
-    const matchesCategory =
-      !category ||
-      product.category_id === category ||
-      product.category === category;
-
-    return matchesQuery && matchesCountry && matchesCategory;
-  });
-
-  renderProducts(filtered);
-}
-
-// =========================================
-// AUTH FORM
-// =========================================
-
-function showAuthForm(mode) {
-  const isRegister = mode === "register";
-
-  const form = createElement("form", "auth-form");
-
-  form.append(
-    createElement(
-      "h2",
-      "",
-      t(isRegister ? "registerTitle" : "loginTitle")
-    )
-  );
-
-  const selectedRoles = new Set();
-
-  const selectedActivities = {
-    buyer: new Set(),
-    trader: new Set(),
-    company: new Set()
-  };
-
-  const roleContainer = createElement("div", "account-roles");
-  const activityContainer = createElement("div", "account-activities");
-
-  // اختيار أنواع الحساب
-  if (isRegister) {
-    form.append(
-      createElement("h3", "", "اختر نوع الحساب")
-    );
-
-    form.append(
-      createElement(
-        "p",
-        "auth-description",
-        "يمكنك اختيار أكثر من نوع حساب."
-      )
-    );
-
-    Object.entries(accountOptions).forEach(([role, option]) => {
-      const label = createElement("label", "account-role-option");
-
-      const checkbox = createElement("input");
-
-      checkbox.type = "checkbox";
-      checkbox.name = "accountTypes";
-      checkbox.value = role;
-
-      const content = createElement("div", "account-role-content");
-
-      content.append(
-        createElement("strong", "", option.title),
-        createElement("small", "", option.description)
-      );
-
-      label.append(checkbox, content);
-
-      checkbox.addEventListener("change", () => {
-        if (checkbox.checked) {
-          selectedRoles.add(role);
-        } else {
-          selectedRoles.delete(role);
-          selectedActivities[role].clear();
-        }
-
-        renderActivities();
-      });
-
-      roleContainer.append(label);
+    selectedTypes.forEach(type => {
+      activities[type] = formData.getAll(`activity_${type}`);
     });
 
-    form.append(roleContainer);
+    const metadata = {
+      full_name: formData.get("full_name"),
+      phone: formData.get("phone"),
+      account_types: selectedTypes,
+      activities
+    };
 
-    form.append(
-      createElement("h3", "", "حدد نشاطك")
-    );
-
-    form.append(activityContainer);
-  }
-
-  // عرض الأنشطة حسب نوع الحساب
-  function renderActivities() {
-    activityContainer.replaceChildren();
-
-    selectedRoles.forEach(role => {
-      const section = createElement("section", "activity-group");
-
-      section.append(
-        createElement("h4", "", accountOptions[role].title)
-      );
-
-      accountOptions[role].activities.forEach(activity => {
-        const label = createElement("label", "activity-option");
-
-        const checkbox = createElement("input");
-
-        checkbox.type = "checkbox";
-        checkbox.value = activity;
-
-        checkbox.checked =
-          selectedActivities[role].has(activity);
-
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) {
-            selectedActivities[role].add(activity);
-          } else {
-            selectedActivities[role].delete(activity);
-          }
-        });
-
-        label.append(
-          checkbox,
-          createElement("span", "", activity)
-        );
-
-        section.append(label);
-      });
-
-      activityContainer.append(section);
-    });
-  }
-
-  // الاسم الكامل
-  if (isRegister) {
-    const name = createElement("input");
-
-    name.name = "fullName";
-    name.type = "text";
-    name.placeholder = t("fullName");
-    name.autocomplete = "name";
-    name.required = true;
-
-    form.append(name);
-  }
-
-  // البريد
-  const email = createElement("input");
-
-  email.name = "email";
-  email.type = "email";
-  email.placeholder = t("email");
-  email.autocomplete = "email";
-  email.required = true;
-
-  form.append(email);
-
-  // كلمة المرور
-  const password = createElement("input");
-
-  password.name = "password";
-  password.type = "password";
-  password.placeholder = t("password");
-  password.minLength = 6;
-  password.autocomplete = isRegister
-    ? "new-password"
-    : "current-password";
-  password.required = true;
-
-  form.append(password);
-
-  // زر الإرسال
-  const submit = createElement(
-    "button",
-    "btn btn-primary",
-    t(isRegister ? "submitRegister" : "submitLogin")
-  );
-
-  submit.type = "submit";
-
-  form.append(submit);
-
-  // تنفيذ التسجيل أو الدخول
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (submit.disabled) return;
-
-    submit.disabled = true;
-
-    try {
-      const values = new FormData(form);
-
-      const userEmail = String(values.get("email") || "").trim();
-      const userPassword = String(values.get("password") || "");
-
-      if (isRegister) {
-        // يجب اختيار نوع حساب واحد على الأقل
-        if (selectedRoles.size === 0) {
-          throw new Error("اختر نوع حساب واحدًا على الأقل.");
-        }
-
-        // يجب اختيار نشاط لكل نوع حساب
-        for (const role of selectedRoles) {
-          if (selectedActivities[role].size === 0) {
-            throw new Error(
-              `اختر نشاطًا واحدًا على الأقل في حساب ${accountOptions[role].title}.`
-            );
-          }
-        }
-
-        const fullName = String(
-          values.get("fullName") || ""
-        ).trim();
-
-        if (!fullName) {
-          throw new Error("اكتب اسمك الكامل.");
-        }
-
-        // تجهيز الأنشطة للحفظ
-        const activities = {};
-
-        selectedRoles.forEach(role => {
-          activities[role] = [
-            ...selectedActivities[role]
-          ];
-        });
-
-        // إرسال البيانات إلى Supabase
-        const { data, error } = await db.auth.signUp({
-          email: userEmail,
-          password: userPassword,
-
-          options: {
-            data: {
-              full_name: fullName,
-
-              account_types: [
-                ...selectedRoles
-              ],
-
-              activities: activities
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        closeModal();
-
-        if (data.session) {
-          showToast("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
-          await updateAuthButtons();
-        } else {
-          showToast(t("accountCreated"));
-        }
-
-      } else {
-        // تسجيل الدخول
-        const { error } = await db.auth.signInWithPassword({
-          email: userEmail,
-          password: userPassword
-        });
-
-        if (error) throw error;
-
-        closeModal();
-
-        showToast(t("loginSuccess"));
-
-        await updateAuthButtons();
+    const { data, error } = await db.auth.signUp({
+      email: formData.get("email"),
+      password: formData.get("password"),
+      options: {
+        data: metadata
       }
+    });
 
-    } catch (error) {
-      console.error("Authentication error:", error);
+    if (error) throw error;
 
-      showToast(
-        error.message || t("connectionError")
-      );
-
-    } finally {
-      submit.disabled = false;
+    if (data.session) {
+      showToast("تم إنشاء الحساب بنجاح.");
+      closeModal();
+      await initializeAuth();
+    } else {
+      showToast("تم التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب.");
+      closeModal();
     }
-  });
 
-  openModal(form);
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "حدث خطأ أثناء التسجيل.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
-// =========================================
-// AUTH BUTTONS
-// =========================================
+/* =========================================
+   Login
+========================================= */
 
-async function updateAuthButtons() {
-  const loginBtn = getElement("loginBtn");
-  const registerBtn = getElement("registerBtn");
+function showLoginForm() {
+  openModal(`
+    <h2 class="modal-title">تسجيل الدخول</h2>
 
-  const { data, error } = await db.auth.getSession();
+    <form id="loginForm">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input class="form-control" name="email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input class="form-control" name="password" type="password" required>
+      </div>
+
+      <button class="btn btn-primary modal-submit" type="submit">
+        دخول
+      </button>
+    </form>
+
+    <button class="form-switch" id="switchToRegister" type="button">
+      إنشاء حساب جديد
+    </button>
+  `);
+
+  $("loginForm").addEventListener("submit", handleLogin);
+  $("switchToRegister").addEventListener("click", showRegisterForm);
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const formData = new FormData(form);
+
+    const { error } = await db.auth.signInWithPassword({
+      email: formData.get("email"),
+      password: formData.get("password")
+    });
+
+    if (error) throw error;
+
+    closeModal();
+    showToast("تم تسجيل الدخول.");
+    await initializeAuth();
+
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "تعذر تسجيل الدخول.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* =========================================
+   Authentication
+========================================= */
+
+async function initializeAuth() {
+  const { data } = await db.auth.getSession();
+
+  currentUser = data.session?.user || null;
+
+  updateAccountUI();
+
+  if (currentUser) {
+    await loadUserRoles();
+  }
+}
+
+function updateAccountUI() {
+  $("loginBtn").hidden = !!currentUser;
+  $("registerBtn").hidden = !!currentUser;
+  $("dashboardBtn").hidden = !currentUser;
+  $("logoutBtn").hidden = !currentUser;
+  $("accountSwitcher").hidden = !currentUser;
+}
+
+async function loadUserRoles() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("hf_account_roles")
+    .select("account_type")
+    .eq("user_id", currentUser.id);
 
   if (error) {
-    console.error("Session error:", error);
+    console.error(error);
     return;
   }
 
-  const loggedIn = Boolean(data.session);
+  const roles = (data || []).map(item => item.account_type);
 
-  if (loginBtn) loginBtn.hidden = loggedIn;
-  if (registerBtn) registerBtn.hidden = loggedIn;
+  const switcher = $("accountSwitcher");
 
-  const logoutBtn = getElement("logoutBtn");
+  switcher.innerHTML = roles.map(role => `
+    <option value="${escapeHTML(role)}">
+      ${roleLabel(role)}
+    </option>
+  `).join("");
 
-  if (loggedIn) {
-    if (!loginBtn) return;
+  if (!roles.length) {
+    currentRole = null;
+    switcher.innerHTML = "";
+    return;
+  }
 
-    if (!logoutBtn) {
-      const newLogoutBtn = createElement(
-        "button",
-        "btn btn-outline",
-        t("logout")
-      );
+  if (!roles.includes(currentRole)) {
+    currentRole = roles[0];
+  }
 
-      newLogoutBtn.type = "button";
-      newLogoutBtn.id = "logoutBtn";
+  switcher.value = currentRole;
+}
 
-      loginBtn.parentElement.append(newLogoutBtn);
+function roleLabel(role) {
+  return {
+    buyer: "مشتري",
+    trader: "تاجر",
+    company: "شركة"
+  }[role] || role;
+}
 
-      newLogoutBtn.addEventListener("click", async () => {
-        const { error } = await db.auth.signOut();
+async function logout() {
+  const { error } = await db.auth.signOut();
 
-        if (error) {
-          showToast(error.message);
-          return;
-        }
+  if (error) {
+    showToast(error.message);
+    return;
+  }
 
-        newLogoutBtn.remove();
+  currentUser = null;
+  currentRole = null;
 
-        if (loginBtn) loginBtn.hidden = false;
-        if (registerBtn) registerBtn.hidden = false;
+  updateAccountUI();
+  closeModal();
+  showToast("تم تسجيل الخروج.");
+}
 
-        showToast(
-          currentLanguage === "ar"
-            ? "تم تسجيل الخروج."
-            : "Logged out."
-        );
-      });
-    }
+/* =========================================
+   Dashboard
+========================================= */
 
-  } else {
-    logoutBtn?.remove();
+function showDashboard() {
+  if (!currentUser) {
+    showLoginForm();
+    return;
+  }
+
+  const canSell = currentRole === "trader" || currentRole === "company";
+
+  openModal(`
+    <div class="dashboard-panel">
+      <h2 class="modal-title">لوحة الحساب</h2>
+      <p>مرحبًا بك في HAJAR FUSION</p>
+      <p>نوع الحساب الحالي: <strong>${roleLabel(currentRole)}</strong></p>
+
+      <div class="dashboard-actions">
+        ${canSell ? `
+          <button class="btn btn-primary" id="addListingBtn" type="button">
+            إضافة عرض جديد
+          </button>
+        ` : ""}
+        <button class="btn btn-outline" id="myListingsBtn" type="button">
+          عروضي
+        </button>
+      </div>
+    </div>
+  `);
+
+  if (canSell) {
+    $("addListingBtn").addEventListener("click", showAddListingForm);
+  }
+
+  $("myListingsBtn").addEventListener("click", loadMyListings);
+}
+
+/* =========================================
+   Add Listing
+========================================= */
+
+function showAddListingForm() {
+  if (!currentUser || !["trader", "company"].includes(currentRole)) {
+    showToast("هذا الخيار متاح لحسابات التجار والشركات.");
+    return;
+  }
+
+  openModal(`
+    <h2 class="modal-title">إضافة عرض جديد</h2>
+
+    <form id="listingForm">
+      <div class="form-group">
+        <label>نوع الحجر</label>
+        <select class="form-control" name="stone_type_id" required>
+          <option value="">اختر الحجر</option>
+          ${stones.map(stone => `
+            <option value="${escapeHTML(stone.id)}">
+              ${escapeHTML(stone.name_ar)}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>عنوان العرض</label>
+        <input class="form-control" name="title" required>
+      </div>
+
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea class="form-control" name="description" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>السعر</label>
+        <input class="form-control" name="price" type="number" min="0" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label>الوحدة</label>
+        <select class="form-control" name="unit">
+          <option value="متر مربع">متر مربع</option>
+          <option value="متر طولي">متر طولي</option>
+          <option value="قطعة">قطعة</option>
+          <option value="طن">طن</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>الكمية المتاحة</label>
+        <input class="form-control" name="quantity" type="number" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>المحافظة</label>
+        <input class="form-control" name="governorate">
+      </div>
+
+      <div class="form-group">
+        <label>التشطيب</label>
+        <input class="form-control" name="finish">
+      </div>
+
+      <div class="form-group">
+        <label>المقاسات</label>
+        <input class="form-control" name="dimensions">
+      </div>
+
+      <div class="form-group">
+        <label>رابط صورة العرض (اختياري)</label>
+        <input class="form-control" name="image_url" type="url">
+      </div>
+
+      <button class="btn btn-primary modal-submit" type="submit">
+        إرسال العرض للمراجعة
+      </button>
+    </form>
+  `);
+
+  $("listingForm").addEventListener("submit", handleAddListing);
+}
+
+async function handleAddListing(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showLoginForm();
+    return;
+  }
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const formData = new FormData(form);
+
+    const priceValue = formData.get("price");
+    const quantityValue = formData.get("quantity");
+
+    const listing = {
+      stone_type_id: formData.get("stone_type_id"),
+      seller_id: currentUser.id,
+      title: formData.get("title"),
+      description: formData.get("description"),
+      price: priceValue ? Number(priceValue) : null,
+      currency: "EGP",
+      unit: formData.get("unit") || "متر مربع",
+      quantity: quantityValue ? Number(quantityValue) : null,
+      governorate: formData.get("governorate"),
+      finish: formData.get("finish"),
+      dimensions: formData.get("dimensions"),
+      image_url: formData.get("image_url") || null,
+      status: "pending"
+    };
+
+    const { error } = await db
+      .from("hf_listings")
+      .insert(listing);
+
+    if (error) throw error;
+
+    closeModal();
+    showToast("تم إرسال العرض للمراجعة.");
+
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "تعذر إضافة العرض.");
+  } finally {
+    button.disabled = false;
   }
 }
 
-// =========================================
-// AUTH STATE LISTENER
-// =========================================
+/* =========================================
+   My Listings
+========================================= */
 
-db.auth.onAuthStateChange((event, session) => {
-  if (
-    event === "SIGNED_IN" ||
-    event === "SIGNED_OUT" ||
-    event === "TOKEN_REFRESHED"
-  ) {
-    updateAuthButtons();
+async function loadMyListings() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("hf_listings")
+    .select("*")
+    .eq("seller_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showToast("تعذر تحميل عروضك.");
+    console.error(error);
+    return;
   }
-});
 
-// =========================================
-// HERO SLIDESHOW
-// =========================================
+  openModal(`
+    <h2 class="modal-title">عروضي</h2>
+    ${data.length ? data.map(item => `
+      <div class="listing-info" style="border-bottom:1px solid var(--line)">
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>الحالة: ${escapeHTML(item.status)}</p>
+        <strong class="price">${formatPrice(item.price, item.currency)}</strong>
+      </div>
+    `).join("") : `<div class="empty-state">لم تقم بإضافة عروض حتى الآن.</div>`}
+  `);
+}
 
-function setupHeroSlideshow() {
-  const slides = document.querySelectorAll(".hero-slide");
-  const dots = document.querySelectorAll(".hero-dot");
+/* =========================================
+   Supplier Contact
+========================================= */
+
+async function showSupplierContact(sellerId) {
+  if (!currentUser) {
+    showToast("سجل الدخول أولًا لعرض بيانات المورد.");
+    showLoginForm();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("hf_business_profiles")
+    .select("business_name,business_type,description,city,governorate,country")
+    .eq("user_id", sellerId)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    showToast("تعذر تحميل بيانات المورد.");
+    return;
+  }
+
+  if (!data) {
+    showToast("بيانات المورد غير متاحة حاليًا.");
+    return;
+  }
+
+  openModal(`
+    <h2 class="modal-title">بيانات المورد</h2>
+    <h3>${escapeHTML(data.business_name || "مورد")}</h3>
+    <p>${escapeHTML(data.business_type || "")}</p>
+    <p>${escapeHTML(data.description || "")}</p>
+    <p>${escapeHTML([data.city, data.governorate, data.country].filter(Boolean).join(" - "))}</p>
+    <p class="muted">بيانات التواصل ستظهر عند تفعيل صلاحية عرضها.</p>
+  `);
+}
+
+/* =========================================
+   Hero Slideshow
+========================================= */
+
+function initializeSlideshow() {
+  const slides = [...document.querySelectorAll(".hero-slide")];
+  const dots = [...document.querySelectorAll(".hero-dot")];
 
   if (!slides.length) return;
 
-  let currentSlide = 0;
+  let active = 0;
 
   function showSlide(index) {
-    slides.forEach((slide, i) => {
-      slide.classList.toggle("active", i === index);
-    });
+    slides[active].classList.remove("active");
+    dots[active]?.classList.remove("active");
 
-    dots.forEach((dot, i) => {
-      dot.classList.toggle("active", i === index);
-    });
+    active = index;
 
-    currentSlide = index;
+    slides[active].classList.add("active");
+    dots[active]?.classList.add("active");
   }
 
   dots.forEach((dot, index) => {
-    dot.addEventListener("click", () => {
-      showSlide(index);
+    dot.addEventListener("click", () => showSlide(index));
+  });
+
+  setInterval(() => {
+    showSlide((active + 1) % slides.length);
+  }, 5500);
+}
+
+/* =========================================
+   Events
+========================================= */
+
+function initializeEvents() {
+  $("registerBtn").addEventListener("click", showRegisterForm);
+  $("supplierRegisterBtn").addEventListener("click", showRegisterForm);
+  $("loginBtn").addEventListener("click", showLoginForm);
+  $("sellBtn").addEventListener("click", () => {
+    if (!currentUser) {
+      showRegisterForm();
+    } else {
+      showDashboard();
+    }
+  });
+
+  $("dashboardBtn").addEventListener("click", showDashboard);
+  $("logoutBtn").addEventListener("click", logout);
+
+  $("accountSwitcher").addEventListener("change", event => {
+    currentRole = event.target.value;
+    showToast(`تم التبديل إلى حساب ${roleLabel(currentRole)}`);
+  });
+
+  $("languageBtn").addEventListener("click", toggleLanguage);
+
+  $("searchBtn").addEventListener("click", loadStones);
+  $("searchInput").addEventListener("input", () => {
+    clearTimeout(initializeEvents.searchTimer);
+    initializeEvents.searchTimer = setTimeout(loadStones, 350);
+  });
+
+  $("categoryFilter").addEventListener("change", loadStones);
+  $("countryFilter").addEventListener("change", handleCountryChange);
+
+  $("clearStoneFilter").addEventListener("click", async () => {
+    selectedStoneId = null;
+    $("selectedStoneLabel").textContent = "كل العروض المتاحة";
+    await loadListings();
+  });
+
+  $("closeModal").addEventListener("click", closeModal);
+
+  $("modal").addEventListener("click", event => {
+    if (event.target === $("modal")) closeModal();
+  });
+
+  $("menuBtn").addEventListener("click", () => {
+    const nav = $("mainNav");
+    nav.classList.toggle("open");
+    $("menuBtn").setAttribute(
+      "aria-expanded",
+      nav.classList.contains("open")
+    );
+  });
+
+  document.querySelectorAll(".main-nav a").forEach(link => {
+    link.addEventListener("click", () => {
+      $("mainNav").classList.remove("open");
+      $("menuBtn").setAttribute("aria-expanded", "false");
     });
   });
 
-  showSlide(0);
-
-  if (slides.length > 1) {
-    setInterval(() => {
-      showSlide((currentSlide + 1) % slides.length);
-    }, 5000);
-  }
+  $("currentYear").textContent = new Date().getFullYear();
 }
 
-// =========================================
-// EVENTS
-// =========================================
-
-function setupEvents() {
-  const languageBtn = getElement("languageBtn");
-  const loginBtn = getElement("loginBtn");
-  const registerBtn = getElement("registerBtn");
-  const sellBtn = getElement("sellBtn");
-  const searchBtn = getElement("searchBtn");
-  const searchInput = getElement("searchInput");
-  const countryFilter = getElement("countryFilter");
-  const categoryFilter = getElement("categoryFilter");
-  const menuBtn = getElement("menuBtn");
-  const closeModalBtn = getElement("closeModal");
-  const modal = getElement("modal");
-
-  // تغيير اللغة
-  languageBtn?.addEventListener("click", () => {
-    currentLanguage =
-      currentLanguage === "ar" ? "en" : "ar";
-
-    localStorage.setItem(
-      "hajar-language",
-      currentLanguage
-    );
-
-    applyLanguage();
-
-    renderProducts(allProducts);
-    renderCompanies(allCompanies);
-    populateFilters();
-  });
-
-  // تسجيل الدخول
-  loginBtn?.addEventListener("click", () => {
-    showAuthForm("login");
-  });
-
-  // إنشاء حساب
-  registerBtn?.addEventListener("click", () => {
-    showAuthForm("register");
-  });
-
-  // بدء البيع
-  sellBtn?.addEventListener("click", async () => {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-      showToast(error.message);
-      return;
-    }
-
-    if (!data.session) {
-      showToast(t("sellLogin"));
-      showAuthForm("login");
-      return;
-    }
-
-    showToast(
-      currentLanguage === "ar"
-        ? "سيتم تجهيز لوحة البائع في المرحلة التالية."
-        : "Seller dashboard will be added in the next stage."
-    );
-  });
-
-  // البحث
-  searchBtn?.addEventListener("click", searchProducts);
-
-  searchInput?.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      searchProducts();
-    }
-  });
-
-  countryFilter?.addEventListener("change", searchProducts);
-  categoryFilter?.addEventListener("change", searchProducts);
-
-  // القائمة للموبايل
-  menuBtn?.addEventListener("click", () => {
-    document.querySelector(".main-nav")?.classList.toggle("open");
-  });
-
-  // إغلاق النافذة
-  closeModalBtn?.addEventListener("click", closeModal);
-
-  modal?.addEventListener("click", event => {
-    if (event.target.id === "modal") {
-      closeModal();
-    }
-  });
-
-  // السنة الحالية
-  const currentYear = getElement("currentYear");
-
-  if (currentYear) {
-    currentYear.textContent = new Date().getFullYear();
-  }
-}
-
-// =========================================
-// INITIALIZE APP
-// =========================================
+/* =========================================
+   Start Application
+========================================= */
 
 async function initializeApp() {
+  initializeEvents();
+  initializeSlideshow();
   applyLanguage();
 
-  setupEvents();
-  setupHeroSlideshow();
+  await initializeAuth();
 
-  await Promise.all([
-    loadProducts(),
-    loadCompanies(),
-    updateAuthButtons()
-  ]);
+  await loadCategories();
+  await loadStones();
+  await loadListings();
+
+  db.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+
+    updateAccountUI();
+
+    if (currentUser) {
+      setTimeout(loadUserRoles, 0);
+    } else {
+      currentRole = null;
+    }
+  });
 }
 
-initializeApp();
+document.addEventListener("DOMContentLoaded", initializeApp);
