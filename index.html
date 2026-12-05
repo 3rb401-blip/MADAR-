@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,18 +7,58 @@
   <meta name="theme-color" content="#101713">
   <meta name="description" content="HAJAR FUSION - سوق الأحجار الطبيعية والرخام والجرانيت في مصر">
   <title>HAJAR FUSION | Where Stone Meets The World</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="ss/style.css">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23101713'/%3E%3Ctext x='7' y='75' font-family='Georgia' font-size='67' font-weight='bold' fill='%23eee8d8'%3EH%3C/text%3E%3Ctext x='44' y='84' font-family='Georgia' font-size='61' font-weight='bold' fill='%23c49a48'%3EF%3C/text%3E%3C/svg%3E">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/app.js" defer></script>
 </head>
+
 <body>
+
+  <!-- HEADER -->
   <header class="site-header">
     <a class="brand" href="#home" aria-label="HAJAR FUSION">
-      <span class="brand-mark" aria-hidden="true"><span>H</span><i>F</i></span>
-      <span class="brand-copy"><b>HAJAR <strong>FUSION</strong></b><small>WHERE STONE MEETS THE WORLD</small></span>
+
+      <svg class="hf-logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="marbleHF" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#777b78"/>
+            <stop offset="70%" stop-color="#f5f3ec"/>
+            <stop offset="100%" stop-color="#444945"/>
+          </linearGradient>
+          <linearGradient id="goldHF" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0b5"/>
+            <stop offset="50%" stop-color="#c49a48"/>
+            <stop offset="100%" stop-color="#805d25"/>
+          </linearGradient>
+        </defs>
+
+        <path d="M12 37 C18 7 76 -3 91 34"
+          fill="none" stroke="url(#goldHF)" stroke-width="3.5"
+          stroke-linecap="round"/>
+
+        <text x="7" y="75" font-family="Georgia,serif"
+          font-size="67" font-weight="bold" fill="url(#marbleHF)">H</text>
+
+        <text x="44" y="84" font-family="Georgia,serif"
+          font-size="61" font-weight="bold" fill="url(#goldHF)">F</text>
+
+        <path d="M17 48 L30 39 L39 43 L51 30"
+          fill="none" stroke="#d8bd83" stroke-width="1.2" opacity=".8"/>
+      </svg>
+
+      <span class="brand-copy">
+        <b>HAJAR <strong>FUSION</strong></b>
+        <small>WHERE STONE MEETS THE WORLD</small>
+      </span>
     </a>
+
     <nav class="main-nav" id="mainNav">
       <a href="#home" data-i18n="navHome">الرئيسية</a>
       <a href="#catalog" data-i18n="navCatalog">كتالوج الأحجار</a>
@@ -25,6 +66,7 @@
       <a href="#companies" data-i18n="navCompanies">الموردون</a>
       <a href="#about" data-i18n="navAbout">عن المنصة</a>
     </nav>
+
     <div class="header-actions">
       <button id="languageBtn" class="language-btn" type="button">EN</button>
       <button id="loginBtn" class="btn btn-outline" type="button" data-i18n="login">تسجيل الدخول</button>
@@ -37,8 +79,11 @@
   </header>
 
   <main>
+
+    <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-shade"></div>
+
       <div class="hero-slides" aria-hidden="true">
         <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1900&q=85')"></div>
         <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1900&q=85')"></div>
@@ -46,15 +91,18 @@
         <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1900&q=85')"></div>
         <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1900&q=85')"></div>
       </div>
+
       <div class="hero-content">
         <span class="eyebrow" data-i18n="heroEyebrow">عالم الأحجار الطبيعية</span>
         <h1 data-i18n="heroTitle">الحجر الطبيعي.. قيمة تدوم</h1>
         <p data-i18n="heroText">اكتشف أنواع الرخام والجرانيت والأحجار الطبيعية، وقارن عروض الموردين في سوق واحد.</p>
+
         <div class="hero-actions">
           <a class="btn btn-primary" href="#catalog" data-i18n="explore">اكتشف الكتالوج</a>
           <button class="btn btn-glass" id="sellBtn" type="button" data-i18n="startSelling">ابدأ البيع</button>
         </div>
       </div>
+
       <div class="hero-dots" aria-label="شرائح الصور">
         <button class="hero-dot active" type="button" aria-label="الصورة 1"></button>
         <button class="hero-dot" type="button" aria-label="الصورة 2"></button>
@@ -64,66 +112,145 @@
       </div>
     </section>
 
+    <!-- CATALOG -->
     <section class="section catalog-section" id="catalog">
       <div class="section-heading">
-        <div><span class="eyebrow" data-i18n="catalogEyebrow">اكتشف مجموعتنا</span><h2 data-i18n="catalogTitle">كتالوج الأحجار الطبيعية</h2></div>
+        <div>
+          <span class="eyebrow" data-i18n="catalogEyebrow">اكتشف مجموعتنا</span>
+          <h2 data-i18n="catalogTitle">كتالوج الأحجار الطبيعية</h2>
+        </div>
         <p class="section-lead" data-i18n="catalogLead">تصفح التصنيفات والأنواع، ثم انتقل إلى عروض البيع المتاحة لكل حجر.</p>
       </div>
+
       <div class="search-panel">
         <input id="searchInput" type="search" placeholder="ابحث عن اسم الحجر..." data-i18n-placeholder="searchPlaceholder">
-        <select id="categoryFilter" aria-label="التصنيف"><option value="">كل التصنيفات</option></select>
-        <select id="countryFilter" aria-label="بلد المنشأ"><option value="">كل البلدان</option></select>
+        <select id="categoryFilter" aria-label="التصنيف">
+          <option value="">كل التصنيفات</option>
+        </select>
+        <select id="countryFilter" aria-label="بلد المنشأ">
+          <option value="">كل البلدان</option>
+        </select>
         <button id="searchBtn" class="btn btn-primary" type="button" data-i18n="search">بحث</button>
       </div>
+
       <div id="categoriesGrid" class="categories-grid">
         <div class="loading-state">جاري تحميل التصنيفات...</div>
       </div>
-      <div class="section-subheading"><h3 data-i18n="stoneTypes">أنواع الأحجار</h3><span id="stoneCount" class="muted"></span></div>
-      <div id="stonesGrid" class="stones-grid"><div class="loading-state">جاري تحميل الأحجار...</div></div>
+
+      <div class="section-subheading">
+        <h3 data-i18n="stoneTypes">أنواع الأحجار</h3>
+        <span id="stoneCount" class="muted"></span>
+      </div>
+
+      <div id="stonesGrid" class="stones-grid">
+        <div class="loading-state">جاري تحميل الأحجار...</div>
+      </div>
     </section>
 
+    <!-- MARKETPLACE -->
     <section class="section marketplace-section" id="marketplace">
       <div class="section-heading">
-        <div><span class="eyebrow" data-i18n="marketEyebrow">السوق المفتوح</span><h2 data-i18n="marketTitle">عروض الأحجار والأسعار</h2></div>
+        <div>
+          <span class="eyebrow" data-i18n="marketEyebrow">السوق المفتوح</span>
+          <h2 data-i18n="marketTitle">عروض الأحجار والأسعار</h2>
+        </div>
         <p class="section-lead" data-i18n="marketLead">اختر نوع الحجر لمشاهدة العروض المنشورة من التجار والشركات.</p>
       </div>
+
       <div class="market-toolbar">
         <strong id="selectedStoneLabel" data-i18n="allOffers">كل العروض المتاحة</strong>
         <button id="clearStoneFilter" class="text-button" type="button" data-i18n="showAll">عرض الكل</button>
       </div>
-      <div id="listingsGrid" class="listings-grid"><div class="loading-state">جاري تحميل العروض...</div></div>
+
+      <div id="listingsGrid" class="listings-grid">
+        <div class="loading-state">جاري تحميل العروض...</div>
+      </div>
     </section>
 
+    <!-- COMPANIES -->
     <section class="section companies-section" id="companies">
       <div class="section-heading">
-        <div><span class="eyebrow" data-i18n="partners">شركاؤنا</span><h2 data-i18n="companiesTitle">التجار والشركات والموردون</h2></div>
+        <div>
+          <span class="eyebrow" data-i18n="partners">شركاؤنا</span>
+          <h2 data-i18n="companiesTitle">التجار والشركات والموردون</h2>
+        </div>
         <p class="section-lead" data-i18n="companiesLead">تظهر بيانات التواصل الخاصة بالمورد بعد تسجيل الدخول وبحسب صلاحيات الحساب.</p>
       </div>
+
       <div class="supplier-note">
-        <span class="supplier-symbol">HF</span>
-        <div><h3 data-i18n="supplierTitle">مجتمع واحد لقطاع الحجر الطبيعي</h3><p data-i18n="supplierText">يمكن للتجار والشركات إنشاء حسابات متعددة الأنشطة ونشر عروضهم بعد مراجعتها.</p></div>
+        <span class="supplier-symbol">
+          <svg class="hf-logo supplier-logo" viewBox="0 0 100 100" aria-hidden="true">
+            <text x="7" y="75" font-family="Georgia,serif" font-size="67" font-weight="bold" fill="#eee8d8">H</text>
+            <text x="44" y="84" font-family="Georgia,serif" font-size="61" font-weight="bold" fill="#c49a48">F</text>
+            <path d="M12 37 C18 7 76 -3 91 34" fill="none" stroke="#c49a48" stroke-width="3.5"/>
+          </svg>
+        </span>
+
+        <div>
+          <h3 data-i18n="supplierTitle">مجتمع واحد لقطاع الحجر الطبيعي</h3>
+          <p data-i18n="supplierText">يمكن للتجار والشركات إنشاء حسابات متعددة الأنشطة ونشر عروضهم بعد مراجعتها.</p>
+        </div>
+
         <button id="supplierRegisterBtn" class="btn btn-outline" type="button" data-i18n="joinSuppliers">انضم كمورد</button>
       </div>
     </section>
 
+    <!-- ABOUT -->
     <section class="about-section" id="about">
       <span class="eyebrow">HAJAR FUSION</span>
       <h2 data-i18n="aboutTitle">WHERE STONE MEETS THE WORLD</h2>
       <p data-i18n="aboutText">منصة تجمع عالم الأحجار الطبيعية في مكان واحد؛ كتالوج للاكتشاف وسوق لمقارنة العروض وربط المشترين بالموردين.</p>
     </section>
+
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer">
-    <a class="brand footer-brand" href="#home"><span class="brand-mark"><span>H</span><i>F</i></span><span class="brand-copy"><b>HAJAR <strong>FUSION</strong></b><small>WHERE STONE MEETS THE WORLD</small></span></a>
+
+    <a class="brand footer-brand" href="#home" aria-label="HAJAR FUSION">
+      <svg class="hf-logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="footerMarbleHF" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#777b78"/>
+            <stop offset="70%" stop-color="#f5f3ec"/>
+            <stop offset="100%" stop-color="#444945"/>
+          </linearGradient>
+          <linearGradient id="footerGoldHF" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0b5"/>
+            <stop offset="50%" stop-color="#c49a48"/>
+            <stop offset="100%" stop-color="#805d25"/>
+          </linearGradient>
+        </defs>
+
+        <path d="M12 37 C18 7 76 -3 91 34"
+          fill="none" stroke="url(#footerGoldHF)" stroke-width="3.5"/>
+
+        <text x="7" y="75" font-family="Georgia,serif"
+          font-size="67" font-weight="bold" fill="url(#footerMarbleHF)">H</text>
+
+        <text x="44" y="84" font-family="Georgia,serif"
+          font-size="61" font-weight="bold" fill="url(#footerGoldHF)">F</text>
+      </svg>
+
+      <span class="brand-copy">
+        <b>HAJAR <strong>FUSION</strong></b>
+        <small>WHERE STONE MEETS THE WORLD</small>
+      </span>
+    </a>
+
     <p>© <span id="currentYear"></span> HAJAR FUSION</p>
   </footer>
 
+  <!-- MODAL -->
   <div id="modal" class="modal" hidden>
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button id="closeModal" class="modal-close" type="button" aria-label="إغلاق">×</button>
       <div id="modalBody"></div>
     </div>
   </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 </body>
 </html>
