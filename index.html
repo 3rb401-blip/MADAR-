@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="HAJAR FUSION - منصة تجارة الأحجار الطبيعية والرخام والجرانيت">
+  <title>HAJAR FUSION | Natural Stone Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">
+      <span class="brand-mark">H</span>
+      <span>HAJAR <strong>FUSION</strong></span>
+    </a>
+
+    <nav class="main-nav">
+      <a href="#home" data-i18n="navHome">الرئيسية</a>
+      <a href="#catalog" data-i18n="navCatalog">الأحجار</a>
+      <a href="#companies" data-i18n="navCompanies">الشركات</a>
+      <a href="#about" data-i18n="navAbout">من نحن</a>
+    </nav>
+
+    <div class="header-actions">
+      <button id="languageBtn" class="language-btn" type="button">EN</button>
+      <button id="loginBtn" class="btn btn-outline" type="button" data-i18n="login">تسجيل الدخول</button>
+      <button id="registerBtn" class="btn btn-primary" type="button" data-i18n="register">إنشاء حساب</button>
+      <button id="menuBtn" class="menu-btn" type="button" aria-label="القائمة">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <span class="eyebrow" data-i18n="heroEyebrow">عالم الأحجار الطبيعية</span>
+        <h1 data-i18n="heroTitle">اكتشف قيمة الحجر الطبيعي</h1>
+        <p data-i18n="heroText">
+          منصة تجمع الموردين والشركات والتجار والمشترين في سوق واحد للأحجار الطبيعية.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#catalog" data-i18n="explore">استكشف الأحجار</a>
+          <button class="btn btn-outline" id="sellBtn" type="button" data-i18n="startSelling">ابدأ البيع</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="discover">اكتشف مجموعتنا</span>
+          <h2 data-i18n="catalogTitle">سوق الأحجار الطبيعية</h2>
+        </div>
+      </div>
+
+      <div class="search-panel">
+        <input id="searchInput" type="search" placeholder="ابحث عن حجر أو منتج..." data-i18n-placeholder="searchPlaceholder">
+        <select id="categoryFilter" aria-label="التصنيف">
+          <option value="" data-i18n="allCategories">كل التصنيفات</option>
+        </select>
+        <select id="countryFilter" aria-label="بلد المنشأ">
+          <option value="" data-i18n="allCountries">كل البلدان</option>
+        </select>
+        <button id="searchBtn" class="btn btn-primary" type="button" data-i18n="search">بحث</button>
+      </div>
+
+      <div id="productsGrid" class="products-grid">
+        <div class="loading-state" data-i18n="loading">جاري تحميل المنتجات...</div>
+      </div>
+    </section>
+
+    <section class="section companies-section" id="companies">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="partners">شركاؤنا</span>
+          <h2 data-i18n="companiesTitle">الشركات والموردون</h2>
+        </div>
+      </div>
+      <div id="companiesGrid" class="companies-grid">
+        <div class="loading-state" data-i18n="loadingCompanies">جاري تحميل الشركات...</div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <span class="eyebrow" data-i18n="aboutEyebrow">HAJAR FUSION</span>
+      <h2 data-i18n="aboutTitle">منصة واحدة لعالم الحجر الطبيعي</h2>
+      <p data-i18n="aboutText">
+        نعمل على تسهيل التواصل بين المشترين والموردين والشركات، وتوفير مساحة منظمة لعرض واكتشاف المنتجات الحجرية.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="#">
+      <span class="brand-mark">H</span>
+      <span>HAJAR <strong>FUSION</strong></span>
+    </a>
+    <p>© <span id="currentYear"></span> HAJAR FUSION</p>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-content">
+      <button id="closeModal" class="modal-close" type="button" aria-label="إغلاق">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
