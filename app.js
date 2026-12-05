@@ -1,7 +1,7 @@
 
 /* =========================================================
    HAJAR FUSION — Application Core
-   Version: 2.1
+   Version: 2.2
    Bilingual • Responsive • Supabase
    ========================================================= */
 
@@ -13,12 +13,20 @@
   ========================================================= */
 
   const SUPABASE_URL = "https://oomfogjtaxdydecucmne.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_uFg834aRJMcLDpQEHCmDWA_jMMxODOG";
+  const SUPABASE_KEY = "sb_publishable_tuWSVCnLuQvaS_bWfUUC5g__Ryn7eqv";
 
   let db = null;
   let currentUser = null;
   let currentSession = null;
-  let currentLanguage = localStorage.getItem("hf_language") === "en" ? "en" : "ar";
+
+  let currentLanguage = "ar";
+
+  try {
+    currentLanguage =
+      localStorage.getItem("hf_language") === "en" ? "en" : "ar";
+  } catch (error) {
+    console.warn("[HAJAR FUSION] Language storage unavailable.");
+  }
 
   let selectedStoneId = null;
   let selectedStoneName = "";
@@ -29,6 +37,7 @@
 
   let userRoles = [];
   let activeAccountType = null;
+
   let authInitialized = false;
   let authListenerRegistered = false;
 
@@ -62,22 +71,41 @@
       catalogLead: "تصفح التصنيفات والأنواع، ثم انتقل إلى عروض البيع المتاحة لكل حجر.",
       stoneTypes: "أنواع الأحجار",
 
+      stonesEyebrow: "مكتبة الأحجار",
+      stonesTitle: "اكتشف أنواع الأحجار",
+      stonesDescription: "تعرّف على أنواع الأحجار الطبيعية ومصادرها وخصائصها.",
+
       marketEyebrow: "السوق المفتوح",
       marketTitle: "عروض الأحجار والأسعار",
       marketLead: "اختر نوع الحجر لمشاهدة العروض المنشورة من التجار والشركات.",
       allOffers: "كل العروض المتاحة",
       showAll: "عرض الكل",
+      clearFilter: "إلغاء التصفية",
 
       partners: "شركاؤنا",
       companiesTitle: "التجار والشركات والموردون",
       companiesLead: "تظهر بيانات التواصل الخاصة بالمورد بعد تسجيل الدخول وبحسب صلاحيات الحساب.",
 
+      featureBuyersTitle: "للمشترين",
+      featureBuyersDescription: "اكتشف الأحجار وقارن العروض وتواصل مع الموردين.",
+      featureTradersTitle: "للتجار",
+      featureTradersDescription: "اعرض منتجاتك ووصل إلى مشترين جدد.",
+      featureCompaniesTitle: "للشركات",
+      featureCompaniesDescription: "اعرض خدماتك وأنشطتك ووسّع شبكة أعمالك.",
+
       supplierTitle: "مجتمع واحد لقطاع الحجر الطبيعي",
       supplierText: "يمكن للتجار والشركات إنشاء حسابات متعددة الأنشطة ونشر عروضهم بعد مراجعتها.",
       joinSuppliers: "انضم كمورد",
 
+      aboutEyebrow: "عن هاجر فيوجن",
       aboutTitle: "WHERE STONE MEETS THE WORLD",
       aboutText: "منصة تجمع عالم الأحجار الطبيعية في مكان واحد؛ كتالوج للاكتشاف وسوق لمقارنة العروض وربط المشترين بالموردين.",
+      aboutText2: "نربط المشترين بالتجار والشركات لتسهيل الوصول إلى الأحجار الطبيعية وعروضها.",
+
+      footerDescription: "منصة متخصصة لربط أطراف صناعة الأحجار الطبيعية.",
+      quickLinks: "روابط سريعة",
+      account: "الحساب",
+      rightsReserved: "جميع الحقوق محفوظة.",
 
       search: "بحث",
       searchPlaceholder: "ابحث عن اسم الحجر...",
@@ -268,22 +296,41 @@
       catalogLead: "Browse categories and stone types, then explore available offers.",
       stoneTypes: "Stone Types",
 
+      stonesEyebrow: "Stone Library",
+      stonesTitle: "Explore Stone Types",
+      stonesDescription: "Explore natural stone types, origins and characteristics.",
+
       marketEyebrow: "Open Marketplace",
       marketTitle: "Stone Offers & Prices",
       marketLead: "Choose a stone type to view offers from traders and companies.",
       allOffers: "All Available Offers",
       showAll: "Show All",
+      clearFilter: "Clear Filter",
 
       partners: "Our Partners",
       companiesTitle: "Traders, Companies & Suppliers",
       companiesLead: "Supplier contact details are available after login according to account permissions.",
 
+      featureBuyersTitle: "For Buyers",
+      featureBuyersDescription: "Discover stones, compare offers and connect with suppliers.",
+      featureTradersTitle: "For Traders",
+      featureTradersDescription: "List your products and reach new buyers.",
+      featureCompaniesTitle: "For Companies",
+      featureCompaniesDescription: "Showcase your services and activities and grow your network.",
+
       supplierTitle: "One Community for the Natural Stone Industry",
       supplierText: "Traders and companies can create multi-activity accounts and publish offers after review.",
       joinSuppliers: "Join as Supplier",
 
+      aboutEyebrow: "About HAJAR FUSION",
       aboutTitle: "WHERE STONE MEETS THE WORLD",
       aboutText: "A platform bringing the natural stone industry together through discovery, offers and supplier connections.",
+      aboutText2: "We connect buyers with traders and companies to make natural stone discovery and sourcing easier.",
+
+      footerDescription: "A platform connecting the natural stone industry.",
+      quickLinks: "Quick Links",
+      account: "Account",
+      rightsReserved: "All rights reserved.",
 
       search: "Search",
       searchPlaceholder: "Search stone name...",
@@ -452,6 +499,75 @@
     }
   };
 
+  /* =========================================================
+     3. HTML TRANSLATION KEY MAPPING
+  ========================================================= */
+
+  const HTML_TRANSLATION_KEYS = {
+    nav_home: "navHome",
+    nav_catalog: "navCatalog",
+    nav_marketplace: "navMarket",
+    nav_companies: "navCompanies",
+    nav_about: "navAbout",
+
+    hero_eyebrow: "heroEyebrow",
+    hero_title: "heroTitle",
+    hero_description: "heroText",
+    explore_stones: "explore",
+    start_selling: "startSelling",
+
+    catalog_eyebrow: "catalogEyebrow",
+    categories_title: "catalogTitle",
+    categories_description: "catalogLead",
+
+    stones_eyebrow: "stonesEyebrow",
+    stones_title: "stonesTitle",
+    stones_description: "stonesDescription",
+
+    search_placeholder: "searchPlaceholder",
+    all_categories: "allCategories",
+    all_countries: "allCountries",
+
+    marketplace_eyebrow: "marketEyebrow",
+    marketplace_title: "marketTitle",
+    marketplace_description: "marketLead",
+    clear_filter: "clearFilter",
+
+    companies_eyebrow: "partners",
+    companies_title: "companiesTitle",
+    companies_description: "companiesLead",
+
+    feature_buyers_title: "featureBuyersTitle",
+    feature_buyers_description: "featureBuyersDescription",
+    feature_traders_title: "featureTradersTitle",
+    feature_traders_description: "featureTradersDescription",
+    feature_companies_title: "featureCompaniesTitle",
+    feature_companies_description: "featureCompaniesDescription",
+
+    join_as_supplier: "joinSuppliers",
+
+    about_eyebrow: "aboutEyebrow",
+    about_title: "aboutTitle",
+    about_description: "aboutText",
+    about_description_2: "aboutText2",
+
+    footer_description: "footerDescription",
+    quick_links: "quickLinks",
+    account: "account",
+    rights_reserved: "rightsReserved",
+
+    loading: "loading",
+    login: "login",
+    register: "register",
+    dashboard: "dashboard",
+    logout: "logout",
+    search: "search"
+  };
+
+  function getHTMLTranslationKey(key) {
+    return HTML_TRANSLATION_KEYS[key] || key;
+  }
+
   function t(key) {
     return translations[currentLanguage]?.[key]
       || translations.ar[key]
@@ -459,7 +575,7 @@
   }
 
   /* =========================================================
-     3. ACCOUNT TYPES & ACTIVITIES
+     4. ACCOUNT TYPES & ACTIVITIES
   ========================================================= */
 
   const ACCOUNT_LABELS = {
@@ -483,6 +599,7 @@
       "شركة إنشاءات",
       "مشتري تجاري"
     ],
+
     trader: [
       "تاجر جملة",
       "تاجر قطاعي",
@@ -492,6 +609,7 @@
       "تاجر جرانيت",
       "تاجر أحجار طبيعية"
     ],
+
     company: [
       "مصنع",
       "محجر",
@@ -543,7 +661,7 @@
   }
 
   /* =========================================================
-     4. DATABASE FIELDS
+     5. DATABASE FIELDS
   ========================================================= */
 
   const LISTING_FIELDS = [
@@ -565,7 +683,7 @@
   ].join(",");
 
   /* =========================================================
-     5. GENERAL HELPERS
+     6. GENERAL HELPERS
   ========================================================= */
 
   function escapeHTML(value) {
@@ -622,8 +740,7 @@
       "الصين": "China",
       "اليونان": "Greece",
       "إسبانيا": "Spain",
-      "البرازيل": "Brazil",
-      "مصر": "Egypt"
+      "البرازيل": "Brazil"
     };
 
     if (currentLanguage === "en") {
@@ -738,43 +855,51 @@
   }
 
   /* =========================================================
-     6. LANGUAGE ENGINE
+     7. LANGUAGE ENGINE
   ========================================================= */
 
   function applyLanguage() {
     const dictionary = translations[currentLanguage];
 
     document.documentElement.lang = currentLanguage;
-    document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir =
+      currentLanguage === "ar" ? "rtl" : "ltr";
 
     document.querySelectorAll("[data-i18n]").forEach((element) => {
-      const key = element.dataset.i18n;
+      const originalKey = element.dataset.i18n;
+      const key = getHTMLTranslationKey(originalKey);
+      const translation = dictionary[key];
 
-      if (dictionary[key]) {
-        element.textContent = dictionary[key];
+      if (translation) {
+        element.textContent = translation;
       }
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
-      const key = element.dataset.i18nPlaceholder;
+      const originalKey = element.dataset.i18nPlaceholder;
+      const key = getHTMLTranslationKey(originalKey);
+      const translation = dictionary[key];
 
-      if (dictionary[key]) {
-        element.placeholder = dictionary[key];
+      if (translation) {
+        element.placeholder = translation;
       }
     });
 
     document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
-      const key = element.dataset.i18nAriaLabel;
+      const originalKey = element.dataset.i18nAriaLabel;
+      const key = getHTMLTranslationKey(originalKey);
+      const translation = dictionary[key];
 
-      if (dictionary[key]) {
-        element.setAttribute("aria-label", dictionary[key]);
+      if (translation) {
+        element.setAttribute("aria-label", translation);
       }
     });
 
     const languageButton = $("languageBtn");
 
     if (languageButton) {
-      languageButton.textContent = currentLanguage === "ar" ? "EN" : "AR";
+      languageButton.textContent =
+        currentLanguage === "ar" ? "EN" : "AR";
     }
 
     const menuButton = $("menuBtn");
@@ -817,7 +942,7 @@
   }
 
   /* =========================================================
-     7. CATEGORIES
+     8. CATEGORIES
   ========================================================= */
 
   async function loadCategories() {
@@ -911,7 +1036,7 @@
   }
 
   /* =========================================================
-     8. STONE TYPES
+     9. STONE TYPES
   ========================================================= */
 
   async function loadStones() {
@@ -1005,9 +1130,7 @@
     const count = $("stoneCount");
 
     if (count) {
-      count.textContent = currentLanguage === "ar"
-        ? `${stones.length} ${t("stoneCount")}`
-        : `${stones.length} ${t("stoneCount")}`;
+      count.textContent = `${stones.length} ${t("stoneCount")}`;
     }
 
     if (!stones.length) {
@@ -1074,7 +1197,7 @@
   }
 
   /* =========================================================
-     9. MARKETPLACE
+     10. MARKETPLACE
   ========================================================= */
 
   async function loadListings(stoneId = null) {
@@ -1213,7 +1336,7 @@
   }
 
   /* =========================================================
-     10. SUPPLIER CONTACT
+     11. SUPPLIER CONTACT
   ========================================================= */
 
   async function showSupplierContact(sellerId) {
@@ -1265,8 +1388,8 @@
       const governorate = data.governorate || "";
       const description = data.description || "";
 
-      const cleanPhone = phone.replace(/[^\d+]/g, "");
-      const whatsappPhone = phone.replace(/\D/g, "");
+      const cleanPhone = String(phone).replace(/[^\d+]/g, "");
+      const whatsappPhone = String(phone).replace(/\D/g, "");
 
       openModal(`
         <div class="form-container">
@@ -1330,7 +1453,7 @@
   }
 
   /* =========================================================
-     11. REGISTRATION
+     12. REGISTRATION
   ========================================================= */
 
   function showRegisterForm() {
@@ -1547,7 +1670,7 @@
   }
 
   /* =========================================================
-     12. LOGIN / LOGOUT
+     13. LOGIN / LOGOUT
   ========================================================= */
 
   function showLoginForm() {
@@ -1655,7 +1778,7 @@
   }
 
   /* =========================================================
-     13. AUTH STATE
+     14. AUTH STATE
   ========================================================= */
 
   async function initializeAuth() {
@@ -1686,15 +1809,17 @@
       return;
     }
 
+    let databaseRoles = [];
+
     try {
       const { data, error } = await db
-        .from("hf_account_roles")
+        .from("hf_account_activities")
         .select("account_type")
         .eq("user_id", currentUser.id);
 
       if (error) throw error;
 
-      userRoles = [
+      databaseRoles = [
         ...new Set(
           (data || [])
             .map((row) => row.account_type)
@@ -1704,14 +1829,20 @@
 
     } catch (error) {
       logError("loadUserRoles", error);
-
-      const metadata = currentUser.user_metadata || {};
-      const metadataRoles = metadata.account_types;
-
-      userRoles = Array.isArray(metadataRoles)
-        ? metadataRoles.filter((type) => ACCOUNT_LABELS[type])
-        : [];
     }
+
+    const metadata = currentUser.user_metadata || {};
+    const metadataRoles = Array.isArray(metadata.account_types)
+      ? metadata.account_types.filter((type) => ACCOUNT_LABELS[type])
+      : [];
+
+    /*
+     * Prefer roles stored in the database.
+     * If no database roles are available, use registration metadata.
+     */
+    userRoles = databaseRoles.length
+      ? databaseRoles
+      : metadataRoles;
 
     if (!userRoles.length) {
       userRoles = ["buyer"];
@@ -1790,7 +1921,7 @@
   }
 
   /* =========================================================
-     14. DASHBOARD
+     15. DASHBOARD
   ========================================================= */
 
   async function showDashboard() {
@@ -1889,7 +2020,7 @@
   }
 
   /* =========================================================
-     15. ADD LISTING
+     16. ADD LISTING
   ========================================================= */
 
   function showAddListingForm() {
@@ -2093,7 +2224,7 @@
   }
 
   /* =========================================================
-     16. EVENT HANDLING
+     17. EVENT HANDLING
   ========================================================= */
 
   function safeListen(id, eventName, callback) {
@@ -2122,6 +2253,10 @@
   function initializeEvents() {
     safeListen("loginBtn", "click", showLoginForm);
     safeListen("registerBtn", "click", showRegisterForm);
+
+    safeListen("footerLoginBtn", "click", showLoginForm);
+    safeListen("footerRegisterBtn", "click", showRegisterForm);
+
     safeListen("dashboardBtn", "click", showDashboard);
     safeListen("logoutBtn", "click", logout);
     safeListen("languageBtn", "click", toggleLanguage);
@@ -2277,7 +2412,7 @@
   }
 
   /* =========================================================
-     17. HERO SLIDESHOW
+     18. HERO SLIDESHOW
   ========================================================= */
 
   function initializeSlideshow() {
@@ -2320,7 +2455,7 @@
   }
 
   /* =========================================================
-     18. AUTH LISTENER
+     19. AUTH LISTENER
   ========================================================= */
 
   function registerAuthListener() {
@@ -2354,7 +2489,7 @@
   }
 
   /* =========================================================
-     19. INITIALIZATION
+     20. INITIALIZATION
   ========================================================= */
 
   async function initializeApp() {
@@ -2412,7 +2547,7 @@
   }
 
   /* =========================================================
-     20. START APPLICATION
+     21. START APPLICATION
   ========================================================= */
 
   if (document.readyState === "loading") {
