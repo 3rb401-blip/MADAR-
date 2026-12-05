@@ -72,35 +72,17 @@ a {
   white-space: nowrap;
 }
 
-.brand-mark {
-  width: 48px;
-  height: 48px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--gold);
-  border-radius: 13px;
-  background: linear-gradient(145deg,#f1eee5,#8e918c 48%,#171d19 50%,#353b34);
-  color: #111;
-  font-family: Georgia,serif;
-  font-size: 28px;
-  font-weight: 900;
-  overflow: hidden;
+.hf-logo {
+  display: block;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
-.brand-mark span {
-  position: absolute;
-  left: 7px;
-  top: -4px;
-}
-
-.brand-mark i {
-  position: absolute;
-  right: 6px;
-  bottom: -7px;
-  font-style: normal;
-  color: var(--gold);
-  font-size: 31px;
+.brand .hf-logo {
+  width: 58px;
+  height: 58px;
 }
 
 .brand-copy {
@@ -507,14 +489,20 @@ a {
 
 .supplier-symbol {
   min-width: 65px;
+  width: 65px;
   height: 65px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--gold);
-  border-radius: 15px;
-  color: var(--gold2);
-  font-family: Georgia,serif;
-  font-size: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  flex: 0 0 auto;
+}
+
+.supplier-logo {
+  width: 72px;
+  height: 72px;
 }
 
 .supplier-note h3 {
@@ -558,6 +546,11 @@ a {
   justify-content: space-between;
   gap: 20px;
   border-top: 1px solid var(--line);
+}
+
+.site-footer > .hf-logo {
+  width: 48px;
+  height: 48px;
 }
 
 .site-footer p {
@@ -768,15 +761,22 @@ a {
   .site-header {
     padding: 10px 4%;
   }
-  .brand-mark {
-    width: 40px;
-    height: 40px;
+  .brand .hf-logo {
+    width: 44px;
+    height: 44px;
+  }
+  .brand {
+    gap: 7px;
   }
   .brand-copy b {
     font-size: 13px;
   }
   .brand-copy small {
     font-size: 6px;
+  }
+  .supplier-logo {
+    width: 60px;
+    height: 60px;
   }
   .header-actions {
     flex-wrap: wrap;
