@@ -1,12 +1,26 @@
 
+/* =========================================
+   HAJAR FUSION
+   Main Application
+========================================= */
+
+// Supabase
 const SUPABASE_URL = "https://oomfogjtaxdydecucmne.supabase.co";
 const SUPABASE_KEY = "sb_publishable_uFg834aRJMcLDpQEHCmDWA_jMMxODOG";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
+// Global State
 let currentLanguage = localStorage.getItem("hajar-language") || "ar";
 let allProducts = [];
 let allCompanies = [];
+
+// =========================================
+// TRANSLATIONS
+// =========================================
 
 const translations = {
   ar: {
@@ -16,96 +30,205 @@ const translations = {
     navAbout: "من نحن",
     login: "تسجيل الدخول",
     register: "إنشاء حساب",
+
     heroEyebrow: "عالم الأحجار الطبيعية",
     heroTitle: "اكتشف قيمة الحجر الطبيعي",
     heroText: "منصة تجمع الموردين والشركات والتجار والمشترين في سوق واحد للأحجار الطبيعية.",
     explore: "استكشف الأحجار",
     startSelling: "ابدأ البيع",
+
     discover: "اكتشف مجموعتنا",
     catalogTitle: "سوق الأحجار الطبيعية",
     searchPlaceholder: "ابحث عن حجر أو منتج...",
     allCategories: "كل التصنيفات",
     allCountries: "كل البلدان",
     search: "بحث",
+
     partners: "شركاؤنا",
     companiesTitle: "الشركات والموردون",
+
     loading: "جاري تحميل المنتجات...",
     loadingCompanies: "جاري تحميل الشركات...",
+
     aboutEyebrow: "HAJAR FUSION",
     aboutTitle: "منصة واحدة لعالم الحجر الطبيعي",
     aboutText: "نعمل على تسهيل التواصل بين المشترين والموردين والشركات، وتوفير مساحة منظمة لعرض واكتشاف المنتجات الحجرية.",
+
     noProducts: "لا توجد منتجات متاحة حاليًا.",
     noCompanies: "لا توجد شركات متاحة حاليًا.",
     connectionError: "تعذر تحميل البيانات. حاول مرة أخرى.",
+
     loginTitle: "تسجيل الدخول",
     registerTitle: "إنشاء حساب جديد",
+
     email: "البريد الإلكتروني",
     password: "كلمة المرور",
     fullName: "الاسم الكامل",
+
     submitLogin: "دخول",
     submitRegister: "إنشاء الحساب",
+
     accountCreated: "تم إنشاء الحساب. تحقق من بريدك الإلكتروني.",
     loginSuccess: "تم تسجيل الدخول بنجاح.",
+
     logout: "تسجيل الخروج",
     sellLogin: "سجل الدخول أولًا لبدء البيع.",
+
     priceUnavailable: "السعر غير محدد",
     companyUnavailable: "شركة غير محددة"
   },
+
   en: {
     navHome: "Home",
     navCatalog: "Stones",
     navCompanies: "Companies",
     navAbout: "About",
+
     login: "Login",
     register: "Register",
+
     heroEyebrow: "THE WORLD OF NATURAL STONE",
     heroTitle: "Discover the Value of Natural Stone",
     heroText: "A marketplace connecting suppliers, companies, traders and buyers.",
+
     explore: "Explore Stones",
     startSelling: "Start Selling",
+
     discover: "DISCOVER OUR COLLECTION",
     catalogTitle: "Natural Stone Marketplace",
     searchPlaceholder: "Search for a stone or product...",
     allCategories: "All Categories",
     allCountries: "All Countries",
     search: "Search",
+
     partners: "OUR PARTNERS",
     companiesTitle: "Companies & Suppliers",
+
     loading: "Loading products...",
     loadingCompanies: "Loading companies...",
+
     aboutEyebrow: "HAJAR FUSION",
     aboutTitle: "One Platform for the Natural Stone World",
     aboutText: "We connect buyers, suppliers and companies in one organized marketplace.",
+
     noProducts: "No products available right now.",
     noCompanies: "No companies available right now.",
     connectionError: "Unable to load data. Please try again.",
+
     loginTitle: "Login",
     registerTitle: "Create Account",
+
     email: "Email Address",
     password: "Password",
     fullName: "Full Name",
+
     submitLogin: "Login",
     submitRegister: "Create Account",
+
     accountCreated: "Account created. Please check your email.",
     loginSuccess: "Successfully logged in.",
+
     logout: "Logout",
     sellLogin: "Please log in first to start selling.",
+
     priceUnavailable: "Price not specified",
     companyUnavailable: "Company not specified"
   }
 };
 
+// =========================================
+// ACCOUNT TYPES AND ACTIVITIES
+// =========================================
+
+const accountOptions = {
+  buyer: {
+    title: "مشتري",
+    titleEn: "Buyer",
+    description: "أبحث عن الأحجار والمنتجات المناسبة لمشروعاتي.",
+    activities: [
+      "فرد",
+      "مقاول",
+      "مهندس",
+      "مصمم داخلي",
+      "شركة إنشاءات",
+      "مشتري تجاري"
+    ]
+  },
+
+  trader: {
+    title: "تاجر",
+    titleEn: "Trader",
+    description: "أعمل في تجارة الأحجار والرخام والجرانيت.",
+    activities: [
+      "تجارة جملة",
+      "تجارة قطاعي",
+      "استيراد وتصدير",
+      "وسيط",
+      "تاجر رخام",
+      "تاجر جرانيت",
+      "تاجر أحجار طبيعية"
+    ]
+  },
+
+  company: {
+    title: "شركة",
+    titleEn: "Company",
+    description: "أمثل شركة أو مصنعًا أو جهة تعمل في قطاع الأحجار.",
+    activities: [
+      "مصنع",
+      "محجر",
+      "استخراج",
+      "تصنيع وتقطيع",
+      "تشطيب",
+      "استيراد",
+      "تصدير",
+      "توريد",
+      "توزيع",
+      "مقاولات وتركيب"
+    ]
+  }
+};
+
+// =========================================
+// HELPERS
+// =========================================
+
 function t(key) {
-  return translations[currentLanguage][key] || key;
+  return translations[currentLanguage]?.[key] || key;
 }
+
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
+  }
+
+  return element;
+}
+
+// =========================================
+// LANGUAGE
+// =========================================
 
 function applyLanguage() {
   document.documentElement.lang = currentLanguage;
-  document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+
+  document.documentElement.dir =
+    currentLanguage === "ar" ? "rtl" : "ltr";
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
-    if (translations[currentLanguage][key]) {
+
+    if (translations[currentLanguage]?.[key]) {
       element.textContent = t(key);
     }
   });
@@ -114,62 +237,103 @@ function applyLanguage() {
     element.placeholder = t(element.dataset.i18nPlaceholder);
   });
 
-  document.getElementById("languageBtn").textContent =
-    currentLanguage === "ar" ? "EN" : "AR";
+  const languageBtn = getElement("languageBtn");
+
+  if (languageBtn) {
+    languageBtn.textContent =
+      currentLanguage === "ar" ? "EN" : "AR";
+  }
 }
 
+// =========================================
+// NOTIFICATIONS
+// =========================================
+
 function showToast(message) {
-  const toast = document.getElementById("toast");
+  const toast = getElement("toast");
+
+  if (!toast) {
+    console.log(message);
+    return;
+  }
+
   toast.textContent = message;
   toast.classList.add("show");
 
   clearTimeout(showToast.timer);
+
   showToast.timer = setTimeout(() => {
     toast.classList.remove("show");
   }, 3000);
 }
 
+// =========================================
+// MODAL
+// =========================================
+
 function openModal(content) {
-  document.getElementById("modalBody").replaceChildren(content);
-  document.getElementById("modal").hidden = false;
+  const modal = getElement("modal");
+  const modalBody = getElement("modalBody");
+
+  if (!modal || !modalBody) {
+    showToast("تعذر فتح النافذة.");
+    return;
+  }
+
+  modalBody.replaceChildren(content);
+  modal.hidden = false;
 }
 
 function closeModal() {
-  document.getElementById("modal").hidden = true;
-  document.getElementById("modalBody").replaceChildren();
+  const modal = getElement("modal");
+  const modalBody = getElement("modalBody");
+
+  if (modal) modal.hidden = true;
+  if (modalBody) modalBody.replaceChildren();
 }
 
-function createElement(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
+// =========================================
+// PRODUCTS
+// =========================================
 
 function renderProducts(products) {
-  const grid = document.getElementById("productsGrid");
+  const grid = getElement("productsGrid");
+
+  if (!grid) return;
+
   grid.replaceChildren();
 
   if (!products.length) {
-    grid.append(createElement("div", "empty-state", t("noProducts")));
+    grid.append(
+      createElement("div", "empty-state", t("noProducts"))
+    );
     return;
   }
 
   products.forEach(product => {
     const card = createElement("article", "product-card");
+
     const image = createElement("img", "product-image");
 
     const media = product.product_media?.[0]?.media_url;
-    image.src = media || "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800";
-    image.alt = product.title_ar || product.title_en || "Natural stone";
+
+    image.src = media ||
+      "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800";
+
+    image.alt =
+      product.title_ar || product.title_en || "Natural stone";
+
     image.loading = "lazy";
 
     const info = createElement("div", "product-info");
+
     const title = currentLanguage === "ar"
       ? product.title_ar || product.title_en
       : product.title_en || product.title_ar;
 
-    info.append(createElement("h3", "", title || "Natural Stone"));
+    info.append(
+      createElement("h3", "", title || "Natural Stone")
+    );
 
     const description = currentLanguage === "ar"
       ? product.description_ar || product.description_en
@@ -179,65 +343,28 @@ function renderProducts(products) {
       info.append(createElement("p", "", description));
     }
 
-    const price = product.price !== null && product.price !== undefined
-      ? `${product.price} ${product.currency || ""} / ${product.unit || ""}`
-      : t("priceUnavailable");
+    const price =
+      product.price !== null && product.price !== undefined
+        ? `${product.price} ${product.currency || ""} / ${product.unit || ""}`
+        : t("priceUnavailable");
 
-    info.append(createElement("div", "product-price", price));
+    info.append(
+      createElement("div", "product-price", price)
+    );
+
     card.append(image, info);
     grid.append(card);
   });
 }
 
-function renderCompanies(companies) {
-  const grid = document.getElementById("companiesGrid");
-  grid.replaceChildren();
-
-  if (!companies.length) {
-    grid.append(createElement("div", "empty-state", t("noCompanies")));
-    return;
-  }
-
-  companies.forEach(company => {
-    const card = createElement("article", "company-card");
-    const logo = createElement("div", "company-logo", "H");
-
-    if (company.logo_url) {
-      const image = createElement("img");
-      image.src = company.logo_url;
-      image.alt = company.name_en || company.name_ar || "Company";
-      image.width = 58;
-      image.height = 58;
-      image.style.objectFit = "cover";
-      image.style.borderRadius = "14px";
-      logo.replaceChildren(image);
-    }
-
-    const info = createElement("div", "company-info");
-    const name = currentLanguage === "ar"
-      ? company.name_ar || company.name_en
-      : company.name_en || company.name_ar;
-
-    info.append(createElement("h3", "", name || t("companyUnavailable")));
-
-    if (company.city || company.country) {
-      info.append(
-        createElement("p", "", [company.city, company.country].filter(Boolean).join("، "))
-      );
-    }
-
-    if (company.verified) {
-      info.append(createElement("p", "", currentLanguage === "ar" ? "✓ شركة موثقة" : "✓ Verified Company"));
-    }
-
-    card.append(logo, info);
-    grid.append(card);
-  });
-}
-
 async function loadProducts() {
-  const grid = document.getElementById("productsGrid");
-  grid.replaceChildren(createElement("div", "loading-state", t("loading")));
+  const grid = getElement("productsGrid");
+
+  if (grid) {
+    grid.replaceChildren(
+      createElement("div", "loading-state", t("loading"))
+    );
+  }
 
   try {
     const { data, error } = await db
@@ -262,17 +389,102 @@ async function loadProducts() {
     if (error) throw error;
 
     allProducts = data || [];
+
     renderProducts(allProducts);
     populateFilters();
+
   } catch (error) {
     console.error("Products error:", error);
-    grid.replaceChildren(createElement("div", "empty-state", t("connectionError")));
+
+    if (grid) {
+      grid.replaceChildren(
+        createElement("div", "empty-state", t("connectionError"))
+      );
+    }
   }
 }
 
+// =========================================
+// COMPANIES
+// =========================================
+
+function renderCompanies(companies) {
+  const grid = getElement("companiesGrid");
+
+  if (!grid) return;
+
+  grid.replaceChildren();
+
+  if (!companies.length) {
+    grid.append(
+      createElement("div", "empty-state", t("noCompanies"))
+    );
+    return;
+  }
+
+  companies.forEach(company => {
+    const card = createElement("article", "company-card");
+
+    const logo = createElement("div", "company-logo", "H");
+
+    if (company.logo_url) {
+      const image = createElement("img");
+
+      image.src = company.logo_url;
+      image.alt = company.name_en || company.name_ar || "Company";
+      image.width = 58;
+      image.height = 58;
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "14px";
+
+      logo.replaceChildren(image);
+    }
+
+    const info = createElement("div", "company-info");
+
+    const name = currentLanguage === "ar"
+      ? company.name_ar || company.name_en
+      : company.name_en || company.name_ar;
+
+    info.append(
+      createElement("h3", "", name || t("companyUnavailable"))
+    );
+
+    if (company.city || company.country) {
+      info.append(
+        createElement(
+          "p",
+          "",
+          [company.city, company.country].filter(Boolean).join("، ")
+        )
+      );
+    }
+
+    if (company.verified) {
+      info.append(
+        createElement(
+          "p",
+          "",
+          currentLanguage === "ar"
+            ? "✓ شركة موثقة"
+            : "✓ Verified Company"
+        )
+      );
+    }
+
+    card.append(logo, info);
+    grid.append(card);
+  });
+}
+
 async function loadCompanies() {
-  const grid = document.getElementById("companiesGrid");
-  grid.replaceChildren(createElement("div", "loading-state", t("loadingCompanies")));
+  const grid = getElement("companiesGrid");
+
+  if (grid) {
+    grid.replaceChildren(
+      createElement("div", "loading-state", t("loadingCompanies"))
+    );
+  }
 
   try {
     const { data, error } = await db
@@ -285,110 +497,357 @@ async function loadCompanies() {
     if (error) throw error;
 
     allCompanies = data || [];
+
     renderCompanies(allCompanies);
+
   } catch (error) {
     console.error("Companies error:", error);
-    grid.replaceChildren(createElement("div", "empty-state", t("connectionError")));
+
+    if (grid) {
+      grid.replaceChildren(
+        createElement("div", "empty-state", t("connectionError"))
+      );
+    }
   }
 }
 
-function populateFilters() {
-  const countries = [...new Set(
-    allProducts.map(product => product.origin_country).filter(Boolean)
-  )];
+// =========================================
+// SEARCH AND FILTERS
+// =========================================
 
-  const countryFilter = document.getElementById("countryFilter");
+function populateFilters() {
+  const countryFilter = getElement("countryFilter");
+
+  if (!countryFilter) return;
+
+  const selectedCountry = countryFilter.value;
+
+  const countries = [
+    ...new Set(
+      allProducts
+        .map(product => product.origin_country)
+        .filter(Boolean)
+    )
+  ];
+
   countryFilter.replaceChildren();
 
   const allOption = document.createElement("option");
+
   allOption.value = "";
   allOption.textContent = t("allCountries");
+
   countryFilter.append(allOption);
 
   countries.forEach(country => {
     const option = document.createElement("option");
+
     option.value = country;
     option.textContent = country;
+
     countryFilter.append(option);
   });
+
+  countryFilter.value = countries.includes(selectedCountry)
+    ? selectedCountry
+    : "";
 }
 
 function searchProducts() {
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
-  const country = document.getElementById("countryFilter").value;
+  const searchInput = getElement("searchInput");
+  const countryFilter = getElement("countryFilter");
+  const categoryFilter = getElement("categoryFilter");
+
+  const query = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
+
+  const country = countryFilter
+    ? countryFilter.value
+    : "";
+
+  const category = categoryFilter
+    ? categoryFilter.value
+    : "";
 
   const filtered = allProducts.filter(product => {
-    const title = `${product.title_ar || ""} ${product.title_en || ""}`.toLowerCase();
-    const description = `${product.description_ar || ""} ${product.description_en || ""}`.toLowerCase();
+    const title =
+      `${product.title_ar || ""} ${product.title_en || ""}`.toLowerCase();
 
-    const matchesQuery = !query || title.includes(query) || description.includes(query);
-    const matchesCountry = !country || product.origin_country === country;
+    const description =
+      `${product.description_ar || ""} ${product.description_en || ""}`.toLowerCase();
 
-    return matchesQuery && matchesCountry;
+    const matchesQuery =
+      !query ||
+      title.includes(query) ||
+      description.includes(query);
+
+    const matchesCountry =
+      !country || product.origin_country === country;
+
+    // لا نطبق تصنيفًا غير متوفر في بيانات المنتجات الحالية
+    const matchesCategory =
+      !category ||
+      product.category_id === category ||
+      product.category === category;
+
+    return matchesQuery && matchesCountry && matchesCategory;
   });
 
   renderProducts(filtered);
 }
 
+// =========================================
+// AUTH FORM
+// =========================================
+
 function showAuthForm(mode) {
   const isRegister = mode === "register";
+
   const form = createElement("form", "auth-form");
 
-  form.append(createElement("h2", "", t(isRegister ? "registerTitle" : "loginTitle")));
+  form.append(
+    createElement(
+      "h2",
+      "",
+      t(isRegister ? "registerTitle" : "loginTitle")
+    )
+  );
 
+  const selectedRoles = new Set();
+
+  const selectedActivities = {
+    buyer: new Set(),
+    trader: new Set(),
+    company: new Set()
+  };
+
+  const roleContainer = createElement("div", "account-roles");
+  const activityContainer = createElement("div", "account-activities");
+
+  // اختيار أنواع الحساب
+  if (isRegister) {
+    form.append(
+      createElement("h3", "", "اختر نوع الحساب")
+    );
+
+    form.append(
+      createElement(
+        "p",
+        "auth-description",
+        "يمكنك اختيار أكثر من نوع حساب."
+      )
+    );
+
+    Object.entries(accountOptions).forEach(([role, option]) => {
+      const label = createElement("label", "account-role-option");
+
+      const checkbox = createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.name = "accountTypes";
+      checkbox.value = role;
+
+      const content = createElement("div", "account-role-content");
+
+      content.append(
+        createElement("strong", "", option.title),
+        createElement("small", "", option.description)
+      );
+
+      label.append(checkbox, content);
+
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          selectedRoles.add(role);
+        } else {
+          selectedRoles.delete(role);
+          selectedActivities[role].clear();
+        }
+
+        renderActivities();
+      });
+
+      roleContainer.append(label);
+    });
+
+    form.append(roleContainer);
+
+    form.append(
+      createElement("h3", "", "حدد نشاطك")
+    );
+
+    form.append(activityContainer);
+  }
+
+  // عرض الأنشطة حسب نوع الحساب
+  function renderActivities() {
+    activityContainer.replaceChildren();
+
+    selectedRoles.forEach(role => {
+      const section = createElement("section", "activity-group");
+
+      section.append(
+        createElement("h4", "", accountOptions[role].title)
+      );
+
+      accountOptions[role].activities.forEach(activity => {
+        const label = createElement("label", "activity-option");
+
+        const checkbox = createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.value = activity;
+
+        checkbox.checked =
+          selectedActivities[role].has(activity);
+
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedActivities[role].add(activity);
+          } else {
+            selectedActivities[role].delete(activity);
+          }
+        });
+
+        label.append(
+          checkbox,
+          createElement("span", "", activity)
+        );
+
+        section.append(label);
+      });
+
+      activityContainer.append(section);
+    });
+  }
+
+  // الاسم الكامل
   if (isRegister) {
     const name = createElement("input");
+
     name.name = "fullName";
     name.type = "text";
     name.placeholder = t("fullName");
+    name.autocomplete = "name";
     name.required = true;
+
     form.append(name);
   }
 
+  // البريد
   const email = createElement("input");
+
   email.name = "email";
   email.type = "email";
   email.placeholder = t("email");
+  email.autocomplete = "email";
   email.required = true;
+
   form.append(email);
 
+  // كلمة المرور
   const password = createElement("input");
+
   password.name = "password";
   password.type = "password";
   password.placeholder = t("password");
   password.minLength = 6;
+  password.autocomplete = isRegister
+    ? "new-password"
+    : "current-password";
   password.required = true;
+
   form.append(password);
 
-  const submit = createElement("button", "btn btn-primary", t(isRegister ? "submitRegister" : "submitLogin"));
+  // زر الإرسال
+  const submit = createElement(
+    "button",
+    "btn btn-primary",
+    t(isRegister ? "submitRegister" : "submitLogin")
+  );
+
   submit.type = "submit";
+
   form.append(submit);
 
+  // تنفيذ التسجيل أو الدخول
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (submit.disabled) return;
+
     submit.disabled = true;
 
     try {
       const values = new FormData(form);
-      const userEmail = values.get("email");
-      const userPassword = values.get("password");
+
+      const userEmail = String(values.get("email") || "").trim();
+      const userPassword = String(values.get("password") || "");
 
       if (isRegister) {
-        const fullName = values.get("fullName");
+        // يجب اختيار نوع حساب واحد على الأقل
+        if (selectedRoles.size === 0) {
+          throw new Error("اختر نوع حساب واحدًا على الأقل.");
+        }
 
-        const { error } = await db.auth.signUp({
+        // يجب اختيار نشاط لكل نوع حساب
+        for (const role of selectedRoles) {
+          if (selectedActivities[role].size === 0) {
+            throw new Error(
+              `اختر نشاطًا واحدًا على الأقل في حساب ${accountOptions[role].title}.`
+            );
+          }
+        }
+
+        const fullName = String(
+          values.get("fullName") || ""
+        ).trim();
+
+        if (!fullName) {
+          throw new Error("اكتب اسمك الكامل.");
+        }
+
+        // تجهيز الأنشطة للحفظ
+        const activities = {};
+
+        selectedRoles.forEach(role => {
+          activities[role] = [
+            ...selectedActivities[role]
+          ];
+        });
+
+        // إرسال البيانات إلى Supabase
+        const { data, error } = await db.auth.signUp({
           email: userEmail,
           password: userPassword,
+
           options: {
-            data: { full_name: fullName }
+            data: {
+              full_name: fullName,
+
+              account_types: [
+                ...selectedRoles
+              ],
+
+              activities: activities
+            }
           }
         });
 
         if (error) throw error;
 
         closeModal();
-        showToast(t("accountCreated"));
+
+        if (data.session) {
+          showToast("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+          await updateAuthButtons();
+        } else {
+          showToast(t("accountCreated"));
+        }
+
       } else {
+        // تسجيل الدخول
         const { error } = await db.auth.signInWithPassword({
           email: userEmail,
           password: userPassword
@@ -397,12 +856,19 @@ function showAuthForm(mode) {
         if (error) throw error;
 
         closeModal();
+
         showToast(t("loginSuccess"));
-        updateAuthButtons();
+
+        await updateAuthButtons();
       }
+
     } catch (error) {
       console.error("Authentication error:", error);
-      showToast(error.message || t("connectionError"));
+
+      showToast(
+        error.message || t("connectionError")
+      );
+
     } finally {
       submit.disabled = false;
     }
@@ -411,88 +877,231 @@ function showAuthForm(mode) {
   openModal(form);
 }
 
-async function updateAuthButtons() {
-  const loginBtn = document.getElementById("loginBtn");
-  const registerBtn = document.getElementById("registerBtn");
+// =========================================
+// AUTH BUTTONS
+// =========================================
 
-  const { data } = await db.auth.getSession();
+async function updateAuthButtons() {
+  const loginBtn = getElement("loginBtn");
+  const registerBtn = getElement("registerBtn");
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    return;
+  }
+
   const loggedIn = Boolean(data.session);
 
-  loginBtn.hidden = loggedIn;
-  registerBtn.hidden = loggedIn;
+  if (loginBtn) loginBtn.hidden = loggedIn;
+  if (registerBtn) registerBtn.hidden = loggedIn;
+
+  const logoutBtn = getElement("logoutBtn");
 
   if (loggedIn) {
-    const logoutBtn = createElement("button", "btn btn-outline", t("logout"));
-    logoutBtn.type = "button";
-    logoutBtn.id = "logoutBtn";
-    loginBtn.parentElement.querySelector("#logoutBtn")?.remove();
-    loginBtn.parentElement.append(logoutBtn);
+    if (!loginBtn) return;
 
-    logoutBtn.addEventListener("click", async () => {
-      const { error } = await db.auth.signOut();
-      if (error) {
-        showToast(error.message);
-        return;
-      }
-      logoutBtn.remove();
-      loginBtn.hidden = false;
-      registerBtn.hidden = false;
-      showToast(currentLanguage === "ar" ? "تم تسجيل الخروج." : "Logged out.");
-    });
+    if (!logoutBtn) {
+      const newLogoutBtn = createElement(
+        "button",
+        "btn btn-outline",
+        t("logout")
+      );
+
+      newLogoutBtn.type = "button";
+      newLogoutBtn.id = "logoutBtn";
+
+      loginBtn.parentElement.append(newLogoutBtn);
+
+      newLogoutBtn.addEventListener("click", async () => {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+          showToast(error.message);
+          return;
+        }
+
+        newLogoutBtn.remove();
+
+        if (loginBtn) loginBtn.hidden = false;
+        if (registerBtn) registerBtn.hidden = false;
+
+        showToast(
+          currentLanguage === "ar"
+            ? "تم تسجيل الخروج."
+            : "Logged out."
+        );
+      });
+    }
+
   } else {
-    document.getElementById("logoutBtn")?.remove();
+    logoutBtn?.remove();
   }
 }
 
+// =========================================
+// AUTH STATE LISTENER
+// =========================================
+
+db.auth.onAuthStateChange((event, session) => {
+  if (
+    event === "SIGNED_IN" ||
+    event === "SIGNED_OUT" ||
+    event === "TOKEN_REFRESHED"
+  ) {
+    updateAuthButtons();
+  }
+});
+
+// =========================================
+// HERO SLIDESHOW
+// =========================================
+
+function setupHeroSlideshow() {
+  const slides = document.querySelectorAll(".hero-slide");
+  const dots = document.querySelectorAll(".hero-dot");
+
+  if (!slides.length) return;
+
+  let currentSlide = 0;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("active", i === index);
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === index);
+    });
+
+    currentSlide = index;
+  }
+
+  dots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      showSlide(index);
+    });
+  });
+
+  showSlide(0);
+
+  if (slides.length > 1) {
+    setInterval(() => {
+      showSlide((currentSlide + 1) % slides.length);
+    }, 5000);
+  }
+}
+
+// =========================================
+// EVENTS
+// =========================================
+
 function setupEvents() {
-  document.getElementById("languageBtn").addEventListener("click", () => {
-    currentLanguage = currentLanguage === "ar" ? "en" : "ar";
-    localStorage.setItem("hajar-language", currentLanguage);
+  const languageBtn = getElement("languageBtn");
+  const loginBtn = getElement("loginBtn");
+  const registerBtn = getElement("registerBtn");
+  const sellBtn = getElement("sellBtn");
+  const searchBtn = getElement("searchBtn");
+  const searchInput = getElement("searchInput");
+  const countryFilter = getElement("countryFilter");
+  const categoryFilter = getElement("categoryFilter");
+  const menuBtn = getElement("menuBtn");
+  const closeModalBtn = getElement("closeModal");
+  const modal = getElement("modal");
+
+  // تغيير اللغة
+  languageBtn?.addEventListener("click", () => {
+    currentLanguage =
+      currentLanguage === "ar" ? "en" : "ar";
+
+    localStorage.setItem(
+      "hajar-language",
+      currentLanguage
+    );
+
     applyLanguage();
+
     renderProducts(allProducts);
     renderCompanies(allCompanies);
     populateFilters();
   });
 
-  document.getElementById("loginBtn").addEventListener("click", () => showAuthForm("login"));
-  document.getElementById("registerBtn").addEventListener("click", () => showAuthForm("register"));
+  // تسجيل الدخول
+  loginBtn?.addEventListener("click", () => {
+    showAuthForm("login");
+  });
 
-  document.getElementById("sellBtn").addEventListener("click", async () => {
-    const { data } = await db.auth.getSession();
+  // إنشاء حساب
+  registerBtn?.addEventListener("click", () => {
+    showAuthForm("register");
+  });
+
+  // بدء البيع
+  sellBtn?.addEventListener("click", async () => {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      showToast(error.message);
+      return;
+    }
+
     if (!data.session) {
       showToast(t("sellLogin"));
       showAuthForm("login");
       return;
     }
-    showToast(currentLanguage === "ar"
-      ? "سيتم تجهيز لوحة البائع في المرحلة التالية."
-      : "Seller dashboard will be added in the next stage.");
+
+    showToast(
+      currentLanguage === "ar"
+        ? "سيتم تجهيز لوحة البائع في المرحلة التالية."
+        : "Seller dashboard will be added in the next stage."
+    );
   });
 
-  document.getElementById("searchBtn").addEventListener("click", searchProducts);
+  // البحث
+  searchBtn?.addEventListener("click", searchProducts);
 
-  document.getElementById("searchInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") searchProducts();
+  searchInput?.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      searchProducts();
+    }
   });
 
-  document.getElementById("countryFilter").addEventListener("change", searchProducts);
+  countryFilter?.addEventListener("change", searchProducts);
+  categoryFilter?.addEventListener("change", searchProducts);
 
-  document.getElementById("menuBtn").addEventListener("click", () => {
-    document.querySelector(".main-nav").classList.toggle("open");
+  // القائمة للموبايل
+  menuBtn?.addEventListener("click", () => {
+    document.querySelector(".main-nav")?.classList.toggle("open");
   });
 
-  document.getElementById("closeModal").addEventListener("click", closeModal);
+  // إغلاق النافذة
+  closeModalBtn?.addEventListener("click", closeModal);
 
-  document.getElementById("modal").addEventListener("click", event => {
-    if (event.target.id === "modal") closeModal();
+  modal?.addEventListener("click", event => {
+    if (event.target.id === "modal") {
+      closeModal();
+    }
   });
 
-  document.getElementById("currentYear").textContent = new Date().getFullYear();
+  // السنة الحالية
+  const currentYear = getElement("currentYear");
+
+  if (currentYear) {
+    currentYear.textContent = new Date().getFullYear();
+  }
 }
+
+// =========================================
+// INITIALIZE APP
+// =========================================
 
 async function initializeApp() {
   applyLanguage();
+
   setupEvents();
+  setupHeroSlideshow();
 
   await Promise.all([
     loadProducts(),
