@@ -206,19 +206,31 @@ function getInitialTheme(): Theme {
   }
 }
 
-function BrandLogo() {
+/* MADAR BRAND — LOGO + BILINGUAL NAME */
+function BrandLogo({ language }: { language: Language }) {
+  const isArabic = language === "AR";
+
   return (
-    <img
-      className="brand-logo"
-      src={LOGO_URL}
-      alt="MADAR - إمبراطورية الأحجار"
-      style={{
-        width: 150,
-        height: 54,
-        objectFit: "contain",
-        display: "block",
-      }}
-    />
+    <span
+      className={`brand-lockup ${isArabic ? "brand-ar" : "brand-en"}`}
+      dir={isArabic ? "rtl" : "ltr"}
+    >
+      <img
+        className="brand-logo"
+        src={LOGO_URL}
+        alt="MADAR"
+      />
+
+      <span className="brand-copy">
+        <strong>
+          {isArabic ? "إمبراطورية الأحجار" : "MADAR"}
+        </strong>
+
+        <small>
+          {isArabic ? "EMPIRE OF STONES" : "EMPIRE OF STONES"}
+        </small>
+      </span>
+    </span>
   );
 }
 
@@ -352,7 +364,7 @@ export default function App() {
               navigateTo("/");
             }}
           >
-            <BrandLogo />
+            <BrandLogo language={language} />
           </a>
 
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
@@ -754,7 +766,7 @@ export default function App() {
                   navigateTo("/");
                 }}
               >
-                <BrandLogo />
+                <BrandLogo language={language} />
               </a>
 
               <p>{t.footerDescription}</p>
