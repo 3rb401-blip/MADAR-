@@ -20,17 +20,36 @@ const accountOptions: { value: AccountType; label: string }[] = [
   { value: "company", label: "شركة" },
 ];
 
+const accountLabels: Record<AccountType, string> = {
+  buyer: "مشتري",
+  trader: "تاجر",
+  workshop: "ورشة",
+  company: "شركة",
+};
+
 export default function AuthModal({
   open,
   onClose,
   initialMode = "login",
 }: AuthModalProps) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
+
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
   const [accountTypes, setAccountTypes] = useState<AccountType[]>(["buyer"]);
+
+  const [activities, setActivities] = useState<
+    Record<AccountType, string>
+  >({
+    buyer: "",
+    trader: "",
+    workshop: "",
+    company: "",
+  });
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,8 +83,30 @@ export default function AuthModal({
     });
   }
 
+  function updateActivity(type: AccountType, value: string) {
+    setActivities((current) => ({
+      ...current,
+      [type]: value,
+    }));
+  }
+
+  function getActivities(): Record<AccountType, string[]> {
+    return Object.fromEntries(
+      accountOptions.map(({ value }) => [
+        value,
+        accountTypes.includes(value)
+          ? activities[value]
+              .split(/[,،\n]/)
+              .map((item) => item.trim())
+              .filter(Boolean)
+          : [],
+      ])
+    ) as Record<AccountType, string[]>;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError("");
     setMessage("");
 
@@ -115,26 +156,20 @@ export default function AuthModal({
 
         if (authError) throw authError;
 
-        setMessage("تم تسجيل الدخول بنجاح.");
         onClose();
         window.location.reload();
         return;
       }
 
-      // توافق مع جدول profiles القديم:
-      // buyer / merchant / company هي القيم المسموح بها هناك.
-      const legacyRole = accountTypes.includes("trader")
-        ? "merchant"
-        : accountTypes.includes("company")
-          ? "company"
-          : "buyer";
+      // النوع الأساسي للتوافق مع جدول profiles القديم.
+      const primaryAccount = accountTypes[0] ?? "buyer";
 
-      const accountLabels: Record<AccountType, string> = {
-        buyer: "مشتري",
-        trader: "تاجر",
-        workshop: "ورشة",
-        company: "شركة",
-      };
+      const legacyRole =
+        primaryAccount === "trader"
+          ? "merchant"
+          : primaryAccount === "company"
+            ? "company"
+            : "buyer";
 
       const { data, error: authError } =
         await supabase.auth.signUp({
@@ -147,10 +182,13 @@ export default function AuthModal({
               phone: phone.trim(),
               whatsapp: phone.trim(),
 
-              // الدالة الجديدة تستخدم هذه البيانات.
+              // أنواع الحسابات المختارة.
               account_types: accountTypes,
 
-              // توافق مع مشغل التسجيل القديم.
+              // الأنشطة التابعة لكل نوع حساب.
+              activities: getActivities(),
+
+              // بيانات التوافق مع نظام profiles القديم.
               role: legacyRole,
               sub_role: accountTypes
                 .map((type) => accountLabels[type])
@@ -305,9 +343,7 @@ export default function AuthModal({
                   type="text"
                   autoComplete="name"
                   value={fullName}
-                  onChange={(event) =>
-                    setFullName(event.target.value)
-                  }
+                  onChange={(event) => setFullName(event.target.value)}
                   placeholder="اكتب اسمك"
                   required
                 />
@@ -319,9 +355,7 @@ export default function AuthModal({
                   type="tel"
                   autoComplete="tel"
                   value={phone}
-                  onChange={(event) =>
-                    setPhone(event.target.value)
-                  }
+                  onChange={(event) => setPhone(event.target.value)}
                   placeholder="01xxxxxxxxx"
                 />
               </label>
@@ -347,6 +381,28 @@ export default function AuthModal({
                       <span>{option.label}</span>
                     </label>
                   ))}
+                </div>
+
+                <div className="madar-activity-fields">
+                  {accountTypes.map((type) => {
+                    const option = accountOptions.find(
+                      (item) => item.value === type
+                    );
+
+                    return (
+                      <label key={type}>
+                        أنشطة {option?.label}
+                        <input
+                          type="text"
+                          value={activities[type]}
+                          onChange={(event) =>
+                            updateActivity(type, event.target.value)
+                          }
+                          placeholder="اكتب الأنشطة وافصل بينها بفاصلة"
+                        />
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>
             </>
@@ -375,9 +431,7 @@ export default function AuthModal({
                     : "new-password"
                 }
                 value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
+                onChange={(event) => setPassword(event.target.value)}
                 placeholder={
                   mode === "login"
                     ? "اكتب كلمة المرور"
@@ -389,18 +443,18 @@ export default function AuthModal({
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowPassword((value) => !value)
-                }
+                onClick={() => setShowPassword((value) => !value)}
                 aria-label={
                   showPassword
                     ? "إخفاء كلمة المرور"
                     : "إظهار كلمة المرور"
                 }
               >
-                {showPassword
-                  ? <EyeOff size={19} />
-                  : <Eye size={19} />}
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
               </button>
             </div>
           </label>
