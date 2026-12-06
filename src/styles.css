@@ -1,4 +1,4 @@
-
+i
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
 
 :root,
@@ -1772,6 +1772,134 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
     width: 85px;
     height: 38px;
   }
+  
+/* =========================================
+   MADAR — LOGO & BRAND TEXT ALIGNMENT
+========================================= */
+
+.header .brand,
+.footer .brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+.brand-logo {
+  display: block !important;
+  width: 130px !important;
+  height: 55px !important;
+  object-fit: contain !important;
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.brand-copy strong {
+  color: var(--text, #fff);
+  font-family: "Cairo", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.brand-copy small {
+  color: #c5a15c;
+  font-family: "Cinzel", serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+}
+
+/* English layout */
+.brand-en .brand-copy {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.brand-en .brand-copy strong {
+  font-family: "Cinzel", serif;
+  letter-spacing: 1.5px;
+}
+
+/* Header alignment */
+.header-inner {
+  align-items: center;
+}
+
+.header .brand {
+  margin-inline-end: 18px;
+}
+
+/* Footer alignment */
+.footer-brand .brand {
+  margin-bottom: 14px;
+}
+
+.footer-brand .brand-logo {
+  width: 120px !important;
+  height: 52px !important;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .header .brand {
+    margin-inline-end: 5px;
+  }
+
+  .brand-lockup {
+    gap: 6px;
+  }
+
+  .brand-logo {
+    width: 88px !important;
+    height: 42px !important;
+  }
+
+  .brand-copy strong {
+    font-size: 10px;
+  }
+
+  .brand-copy small {
+    font-size: 7px;
+    letter-spacing: .7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-logo {
+    width: 73px !important;
+    height: 36px !important;
+  }
+
+  .brand-copy strong {
+    font-size: 9px;
+  }
+
+  .brand-copy small {
+    font-size: 6px;
+    letter-spacing: .5px;
+  }
+}
+
 
   .brand-copy strong {
     font-size: 9px;
