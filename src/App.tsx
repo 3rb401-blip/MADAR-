@@ -13,7 +13,6 @@ import {
   Factory,
   Globe,
   UserRound,
-  Sparkles,
   Layers3,
   ShieldCheck,
   MessageCircle,
@@ -192,20 +191,67 @@ const translations = {
 function BrandMark() {
   return (
     <span className="brand-symbol" aria-hidden="true">
-      <svg viewBox="0 0 100 90">
+      <svg
+        viewBox="0 0 100 90"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient
+            id="madar-marble"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="1"
+          >
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="45%" stopColor="#e9e8e4" />
+            <stop offset="75%" stopColor="#c9c9c5" />
+            <stop offset="100%" stopColor="#ffffff" />
+          </linearGradient>
+
+          <linearGradient
+            id="madar-gold"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="1"
+          >
+            <stop offset="0%" stopColor="#f1d99b" />
+            <stop offset="50%" stopColor="#b88b43" />
+            <stop offset="100%" stopColor="#e7c77d" />
+          </linearGradient>
+        </defs>
+
         <path
-          d="M8 78 V12 L47 48 V78"
+          d="M10 78 V12 L50 48 L90 12 V78"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="7"
-          strokeLinejoin="round"
+          stroke="url(#madar-gold)"
+          strokeWidth="13"
+          strokeLinejoin="miter"
         />
+
         <path
-          d="M92 78 V12 L53 48 V78"
+          d="M10 78 V12 L50 48 L90 12 V78"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="7"
-          strokeLinejoin="round"
+          stroke="url(#madar-marble)"
+          strokeWidth="8"
+          strokeLinejoin="miter"
+        />
+
+        <path
+          d="M15 25 L27 38 L34 43 M66 43 L76 33 L85 25"
+          fill="none"
+          stroke="#a9aaa7"
+          strokeWidth="0.8"
+          opacity="0.65"
+        />
+
+        <path
+          d="M15 59 L24 66 M76 66 L85 59"
+          fill="none"
+          stroke="#a9aaa7"
+          strokeWidth="0.7"
+          opacity="0.5"
         />
       </svg>
     </span>
@@ -334,7 +380,6 @@ export default function App() {
       data-theme={theme}
     >
       <div className="announcement">
-        <Sparkles size={14} />
         <span>{t.announcement}</span>
       </div>
 
@@ -359,6 +404,7 @@ export default function App() {
             }}
           >
             <BrandMark />
+
             <span className="brand-text">
               <strong>MADAR</strong>
               <small>
