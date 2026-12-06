@@ -281,40 +281,54 @@ a {
   color: #fff !important;
 }
 
+/* Panoramic slideshow background */
+
 .hero-background {
   position: absolute !important;
   inset: 0 !important;
   z-index: -2 !important;
-  background-image:
+  overflow: hidden;
+  background: #080808;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.045);
+  transition:
+    opacity 1.15s ease,
+    transform 7s ease;
+  will-change: opacity, transform;
+}
+
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
     linear-gradient(
       90deg,
-      rgba(0,0,0,.08) 0%,
-      rgba(0,0,0,.18) 30%,
-      rgba(0,0,0,.62) 58%,
-      rgba(0,0,0,.91) 100%
+      rgba(0,0,0,.22) 0%,
+      rgba(0,0,0,.40) 35%,
+      rgba(0,0,0,.76) 68%,
+      rgba(0,0,0,.90) 100%
     ),
     linear-gradient(
       0deg,
-      rgba(0,0,0,.55),
-      rgba(0,0,0,.12)
-    ),
-    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
-    url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
-    url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
-  background-size:
-    cover,
-    cover,
-    34% 100%,
-    34% 100%,
-    34% 100%;
-  background-position:
-    center,
-    center,
-    right center,
-    center center,
-    left center;
-  background-repeat: no-repeat;
-  opacity: .96;
+      rgba(0,0,0,.50),
+      rgba(0,0,0,.08)
+    );
+  pointer-events: none;
 }
 
 .hero::before {
@@ -440,12 +454,76 @@ a {
   gap: 12px;
   color: #9b9487;
   font-size: 10px;
+  z-index: 3;
 }
 
 .hero-line {
   width: 65px;
   height: 1px;
   background: var(--gold);
+}
+
+/* Hero slider controls */
+
+.hero-slider-controls {
+  position: absolute;
+  bottom: 24px;
+  inset-inline-start: 55px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-slider-arrow {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  background: rgba(0,0,0,.16);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.hero-slider-arrow:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(0,0,0,.35);
+}
+
+.hero-slider-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hero-slider-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-slider-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.45);
+  cursor: pointer;
+  transition:
+    width .25s ease,
+    background .25s ease;
+}
+
+.hero-slider-dot.active {
+  width: 22px;
+  background: var(--gold);
+  border-radius: 9px;
 }
 
 /* Search */
@@ -1382,7 +1460,6 @@ a {
   text-decoration: none;
 }
 
-/* Logo and text stay together horizontally */
 .brand-lockup {
   display: inline-flex;
   flex-direction: row;
@@ -1394,7 +1471,6 @@ a {
   white-space: nowrap;
 }
 
-/* Logo image */
 .brand-logo {
   display: block !important;
   width: 122px !important;
@@ -1406,7 +1482,6 @@ a {
   margin: 0;
 }
 
-/* Text beside the logo */
 .brand-copy {
   display: flex;
   flex-direction: column;
@@ -1422,11 +1497,20 @@ a {
   display: block;
   margin: 0;
   color: var(--text);
-  font-family: 'Cairo', sans-serif;
-  font-size: 13px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0;
+  line-height: 1.35;
+  letter-spacing: 1.3px;
+}
+
+.brand-arabic-name {
+  display: block;
+  color: var(--text-soft);
+  font-family: 'Cairo', sans-serif;
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 600;
 }
 
 .brand-copy small {
@@ -1440,7 +1524,6 @@ a {
   letter-spacing: 1px;
 }
 
-/* Arabic: logo on the right */
 .brand-ar,
 .brand-lockup.brand-ar {
   direction: rtl;
@@ -1451,7 +1534,6 @@ a {
   text-align: right;
 }
 
-/* English: logo on the left */
 .brand-en,
 .brand-lockup.brand-en {
   direction: ltr;
@@ -1467,7 +1549,6 @@ a {
   font-family: 'Cinzel', Georgia, serif;
 }
 
-/* Header logo sizing */
 .header .brand {
   margin: 0;
 }
@@ -1481,7 +1562,6 @@ a {
   height: 54px !important;
 }
 
-/* Footer logo sizing */
 .footer-brand .brand {
   margin-bottom: 14px;
 }
@@ -1496,6 +1576,7 @@ a {
 }
 
 /* Header actions */
+
 .theme-button,
 .language-button {
   display: inline-flex !important;
@@ -1596,7 +1677,12 @@ a {
   }
 
   .header .brand-copy strong {
-    font-size: 9px;
+    font-size: 10px;
+    letter-spacing: .7px;
+  }
+
+  .header .brand-copy .brand-arabic-name {
+    font-size: 8px;
   }
 
   .header .brand-copy small {
@@ -1668,26 +1754,18 @@ a {
     max-width: 380px;
   }
 
-  .hero-background {
-    background-size:
-      cover,
-      cover,
-      55% 100%,
-      55% 100%,
-      55% 100%;
-    background-position:
-      center,
-      center,
-      right center,
-      center center,
-      left center;
+  .hero-slider-controls {
+    inset-inline-start: 22px;
+    bottom: 23px;
   }
 
-  .hero-decoration {
-    opacity: .16;
-    inset-inline-start: -150px;
-    top: 48%;
-    transform: translateY(-50%) scale(.75);
+  .hero-slider-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hero-slider-dots {
+    gap: 6px;
   }
 
   .hero-bottom {
@@ -1843,23 +1921,6 @@ a {
 }
 
 @media (max-width: 480px) {
-  .hero-background {
-    background-image:
-      linear-gradient(
-        90deg,
-        rgba(0,0,0,.48),
-        rgba(0,0,0,.78)
-      ),
-      linear-gradient(
-        0deg,
-        rgba(0,0,0,.45),
-        rgba(0,0,0,.2)
-      ),
-      url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
-      url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
-      url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
-  }
-
   .madar-auth-modal {
     padding: 30px 18px 22px;
   }
@@ -1886,6 +1947,11 @@ a {
 
   .header .brand-copy strong {
     font-size: 8px;
+    letter-spacing: .35px;
+  }
+
+  .header .brand-copy .brand-arabic-name {
+    font-size: 7px;
   }
 
   .header .brand-copy small {
@@ -1902,7 +1968,8 @@ a {
   }
 }
 
-/* Light theme: keep the cinematic marble hero readable */
+/* Light theme: cinematic hero remains readable */
+
 html[data-theme="light"] .hero,
 html[data-theme="light"] .hero h1,
 html[data-theme="light"] .hero h2,
@@ -1920,4 +1987,19 @@ html[data-theme="light"] .hero-description {
 
 html[data-theme="light"] .hero-note {
   color: #bcb6aa;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-slide,
+  .hero-slider-dot,
+  .category-card,
+  .stone-card {
+    transition: none !important;
+  }
 }
