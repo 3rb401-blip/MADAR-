@@ -24,6 +24,7 @@ import {
 
 import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
+import MarbleJourney from "./components/MarbleJourney";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
@@ -753,6 +754,9 @@ export default function App() {
                 </div>
               )}
             </section>
+
+            {/* MARBLE JOURNEY — FROM EARTH TO ARCHITECTURE */}
+            <MarbleJourney />
 
             <section className="suppliers-section" id="suppliers">
               <div className="section">
