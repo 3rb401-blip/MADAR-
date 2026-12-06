@@ -1,9 +1,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Search, Menu, X, Gem, ArrowLeft, ArrowUpLeft, Building2, Store,
-  Hammer, Factory, Globe, UserRound, Sparkles, Layers3, ShieldCheck,
-  MessageCircle, Sun, Moon,
+  Search,
+  Menu,
+  X,
+  Gem,
+  ArrowLeft,
+  ArrowUpLeft,
+  Building2,
+  Store,
+  Hammer,
+  Factory,
+  Globe,
+  UserRound,
+  Sparkles,
+  Layers3,
+  ShieldCheck,
+  MessageCircle,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -123,6 +138,7 @@ const translations = {
     lightMode: "الوضع الفاتح",
     darkMode: "الوضع الداكن",
   },
+
   EN: {
     home: "Home",
     catalog: "Stone Catalog",
@@ -163,7 +179,7 @@ const translations = {
     discover: "Discover",
     platform: "Platform",
     contact: "Contact Us",
-    footerDescription: "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists.",
+    footerDescription: "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists in one place.",
     footerTagline: "An Empire Connecting the World of Stones",
     rights: "All rights reserved.",
     backHome: "Back to Home",
@@ -176,7 +192,7 @@ const translations = {
 function BrandMark() {
   return (
     <span className="brand-symbol" aria-hidden="true">
-      <svg viewBox="0 0 100 90" role="img">
+      <svg viewBox="0 0 100 90">
         <path
           d="M8 78 V12 L47 48 V78"
           fill="none"
@@ -192,20 +208,6 @@ function BrandMark() {
           strokeLinejoin="round"
         />
       </svg>
-    </span>
-  );
-}
-
-function Brand({ isArabic }: { isArabic: boolean }) {
-  return (
-    <span className="brand">
-      <BrandMark />
-      <span className="brand-text">
-        <strong>MADAR</strong>
-        <small>
-          {isArabic ? "إمبراطورية الأحجار" : "EMPIRE OF STONES"}
-        </small>
-      </span>
     </span>
   );
 }
@@ -242,9 +244,10 @@ export default function App() {
 
     if (!query) return categories;
 
-    return categories.filter((item) =>
-      item.name.toLowerCase().includes(query) ||
-      item.english.toLowerCase().includes(query)
+    return categories.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.english.toLowerCase().includes(query)
     );
   }, [search]);
 
@@ -367,7 +370,9 @@ export default function App() {
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
             <button onClick={() => scrollTo("home")}>{t.home}</button>
             <button onClick={openCatalog}>{t.catalog}</button>
-            <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
+            <button onClick={() => scrollTo("suppliers")}>
+              {t.suppliers}
+            </button>
             <button onClick={() => scrollTo("about")}>{t.about}</button>
           </nav>
 
@@ -375,27 +380,36 @@ export default function App() {
             <button
               className="theme-button"
               onClick={() =>
-                setTheme((v) => v === "dark" ? "light" : "dark")
+                setTheme((v) => (v === "dark" ? "light" : "dark"))
               }
               aria-label={theme === "dark" ? t.lightMode : t.darkMode}
               title={theme === "dark" ? t.lightMode : t.darkMode}
+              type="button"
             >
-              {theme === "dark"
-                ? <Sun size={17} />
-                : <Moon size={17} />}
+              {theme === "dark" ? (
+                <Sun size={17} />
+              ) : (
+                <Moon size={17} />
+              )}
+
               <span>
                 {theme === "dark"
-                  ? (isArabic ? "فاتح" : "Light")
-                  : (isArabic ? "داكن" : "Dark")}
+                  ? isArabic
+                    ? "فاتح"
+                    : "Light"
+                  : isArabic
+                    ? "داكن"
+                    : "Dark"}
               </span>
             </button>
 
             <button
               className="language-button"
               onClick={() =>
-                setLanguage((v) => v === "AR" ? "EN" : "AR")
+                setLanguage((v) => (v === "AR" ? "EN" : "AR"))
               }
               aria-label="Change language"
+              type="button"
             >
               <Globe size={16} />
               {language}
@@ -404,6 +418,7 @@ export default function App() {
             <button
               className="login-button"
               onClick={() => openAuth("login")}
+              type="button"
             >
               <UserRound size={17} />
               {t.login}
@@ -412,6 +427,7 @@ export default function App() {
             <button
               className="register-button"
               onClick={() => openAuth("register")}
+              type="button"
             >
               {t.register}
             </button>
@@ -426,6 +442,7 @@ export default function App() {
               <button
                 className="catalog-back-button"
                 onClick={() => navigateTo("/")}
+                type="button"
               >
                 <ArrowLeft size={17} />
                 {t.backHome}
@@ -453,8 +470,10 @@ export default function App() {
                 </div>
 
                 <h1>
-                  {t.hero1}<br />
-                  <span>{t.hero2}</span><br />
+                  {t.hero1}
+                  <br />
+                  <span>{t.hero2}</span>
+                  <br />
                   {t.hero3}
                 </h1>
 
@@ -466,6 +485,7 @@ export default function App() {
                   <button
                     className="primary-button"
                     onClick={openCatalog}
+                    type="button"
                   >
                     {t.exploreCatalog}
                     <ArrowLeft size={18} />
@@ -474,6 +494,7 @@ export default function App() {
                   <button
                     className="secondary-button"
                     onClick={() => scrollTo("suppliers")}
+                    type="button"
                   >
                     {t.exploreSuppliers}
                   </button>
@@ -533,6 +554,7 @@ export default function App() {
                     className="clear-search"
                     onClick={() => setSearch("")}
                     aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                    type="button"
                   >
                     <X size={17} />
                   </button>
@@ -541,6 +563,7 @@ export default function App() {
                 <button
                   className="search-button"
                   onClick={handleSearch}
+                  type="button"
                 >
                   {t.search}
                 </button>
@@ -558,6 +581,7 @@ export default function App() {
                 <button
                   className="text-link"
                   onClick={openCatalog}
+                  type="button"
                 >
                   {t.showAll}
                   <ArrowLeft size={17} />
@@ -574,6 +598,7 @@ export default function App() {
                         isArabic ? category.name : category.english
                       )
                     }
+                    type="button"
                   >
                     <div className="category-visual">
                       <span>{category.icon}</span>
@@ -585,6 +610,7 @@ export default function App() {
                         <h3>
                           {isArabic ? category.name : category.english}
                         </h3>
+
                         <p>
                           {isArabic
                             ? category.count
@@ -601,7 +627,10 @@ export default function App() {
               {filteredCategories.length === 0 && (
                 <div className="empty-search">
                   {t.noResults}
-                  <button onClick={() => setSearch("")}>
+                  <button
+                    onClick={() => setSearch("")}
+                    type="button"
+                  >
                     {t.showAllTypes}
                   </button>
                 </div>
@@ -646,6 +675,7 @@ export default function App() {
                         <button
                           className="supplier-link"
                           onClick={() => scrollTo(supplier.target)}
+                          type="button"
                         >
                           {t.discoverMore}
                           <ArrowLeft size={16} />
@@ -708,6 +738,7 @@ export default function App() {
                 <button
                   className="primary-button"
                   onClick={() => openAuth("register")}
+                  type="button"
                 >
                   {t.joinButton}
                   <ArrowLeft size={18} />
@@ -736,6 +767,7 @@ export default function App() {
                 }}
               >
                 <BrandMark />
+
                 <span className="brand-text">
                   <strong>MADAR</strong>
                   <small>
@@ -751,18 +783,29 @@ export default function App() {
 
             <div className="footer-column">
               <h4>{t.discover}</h4>
-              <button onClick={openCatalog}>{t.catalog}</button>
-              <button onClick={() => scrollTo("suppliers")}>
+              <button onClick={openCatalog} type="button">
+                {t.catalog}
+              </button>
+              <button
+                onClick={() => scrollTo("suppliers")}
+                type="button"
+              >
                 {t.suppliers}
               </button>
             </div>
 
             <div className="footer-column">
               <h4>{t.platform}</h4>
-              <button onClick={() => scrollTo("about")}>
+              <button
+                onClick={() => scrollTo("about")}
+                type="button"
+              >
                 {t.about}
               </button>
-              <button onClick={() => openAuth("register")}>
+              <button
+                onClick={() => openAuth("register")}
+                type="button"
+              >
                 {t.contact}
               </button>
             </div>
@@ -780,6 +823,7 @@ export default function App() {
       <AuthModal
         open={authOpen}
         initialMode={authMode}
+        language={language}
         onClose={() => setAuthOpen(false)}
       />
     </div>
