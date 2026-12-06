@@ -5,19 +5,25 @@ import type { FormEvent } from "react";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { X, Eye, EyeOff, Loader2 } from "lucide-react";
 
+type Language = "AR" | "EN";
+type AuthMode = "login" | "register";
+type AccountType = "buyer" | "trader" | "workshop" | "company";
+
 type AuthModalProps = {
   open: boolean;
   onClose: () => void;
-  initialMode?: "login" | "register";
+  initialMode?: AuthMode;
+  language: Language;
 };
 
-type AccountType = "buyer" | "trader" | "workshop" | "company";
-
-const accountOptions: { value: AccountType; label: string }[] = [
-  { value: "buyer", label: "مشتري" },
-  { value: "trader", label: "تاجر" },
-  { value: "workshop", label: "ورشة" },
-  { value: "company", label: "شركة" },
+const accountOptions: {
+  value: AccountType;
+  label: { AR: string; EN: string };
+}[] = [
+  { value: "buyer", label: { AR: "مشتري", EN: "Buyer" } },
+  { value: "trader", label: { AR: "تاجر", EN: "Trader" } },
+  { value: "workshop", label: { AR: "ورشة", EN: "Workshop" } },
+  { value: "company", label: { AR: "شركة", EN: "Company" } },
 ];
 
 const accountLabels: Record<AccountType, string> = {
@@ -27,13 +33,107 @@ const accountLabels: Record<AccountType, string> = {
   company: "شركة",
 };
 
+const translations = {
+  AR: {
+    subtitle: "إمبراطورية الأحجار",
+    welcome: "مرحبًا بعودتك",
+    createTitle: "أنشئ حسابك في MADAR",
+    loginDescription: "سجّل الدخول لمتابعة استخدام المنصة.",
+    registerDescription: "اختر نوع نشاطك وابدأ رحلتك معنا.",
+    loginTab: "تسجيل الدخول",
+    registerTab: "حساب جديد",
+    fullName: "الاسم بالكامل",
+    fullNamePlaceholder: "اكتب اسمك",
+    phone: "رقم الهاتف",
+    accountType: "نوع الحساب (يمكن اختيار أكثر من نوع)",
+    activities: "أنشطة",
+    activitiesPlaceholder: "اكتب الأنشطة وافصل بينها بفاصلة",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور",
+    passwordPlaceholder: "اكتب كلمة المرور",
+    newPasswordPlaceholder: "8 أحرف على الأقل",
+    forgotPassword: "نسيت كلمة المرور؟",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
+    close: "إغلاق",
+    loading: "جارٍ التنفيذ...",
+    loginButton: "دخول إلى حسابي",
+    registerButton: "إنشاء الحساب",
+    terms: "بإنشاء الحساب، أنت توافق على شروط استخدام المنصة.",
+    configuredError: "الاتصال بقاعدة البيانات غير مضبوط. راجع إعدادات Supabase.",
+    emailRequired: "اكتب بريدك الإلكتروني.",
+    passwordRequired: "اكتب كلمة المرور.",
+    passwordLength: "كلمة المرور يجب أن تكون 8 أحرف على الأقل.",
+    nameRequired: "اكتب الاسم بالكامل.",
+    accountRequired: "اختر نوع حساب واحدًا على الأقل.",
+    registerSuccess: "تم إنشاء الحساب بنجاح.",
+    confirmEmail: "تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط على رابط التأكيد لتفعيل الحساب.",
+    invalidLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    alreadyRegistered: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
+    invalidPassword: "كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل.",
+    invalidEmail: "تعذر استخدام البريد الإلكتروني. راجعه وحاول مرة أخرى.",
+    unexpected: "حدث خطأ غير متوقع. حاول مرة أخرى.",
+    resetEmail: "اكتب بريدك الإلكتروني أولًا.",
+    resetSent: "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور.",
+    resetFailed: "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.",
+    databaseError: "الاتصال بقاعدة البيانات غير مضبوط.",
+  },
+  EN: {
+    subtitle: "EMPIRE OF STONES",
+    welcome: "Welcome Back",
+    createTitle: "Create Your MADAR Account",
+    loginDescription: "Sign in to continue using the platform.",
+    registerDescription: "Choose your account type and start your journey with us.",
+    loginTab: "Sign In",
+    registerTab: "Create Account",
+    fullName: "Full Name",
+    fullNamePlaceholder: "Enter your full name",
+    phone: "Phone Number",
+    accountType: "Account Type (you can select more than one)",
+    activities: "Activities",
+    activitiesPlaceholder: "Enter activities separated by commas",
+    email: "Email Address",
+    password: "Password",
+    passwordPlaceholder: "Enter your password",
+    newPasswordPlaceholder: "At least 8 characters",
+    forgotPassword: "Forgot password?",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    close: "Close",
+    loading: "Processing...",
+    loginButton: "Sign In to My Account",
+    registerButton: "Create Account",
+    terms: "By creating an account, you agree to the platform's terms of use.",
+    configuredError: "Database connection is not configured. Check your Supabase settings.",
+    emailRequired: "Please enter your email address.",
+    passwordRequired: "Please enter your password.",
+    passwordLength: "Password must be at least 8 characters long.",
+    nameRequired: "Please enter your full name.",
+    accountRequired: "Please select at least one account type.",
+    registerSuccess: "Your account has been created successfully.",
+    confirmEmail: "Your account has been created. Check your email and click the confirmation link to activate it.",
+    invalidLogin: "Incorrect email address or password.",
+    alreadyRegistered: "This email is already registered. Try signing in.",
+    invalidPassword: "Password is not accepted. Use at least 8 characters.",
+    invalidEmail: "Unable to use this email address. Check it and try again.",
+    unexpected: "An unexpected error occurred. Please try again.",
+    resetEmail: "Please enter your email address first.",
+    resetSent: "If this email is registered, you will receive a password recovery message.",
+    resetFailed: "Unable to send the recovery email. Please try again.",
+    databaseError: "Database connection is not configured.",
+  },
+};
+
 export default function AuthModal({
   open,
   onClose,
   initialMode = "login",
+  language,
 }: AuthModalProps) {
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const isEnglish = language === "EN";
+  const t = translations[language];
 
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -65,7 +165,7 @@ export default function AuthModal({
 
   if (!open) return null;
 
-  function switchMode(nextMode: "login" | "register") {
+  function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setError("");
     setMessage("");
@@ -111,33 +211,33 @@ export default function AuthModal({
     setMessage("");
 
     if (!isSupabaseConfigured || !supabase) {
-      setError("الاتصال بقاعدة البيانات غير مضبوط. راجع إعدادات Supabase.");
+      setError(t.configuredError);
       return;
     }
 
     if (!email.trim()) {
-      setError("اكتب بريدك الإلكتروني.");
+      setError(t.emailRequired);
       return;
     }
 
     if (!password) {
-      setError("اكتب كلمة المرور.");
+      setError(t.passwordRequired);
       return;
     }
 
     if (mode === "register") {
       if (password.length < 8) {
-        setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+        setError(t.passwordLength);
         return;
       }
 
       if (!fullName.trim()) {
-        setError("اكتب الاسم بالكامل.");
+        setError(t.nameRequired);
         return;
       }
 
       if (accountTypes.length === 0) {
-        setError("اختر نوع حساب واحدًا على الأقل.");
+        setError(t.accountRequired);
         return;
       }
     }
@@ -161,7 +261,6 @@ export default function AuthModal({
         return;
       }
 
-      // النوع الأساسي للتوافق مع جدول profiles القديم.
       const primaryAccount = accountTypes[0] ?? "buyer";
 
       const legacyRole =
@@ -181,14 +280,8 @@ export default function AuthModal({
               full_name: fullName.trim(),
               phone: phone.trim(),
               whatsapp: phone.trim(),
-
-              // أنواع الحسابات المختارة.
               account_types: accountTypes,
-
-              // الأنشطة التابعة لكل نوع حساب.
               activities: getActivities(),
-
-              // بيانات التوافق مع نظام profiles القديم.
               role: legacyRole,
               sub_role: accountTypes
                 .map((type) => accountLabels[type])
@@ -200,15 +293,13 @@ export default function AuthModal({
       if (authError) throw authError;
 
       if (data.session) {
-        setMessage("تم إنشاء الحساب بنجاح.");
+        setMessage(t.registerSuccess);
         onClose();
         window.location.reload();
         return;
       }
 
-      setMessage(
-        "تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط على رابط التأكيد لتفعيل الحساب."
-      );
+      setMessage(t.confirmEmail);
     } catch (err) {
       const authError = err as { message?: string };
       const rawMessage = authError.message || "";
@@ -218,18 +309,18 @@ export default function AuthModal({
         normalizedMessage.includes("invalid login") ||
         normalizedMessage.includes("invalid_credentials")
       ) {
-        setError("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        setError(t.invalidLogin);
       } else if (
         normalizedMessage.includes("already registered") ||
         normalizedMessage.includes("user already registered")
       ) {
-        setError("هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.");
+        setError(t.alreadyRegistered);
       } else if (normalizedMessage.includes("password")) {
-        setError("كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل.");
+        setError(t.invalidPassword);
       } else if (normalizedMessage.includes("email")) {
-        setError("تعذر استخدام البريد الإلكتروني. راجعه وحاول مرة أخرى.");
+        setError(t.invalidEmail);
       } else {
-        setError(rawMessage || "حدث خطأ غير متوقع. حاول مرة أخرى.");
+        setError(rawMessage || t.unexpected);
       }
     } finally {
       setLoading(false);
@@ -241,12 +332,12 @@ export default function AuthModal({
     setMessage("");
 
     if (!isSupabaseConfigured || !supabase) {
-      setError("الاتصال بقاعدة البيانات غير مضبوط.");
+      setError(t.databaseError);
       return;
     }
 
     if (!email.trim()) {
-      setError("اكتب بريدك الإلكتروني أولًا.");
+      setError(t.resetEmail);
       return;
     }
 
@@ -263,11 +354,9 @@ export default function AuthModal({
 
       if (resetError) throw resetError;
 
-      setMessage(
-        "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور."
-      );
+      setMessage(t.resetSent);
     } catch {
-      setError("تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.");
+      setError(t.resetFailed);
     } finally {
       setLoading(false);
     }
@@ -287,31 +376,30 @@ export default function AuthModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="madar-auth-title"
-        dir="rtl"
+        dir={isEnglish ? "ltr" : "rtl"}
+        lang={language.toLowerCase()}
       >
         <button
           type="button"
           className="madar-auth-close"
           onClick={onClose}
           disabled={loading}
-          aria-label="إغلاق"
+          aria-label={t.close}
         >
           <X size={21} />
         </button>
 
         <div className="madar-auth-brand">MADAR</div>
-        <p className="madar-auth-subtitle">عالم الأحجار</p>
+        <p className="madar-auth-subtitle">{t.subtitle}</p>
 
         <h2 id="madar-auth-title">
-          {mode === "login"
-            ? "مرحبًا بعودتك"
-            : "أنشئ حسابك في MADAR"}
+          {mode === "login" ? t.welcome : t.createTitle}
         </h2>
 
         <p className="madar-auth-description">
           {mode === "login"
-            ? "سجّل الدخول لمتابعة استخدام المنصة."
-            : "اختر نوع نشاطك وابدأ رحلتك معنا."}
+            ? t.loginDescription
+            : t.registerDescription}
         </p>
 
         <div className="madar-auth-tabs">
@@ -321,7 +409,7 @@ export default function AuthModal({
             onClick={() => switchMode("login")}
             disabled={loading}
           >
-            تسجيل الدخول
+            {t.loginTab}
           </button>
 
           <button
@@ -330,7 +418,7 @@ export default function AuthModal({
             onClick={() => switchMode("register")}
             disabled={loading}
           >
-            حساب جديد
+            {t.registerTab}
           </button>
         </div>
 
@@ -338,19 +426,19 @@ export default function AuthModal({
           {mode === "register" && (
             <>
               <label>
-                الاسم بالكامل
+                {t.fullName}
                 <input
                   type="text"
                   autoComplete="name"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
-                  placeholder="اكتب اسمك"
+                  placeholder={t.fullNamePlaceholder}
                   required
                 />
               </label>
 
               <label>
-                رقم الهاتف
+                {t.phone}
                 <input
                   type="tel"
                   autoComplete="tel"
@@ -361,7 +449,7 @@ export default function AuthModal({
               </label>
 
               <fieldset className="madar-account-options">
-                <legend>نوع الحساب (يمكن اختيار أكثر من نوع)</legend>
+                <legend>{t.accountType}</legend>
 
                 <div className="madar-account-grid">
                   {accountOptions.map((option) => (
@@ -378,7 +466,7 @@ export default function AuthModal({
                         checked={accountTypes.includes(option.value)}
                         onChange={() => toggleAccount(option.value)}
                       />
-                      <span>{option.label}</span>
+                      <span>{option.label[language]}</span>
                     </label>
                   ))}
                 </div>
@@ -391,14 +479,14 @@ export default function AuthModal({
 
                     return (
                       <label key={type}>
-                        أنشطة {option?.label}
+                        {t.activities} {option?.label[language]}
                         <input
                           type="text"
                           value={activities[type]}
                           onChange={(event) =>
                             updateActivity(type, event.target.value)
                           }
-                          placeholder="اكتب الأنشطة وافصل بينها بفاصلة"
+                          placeholder={t.activitiesPlaceholder}
                         />
                       </label>
                     );
@@ -409,7 +497,7 @@ export default function AuthModal({
           )}
 
           <label>
-            البريد الإلكتروني
+            {t.email}
             <input
               type="email"
               autoComplete="email"
@@ -421,7 +509,7 @@ export default function AuthModal({
           </label>
 
           <label>
-            كلمة المرور
+            {t.password}
             <div className="madar-password-wrap">
               <input
                 type={showPassword ? "text" : "password"}
@@ -434,8 +522,8 @@ export default function AuthModal({
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder={
                   mode === "login"
-                    ? "اكتب كلمة المرور"
-                    : "8 أحرف على الأقل"
+                    ? t.passwordPlaceholder
+                    : t.newPasswordPlaceholder
                 }
                 minLength={mode === "register" ? 8 : undefined}
                 required
@@ -445,9 +533,7 @@ export default function AuthModal({
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={
-                  showPassword
-                    ? "إخفاء كلمة المرور"
-                    : "إظهار كلمة المرور"
+                  showPassword ? t.hidePassword : t.showPassword
                 }
               >
                 {showPassword ? (
@@ -466,7 +552,7 @@ export default function AuthModal({
               onClick={handlePasswordReset}
               disabled={loading}
             >
-              نسيت كلمة المرور؟
+              {t.forgotPassword}
             </button>
           )}
 
@@ -493,18 +579,18 @@ export default function AuthModal({
                   className="madar-auth-spinner"
                   size={19}
                 />
-                جارٍ التنفيذ...
+                {t.loading}
               </>
             ) : mode === "login" ? (
-              "دخول إلى حسابي"
+              t.loginButton
             ) : (
-              "إنشاء الحساب"
+              t.registerButton
             )}
           </button>
         </form>
 
         <p className="madar-auth-terms">
-          بإنشاء الحساب، أنت توافق على شروط استخدام المنصة.
+          {t.terms}
         </p>
       </section>
     </div>
