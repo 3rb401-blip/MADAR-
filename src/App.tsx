@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Menu,
@@ -24,6 +24,7 @@ import AuthModal from "./components/AuthModal";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
+type Page = "home" | "catalog";
 
 const categories = [
   { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية" },
@@ -67,24 +68,21 @@ const features = [
     title: "كتالوج الأحجار",
     englishTitle: "Stone Catalog",
     description: "اكتشف أنواعًا متعددة من الأحجار ومواصفاتها وتشطيباتها.",
-    englishDescription:
-      "Explore stone types, specifications, and finishes.",
+    englishDescription: "Explore stone types, specifications, and finishes.",
   },
   {
     icon: ShieldCheck,
     title: "ملفات الموردين",
     englishTitle: "Supplier Profiles",
     description: "تعرّف على الأنشطة التجارية والخدمات ومعلومات الموردين.",
-    englishDescription:
-      "Discover businesses, services, and supplier information.",
+    englishDescription: "Discover businesses, services, and supplier information.",
   },
   {
     icon: MessageCircle,
     title: "طلبات وعروض الأسعار",
     englishTitle: "Quotes & Requests",
     description: "أرسل استفساراتك وتواصل مباشرة مع الموردين.",
-    englishDescription:
-      "Send inquiries and communicate directly with suppliers.",
+    englishDescription: "Send inquiries and communicate directly with suppliers.",
   },
 ];
 
@@ -138,6 +136,8 @@ const translations = {
       "منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية والموردين والمتخصصين في مكان واحد.",
     footerTagline: "صُنع ليربط عالم الأحجار",
     rights: "جميع الحقوق محفوظة.",
+    backHome: "العودة للرئيسية",
+    catalogLabel: "الكتالوج",
   },
   EN: {
     home: "Home",
@@ -188,6 +188,8 @@ const translations = {
       "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists.",
     footerTagline: "Connecting the world of stones",
     rights: "All rights reserved.",
+    backHome: "Back to Home",
+    catalogLabel: "CATALOG",
   },
 };
 
@@ -197,6 +199,12 @@ export default function App() {
   const [language, setLanguage] = useState<Language>("AR");
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
+
+  const [page, setPage] = useState<Page>(() =>
+    window.location.pathname.replace(/\/$/, "") === "/catalog"
+      ? "catalog"
+      : "home"
+  );
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -213,13 +221,52 @@ export default function App() {
     );
   }, [search]);
 
-  function scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+  function openCatalog() {
+    if (window.location.pathname.replace(/\/$/, "") !== "/catalog") {
+      window.history.pushState({}, "", "/catalog");
+    }
+
+    setPage("catalog");
     setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  function scrollTo(id: string) {
+    if (id === "catalog") {
+      openCatalog();
+      return;
+    }
+
+    if (page !== "home") {
+      window.history.pushState({}, "", "/");
+      setPage("home");
+    }
+
+    setMenuOpen(false);
+
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 0);
+  }
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPage(
+        window.location.pathname.replace(/\/$/, "") === "/catalog"
+          ? "catalog"
+          : "home"
+      );
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
 
   function openAuth(mode: AuthMode) {
     setAuthMode(mode);
@@ -232,16 +279,20 @@ export default function App() {
   }
 
   function handleSearch() {
-    scrollTo("catalog");
+    openCatalog();
   }
 
   function selectCategory(categoryName: string) {
     setSearch(categoryName);
-    scrollTo("catalog");
+    openCatalog();
   }
 
   return (
-    <div className="madar-app" dir={isArabic ? "rtl" : "ltr"} lang={language.toLowerCase()}>
+    <div
+      className="madar-app"
+      dir={isArabic ? "rtl" : "ltr"}
+      lang={language.toLowerCase()}
+    >
       <div className="announcement">
         <Sparkles size={14} />
         <span>{t.announcement}</span>
@@ -252,7 +303,7 @@ export default function App() {
           <button
             className="mobile-menu-button"
             onClick={() => setMenuOpen((current) => !current)}
-            aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X /> : <Menu />}
@@ -260,7 +311,7 @@ export default function App() {
 
           <a
             className="brand"
-            href="#home"
+            href="/"
             aria-label="MADAR Home"
             onClick={(event) => {
               event.preventDefault();
@@ -272,13 +323,13 @@ export default function App() {
             </span>
             <span className="brand-text">
               <strong>MADAR</strong>
-              <small>عالم الأحجار</small>
+              <small>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</small>
             </span>
           </a>
 
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
             <button onClick={() => scrollTo("home")}>{t.home}</button>
-            <button onClick={() => scrollTo("catalog")}>{t.catalog}</button>
+            <button onClick={openCatalog}>{t.catalog}</button>
             <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
             <button onClick={() => scrollTo("about")}>{t.about}</button>
           </nav>
@@ -312,283 +363,316 @@ export default function App() {
       </header>
 
       <main>
-        <section className="hero" id="home">
-          <div className="hero-background" />
-
-          <div className="hero-content">
-            <div className="hero-label">
-              <span className="gold-dot" />
-              {t.heroLabel}
-            </div>
-
-            <h1>
-              {t.hero1}
-              <br />
-              <span>{t.hero2}</span>
-              <br />
-              {t.hero3}
-            </h1>
-
-            <p className="hero-description">{t.heroDescription}</p>
-
-            <div className="hero-buttons">
+        {page === "catalog" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
               <button
-                className="primary-button"
-                onClick={() => scrollTo("catalog")}
+                className="catalog-back-button"
+                onClick={() => scrollTo("home")}
               >
-                {t.exploreCatalog}
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
+                {t.backHome}
               </button>
 
-              <button
-                className="secondary-button"
-                onClick={() => scrollTo("suppliers")}
-              >
-                {t.exploreSuppliers}
-              </button>
+              <span className="catalog-page-brand">
+                MADAR / {t.catalogLabel}
+              </span>
             </div>
 
-            <div className="hero-note">
-              <ShieldCheck size={17} />
-              {t.heroNote}
-            </div>
-          </div>
+            <StoneCatalog />
+          </section>
+        ) : (
+          <>
+            <section className="hero" id="home">
+              <div className="hero-background" />
 
-          <div className="hero-decoration">
-            <div className="stone-orbit orbit-one" />
-            <div className="stone-orbit orbit-two" />
-            <div className="stone-shape">
-              <Gem size={105} strokeWidth={0.7} />
-              <span>M</span>
-            </div>
-            <div className="decoration-caption">
-              <small>THE WORLD OF STONES</small>
-              <strong>MADAR</strong>
-            </div>
-          </div>
-
-          <div className="hero-bottom">
-            <span>01 / {t.discover}</span>
-            <span className="hero-line" />
-            <span>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</span>
-          </div>
-        </section>
-
-        <section className="search-section">
-          <div className="search-heading">
-            <span>{t.startJourney}</span>
-            <h2>{t.whatLookingFor}</h2>
-          </div>
-
-          <div className="search-box">
-            <Search size={21} />
-            <input
-              type="search"
-              placeholder={t.searchPlaceholder}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") handleSearch();
-              }}
-            />
-
-            {search && (
-              <button
-                className="clear-search"
-                onClick={() => setSearch("")}
-                aria-label="مسح البحث"
-              >
-                <X size={17} />
-              </button>
-            )}
-
-            <button className="search-button" onClick={handleSearch}>
-              {t.search}
-            </button>
-          </div>
-        </section>
-
-        <section className="section catalog-section" id="catalog">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">{t.collection}</span>
-              <h2>{t.discoverStones}</h2>
-              <p>{t.collectionDescription}</p>
-            </div>
-
-            <button
-              className="text-link"
-              onClick={() => setSearch("")}
-            >
-              {t.showAll}
-              <ArrowLeft size={17} />
-            </button>
-          </div>
-
-          <div className="category-grid">
-            {filteredCategories.map((category) => (
-              <button
-                className="category-card"
-                key={category.english}
-                onClick={() => selectCategory(
-                  isArabic ? category.name : category.english
-                )}
-              >
-                <div className="category-visual">
-                  <span>{category.icon}</span>
-                  <small>{category.english}</small>
+              <div className="hero-content">
+                <div className="hero-label">
+                  <span className="gold-dot" />
+                  {t.heroLabel}
                 </div>
 
-                <div className="category-info">
-                  <div>
-                    <h3>{isArabic ? category.name : category.english}</h3>
-                    <p>{isArabic ? category.count : category.english}</p>
-                  </div>
-                  <ArrowUpLeft size={20} />
+                <h1>
+                  {t.hero1}
+                  <br />
+                  <span>{t.hero2}</span>
+                  <br />
+                  {t.hero3}
+                </h1>
+
+                <p className="hero-description">{t.heroDescription}</p>
+
+                <div className="hero-buttons">
+                  <button
+                    className="primary-button"
+                    onClick={openCatalog}
+                  >
+                    {t.exploreCatalog}
+                    <ArrowLeft size={18} />
+                  </button>
+
+                  <button
+                    className="secondary-button"
+                    onClick={() => scrollTo("suppliers")}
+                  >
+                    {t.exploreSuppliers}
+                  </button>
                 </div>
-              </button>
-            ))}
-          </div>
 
-          {filteredCategories.length === 0 && (
-            <div className="empty-search">
-              {t.noResults}
-              <button onClick={() => setSearch("")}>
-                {t.showAllTypes}
-              </button>
-            </div>
-          )}
-
-          <StoneCatalog />
-        </section>
-
-        <section className="suppliers-section" id="suppliers">
-          <div className="section">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">{t.network}</span>
-                <h2>{t.networkTitle}</h2>
-                <p>{t.networkDescription}</p>
+                <div className="hero-note">
+                  <ShieldCheck size={17} />
+                  {t.heroNote}
+                </div>
               </div>
-            </div>
 
-            <div className="supplier-grid">
-              {suppliers.map((supplier) => {
-                const Icon = supplier.icon;
-
-                return (
-                  <div className="supplier-card" key={supplier.name}>
-                    <div className="supplier-icon">
-                      <Icon size={29} />
-                    </div>
-                    <h3>{isArabic ? supplier.name : supplier.english}</h3>
-                    <p>
-                      {isArabic
-                        ? supplier.description
-                        : supplier.englishDescription}
-                    </p>
-                    <button
-                      className="supplier-link"
-                      onClick={() => scrollTo(supplier.target)}
-                    >
-                      {t.discoverMore}
-                      <ArrowLeft size={16} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section className="section features-section" id="about">
-          <div className="section-heading centered-heading">
-            <div>
-              <span className="eyebrow">{t.why}</span>
-              <h2>{t.featuresTitle}</h2>
-              <p>{t.featuresDescription}</p>
-            </div>
-          </div>
-
-          <div className="features-grid">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <div className="feature-card" key={feature.title}>
-                  <div className="feature-icon">
-                    <Icon size={25} />
-                  </div>
-                  <h3>
-                    {isArabic ? feature.title : feature.englishTitle}
-                  </h3>
-                  <p>
-                    {isArabic
-                      ? feature.description
-                      : feature.englishDescription}
-                  </p>
+              <div className="hero-decoration">
+                <div className="stone-orbit orbit-one" />
+                <div className="stone-orbit orbit-two" />
+                <div className="stone-shape">
+                  <Gem size={105} strokeWidth={0.7} />
+                  <span>M</span>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+                <div className="decoration-caption">
+                  <small>THE WORLD OF STONES</small>
+                  <strong>MADAR</strong>
+                </div>
+              </div>
 
-        <section className="join-section">
-          <div className="join-content">
-            <span className="eyebrow">{t.join}</span>
-            <h2>{t.joinTitle}</h2>
-            <p>{t.joinDescription}</p>
-            <button
-              className="primary-button"
-              onClick={() => openAuth("register")}
-            >
-              {t.joinButton}
-              <ArrowLeft size={18} />
-            </button>
-          </div>
+              <div className="hero-bottom">
+                <span>01 / {t.discover}</span>
+                <span className="hero-line" />
+                <span>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</span>
+              </div>
+            </section>
 
-          <div className="join-decoration">
-            <Building2 size={110} strokeWidth={0.7} />
-          </div>
-        </section>
+            <section className="search-section">
+              <div className="search-heading">
+                <span>{t.startJourney}</span>
+                <h2>{t.whatLookingFor}</h2>
+              </div>
+
+              <div className="search-box">
+                <Search size={21} />
+                <input
+                  type="search"
+                  placeholder={t.searchPlaceholder}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") handleSearch();
+                  }}
+                />
+
+                {search && (
+                  <button
+                    className="clear-search"
+                    onClick={() => setSearch("")}
+                    aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                  >
+                    <X size={17} />
+                  </button>
+                )}
+
+                <button className="search-button" onClick={handleSearch}>
+                  {t.search}
+                </button>
+              </div>
+            </section>
+
+            <section className="section catalog-section">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">{t.collection}</span>
+                  <h2>{t.discoverStones}</h2>
+                  <p>{t.collectionDescription}</p>
+                </div>
+
+                <button className="text-link" onClick={openCatalog}>
+                  {t.showAll}
+                  <ArrowLeft size={17} />
+                </button>
+              </div>
+
+              <div className="category-grid">
+                {filteredCategories.map((category) => (
+                  <button
+                    className="category-card"
+                    key={category.english}
+                    onClick={() =>
+                      selectCategory(
+                        isArabic ? category.name : category.english
+                      )
+                    }
+                  >
+                    <div className="category-visual">
+                      <span>{category.icon}</span>
+                      <small>{category.english}</small>
+                    </div>
+
+                    <div className="category-info">
+                      <div>
+                        <h3>
+                          {isArabic ? category.name : category.english}
+                        </h3>
+                        <p>
+                          {isArabic ? category.count : category.english}
+                        </p>
+                      </div>
+                      <ArrowUpLeft size={20} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {filteredCategories.length === 0 && (
+                <div className="empty-search">
+                  {t.noResults}
+                  <button onClick={() => setSearch("")}>
+                    {t.showAllTypes}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="suppliers-section" id="suppliers">
+              <div className="section">
+                <div className="section-heading">
+                  <div>
+                    <span className="eyebrow">{t.network}</span>
+                    <h2>{t.networkTitle}</h2>
+                    <p>{t.networkDescription}</p>
+                  </div>
+                </div>
+
+                <div className="supplier-grid">
+                  {suppliers.map((supplier) => {
+                    const Icon = supplier.icon;
+
+                    return (
+                      <div className="supplier-card" key={supplier.name}>
+                        <div className="supplier-icon">
+                          <Icon size={29} />
+                        </div>
+                        <h3>
+                          {isArabic ? supplier.name : supplier.english}
+                        </h3>
+                        <p>
+                          {isArabic
+                            ? supplier.description
+                            : supplier.englishDescription}
+                        </p>
+                        <button
+                          className="supplier-link"
+                          onClick={() => scrollTo(supplier.target)}
+                        >
+                          {t.discoverMore}
+                          <ArrowLeft size={16} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <section className="section features-section" id="about">
+              <div className="section-heading centered-heading">
+                <div>
+                  <span className="eyebrow">{t.why}</span>
+                  <h2>{t.featuresTitle}</h2>
+                  <p>{t.featuresDescription}</p>
+                </div>
+              </div>
+
+              <div className="features-grid">
+                {features.map((feature) => {
+                  const Icon = feature.icon;
+
+                  return (
+                    <div className="feature-card" key={feature.title}>
+                      <div className="feature-icon">
+                        <Icon size={25} />
+                      </div>
+                      <h3>
+                        {isArabic ? feature.title : feature.englishTitle}
+                      </h3>
+                      <p>
+                        {isArabic
+                          ? feature.description
+                          : feature.englishDescription}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="join-section">
+              <div className="join-content">
+                <span className="eyebrow">{t.join}</span>
+                <h2>{t.joinTitle}</h2>
+                <p>{t.joinDescription}</p>
+                <button
+                  className="primary-button"
+                  onClick={() => openAuth("register")}
+                >
+                  {t.joinButton}
+                  <ArrowLeft size={18} />
+                </button>
+              </div>
+
+              <div className="join-decoration">
+                <Building2 size={110} strokeWidth={0.7} />
+              </div>
+            </section>
+          </>
+        )}
       </main>
 
-      <footer className="footer">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <div className="brand">
-              <span className="brand-symbol">
-                <Gem size={26} />
-              </span>
-              <span className="brand-text">
-                <strong>MADAR</strong>
-                <small>عالم الأحجار</small>
-              </span>
+      {page === "home" && (
+        <footer className="footer">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <div className="brand">
+                <span className="brand-symbol">
+                  <Gem size={26} />
+                </span>
+                <span className="brand-text">
+                  <strong>MADAR</strong>
+                  <small>
+                    {isArabic ? "عالم الأحجار" : "WORLD OF STONES"}
+                  </small>
+                </span>
+              </div>
+
+              <p>{t.footerDescription}</p>
             </div>
 
-            <p>{t.footerDescription}</p>
+            <div className="footer-column">
+              <h4>{t.discover}</h4>
+              <button onClick={openCatalog}>{t.catalog}</button>
+              <button onClick={() => scrollTo("suppliers")}>
+                {t.suppliers}
+              </button>
+            </div>
+
+            <div className="footer-column">
+              <h4>{t.platform}</h4>
+              <button onClick={() => scrollTo("about")}>{t.about}</button>
+              <button onClick={() => openAuth("register")}>
+                {t.contact}
+              </button>
+            </div>
           </div>
 
-          <div className="footer-column">
-            <h4>{t.discover}</h4>
-            <button onClick={() => scrollTo("catalog")}>{t.catalog}</button>
-            <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
+          <div className="footer-bottom">
+            <span>
+              © {new Date().getFullYear()} MADAR. {t.rights}
+            </span>
+            <span>{t.footerTagline}</span>
           </div>
-
-          <div className="footer-column">
-            <h4>{t.platform}</h4>
-            <button onClick={() => scrollTo("about")}>{t.about}</button>
-            <button onClick={() => openAuth("register")}>{t.contact}</button>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <span>
-            © {new Date().getFullYear()} MADAR. {t.rights}
-          </span>
-          <span>{t.footerTagline}</span>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       <AuthModal
         open={authOpen}
