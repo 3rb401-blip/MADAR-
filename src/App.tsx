@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -18,6 +17,8 @@ import {
   MessageCircle,
   Sun,
   Moon,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -30,6 +31,30 @@ type Theme = "dark" | "light";
 
 const LOGO_URL =
   "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png";
+
+const heroSlides = [
+  {
+    image:
+      "https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg",
+    labelAR: "من قلب المحجر",
+    labelEN: "FROM THE QUARRY",
+    alt: "استخراج كتل الأحجار الطبيعية من المحجر",
+  },
+  {
+    image:
+      "https://sherkatstone.com/images/stone/features/dimensions.webp",
+    labelAR: "دقة التصنيع والتقطيع",
+    labelEN: "PRECISION CRAFTING",
+    alt: "مراحل تقطيع وتصنيع الأحجار",
+  },
+  {
+    image:
+      "https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp",
+    labelAR: "جمال الألواح النهائية",
+    labelEN: "THE FINISHED STONE",
+    alt: "ألواح رخام طبيعية مصقولة",
+  },
+];
 
 const categories = [
   { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية", englishCount: "Natural materials" },
@@ -139,6 +164,8 @@ const translations = {
     catalogLabel: "الكتالوج",
     lightMode: "الوضع الفاتح",
     darkMode: "الوضع الداكن",
+    previousSlide: "الصورة السابقة",
+    nextSlide: "الصورة التالية",
   },
 
   EN: {
@@ -188,6 +215,8 @@ const translations = {
     catalogLabel: "CATALOG",
     lightMode: "Light mode",
     darkMode: "Dark mode",
+    previousSlide: "Previous image",
+    nextSlide: "Next image",
   },
 };
 
@@ -206,7 +235,7 @@ function getInitialTheme(): Theme {
   }
 }
 
-/* MADAR BRAND — LOGO + BILINGUAL NAME */
+/* MADAR BRAND — LOGO + FULL BRAND NAME */
 function BrandLogo({ language }: { language: Language }) {
   const isArabic = language === "AR";
 
@@ -222,13 +251,13 @@ function BrandLogo({ language }: { language: Language }) {
       />
 
       <span className="brand-copy">
-        <strong>
-          {isArabic ? "إمبراطورية الأحجار" : "MADAR"}
-        </strong>
-
-        <small>
-          {isArabic ? "EMPIRE OF STONES" : "EMPIRE OF STONES"}
-        </small>
+        <strong>MADAR</strong>
+        {isArabic && (
+          <span className="brand-arabic-name">
+            إمبراطورية الأحجار
+          </span>
+        )}
+        <small>EMPIRE OF STONES</small>
       </span>
     </span>
   );
@@ -242,6 +271,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -257,6 +287,33 @@ export default function App() {
         item.english.toLowerCase().includes(query)
     );
   }, [search]);
+
+  /* Automatic hero slideshow */
+  useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reduceMotion) return;
+
+    const interval = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % heroSlides.length);
+    }, 6500);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  function showPreviousSlide() {
+    setActiveSlide(
+      (current) => (current - 1 + heroSlides.length) % heroSlides.length
+    );
+  }
+
+  function showNextSlide() {
+    setActiveSlide(
+      (current) => (current + 1) % heroSlides.length
+    );
+  }
 
   useEffect(() => {
     document.documentElement.lang = language.toLowerCase();
@@ -351,6 +408,7 @@ export default function App() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            type="button"
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
@@ -368,12 +426,18 @@ export default function App() {
           </a>
 
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
-            <button onClick={() => scrollTo("home")}>{t.home}</button>
-            <button onClick={openCatalog}>{t.catalog}</button>
-            <button onClick={() => scrollTo("suppliers")}>
+            <button onClick={() => scrollTo("home")} type="button">
+              {t.home}
+            </button>
+            <button onClick={openCatalog} type="button">
+              {t.catalog}
+            </button>
+            <button onClick={() => scrollTo("suppliers")} type="button">
               {t.suppliers}
             </button>
-            <button onClick={() => scrollTo("about")}>{t.about}</button>
+            <button onClick={() => scrollTo("about")} type="button">
+              {t.about}
+            </button>
           </nav>
 
           <div className="header-actions">
@@ -461,7 +525,22 @@ export default function App() {
         ) : (
           <>
             <section className="hero" id="home">
-              <div className="hero-background" />
+              <div className="hero-background">
+                {heroSlides.map((slide, index) => (
+                  <div
+                    key={slide.image}
+                    className={`hero-slide ${
+                      index === activeSlide ? "active" : ""
+                    }`}
+                    style={{
+                      backgroundImage: `url("${slide.image}")`,
+                    }}
+                    role="img"
+                    aria-label={slide.alt}
+                    aria-hidden={index !== activeSlide}
+                  />
+                ))}
+              </div>
 
               <div className="hero-content">
                 <div className="hero-label">
@@ -522,11 +601,52 @@ export default function App() {
               </div>
 
               <div className="hero-bottom">
-                <span>01 / {t.discover}</span>
+                <span>
+                  {String(activeSlide + 1).padStart(2, "0")} / 03
+                </span>
                 <span className="hero-line" />
                 <span>
-                  {isArabic ? "إمبراطورية الأحجار" : "EMPIRE OF STONES"}
+                  {isArabic
+                    ? heroSlides[activeSlide].labelAR
+                    : heroSlides[activeSlide].labelEN}
                 </span>
+              </div>
+
+              <div className="hero-controls" dir="ltr">
+                <button
+                  className="hero-arrow"
+                  onClick={showPreviousSlide}
+                  type="button"
+                  aria-label={t.previousSlide}
+                  title={t.previousSlide}
+                >
+                  <ChevronLeft size={20} />
+                </button>
+
+                <div className="hero-indicators">
+                  {heroSlides.map((slide, index) => (
+                    <button
+                      key={slide.image}
+                      className={`hero-indicator ${
+                        index === activeSlide ? "active" : ""
+                      }`}
+                      onClick={() => setActiveSlide(index)}
+                      type="button"
+                      aria-label={`${index + 1} / 3`}
+                      aria-current={index === activeSlide ? "true" : undefined}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  className="hero-arrow"
+                  onClick={showNextSlide}
+                  type="button"
+                  aria-label={t.nextSlide}
+                  title={t.nextSlide}
+                >
+                  <ChevronRight size={20} />
+                </button>
               </div>
             </section>
 
@@ -819,4 +939,4 @@ export default function App() {
       />
     </div>
   );
-}
+      }
