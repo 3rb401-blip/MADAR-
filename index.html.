@@ -1,0 +1,53 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="google-site-verification"
+      content="dQbVTY1laYsFDYCjY6syNbP_AXtiQl9rQ9MjTmIOHFc"
+    />
+
+    <title>MADAR | عالم الأحجار</title>
+
+    <meta
+      name="description"
+      content="MADAR منصة مصرية متخصصة في الرخام والجرانيت والكوارتز والأحجار الطبيعية. اكتشف الخامات والموردين وقارن العروض."
+    />
+
+    <meta
+      name="keywords"
+      content="MADAR, رخام مصر, جرانيت مصري, كوارتز, موردين الرخام, الأحجار الطبيعية"
+    />
+
+    <meta name="theme-color" content="#111111" />
+
+    <meta property="og:title" content="MADAR | عالم الأحجار" />
+    <meta
+      property="og:description"
+      content="اكتشف عالم الأحجار الطبيعية والصناعية في مصر."
+    />
+
+    <meta property="og:type" content="website" />
+
+    <link
+      rel="canonical"
+      href="https://madar.3-r-b-401.workers.dev/"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
