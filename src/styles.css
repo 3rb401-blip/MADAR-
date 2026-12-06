@@ -2238,3 +2238,839 @@ html[data-theme="light"] .hero-note {
     padding-inline: 9px;
   }
 }
+
+/* =========================================
+   MADAR — PREMIUM STONE CATALOG
+   Catalog filters, cards, details & modal
+========================================= */
+
+.stone-catalog {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(42px, 6vw, 78px) clamp(16px, 5vw, 65px);
+}
+
+.catalog-heading {
+  max-width: 800px;
+  margin-bottom: 42px;
+}
+
+.catalog-heading .catalog-eyebrow {
+  display: inline-block;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.catalog-heading h2 {
+  margin-top: 19px;
+  line-height: 1.45;
+}
+
+.catalog-heading p {
+  max-width: 650px;
+  margin-inline: auto;
+  font-size: 14px;
+}
+
+/* Filter panel */
+
+.catalog-filter-panel {
+  max-width: 1190px;
+  margin: 0 auto 27px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, rgba(201,164,92,.055), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.catalog-filter-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 17px;
+  color: var(--gold);
+}
+
+.catalog-filter-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.catalog-filters {
+  max-width: none;
+  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.catalog-search {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  border-radius: 9px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.catalog-search:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,164,92,.09);
+}
+
+.catalog-search input {
+  font-size: 13px;
+}
+
+.catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.catalog-clear-button {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.catalog-clear-button:hover {
+  color: var(--gold-light);
+}
+
+.catalog-filters select {
+  min-height: 48px;
+  padding-inline: 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  transition: border-color .2s, background .2s;
+}
+
+.catalog-filters select:hover {
+  border-color: var(--gold);
+}
+
+.catalog-filters select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.catalog-reset-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 11px;
+  transition: .2s;
+}
+
+.catalog-reset-filters:hover {
+  border-color: var(--gold);
+  background: rgba(201,164,92,.08);
+}
+
+/* Results count */
+
+.catalog-results {
+  max-width: 1190px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 19px;
+  padding-inline: 3px;
+}
+
+.catalog-results span {
+  gap: 9px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.catalog-results svg {
+  color: var(--gold);
+}
+
+/* Stone cards */
+
+.stone-grid {
+  max-width: 1190px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 23px;
+}
+
+.stone-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 25px rgba(0,0,0,.08);
+  transition:
+    transform .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
+}
+
+.stone-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+
+.stone-card-image {
+  height: 245px;
+  background: var(--surface-2);
+}
+
+.stone-card-image::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 65px;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(0,0,0,.25));
+}
+
+.stone-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
+
+.stone-card:hover .stone-card-image img {
+  transform: scale(1.055);
+}
+
+.stone-category-tag {
+  z-index: 2;
+  max-width: calc(100% - 60px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-color: rgba(201,164,92,.55);
+  background: rgba(15,15,15,.83);
+  color: #e6c989;
+  backdrop-filter: blur(9px);
+}
+
+.stone-image-expand {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: rgba(12,12,12,.65);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  transition: .2s;
+}
+
+.stone-image-expand:hover {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #17130c;
+}
+
+.stone-image-placeholder {
+  min-height: 100%;
+}
+
+.stone-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.stone-card-content h3 {
+  font-size: 20px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.stone-english {
+  min-height: 21px;
+  letter-spacing: .35px;
+}
+
+.stone-detail {
+  align-items: flex-start;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.stone-detail svg {
+  margin-top: 3px;
+}
+
+.stone-specifications {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.stone-specifications > strong {
+  margin-bottom: 3px;
+  color: var(--gold-light);
+  font-size: 12px;
+}
+
+.stone-specification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.stone-specification:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.stone-specification span:last-child {
+  color: var(--text);
+  text-align: end;
+}
+
+.stone-description {
+  margin-top: 13px;
+  line-height: 1.9;
+}
+
+.stone-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 17px;
+}
+
+.stone-card-footer > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.stone-details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: rgba(201,164,92,.07);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.stone-details-button:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #17130c;
+}
+
+/* Loading, error and empty states */
+
+.catalog-status {
+  max-width: 1190px;
+  margin: 25px auto;
+  padding: 45px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.catalog-status > svg {
+  display: block;
+  margin: 0 auto 12px;
+  color: var(--gold);
+}
+
+.catalog-loading-icon {
+  display: inline-flex;
+  margin-inline-end: 9px;
+  color: var(--gold);
+  vertical-align: middle;
+  animation: madar-catalog-spin 1.3s linear infinite;
+}
+
+@keyframes madar-catalog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.catalog-error {
+  color: #d47c70;
+}
+
+.catalog-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 17px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.catalog-retry-button:hover {
+  background: var(--gold);
+  color: #17130c;
+}
+
+/* Stone details modal */
+
+.stone-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  overflow-y: auto;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(9px);
+  animation: madar-modal-fade .2s ease;
+}
+
+@keyframes madar-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.stone-modal {
+  position: relative;
+  width: min(100%, 820px);
+  max-height: min(88vh, 900px);
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 25px 100px rgba(0,0,0,.45);
+  animation: madar-modal-rise .25s ease;
+}
+
+@keyframes madar-modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stone-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 19px 23px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stone-modal-header .catalog-eyebrow {
+  font-size: 9px;
+}
+
+.stone-modal-header h2 {
+  margin: 5px 0 0;
+  color: var(--gold-light);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.stone-modal-close {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: .2s;
+}
+
+.stone-modal-close:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.stone-modal-image {
+  height: 310px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.stone-modal-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.stone-modal-body {
+  padding: 24px;
+}
+
+.stone-modal-body > .stone-category-tag {
+  position: static;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.stone-modal-description {
+  margin: 15px 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.stone-modal-body h3 {
+  margin: 24px 0 13px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--gold-light);
+  font-size: 16px;
+}
+
+.stone-modal-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stone-modal-spec-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.stone-modal-spec-item span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stone-modal-spec-item strong {
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.stone-modal-offers {
+  display: grid;
+  gap: 12px;
+}
+
+.stone-modal-offer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.stone-modal-offer img {
+  width: 86px;
+  height: 76px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.stone-modal-offer-info {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.stone-modal-offer-info strong {
+  color: var(--gold-light);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.stone-modal-offer-info span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.stone-modal-empty {
+  padding: 17px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Light theme refinements */
+
+html[data-theme="light"] .stone-card {
+  box-shadow: 0 8px 24px rgba(48,39,22,.055);
+}
+
+html[data-theme="light"] .stone-card:hover {
+  box-shadow: 0 16px 35px rgba(48,39,22,.12);
+}
+
+html[data-theme="light"] .stone-modal-overlay {
+  background: rgba(30,26,19,.58);
+}
+
+html[data-theme="light"] .stone-category-tag {
+  background: rgba(255,255,255,.94);
+  color: #76551f;
+}
+
+html[data-theme="light"] .stone-image-expand {
+  background: rgba(255,255,255,.85);
+  border-color: rgba(133,99,42,.35);
+  color: #352a18;
+}
+
+/* Tablet */
+
+@media (max-width: 1050px) {
+  .stone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .stone-card-image {
+    height: 225px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .stone-catalog {
+    padding: 43px 17px;
+  }
+
+  .catalog-heading {
+    margin-bottom: 27px;
+  }
+
+  .catalog-heading h2 {
+    font-size: 29px;
+  }
+
+  .catalog-heading p {
+    font-size: 12px;
+  }
+
+  .catalog-filter-panel {
+    padding: 16px;
+    border-radius: 11px;
+  }
+
+  .catalog-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .catalog-search {
+    grid-column: 1 / -1;
+  }
+
+  .catalog-filters select {
+    min-height: 45px;
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+
+  .stone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .stone-card-image {
+    height: 165px;
+  }
+
+  .stone-card-content {
+    padding: 13px;
+  }
+
+  .stone-card-content h3 {
+    font-size: 16px;
+  }
+
+  .stone-english {
+    font-size: 10px;
+  }
+
+  .stone-detail {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .stone-specifications {
+    padding: 10px;
+  }
+
+  .stone-specification {
+    font-size: 10px;
+  }
+
+  .stone-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .stone-details-button {
+    width: 100%;
+  }
+
+  .stone-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .stone-modal {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 15px 15px 0 0;
+  }
+
+  .stone-modal-image {
+    height: 230px;
+  }
+
+  .stone-modal-body {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stone-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stone-card-image {
+    height: 220px;
+  }
+
+  .stone-card-content {
+    padding: 17px;
+  }
+
+  .stone-card-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .stone-details-button {
+    width: auto;
+  }
+
+  .stone-modal-specs {
+    grid-template-columns: 1fr;
+  }
+
+  .stone-modal-header {
+    padding: 15px;
+  }
+
+  .stone-modal-header h2 {
+    font-size: 18px;
+  }
+
+  .stone-modal-offer {
+    align-items: flex-start;
+  }
+
+  .stone-modal-offer img {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .stone-card,
+  .stone-card-image img,
+  .stone-details-button,
+  .stone-image-expand {
+    transition: none !important;
+  }
+
+  .stone-modal,
+  .stone-modal-overlay {
+    animation: none !important;
+  }
+
+  .catalog-loading-icon {
+    animation-duration: 3s;
+  }
+}
