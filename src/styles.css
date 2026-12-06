@@ -2003,3 +2003,89 @@ html[data-theme="light"] .hero-note {
     transition: none !important;
   }
 }
+/* =========================================
+   MADAR — HERO SLIDER COMPATIBILITY FIX
+   Matches the latest App.tsx
+========================================= */
+
+.hero-controls {
+  position: absolute;
+  bottom: 24px;
+  inset-inline-start: 55px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-arrow {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  background: rgba(0,0,0,.16);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.hero-arrow:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(0,0,0,.35);
+}
+
+.hero-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hero-indicators {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-indicator {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.45);
+  cursor: pointer;
+  transition: width .25s ease, background .25s ease;
+}
+
+.hero-indicator.active {
+  width: 22px;
+  background: var(--gold);
+  border-radius: 9px;
+}
+
+@media (max-width: 760px) {
+  .hero-controls {
+    inset-inline-start: 22px;
+    bottom: 23px;
+  }
+
+  .hero-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hero-indicators {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-indicator {
+    transition: none !important;
+  }
+}
