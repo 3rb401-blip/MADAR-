@@ -1,4 +1,4 @@
-
+p
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
 
 :root,
@@ -1517,5 +1517,176 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
 
   .theme-button span {
     display: none;
+  }
+}
+
+/* =========================================
+   MADAR — THE MARBLE JOURNEY
+   QUARRY → CUTTING → FINISHED MARBLE
+========================================= */
+
+.hero {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080808 !important;
+  color: #fff !important;
+}
+
+/* رحلة الرخامة البانورامية */
+.hero-background {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(0,0,0,.08) 0%,
+      rgba(0,0,0,.18) 30%,
+      rgba(0,0,0,.62) 58%,
+      rgba(0,0,0,.91) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(0,0,0,.55),
+      rgba(0,0,0,.12)
+    ),
+    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
+    url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
+    url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
+
+  background-size:
+    cover,
+    cover,
+    34% 100%,
+    34% 100%,
+    34% 100%;
+
+  background-position:
+    center,
+    center,
+    right center,
+    center center,
+    left center;
+
+  background-repeat: no-repeat;
+  opacity: .96;
+}
+
+/* طبقة سينمائية */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 15% 50%,
+      transparent 0%,
+      rgba(0,0,0,.12) 55%,
+      rgba(0,0,0,.48) 100%
+    );
+}
+
+/* النص */
+.hero h1,
+.hero h2,
+.hero p {
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  color: #fff !important;
+  text-shadow: 0 3px 25px rgba(0,0,0,.55);
+}
+
+.hero p {
+  color: rgba(255,255,255,.82) !important;
+}
+
+/* الزر الرئيسي */
+.hero button,
+.hero .button,
+.hero a.button {
+  border-color: rgba(197,161,92,.8) !important;
+}
+
+/* إزالة الزخرفة القديمة التي قد تتعارض مع الخلفية */
+.hero-decoration {
+  display: none !important;
+}
+
+/* قسم التصنيفات */
+.category-card:first-child .category-visual {
+  background-image:
+    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.35)),
+    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+/* الأقسام الداكنة */
+.suppliers-section,
+.join-section {
+  background-color: #090909;
+}
+
+/* الوضع الفاتح: تظل صورة الرحلة داكنة */
+[data-theme="light"] .hero,
+.light .hero {
+  background-color: #080808 !important;
+  color: #fff !important;
+}
+
+[data-theme="light"] .hero h1,
+[data-theme="light"] .hero h2,
+[data-theme="light"] .hero p,
+.light .hero h1,
+.light .hero h2,
+.light .hero p {
+  color: #fff !important;
+}
+
+/* الهواتف */
+@media (max-width: 768px) {
+  .hero-background {
+    background-size:
+      cover,
+      cover,
+      55% 100%,
+      55% 100%,
+      55% 100%;
+
+    background-position:
+      center,
+      center,
+      right center,
+      center center,
+      left center;
+  }
+
+  .hero {
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-background {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(0,0,0,.48),
+        rgba(0,0,0,.78)
+      ),
+      linear-gradient(
+        0deg,
+        rgba(0,0,0,.45),
+        rgba(0,0,0,.2)
+      ),
+      url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
+      url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
+      url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
   }
 }
