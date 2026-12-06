@@ -997,3 +997,259 @@ a {
     gap: 9px;
   }
 }
+
+/* =================================
+   MADAR — STONE CATALOG
+================================= */
+
+.stone-catalog {
+  width: 100%;
+  padding: 64px 5%;
+  color: #f5f1e8;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(181, 137, 54, 0.10), transparent 55%),
+    #101010;
+}
+
+.catalog-heading {
+  max-width: 760px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.catalog-eyebrow {
+  color: #c9a45c;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.catalog-heading h2 {
+  margin: 12px 0;
+  color: #e2bd72;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+}
+
+.catalog-heading p {
+  color: #aaa39a;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) 1fr 1fr;
+  gap: 12px;
+  max-width: 1050px;
+  margin: 0 auto 22px;
+}
+
+.catalog-search,
+.catalog-filters select {
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  border-radius: 10px;
+  background: #191919;
+  color: #e8dfcf;
+}
+
+.catalog-search svg {
+  flex-shrink: 0;
+  color: #c9a45c;
+}
+
+.catalog-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+}
+
+.catalog-search input::placeholder {
+  color: #827d75;
+}
+
+.catalog-filters select {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-filters select:focus,
+.catalog-search:focus-within {
+  border-color: #c9a45c;
+  outline: 1px solid rgba(201, 164, 92, 0.25);
+}
+
+.catalog-results {
+  max-width: 1050px;
+  margin: 0 auto 18px;
+  color: #c9a45c;
+  font-size: 13px;
+}
+
+.catalog-results span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.stone-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 164, 92, 0.19);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1d1c1a, #121212);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.stone-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(201, 164, 92, 0.65);
+}
+
+.stone-card-image {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background: #24211c;
+}
+
+.stone-card-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.stone-card:hover .stone-card-image img {
+  transform: scale(1.05);
+}
+
+.stone-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #b18c4c;
+  background:
+    radial-gradient(circle, rgba(201, 164, 92, 0.14), transparent 65%),
+    #24211c;
+}
+
+.stone-category-tag {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  padding: 6px 12px;
+  border: 1px solid rgba(224, 189, 114, 0.4);
+  border-radius: 30px;
+  background: rgba(15, 15, 15, 0.86);
+  color: #e2bd72;
+  font-size: 11px;
+}
+
+.stone-card-content {
+  padding: 19px;
+}
+
+.stone-card-content h3 {
+  margin: 0 0 5px;
+  color: #e4c17d;
+  font-size: 21px;
+}
+
+.stone-english {
+  margin: 0 0 17px;
+  color: #89847b;
+  font-size: 13px;
+}
+
+.stone-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  color: #c4bdb1;
+  font-size: 13px;
+}
+
+.stone-detail svg {
+  flex-shrink: 0;
+  color: #c9a45c;
+}
+
+.stone-description {
+  color: #aaa39a;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.stone-card-footer {
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(201, 164, 92, 0.15);
+  color: #c9a45c;
+  font-size: 12px;
+}
+
+.catalog-status {
+  padding: 35px 15px;
+  text-align: center;
+  color: #c9a45c;
+}
+
+@media (max-width: 850px) {
+  .stone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .catalog-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .stone-catalog {
+    padding: 42px 16px;
+  }
+
+  .stone-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .catalog-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-search {
+    grid-column: auto;
+  }
+
+  .stone-card-image {
+    height: 210px;
+  }
+}
