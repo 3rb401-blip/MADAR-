@@ -11,8 +11,6 @@ import {
   Store,
   Hammer,
   Factory,
-  MapPin,
-  ChevronDown,
   Globe,
   UserRound,
   Sparkles,
@@ -20,6 +18,8 @@ import {
   ShieldCheck,
   MessageCircle,
 } from "lucide-react";
+
+import StoneCatalog from "./components/StoneCatalog";
 
 const categories = [
   { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية" },
@@ -232,6 +232,7 @@ export default function App() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
+
             {search && (
               <button
                 className="clear-search"
@@ -241,6 +242,7 @@ export default function App() {
                 <X size={17} />
               </button>
             )}
+
             <button
               className="search-button"
               onClick={() => scrollTo("catalog")}
@@ -292,9 +294,13 @@ export default function App() {
           {filteredCategories.length === 0 && (
             <div className="empty-search">
               لا توجد أنواع مطابقة للبحث.
-              <button onClick={() => setSearch("")}>عرض جميع الأنواع</button>
+              <button onClick={() => setSearch("")}>
+                عرض جميع الأنواع
+              </button>
             </div>
           )}
+
+          <StoneCatalog />
         </section>
 
         <section className="suppliers-section" id="suppliers">
@@ -372,6 +378,7 @@ export default function App() {
               <ArrowLeft size={18} />
             </button>
           </div>
+
           <div className="join-decoration">
             <Building2 size={110} strokeWidth={0.7} />
           </div>
@@ -390,6 +397,7 @@ export default function App() {
                 <small>عالم الأحجار</small>
               </span>
             </div>
+
             <p>
               منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية
               والموردين والمتخصصين في مكان واحد.
@@ -398,8 +406,12 @@ export default function App() {
 
           <div className="footer-column">
             <h4>اكتشف</h4>
-            <button onClick={() => scrollTo("catalog")}>كتالوج الأحجار</button>
-            <button onClick={() => scrollTo("suppliers")}>الموردون</button>
+            <button onClick={() => scrollTo("catalog")}>
+              كتالوج الأحجار
+            </button>
+            <button onClick={() => scrollTo("suppliers")}>
+              الموردون
+            </button>
           </div>
 
           <div className="footer-column">
@@ -410,7 +422,9 @@ export default function App() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} MADAR. جميع الحقوق محفوظة.</span>
+          <span>
+            © {new Date().getFullYear()} MADAR. جميع الحقوق محفوظة.
+          </span>
           <span>صُنع ليربط عالم الأحجار</span>
         </div>
       </footer>
