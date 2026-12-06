@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
   SlidersHorizontal,
@@ -8,6 +8,10 @@ import {
   Ruler,
   Layers3,
   RefreshCw,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -56,22 +60,41 @@ const translations = {
     search: "ابحث باسم الخامة أو بالإنجليزية...",
     allCategories: "كل التصنيفات",
     allOrigins: "كل المناشئ",
+    allFinishes: "كل التشطيبات",
+    allThicknesses: "كل التخانات",
+    allDimensions: "كل المقاسات",
     category: "تصنيف الخامة",
     origin: "بلد المنشأ",
+    finish: "التشطيب",
+    thickness: "التخانة",
+    dimension: "المقاس",
     results: "خامة",
     originLabel: "المنشأ",
     finishes: "التشطيبات",
     dimensions: "المقاسات المتاحة",
-    specifications: "المواصفات",
+    specifications: "المواصفات الفنية",
     offers: "عرض من الموردين",
     noOffers: "لا توجد عروض منشورة حاليًا",
-    noResults: "لا توجد خامات مطابقة للبحث.",
+    noResults: "لا توجد خامات مطابقة للفلاتر المحددة.",
     loading: "جارٍ تحميل كتالوج MADAR...",
     error: "تعذر تحميل بيانات الكتالوج. تحقق من اتصال قاعدة البيانات وحاول مرة أخرى.",
     setupError: "اتصال قاعدة البيانات غير مضبوط حاليًا.",
     retry: "إعادة المحاولة",
     clear: "مسح البحث",
+    clearFilters: "مسح جميع الفلاتر",
     stoneFallback: "حجر طبيعي",
+    details: "تفاصيل الخامة",
+    close: "إغلاق",
+    availableOffers: "عروض الموردين",
+    offerName: "اسم العرض",
+    offerFinish: "التشطيب",
+    offerDimensions: "المقاسات",
+    availability: "التوفر",
+    notSpecified: "غير محدد",
+    viewDetails: "عرض التفاصيل",
+    noDescription: "لا يوجد وصف إضافي لهذه الخامة حاليًا.",
+    filterTitle: "ابحث وصفِّ الخامات",
+    all: "الكل",
   },
   EN: {
     eyebrow: "MADAR STONE CATALOG",
@@ -81,22 +104,41 @@ const translations = {
     search: "Search by stone name or origin...",
     allCategories: "All Categories",
     allOrigins: "All Origins",
+    allFinishes: "All Finishes",
+    allThicknesses: "All Thicknesses",
+    allDimensions: "All Dimensions",
     category: "Stone Category",
     origin: "Country of Origin",
+    finish: "Finish",
+    thickness: "Thickness",
+    dimension: "Dimensions",
     results: "materials",
     originLabel: "Origin",
     finishes: "Finishes",
     dimensions: "Available Dimensions",
-    specifications: "Specifications",
+    specifications: "Technical Specifications",
     offers: "supplier offers",
     noOffers: "No offers published yet",
-    noResults: "No materials match your search.",
+    noResults: "No materials match the selected filters.",
     loading: "Loading MADAR catalog...",
     error: "Could not load catalog data. Check your database connection and try again.",
     setupError: "The database connection is not configured.",
     retry: "Try Again",
     clear: "Clear search",
+    clearFilters: "Clear all filters",
     stoneFallback: "Natural Stone",
+    details: "Stone Details",
+    close: "Close",
+    availableOffers: "Supplier Offers",
+    offerName: "Offer",
+    offerFinish: "Finish",
+    offerDimensions: "Dimensions",
+    availability: "Availability",
+    notSpecified: "Not specified",
+    viewDetails: "View Details",
+    noDescription: "No additional description is available for this stone.",
+    filterTitle: "Find and Filter Stones",
+    all: "All",
   },
 };
 
@@ -126,6 +168,71 @@ function getDisplayValue(value: unknown): string {
   return "";
 }
 
+function uniqueValues(values: (string | null | undefined)[]): string[] {
+  return Array.from(
+    new Set(values.map((value) => value?.trim()).filter(Boolean) as string[])
+  ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+function getSpecificationValues(
+  specs: Record<string, unknown> | null,
+  keywords: string[]
+): string[] {
+  if (!specs) return [];
+
+  return Object.entries(specs)
+    .filter(([key]) =>
+      keywords.some((keyword) => key.toLowerCase().includes(keyword))
+    )
+    .flatMap(([, value]) => {
+      const display = getDisplayValue(value);
+      return display ? [display] : [];
+    });
+}
+
+function getThicknessValues(
+  stone: Stone,
+  offers: Listing[]
+): string[] {
+  const specValues = getSpecificationValues(stone.specs, [
+    "thickness",
+    "thick",
+    "gauge",
+    "سُمك",
+    "سمك",
+    "تخانة",
+    "السماكة",
+  ]);
+
+  const thicknessOffers = offers
+    .filter((offer) => {
+      const text = `${offer.title} ${offer.dimensions ?? ""}`;
+      return /mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(text);
+    })
+    .map((offer) => offer.dimensions || offer.title);
+
+  return uniqueValues([...specValues, ...thicknessOffers]);
+}
+
+function getDimensionValues(
+  stone: Stone,
+  offers: Listing[]
+): string[] {
+  const specValues = getSpecificationValues(stone.specs, [
+    "dimension",
+    "size",
+    "measurement",
+    "مقاس",
+    "أبعاد",
+    "ابعاد",
+  ]);
+
+  return uniqueValues([
+    ...specValues,
+    ...offers.map((offer) => offer.dimensions),
+  ]);
+}
+
 export default function StoneCatalog({
   language,
   initialSearch = "",
@@ -136,9 +243,15 @@ export default function StoneCatalog({
   const [categories, setCategories] = useState<Category[]>([]);
   const [stones, setStones] = useState<Stone[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
+
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState("all");
   const [origin, setOrigin] = useState("all");
+  const [finish, setFinish] = useState("all");
+  const [thickness, setThickness] = useState("all");
+  const [dimension, setDimension] = useState("all");
+
+  const [selectedStone, setSelectedStone] = useState<Stone | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -146,7 +259,7 @@ export default function StoneCatalog({
     setSearch(initialSearch);
   }, [initialSearch]);
 
-  async function loadCatalog() {
+  const loadCatalog = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -187,7 +300,6 @@ export default function StoneCatalog({
           categoryResult.error || stoneResult.error
         );
         setError(t.error);
-        setLoading(false);
         return;
       }
 
@@ -206,107 +318,80 @@ export default function StoneCatalog({
     } finally {
       setLoading(false);
     }
-  }
+  }, [t.error, t.setupError]);
 
   useEffect(() => {
-    let active = true;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-
-      if (!supabase) {
-        if (active) {
-          setError(t.setupError);
-          setLoading(false);
-        }
-        return;
-      }
-
-      try {
-        const [categoryResult, stoneResult, listingResult] =
-          await Promise.all([
-            supabase
-              .from("hf_categories")
-              .select("id,name_ar,name_en")
-              .eq("is_active", true)
-              .order("sort_order"),
-
-            supabase
-              .from("hf_stone_types")
-              .select(
-                "id,category_id,name_ar,name_en,slug,origin_country,description_ar,image_url,finishes,specs"
-              )
-              .eq("is_active", true)
-              .order("name_ar"),
-
-            supabase
-              .from("hf_listings")
-              .select(
-                "id,stone_type_id,title,finish,dimensions,image_url,availability"
-              )
-              .eq("status", "active"),
-          ]);
-
-        if (!active) return;
-
-        if (categoryResult.error || stoneResult.error) {
-          console.error(
-            "MADAR catalog error:",
-            categoryResult.error || stoneResult.error
-          );
-          setError(t.error);
-          return;
-        }
-
-        setCategories(categoryResult.data ?? []);
-        setStones(stoneResult.data ?? []);
-
-        if (listingResult.error) {
-          console.error("MADAR listings error:", listingResult.error);
-          setListings([]);
-        } else {
-          setListings(listingResult.data ?? []);
-        }
-      } catch (err) {
-        if (active) {
-          console.error("MADAR catalog loading error:", err);
-          setError(t.error);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    load();
-
-    return () => {
-      active = false;
-    };
-  }, [language]);
+    void loadCatalog();
+  }, [loadCatalog]);
 
   const origins = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          stones
-            .map((stone) => stone.origin_country)
-            .filter((value): value is string => Boolean(value))
-        )
-      ).sort((a, b) => a.localeCompare(b)),
+    () => uniqueValues(stones.map((stone) => stone.origin_country)),
     [stones]
+  );
+
+  const finishes = useMemo(
+    () =>
+      uniqueValues([
+        ...stones.flatMap((stone) => stone.finishes ?? []),
+        ...listings.map((listing) => listing.finish),
+      ]),
+    [stones, listings]
+  );
+
+  const thicknesses = useMemo(
+    () =>
+      uniqueValues(
+        stones.flatMap((stone) =>
+          getThicknessValues(
+            stone,
+            listings.filter((listing) => listing.stone_type_id === stone.id)
+          )
+        )
+      ),
+    [stones, listings]
+  );
+
+  const dimensions = useMemo(
+    () =>
+      uniqueValues(
+        stones.flatMap((stone) =>
+          getDimensionValues(
+            stone,
+            listings.filter((listing) => listing.stone_type_id === stone.id)
+          )
+        )
+      ),
+    [stones, listings]
   );
 
   const filteredStones = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
 
     return stones.filter((stone) => {
+      const stoneOffers = listings.filter(
+        (listing) => listing.stone_type_id === stone.id
+      );
+
       const categoryMatch =
-        category === "all" ||
-        String(stone.category_id) === category;
+        category === "all" || String(stone.category_id) === category;
 
       const originMatch =
         origin === "all" || stone.origin_country === origin;
+
+      const finishMatch =
+        finish === "all" ||
+        (stone.finishes ?? []).includes(finish) ||
+        stoneOffers.some((offer) => offer.finish === finish);
+
+      const stoneThicknesses = getThicknessValues(stone, stoneOffers);
+      const thicknessMatch =
+        thickness === "all" ||
+        stoneThicknesses.includes(thickness);
+
+      const stoneDimensions = getDimensionValues(stone, stoneOffers);
+      const dimensionMatch =
+        dimension === "all" ||
+        stoneDimensions.includes(dimension);
 
       const searchableText = [
         stone.name_ar,
@@ -314,6 +399,15 @@ export default function StoneCatalog({
         stone.origin_country ?? "",
         stone.slug,
         stone.description_ar ?? "",
+        ...Object.entries(stone.specs ?? {}).flatMap(([key, value]) => [
+          key,
+          getDisplayValue(value),
+        ]),
+        ...stoneOffers.flatMap((offer) => [
+          offer.title,
+          offer.finish ?? "",
+          offer.dimensions ?? "",
+        ]),
       ]
         .join(" ")
         .toLocaleLowerCase();
@@ -321,10 +415,22 @@ export default function StoneCatalog({
       return (
         categoryMatch &&
         originMatch &&
+        finishMatch &&
+        thicknessMatch &&
+        dimensionMatch &&
         (!query || searchableText.includes(query))
       );
     });
-  }, [stones, search, category, origin]);
+  }, [
+    stones,
+    listings,
+    search,
+    category,
+    origin,
+    finish,
+    thickness,
+    dimension,
+  ]);
 
   function getOffers(stoneId: number) {
     return listings.filter(
@@ -339,10 +445,31 @@ export default function StoneCatalog({
 
     if (!item) return t.stoneFallback;
 
-    return isArabic
-      ? item.name_ar
-      : item.name_en || item.name_ar;
+    return isArabic ? item.name_ar : item.name_en || item.name_ar;
   }
+
+  function getStoneName(stone: Stone) {
+    return isArabic
+      ? stone.name_ar
+      : stone.name_en || stone.name_ar;
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setCategory("all");
+    setOrigin("all");
+    setFinish("all");
+    setThickness("all");
+    setDimension("all");
+  }
+
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    category !== "all" ||
+    origin !== "all" ||
+    finish !== "all" ||
+    thickness !== "all" ||
+    dimension !== "all";
 
   if (loading) {
     return (
@@ -395,57 +522,114 @@ export default function StoneCatalog({
         <p>{t.description}</p>
       </div>
 
-      <div className="catalog-filters">
-        <div className="catalog-search">
-          <Search size={20} />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t.search}
-            aria-label={t.search}
-          />
-
-          {search && (
-            <button
-              type="button"
-              className="catalog-clear-button"
-              onClick={() => setSearch("")}
-              aria-label={t.clear}
-              title={t.clear}
-            >
-              ×
-            </button>
-          )}
+      <div className="catalog-filter-panel">
+        <div className="catalog-filter-heading">
+          <SlidersHorizontal size={19} />
+          <h3>{t.filterTitle}</h3>
         </div>
 
-        <select
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          aria-label={t.category}
-        >
-          <option value="all">{t.allCategories}</option>
-          {categories.map((item) => (
-            <option key={item.id} value={String(item.id)}>
-              {isArabic
-                ? item.name_ar
-                : item.name_en || item.name_ar}
-            </option>
-          ))}
-        </select>
+        <div className="catalog-filters">
+          <div className="catalog-search">
+            <Search size={20} />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t.search}
+              aria-label={t.search}
+            />
 
-        <select
-          value={origin}
-          onChange={(event) => setOrigin(event.target.value)}
-          aria-label={t.origin}
-        >
-          <option value="all">{t.allOrigins}</option>
-          {origins.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+            {search && (
+              <button
+                type="button"
+                className="catalog-clear-button"
+                onClick={() => setSearch("")}
+                aria-label={t.clear}
+                title={t.clear}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            aria-label={t.category}
+          >
+            <option value="all">{t.allCategories}</option>
+            {categories.map((item) => (
+              <option key={item.id} value={String(item.id)}>
+                {isArabic
+                  ? item.name_ar
+                  : item.name_en || item.name_ar}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={origin}
+            onChange={(event) => setOrigin(event.target.value)}
+            aria-label={t.origin}
+          >
+            <option value="all">{t.allOrigins}</option>
+            {origins.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={finish}
+            onChange={(event) => setFinish(event.target.value)}
+            aria-label={t.finish}
+          >
+            <option value="all">{t.allFinishes}</option>
+            {finishes.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={thickness}
+            onChange={(event) => setThickness(event.target.value)}
+            aria-label={t.thickness}
+          >
+            <option value="all">{t.allThicknesses}</option>
+            {thicknesses.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={dimension}
+            onChange={(event) => setDimension(event.target.value)}
+            aria-label={t.dimension}
+          >
+            <option value="all">{t.allDimensions}</option>
+            {dimensions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="catalog-reset-filters"
+            onClick={clearFilters}
+          >
+            <RefreshCw size={14} />
+            {t.clearFilters}
+          </button>
+        )}
       </div>
 
       <div className="catalog-results">
@@ -459,15 +643,11 @@ export default function StoneCatalog({
         {filteredStones.map((stone) => {
           const offers = getOffers(stone.id);
           const image =
-            stone.image_url || offers.find((offer) => offer.image_url)?.image_url;
+            stone.image_url ||
+            offers.find((offer) => offer.image_url)?.image_url;
 
-          const dimensions = Array.from(
-            new Set(
-              offers
-                .map((offer) => offer.dimensions)
-                .filter((value): value is string => Boolean(value))
-            )
-          );
+          const stoneDimensions = getDimensionValues(stone, offers);
+          const stoneThicknesses = getThicknessValues(stone, offers);
 
           const specifications = Object.entries(stone.specs ?? {})
             .map(([key, value]) => ({
@@ -475,7 +655,7 @@ export default function StoneCatalog({
               value: getDisplayValue(value),
             }))
             .filter((item) => item.value)
-            .slice(0, 3);
+            .slice(0, 4);
 
           return (
             <article className="stone-card" key={stone.id}>
@@ -483,7 +663,7 @@ export default function StoneCatalog({
                 {image ? (
                   <img
                     src={image}
-                    alt={isArabic ? stone.name_ar : stone.name_en || stone.name_ar}
+                    alt={getStoneName(stone)}
                     loading="lazy"
                   />
                 ) : (
@@ -495,14 +675,20 @@ export default function StoneCatalog({
                 <span className="stone-category-tag">
                   {getCategoryName(stone.category_id)}
                 </span>
+
+                <button
+                  type="button"
+                  className="stone-image-expand"
+                  onClick={() => setSelectedStone(stone)}
+                  aria-label={t.viewDetails}
+                  title={t.viewDetails}
+                >
+                  <Maximize2 size={17} />
+                </button>
               </div>
 
               <div className="stone-card-content">
-                <h3>
-                  {isArabic
-                    ? stone.name_ar
-                    : stone.name_en || stone.name_ar}
-                </h3>
+                <h3>{getStoneName(stone)}</h3>
 
                 <p className="stone-english">
                   {isArabic
@@ -528,11 +714,20 @@ export default function StoneCatalog({
                   </div>
                 )}
 
-                {dimensions.length > 0 && (
+                {stoneThicknesses.length > 0 && (
                   <div className="stone-detail">
                     <Ruler size={15} />
                     <span>
-                      {t.dimensions}: {dimensions.join(" / ")}
+                      {t.thickness}: {stoneThicknesses.join(" / ")}
+                    </span>
+                  </div>
+                )}
+
+                {stoneDimensions.length > 0 && (
+                  <div className="stone-detail">
+                    <Ruler size={15} />
+                    <span>
+                      {t.dimensions}: {stoneDimensions.join(" / ")}
                     </span>
                   </div>
                 )}
@@ -564,6 +759,19 @@ export default function StoneCatalog({
                       ? `${offers.length} ${t.offers}`
                       : t.noOffers}
                   </span>
+
+                  <button
+                    type="button"
+                    className="stone-details-button"
+                    onClick={() => setSelectedStone(stone)}
+                  >
+                    {t.viewDetails}
+                    {isArabic ? (
+                      <ChevronLeft size={16} />
+                    ) : (
+                      <ChevronRight size={16} />
+                    )}
+                  </button>
                 </div>
               </div>
             </article>
@@ -573,7 +781,190 @@ export default function StoneCatalog({
 
       {filteredStones.length === 0 && (
         <div className="catalog-status">
-          {t.noResults}
+          <Gem size={30} />
+          <p>{t.noResults}</p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="catalog-retry-button"
+              onClick={clearFilters}
+            >
+              {t.clearFilters}
+            </button>
+          )}
+        </div>
+      )}
+
+      {selectedStone && (
+        <div
+          className="stone-modal-overlay"
+          onClick={() => setSelectedStone(null)}
+          role="presentation"
+        >
+          <div
+            className="stone-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.details}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="stone-modal-header">
+              <div>
+                <span className="catalog-eyebrow">{t.eyebrow}</span>
+                <h2>{getStoneName(selectedStone)}</h2>
+              </div>
+
+              <button
+                type="button"
+                className="stone-modal-close"
+                onClick={() => setSelectedStone(null)}
+                aria-label={t.close}
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            {(() => {
+              const offers = getOffers(selectedStone.id);
+              const image =
+                selectedStone.image_url ||
+                offers.find((offer) => offer.image_url)?.image_url;
+
+              const specs = Object.entries(selectedStone.specs ?? {})
+                .map(([key, value]) => ({
+                  key,
+                  value: getDisplayValue(value),
+                }))
+                .filter((item) => item.value);
+
+              const stoneDimensions = getDimensionValues(
+                selectedStone,
+                offers
+              );
+
+              const stoneThicknesses = getThicknessValues(
+                selectedStone,
+                offers
+              );
+
+              return (
+                <>
+                  {image && (
+                    <div className="stone-modal-image">
+                      <img
+                        src={image}
+                        alt={getStoneName(selectedStone)}
+                      />
+                    </div>
+                  )}
+
+                  <div className="stone-modal-body">
+                    <span className="stone-category-tag">
+                      {getCategoryName(selectedStone.category_id)}
+                    </span>
+
+                    {selectedStone.origin_country && (
+                      <div className="stone-detail">
+                        <MapPin size={16} />
+                        <span>
+                          {t.originLabel}: {selectedStone.origin_country}
+                        </span>
+                      </div>
+                    )}
+
+                    {selectedStone.description_ar && (
+                      <p className="stone-modal-description">
+                        {selectedStone.description_ar}
+                      </p>
+                    )}
+
+                    <h3>{t.specifications}</h3>
+
+                    <div className="stone-modal-specs">
+                      {selectedStone.finishes &&
+                        selectedStone.finishes.length > 0 && (
+                          <div className="stone-modal-spec-item">
+                            <span>{t.finishes}</span>
+                            <strong>
+                              {selectedStone.finishes.join("، ")}
+                            </strong>
+                          </div>
+                        )}
+
+                      {stoneThicknesses.length > 0 && (
+                        <div className="stone-modal-spec-item">
+                          <span>{t.thickness}</span>
+                          <strong>
+                            {stoneThicknesses.join(" / ")}
+                          </strong>
+                        </div>
+                      )}
+
+                      {stoneDimensions.length > 0 && (
+                        <div className="stone-modal-spec-item">
+                          <span>{t.dimensions}</span>
+                          <strong>
+                            {stoneDimensions.join(" / ")}
+                          </strong>
+                        </div>
+                      )}
+
+                      {specs.map((item) => (
+                        <div
+                          className="stone-modal-spec-item"
+                          key={item.key}
+                        >
+                          <span>{item.key}</span>
+                          <strong>{item.value}</strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <h3>{t.availableOffers}</h3>
+
+                    {offers.length > 0 ? (
+                      <div className="stone-modal-offers">
+                        {offers.map((offer) => (
+                          <div
+                            className="stone-modal-offer"
+                            key={offer.id}
+                          >
+                            {offer.image_url && (
+                              <img
+                                src={offer.image_url}
+                                alt={offer.title}
+                                loading="lazy"
+                              />
+                            )}
+
+                            <div className="stone-modal-offer-info">
+                              <strong>{offer.title}</strong>
+                              <span>
+                                {t.offerFinish}:{" "}
+                                {offer.finish || t.notSpecified}
+                              </span>
+                              <span>
+                                {t.offerDimensions}:{" "}
+                                {offer.dimensions || t.notSpecified}
+                              </span>
+                              <span>
+                                {t.availability}:{" "}
+                                {offer.availability || t.notSpecified}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="stone-modal-empty">
+                        {t.noOffers}
+                      </p>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         </div>
       )}
     </section>
