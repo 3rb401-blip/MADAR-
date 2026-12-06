@@ -73,7 +73,7 @@ const features = [
   {
     icon: ShieldCheck,
     title: "ملفات الموردين",
-    englishTitle: "Supplier Profiles",
+    englishTitle: "ملفات الموردين",
     description: "تعرّف على الأنشطة التجارية والخدمات ومعلومات الموردين.",
     englishDescription: "Discover businesses, services, and supplier information.",
   },
@@ -193,18 +193,19 @@ const translations = {
   },
 };
 
+function getCurrentPage(): Page {
+  return window.location.pathname.replace(/\/$/, "") === "/catalog"
+    ? "catalog"
+    : "home";
+}
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [language, setLanguage] = useState<Language>("AR");
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
-
-  const [page, setPage] = useState<Page>(() =>
-    window.location.pathname.replace(/\/$/, "") === "/catalog"
-      ? "catalog"
-      : "home"
-  );
+  const [page, setPage] = useState<Page>(getCurrentPage);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -221,14 +222,37 @@ export default function App() {
     );
   }, [search]);
 
-  function openCatalog() {
-    if (window.location.pathname.replace(/\/$/, "") !== "/catalog") {
-      window.history.pushState({}, "", "/catalog");
+  useEffect(() => {
+    document.documentElement.lang = language.toLowerCase();
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+  }, [language, isArabic]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPage(getCurrentPage());
+      setMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  function navigateTo(path: "/" | "/catalog") {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
     }
 
-    setPage("catalog");
+    setPage(path === "/catalog" ? "catalog" : "home");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openCatalog() {
+    navigateTo("/catalog");
   }
 
   function scrollTo(id: string) {
@@ -238,8 +262,7 @@ export default function App() {
     }
 
     if (page !== "home") {
-      window.history.pushState({}, "", "/");
-      setPage("home");
+      navigateTo("/");
     }
 
     setMenuOpen(false);
@@ -249,24 +272,8 @@ export default function App() {
         behavior: "smooth",
         block: "start",
       });
-    }, 0);
+    }, 50);
   }
-
-  useEffect(() => {
-    const handlePopState = () => {
-      setPage(
-        window.location.pathname.replace(/\/$/, "") === "/catalog"
-          ? "catalog"
-          : "home"
-      );
-    };
-
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
 
   function openAuth(mode: AuthMode) {
     setAuthMode(mode);
@@ -315,7 +322,7 @@ export default function App() {
             aria-label="MADAR Home"
             onClick={(event) => {
               event.preventDefault();
-              scrollTo("home");
+              navigateTo("/");
             }}
           >
             <span className="brand-symbol">
@@ -330,7 +337,9 @@ export default function App() {
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
             <button onClick={() => scrollTo("home")}>{t.home}</button>
             <button onClick={openCatalog}>{t.catalog}</button>
-            <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
+            <button onClick={() => scrollTo("suppliers")}>
+              {t.suppliers}
+            </button>
             <button onClick={() => scrollTo("about")}>{t.about}</button>
           </nav>
 
@@ -368,7 +377,7 @@ export default function App() {
             <div className="catalog-page-top">
               <button
                 className="catalog-back-button"
-                onClick={() => scrollTo("home")}
+                onClick={() => navigateTo("/")}
               >
                 <ArrowLeft size={17} />
                 {t.backHome}
@@ -379,7 +388,10 @@ export default function App() {
               </span>
             </div>
 
-            <StoneCatalog />
+            <StoneCatalog
+              language={language}
+              initialSearch={search}
+            />
           </section>
         ) : (
           <>
