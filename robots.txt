@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://madar.3-r-b-401.workers.dev/sitemap.xml
