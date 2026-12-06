@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -235,7 +236,7 @@ function getInitialTheme(): Theme {
   }
 }
 
-/* MADAR BRAND — LOGO + FULL BRAND NAME */
+/* MADAR BRAND — COMPLETE LOGO LOCKUP */
 function BrandLogo({ language }: { language: Language }) {
   const isArabic = language === "AR";
 
@@ -247,16 +248,14 @@ function BrandLogo({ language }: { language: Language }) {
       <img
         className="brand-logo"
         src={LOGO_URL}
-        alt="MADAR"
+        alt="MADAR - Empire of Stones"
       />
 
       <span className="brand-copy">
         <strong>MADAR</strong>
-        {isArabic && (
-          <span className="brand-arabic-name">
-            إمبراطورية الأحجار
-          </span>
-        )}
+        <span className="brand-arabic-name">
+          إمبراطورية الأحجار
+        </span>
         <small>EMPIRE OF STONES</small>
       </span>
     </span>
@@ -525,7 +524,7 @@ export default function App() {
         ) : (
           <>
             <section className="hero" id="home">
-              <div className="hero-background">
+              <div className="hero-background" aria-hidden="true">
                 {heroSlides.map((slide, index) => (
                   <div
                     key={slide.image}
@@ -535,9 +534,7 @@ export default function App() {
                     style={{
                       backgroundImage: `url("${slide.image}")`,
                     }}
-                    role="img"
-                    aria-label={slide.alt}
-                    aria-hidden={index !== activeSlide}
+                    aria-hidden="true"
                   />
                 ))}
               </div>
@@ -939,4 +936,4 @@ export default function App() {
       />
     </div>
   );
-      }
+}
