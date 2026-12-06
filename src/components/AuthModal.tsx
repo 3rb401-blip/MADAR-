@@ -1,5 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { X, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -34,12 +36,21 @@ export default function AuthModal({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode);
+      setError("");
+      setMessage("");
+    }
+  }, [open, initialMode]);
+
   if (!open) return null;
 
   function switchMode(nextMode: "login" | "register") {
     setMode(nextMode);
     setError("");
     setMessage("");
+    setPassword("");
   }
 
   function toggleAccount(type: AccountType) {
@@ -48,11 +59,12 @@ export default function AuthModal({
         if (current.length === 1) return current;
         return current.filter((item) => item !== type);
       }
+
       return [...current, type];
     });
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
@@ -62,12 +74,22 @@ export default function AuthModal({
       return;
     }
 
-    if (password.length < 8) {
-      setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+    if (!email.trim()) {
+      setError("اكتب بريدك الإلكتروني.");
+      return;
+    }
+
+    if (!password) {
+      setError("اكتب كلمة المرور.");
       return;
     }
 
     if (mode === "register") {
+      if (password.length < 8) {
+        setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+        return;
+      }
+
       if (!fullName.trim()) {
         setError("اكتب الاسم بالكامل.");
         return;
@@ -82,23 +104,41 @@ export default function AuthModal({
     setLoading(true);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
+
       if (mode === "login") {
         const { error: authError } =
           await supabase.auth.signInWithPassword({
-            email: email.trim().toLowerCase(),
+            email: normalizedEmail,
             password,
           });
 
         if (authError) throw authError;
 
         setMessage("تم تسجيل الدخول بنجاح.");
+        onClose();
         window.location.reload();
         return;
       }
 
+      // توافق مع جدول profiles القديم:
+      // buyer / merchant / company هي القيم المسموح بها هناك.
+      const legacyRole = accountTypes.includes("trader")
+        ? "merchant"
+        : accountTypes.includes("company")
+          ? "company"
+          : "buyer";
+
+      const accountLabels: Record<AccountType, string> = {
+        buyer: "مشتري",
+        trader: "تاجر",
+        workshop: "ورشة",
+        company: "شركة",
+      };
+
       const { data, error: authError } =
         await supabase.auth.signUp({
-          email: email.trim().toLowerCase(),
+          email: normalizedEmail,
           password,
           options: {
             emailRedirectTo: window.location.origin,
@@ -106,7 +146,15 @@ export default function AuthModal({
               full_name: fullName.trim(),
               phone: phone.trim(),
               whatsapp: phone.trim(),
+
+              // الدالة الجديدة تستخدم هذه البيانات.
               account_types: accountTypes,
+
+              // توافق مع مشغل التسجيل القديم.
+              role: legacyRole,
+              sub_role: accountTypes
+                .map((type) => accountLabels[type])
+                .join("، "),
             },
           },
         });
@@ -115,23 +163,32 @@ export default function AuthModal({
 
       if (data.session) {
         setMessage("تم إنشاء الحساب بنجاح.");
+        onClose();
         window.location.reload();
-      } else {
-        setMessage(
-          "تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة لتفعيل الحساب."
-        );
+        return;
       }
+
+      setMessage(
+        "تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط على رابط التأكيد لتفعيل الحساب."
+      );
     } catch (err) {
       const authError = err as { message?: string };
       const rawMessage = authError.message || "";
+      const normalizedMessage = rawMessage.toLowerCase();
 
-      if (rawMessage.toLowerCase().includes("invalid login")) {
+      if (
+        normalizedMessage.includes("invalid login") ||
+        normalizedMessage.includes("invalid_credentials")
+      ) {
         setError("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-      } else if (rawMessage.toLowerCase().includes("already registered")) {
+      } else if (
+        normalizedMessage.includes("already registered") ||
+        normalizedMessage.includes("user already registered")
+      ) {
         setError("هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.");
-      } else if (rawMessage.toLowerCase().includes("password")) {
+      } else if (normalizedMessage.includes("password")) {
         setError("كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل.");
-      } else if (rawMessage.toLowerCase().includes("email")) {
+      } else if (normalizedMessage.includes("email")) {
         setError("تعذر استخدام البريد الإلكتروني. راجعه وحاول مرة أخرى.");
       } else {
         setError(rawMessage || "حدث خطأ غير متوقع. حاول مرة أخرى.");
@@ -145,7 +202,12 @@ export default function AuthModal({
     setError("");
     setMessage("");
 
-    if (!supabase || !email.trim()) {
+    if (!isSupabaseConfigured || !supabase) {
+      setError("الاتصال بقاعدة البيانات غير مضبوط.");
+      return;
+    }
+
+    if (!email.trim()) {
       setError("اكتب بريدك الإلكتروني أولًا.");
       return;
     }
@@ -156,11 +218,16 @@ export default function AuthModal({
       const { error: resetError } =
         await supabase.auth.resetPasswordForEmail(
           email.trim().toLowerCase(),
-          { redirectTo: window.location.origin }
+          {
+            redirectTo: window.location.origin,
+          }
         );
 
       if (resetError) throw resetError;
-      setMessage("إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور.");
+
+      setMessage(
+        "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور."
+      );
     } catch {
       setError("تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.");
     } finally {
@@ -172,7 +239,9 @@ export default function AuthModal({
     <div
       className="madar-auth-overlay"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !loading) onClose();
+        if (event.target === event.currentTarget && !loading) {
+          onClose();
+        }
       }}
     >
       <section
@@ -196,7 +265,9 @@ export default function AuthModal({
         <p className="madar-auth-subtitle">عالم الأحجار</p>
 
         <h2 id="madar-auth-title">
-          {mode === "login" ? "مرحبًا بعودتك" : "أنشئ حسابك في MADAR"}
+          {mode === "login"
+            ? "مرحبًا بعودتك"
+            : "أنشئ حسابك في MADAR"}
         </h2>
 
         <p className="madar-auth-description">
@@ -214,6 +285,7 @@ export default function AuthModal({
           >
             تسجيل الدخول
           </button>
+
           <button
             type="button"
             className={mode === "register" ? "active" : ""}
@@ -233,7 +305,9 @@ export default function AuthModal({
                   type="text"
                   autoComplete="name"
                   value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
+                  onChange={(event) =>
+                    setFullName(event.target.value)
+                  }
                   placeholder="اكتب اسمك"
                   required
                 />
@@ -245,18 +319,23 @@ export default function AuthModal({
                   type="tel"
                   autoComplete="tel"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  onChange={(event) =>
+                    setPhone(event.target.value)
+                  }
                   placeholder="01xxxxxxxxx"
                 />
               </label>
 
               <fieldset className="madar-account-options">
                 <legend>نوع الحساب (يمكن اختيار أكثر من نوع)</legend>
+
                 <div className="madar-account-grid">
                   {accountOptions.map((option) => (
                     <label
                       className={
-                        accountTypes.includes(option.value) ? "selected" : ""
+                        accountTypes.includes(option.value)
+                          ? "selected"
+                          : ""
                       }
                       key={option.value}
                     >
@@ -291,20 +370,37 @@ export default function AuthModal({
               <input
                 type={showPassword ? "text" : "password"}
                 autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
+                  mode === "login"
+                    ? "current-password"
+                    : "new-password"
                 }
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="8 أحرف على الأقل"
-                minLength={8}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
+                placeholder={
+                  mode === "login"
+                    ? "اكتب كلمة المرور"
+                    : "8 أحرف على الأقل"
+                }
+                minLength={mode === "register" ? 8 : undefined}
                 required
               />
+
               <button
                 type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                onClick={() =>
+                  setShowPassword((value) => !value)
+                }
+                aria-label={
+                  showPassword
+                    ? "إخفاء كلمة المرور"
+                    : "إظهار كلمة المرور"
+                }
               >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                {showPassword
+                  ? <EyeOff size={19} />
+                  : <Eye size={19} />}
               </button>
             </div>
           </label>
@@ -339,7 +435,10 @@ export default function AuthModal({
           >
             {loading ? (
               <>
-                <Loader2 className="madar-auth-spinner" size={19} />
+                <Loader2
+                  className="madar-auth-spinner"
+                  size={19}
+                />
                 جارٍ التنفيذ...
               </>
             ) : mode === "login" ? (
