@@ -43,9 +43,13 @@ html[data-theme="light"] {
   --shadow: 0 15px 40px rgba(48, 39, 22, .09);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
@@ -55,9 +59,21 @@ body {
   color: var(--text);
 }
 
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-a { color: inherit; text-decoration: none; }
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 .madar-app {
   width: 100%;
@@ -68,21 +84,43 @@ a { color: inherit; text-decoration: none; }
   transition: background .25s, color .25s;
 }
 
-.madar-app[lang="en"] { font-family: 'Cinzel', Georgia, serif; }
-.madar-app[lang="en"] p,
-.madar-app[lang="en"] input,
-.madar-app[lang="en"] button,
-.madar-app[lang="en"] select {
+.madar-app[lang="en"] {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.madar-app[lang="en"] h1,
+.madar-app[lang="en"] h2,
+.madar-app[lang="en"] h3,
+.madar-app[lang="en"] h4,
+.madar-app[lang="en"] .eyebrow,
+.madar-app[lang="en"] .brand-text strong,
+.madar-app[lang="en"] .brand-text small,
+.madar-app[lang="en"] .catalog-page-brand,
+.madar-app[lang="en"] .decoration-caption {
   font-family: 'Cinzel', Georgia, serif;
 }
 
-.madar-app[lang="ar"] { font-family: 'Cairo', sans-serif; }
+.madar-app[lang="en"] p,
+.madar-app[lang="en"] input,
+.madar-app[lang="en"] button,
+.madar-app[lang="en"] select,
+.madar-app[lang="en"] textarea {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.madar-app[lang="ar"] {
+  font-family: 'Cairo', sans-serif;
+}
+
 .madar-app[lang="ar"] p,
 .madar-app[lang="ar"] input,
 .madar-app[lang="ar"] button,
-.madar-app[lang="ar"] select {
+.madar-app[lang="ar"] select,
+.madar-app[lang="ar"] textarea {
   font-family: 'Cairo', sans-serif;
 }
+
+/* Announcement */
 
 .announcement {
   min-height: 34px;
@@ -96,6 +134,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 11px;
   font-weight: 700;
 }
+
+/* Header */
 
 .header {
   position: relative;
@@ -114,6 +154,8 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   gap: 22px;
 }
+
+/* Legacy brand styles */
 
 .brand {
   display: inline-flex;
@@ -167,12 +209,17 @@ a { color: inherit; text-decoration: none; }
 }
 
 .navigation button:hover,
-.footer-column button:hover { color: var(--gold-light); }
+.footer-column button:hover {
+  color: var(--gold-light);
+}
 
 .header-actions {
-  display: flex;
+  display: flex !important;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   gap: 8px;
+  visibility: visible !important;
 }
 
 .language-button,
@@ -199,7 +246,9 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--border-strong);
 }
 
-.theme-button svg { color: var(--gold); }
+.theme-button svg {
+  color: var(--gold);
+}
 
 .register-button {
   background: var(--gold);
@@ -208,7 +257,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 .register-button:hover,
-.primary-button:hover { filter: brightness(1.08); }
+.primary-button:hover {
+  filter: brightness(1.08);
+}
 
 .mobile-menu-button {
   display: none;
@@ -225,32 +276,60 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   isolation: isolate;
-  background:
-    linear-gradient(90deg, rgba(12,12,12,.96), rgba(12,12,12,.76)),
-    repeating-linear-gradient(120deg,#171717 0,#171717 2px,#1c1b19 2px,#1c1b19 4px);
-  color: #f5f2eb;
-}
-
-html[data-theme="light"] .hero {
-  background:
-    linear-gradient(90deg,rgba(250,248,242,.96),rgba(250,248,242,.78)),
-    repeating-linear-gradient(120deg,#e9e4d8 0,#e9e4d8 2px,#f1ede4 2px,#f1ede4 4px);
-  color: #25231f;
+  overflow: hidden;
+  background: #080808 !important;
+  color: #fff !important;
 }
 
 .hero-background {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(0,0,0,.08) 0%,
+      rgba(0,0,0,.18) 30%,
+      rgba(0,0,0,.62) 58%,
+      rgba(0,0,0,.91) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(0,0,0,.55),
+      rgba(0,0,0,.12)
+    ),
+    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
+    url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
+    url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
+  background-size:
+    cover,
+    cover,
+    34% 100%,
+    34% 100%,
+    34% 100%;
+  background-position:
+    center,
+    center,
+    right center,
+    center center,
+    left center;
+  background-repeat: no-repeat;
+  opacity: .96;
+}
+
+.hero::before {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse at 75% 50%,rgba(201,164,92,.16),transparent 45%),
-    linear-gradient(0deg,rgba(0,0,0,.25),transparent);
-}
-
-html[data-theme="light"] .hero-background {
-  background:
-    radial-gradient(ellipse at 75% 50%,rgba(201,164,92,.2),transparent 45%),
-    linear-gradient(0deg,rgba(255,255,255,.18),transparent);
+    radial-gradient(
+      ellipse at 15% 50%,
+      transparent 0%,
+      rgba(0,0,0,.12) 55%,
+      rgba(0,0,0,.48) 100%
+    );
 }
 
 .hero-content {
@@ -284,19 +363,21 @@ html[data-theme="light"] .hero-background {
   font-weight: 800;
   margin: 0;
   max-width: 650px;
+  color: #fff !important;
+  text-shadow: 0 3px 25px rgba(0,0,0,.55);
 }
 
-.hero h1 span { color: var(--gold-light); }
+.hero h1 span {
+  color: var(--gold-light);
+}
 
 .hero-description {
   max-width: 500px;
-  color: #c0bcb4;
+  color: rgba(255,255,255,.82) !important;
   line-height: 2.1;
   font-size: 14px;
   margin: 22px 0 30px;
 }
-
-html[data-theme="light"] .hero-description { color: #5d584e; }
 
 .hero-buttons {
   display: flex;
@@ -329,7 +410,9 @@ html[data-theme="light"] .hero-description { color: #5d584e; }
   border: 1px solid var(--gold);
 }
 
-.secondary-button:hover { background: rgba(201,164,92,.1); }
+.secondary-button:hover {
+  background: rgba(201,164,92,.1);
+}
 
 .hero-note {
   display: flex;
@@ -340,71 +423,12 @@ html[data-theme="light"] .hero-description { color: #5d584e; }
   font-size: 11px;
 }
 
-html[data-theme="light"] .hero-note { color: #6d6659; }
-.hero-note svg { color: var(--gold); }
+.hero-note svg {
+  color: var(--gold);
+}
 
 .hero-decoration {
-  position: absolute;
-  inset-inline-start: 8%;
-  top: 50%;
-  width: 390px;
-  height: 390px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.stone-orbit {
-  position: absolute;
-  border: 1px solid rgba(201,164,92,.25);
-  border-radius: 50%;
-}
-
-.orbit-one { width: 310px; height: 310px; }
-.orbit-two { width: 380px; height: 380px; border-style: dashed; }
-
-.stone-shape {
-  width: 210px;
-  height: 245px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  background: linear-gradient(145deg,#38332a,#171717 50%,#26221b);
-  border: 1px solid rgba(201,164,92,.5);
-  clip-path: polygon(50% 0,100% 30%,85% 85%,50% 100%,15% 85%,0 30%);
-  filter: drop-shadow(0 20px 40px #000);
-}
-
-.stone-shape span {
-  font-family: 'Cinzel',serif;
-  font-size: 35px;
-  font-weight: 800;
-  letter-spacing: 8px;
-}
-
-.decoration-caption {
-  position: absolute;
-  bottom: -24px;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  gap: 5px;
-}
-
-.decoration-caption small {
-  color: #999080;
-  font-size: 9px;
-  letter-spacing: 3px;
-}
-
-.decoration-caption strong {
-  font-family: 'Cinzel',serif;
-  color: var(--gold);
-  font-size: 17px;
-  letter-spacing: 5px;
+  display: none !important;
 }
 
 .hero-bottom {
@@ -418,7 +442,11 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-size: 10px;
 }
 
-.hero-line { width: 65px; height: 1px; background: var(--gold); }
+.hero-line {
+  width: 65px;
+  height: 1px;
+  background: var(--gold);
+}
 
 /* Search */
 
@@ -433,9 +461,19 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   box-shadow: var(--shadow);
 }
 
-.search-heading { margin-bottom: 14px; }
-.search-heading span { color: var(--gold); font-size: 11px; }
-.search-heading h2 { margin: 3px 0 0; font-size: 19px; }
+.search-heading {
+  margin-bottom: 14px;
+}
+
+.search-heading span {
+  color: var(--gold);
+  font-size: 11px;
+}
+
+.search-heading h2 {
+  margin: 3px 0 0;
+  font-size: 19px;
+}
 
 .search-box {
   display: flex;
@@ -458,7 +496,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-size: 13px;
 }
 
-.search-box input::placeholder { color: var(--muted); }
+.search-box input::placeholder {
+  color: var(--muted);
+}
 
 .search-button {
   padding: 10px 25px;
@@ -560,12 +600,22 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   color: var(--gold);
 }
 
-.category-visual span { font-size: 48px; }
+.category-visual span {
+  font-size: 48px;
+}
 
 .category-visual small {
   letter-spacing: 3px;
   color: var(--muted);
   font-size: 10px;
+}
+
+.category-card:first-child .category-visual {
+  background-image:
+    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.35)),
+    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp");
+  background-size: cover;
+  background-position: center;
 }
 
 .category-info {
@@ -575,9 +625,20 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   padding: 17px 20px;
 }
 
-.category-info h3 { margin: 0; font-size: 17px; }
-.category-info p { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
-.category-info svg { color: var(--gold); }
+.category-info h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.category-info p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 5px 0 0;
+}
+
+.category-info svg {
+  color: var(--gold);
+}
 
 .empty-search {
   padding: 30px;
@@ -613,7 +674,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   transition: border-color .2s;
 }
 
-.supplier-card:hover { border-color: var(--gold); }
+.supplier-card:hover {
+  border-color: var(--gold);
+}
 
 .supplier-icon,
 .feature-icon {
@@ -626,7 +689,10 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   border: 1px solid var(--border);
 }
 
-.supplier-card h3 { margin: 22px 0 8px; font-size: 18px; }
+.supplier-card h3 {
+  margin: 22px 0 8px;
+  font-size: 18px;
+}
 
 .supplier-card p {
   color: var(--muted);
@@ -665,7 +731,10 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   background: var(--surface);
 }
 
-.feature-card h3 { font-size: 17px; margin: 20px 0 8px; }
+.feature-card h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
 
 .feature-card p {
   color: var(--muted);
@@ -690,8 +759,16 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   border-block: 1px solid var(--border);
 }
 
-.join-content { max-width: 700px; position: relative; z-index: 1; }
-.join-content h2 { font-size: clamp(25px,3vw,38px); margin: 0 0 12px; }
+.join-content {
+  max-width: 700px;
+  position: relative;
+  z-index: 1;
+}
+
+.join-content h2 {
+  font-size: clamp(25px,3vw,38px);
+  margin: 0 0 12px;
+}
 
 .join-content p {
   color: var(--muted);
@@ -700,8 +777,13 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   max-width: 620px;
 }
 
-.join-content .primary-button { margin-top: 15px; }
-.join-decoration { color: rgba(201,164,92,.55); }
+.join-content .primary-button {
+  margin-top: 15px;
+}
+
+.join-decoration {
+  color: rgba(201,164,92,.55);
+}
 
 /* Footer */
 
@@ -738,7 +820,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-size: 14px;
 }
 
-.footer-column button { padding: 0; }
+.footer-column button {
+  padding: 0;
+}
 
 .footer-bottom {
   padding-top: 20px;
@@ -844,7 +928,10 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   color: var(--text);
 }
 
-.catalog-search svg { flex-shrink: 0; color: var(--gold); }
+.catalog-search svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
 
 .catalog-search input {
   width: 100%;
@@ -856,7 +943,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font: inherit;
 }
 
-.catalog-search input::placeholder { color: var(--muted); }
+.catalog-search input::placeholder {
+  color: var(--muted);
+}
 
 .catalog-filters select {
   width: 100%;
@@ -920,7 +1009,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   transition: transform .5s;
 }
 
-.stone-card:hover .stone-card-image img { transform: scale(1.05); }
+.stone-card:hover .stone-card-image img {
+  transform: scale(1.05);
+}
 
 .stone-image-placeholder {
   width: 100%;
@@ -945,7 +1036,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-size: 11px;
 }
 
-.stone-card-content { padding: 19px; }
+.stone-card-content {
+  padding: 19px;
+}
 
 .stone-card-content h3 {
   margin: 0 0 5px;
@@ -968,7 +1061,10 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-size: 13px;
 }
 
-.stone-detail svg { flex-shrink: 0; color: var(--gold); }
+.stone-detail svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
 
 .stone-description {
   color: var(--muted);
@@ -1089,7 +1185,10 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   font-weight: 700;
 }
 
-.madar-auth-form { display: grid; gap: 15px; }
+.madar-auth-form {
+  display: grid;
+  gap: 15px;
+}
 
 .madar-auth-form > label {
   display: grid;
@@ -1117,9 +1216,13 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   box-shadow: 0 0 0 3px rgba(198,161,91,.12);
 }
 
-.madar-password-wrap { position: relative; }
+.madar-password-wrap {
+  position: relative;
+}
 
-.madar-password-wrap input { padding-inline-end: 47px !important; }
+.madar-password-wrap input {
+  padding-inline-end: 47px !important;
+}
 
 .madar-password-wrap button {
   position: absolute;
@@ -1172,7 +1275,9 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   color: var(--gold-light);
 }
 
-.madar-account-grid input { accent-color: var(--gold); }
+.madar-account-grid input {
+  accent-color: var(--gold);
+}
 
 .madar-forgot-password {
   justify-self: start;
@@ -1226,10 +1331,14 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   cursor: not-allowed;
 }
 
-.madar-auth-spinner { animation: madar-auth-spin 1s linear infinite; }
+.madar-auth-spinner {
+  animation: madar-auth-spin 1s linear infinite;
+}
 
 @keyframes madar-auth-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .madar-auth-terms {
@@ -1240,221 +1349,153 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   line-height: 1.7;
 }
 
-/* Responsive */
-
-@media (max-width: 1050px) {
-  .navigation { gap: 14px; }
-  .header-inner { padding: 12px 20px; }
-  .hero-decoration {
-    inset-inline-start: 1%;
-    transform: translateY(-50%) scale(.8);
-  }
-  .hero-content { padding-inline: 35px; }
+.madar-auth-modal[lang="en"] {
+  direction: ltr;
+  text-align: left;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-@media (max-width: 760px) {
-  .announcement { font-size: 10px; }
-
-  .header-inner {
-    min-height: 70px;
-    padding: 10px 15px;
-    gap: 8px;
-  }
-
-  .mobile-menu-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    order: 3;
-  }
-
-  .brand { margin-inline-end: auto; }
-  .brand-symbol { width: 37px; height: 37px; }
-  .brand-text strong { font-size: 19px; }
-
-  .navigation {
-    display: none;
-    position: absolute;
-    top: 100%;
-    inset-inline: 0;
-    padding: 20px;
-    background: var(--header);
-    border-bottom: 1px solid var(--border);
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-  }
-
-  .navigation.open { display: flex; }
-  .navigation button { text-align: start; padding: 5px; }
-
-  .header-actions { gap: 4px; }
-
-  .theme-button,
-  .language-button {
-    min-height: 35px;
-    padding: 0 8px;
-  }
-
-  .theme-button span { display: none; }
-  .login-button { display: none; }
-
-  .register-button {
-    min-height: 35px;
-    padding: 0 9px;
-    font-size: 10px;
-  }
-
-  .hero { min-height: 590px; }
-  .hero-content { padding: 70px 22px 100px; }
-  .hero h1 { font-size: 46px; }
-  .hero-description { font-size: 12px; max-width: 380px; }
-
-  .hero-decoration {
-    opacity: .16;
-    inset-inline-start: -150px;
-    top: 48%;
-    transform: translateY(-50%) scale(.75);
-  }
-
-  .hero-bottom { inset-inline-end: 22px; }
-
-  .search-section {
-    margin: -30px 15px 0;
-    padding: 20px 15px;
-  }
-
-  .search-box { gap: 7px; padding: 6px; }
-  .search-box input { font-size: 11px; }
-  .search-button { padding: 10px 15px; }
-
-  .section { padding: 65px 18px; }
-  .section-heading { align-items: flex-start; }
-  .section-heading h2 { font-size: 25px; }
-  .section-heading p { font-size: 11px; }
-
-  .category-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 12px;
-  }
-
-  .category-visual { height: 125px; }
-  .category-info { padding: 12px; }
-  .category-info h3 { font-size: 14px; }
-  .category-info p { font-size: 10px; }
-
-  .supplier-grid,
-  .features-grid { grid-template-columns: 1fr; }
-
-  .supplier-card { padding: 23px; }
-  .features-grid { gap: 12px; }
-  .feature-card { padding: 22px; }
-
-  .join-section { padding: 50px 22px; }
-  .join-decoration { display: none; }
-
-  .footer { padding: 40px 20px 20px; }
-
-  .footer-main {
-    grid-template-columns: 1fr 1fr;
-    gap: 30px 20px;
-  }
-
-  .footer-brand { grid-column: 1/-1; }
-
-  .footer-bottom {
-    flex-direction: column;
-    line-height: 2;
-  }
-
-  .stone-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-
-  .catalog-filters { grid-template-columns: 1fr 1fr; }
-  .catalog-search { grid-column: 1/-1; }
+.madar-auth-modal[lang="ar"] {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Cairo', sans-serif;
 }
 
-@media (max-width: 560px) {
-  .stone-catalog { padding: 42px 16px; }
-
-  .stone-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .catalog-filters { grid-template-columns: 1fr; }
-  .catalog-search { grid-column: auto; }
-  .stone-card-image { height: 210px; }
-
-  .catalog-page-top { padding: 18px 16px 0; }
-
-  .catalog-page-brand {
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
-}
-
-@media (max-width: 480px) {
-  .madar-auth-modal { padding: 30px 18px 22px; }
-  .madar-account-grid { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 380px) {
-  .brand-text strong { font-size: 16px; }
-  .brand-text small { font-size: 8px; }
-  .header-inner { padding: 10px; }
-  .hero h1 { font-size: 39px; }
-  .category-grid { gap: 9px; }
+.madar-auth-modal[lang="en"] input,
+.madar-auth-modal[lang="en"] button,
+.madar-auth-modal[lang="en"] label {
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* =========================================
-   MADAR - FINAL THEME & TYPOGRAPHY FIX
+   MADAR — FINAL BRAND LOCKUP
+   Logo + Text / RTL + LTR
 ========================================= */
 
-.madar-app[lang="en"] {
-  font-family: Arial, Helvetica, sans-serif;
+.header .brand,
+.footer .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  flex-shrink: 0;
+  text-decoration: none;
 }
 
-.madar-app[lang="en"] h1,
-.madar-app[lang="en"] h2,
-.madar-app[lang="en"] h3,
-.madar-app[lang="en"] h4,
-.madar-app[lang="en"] .eyebrow,
-.madar-app[lang="en"] .brand-text strong,
-.madar-app[lang="en"] .brand-text small,
-.madar-app[lang="en"] .catalog-page-brand,
-.madar-app[lang="en"] .decoration-caption {
+/* Logo and text stay together horizontally */
+.brand-lockup {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* Logo image */
+.brand-logo {
+  display: block !important;
+  width: 122px !important;
+  height: 54px !important;
+  max-width: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Text beside the logo */
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.brand-copy strong {
+  display: block;
+  margin: 0;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.brand-copy small {
+  display: block;
+  margin: 0;
+  color: var(--gold);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 1px;
+}
+
+/* Arabic: logo on the right */
+.brand-ar,
+.brand-lockup.brand-ar {
+  direction: rtl;
+}
+
+.brand-ar .brand-copy {
+  align-items: flex-start;
+  text-align: right;
+}
+
+/* English: logo on the left */
+.brand-en,
+.brand-lockup.brand-en {
+  direction: ltr;
+}
+
+.brand-en .brand-copy {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.brand-en .brand-copy strong,
+.brand-en .brand-copy small {
   font-family: 'Cinzel', Georgia, serif;
 }
 
-.madar-app[lang="en"] p,
-.madar-app[lang="en"] input,
-.madar-app[lang="en"] button,
-.madar-app[lang="en"] select,
-.madar-app[lang="en"] textarea {
-  font-family: Arial, Helvetica, sans-serif;
+/* Header logo sizing */
+.header .brand {
+  margin: 0;
 }
 
-.madar-app[lang="ar"] {
-  font-family: 'Cairo', sans-serif;
+.header .brand-lockup {
+  gap: 10px;
 }
 
-.madar-app[lang="ar"] p,
-.madar-app[lang="ar"] input,
-.madar-app[lang="ar"] button,
-.madar-app[lang="ar"] select,
-.madar-app[lang="ar"] textarea {
-  font-family: 'Cairo', sans-serif;
+.header .brand-logo {
+  width: 122px !important;
+  height: 54px !important;
 }
 
-.header-actions {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  gap: 8px;
-  visibility: visible !important;
+/* Footer logo sizing */
+.footer-brand .brand {
+  margin-bottom: 14px;
 }
 
+.footer-brand .brand-lockup {
+  gap: 11px;
+}
+
+.footer-brand .brand-logo {
+  width: 118px !important;
+  height: 52px !important;
+}
+
+/* Header actions */
 .theme-button,
 .language-button {
   display: inline-flex !important;
@@ -1485,25 +1526,106 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   flex-shrink: 0;
 }
 
-.madar-auth-modal[lang="en"] {
-  direction: ltr;
-  text-align: left;
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-.madar-auth-modal[lang="ar"] {
-  direction: rtl;
-  text-align: right;
-  font-family: 'Cairo', sans-serif;
-}
+@media (max-width: 1050px) {
+  .navigation {
+    gap: 14px;
+  }
 
-.madar-auth-modal[lang="en"] input,
-.madar-auth-modal[lang="en"] button,
-.madar-auth-modal[lang="en"] label {
-  font-family: Arial, Helvetica, sans-serif;
+  .header-inner {
+    padding: 12px 20px;
+    gap: 14px;
+  }
+
+  .hero-decoration {
+    inset-inline-start: 1%;
+    transform: translateY(-50%) scale(.8);
+  }
+
+  .hero-content {
+    padding-inline: 35px;
+  }
+
+  .header .brand-lockup {
+    gap: 8px;
+  }
+
+  .header .brand-logo {
+    width: 105px !important;
+    height: 48px !important;
+  }
 }
 
 @media (max-width: 760px) {
+  .announcement {
+    font-size: 10px;
+  }
+
+  .header-inner {
+    min-height: 70px;
+    padding: 10px 15px;
+    gap: 7px;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 3;
+  }
+
+  .header .brand {
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  .header .brand-lockup {
+    gap: 6px;
+  }
+
+  .header .brand-logo {
+    width: 79px !important;
+    height: 40px !important;
+  }
+
+  .header .brand-copy {
+    gap: 2px;
+  }
+
+  .header .brand-copy strong {
+    font-size: 9px;
+  }
+
+  .header .brand-copy small {
+    font-size: 6px;
+    letter-spacing: .45px;
+  }
+
+  .navigation {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    padding: 20px;
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .navigation.open {
+    display: flex;
+  }
+
+  .navigation button {
+    text-align: start;
+    padding: 5px;
+  }
+
   .header-actions {
     gap: 5px;
   }
@@ -1518,139 +1640,34 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
   .theme-button span {
     display: none;
   }
-}
 
-/* =========================================
-   MADAR — THE MARBLE JOURNEY
-   QUARRY → CUTTING → FINISHED MARBLE
-========================================= */
+  .login-button {
+    display: none;
+  }
 
-.hero {
-  position: relative !important;
-  isolation: isolate;
-  overflow: hidden;
-  background: #080808 !important;
-  color: #fff !important;
-}
+  .register-button {
+    min-height: 35px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
 
-/* رحلة الرخامة البانورامية */
-.hero-background {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: -2 !important;
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(0,0,0,.08) 0%,
-      rgba(0,0,0,.18) 30%,
-      rgba(0,0,0,.62) 58%,
-      rgba(0,0,0,.91) 100%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(0,0,0,.55),
-      rgba(0,0,0,.12)
-    ),
-    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
-    url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
-    url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
+  .hero {
+    min-height: 590px;
+  }
 
-  background-size:
-    cover,
-    cover,
-    34% 100%,
-    34% 100%,
-    34% 100%;
+  .hero-content {
+    padding: 70px 22px 100px;
+  }
 
-  background-position:
-    center,
-    center,
-    right center,
-    center center,
-    left center;
+  .hero h1 {
+    font-size: 46px;
+  }
 
-  background-repeat: no-repeat;
-  opacity: .96;
-}
+  .hero-description {
+    font-size: 12px;
+    max-width: 380px;
+  }
 
-/* طبقة سينمائية */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 15% 50%,
-      transparent 0%,
-      rgba(0,0,0,.12) 55%,
-      rgba(0,0,0,.48) 100%
-    );
-}
-
-/* النص */
-.hero h1,
-.hero h2,
-.hero p {
-  position: relative;
-  z-index: 2;
-}
-
-.hero h1 {
-  color: #fff !important;
-  text-shadow: 0 3px 25px rgba(0,0,0,.55);
-}
-
-.hero p {
-  color: rgba(255,255,255,.82) !important;
-}
-
-/* الزر الرئيسي */
-.hero button,
-.hero .button,
-.hero a.button {
-  border-color: rgba(197,161,92,.8) !important;
-}
-
-/* إزالة الزخرفة القديمة التي قد تتعارض مع الخلفية */
-.hero-decoration {
-  display: none !important;
-}
-
-/* قسم التصنيفات */
-.category-card:first-child .category-visual {
-  background-image:
-    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.35)),
-    url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp");
-  background-size: cover;
-  background-position: center;
-}
-
-/* الأقسام الداكنة */
-.suppliers-section,
-.join-section {
-  background-color: #090909;
-}
-
-/* الوضع الفاتح: تظل صورة الرحلة داكنة */
-[data-theme="light"] .hero,
-.light .hero {
-  background-color: #080808 !important;
-  color: #fff !important;
-}
-
-[data-theme="light"] .hero h1,
-[data-theme="light"] .hero h2,
-[data-theme="light"] .hero p,
-.light .hero h1,
-.light .hero h2,
-.light .hero p {
-  color: #fff !important;
-}
-
-/* الهواتف */
-@media (max-width: 768px) {
   .hero-background {
     background-size:
       cover,
@@ -1658,7 +1675,6 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
       55% 100%,
       55% 100%,
       55% 100%;
-
     background-position:
       center,
       center,
@@ -1667,8 +1683,162 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
       left center;
   }
 
-  .hero {
-    min-height: 560px;
+  .hero-decoration {
+    opacity: .16;
+    inset-inline-start: -150px;
+    top: 48%;
+    transform: translateY(-50%) scale(.75);
+  }
+
+  .hero-bottom {
+    inset-inline-end: 22px;
+  }
+
+  .search-section {
+    margin: -30px 15px 0;
+    padding: 20px 15px;
+  }
+
+  .search-box {
+    gap: 7px;
+    padding: 6px;
+  }
+
+  .search-box input {
+    font-size: 11px;
+  }
+
+  .search-button {
+    padding: 10px 15px;
+  }
+
+  .section {
+    padding: 65px 18px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .section-heading h2 {
+    font-size: 25px;
+  }
+
+  .section-heading p {
+    font-size: 11px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+
+  .category-visual {
+    height: 125px;
+  }
+
+  .category-info {
+    padding: 12px;
+  }
+
+  .category-info h3 {
+    font-size: 14px;
+  }
+
+  .category-info p {
+    font-size: 10px;
+  }
+
+  .supplier-grid,
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .supplier-card {
+    padding: 23px;
+  }
+
+  .features-grid {
+    gap: 12px;
+  }
+
+  .feature-card {
+    padding: 22px;
+  }
+
+  .join-section {
+    padding: 50px 22px;
+  }
+
+  .join-decoration {
+    display: none;
+  }
+
+  .footer {
+    padding: 40px 20px 20px;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+  }
+
+  .footer-brand {
+    grid-column: 1/-1;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    line-height: 2;
+  }
+
+  .stone-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .catalog-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .catalog-search {
+    grid-column: 1/-1;
+  }
+
+  .footer-brand .brand-logo {
+    width: 108px !important;
+    height: 47px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .stone-catalog {
+    padding: 42px 16px;
+  }
+
+  .stone-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .catalog-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-search {
+    grid-column: auto;
+  }
+
+  .stone-card-image {
+    height: 210px;
+  }
+
+  .catalog-page-top {
+    padding: 18px 16px 0;
+  }
+
+  .catalog-page-brand {
+    font-size: 10px;
+    letter-spacing: 1px;
   }
 }
 
@@ -1689,223 +1859,65 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
       url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
       url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
   }
-}
-/* MADAR — HORIZONTAL BRAND LOCKUP */
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  text-decoration: none;
-}
-
-.brand-lockup {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  white-space: nowrap;
-}
-
-.brand-logo {
-  display: block;
-  width: 145px;
-  height: 55px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  line-height: 1.4;
-  text-align: start;
-}
-
-.brand-copy strong {
-  color: var(--text);
-  font-family: 'Cairo', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.brand-copy small {
-  color: var(--gold);
-  font-family: 'Cinzel', serif;
-  font-size: 9px;
-  letter-spacing: 1.3px;
-}
-
-.footer .brand-logo {
-  width: 145px;
-}
-
-@media (max-width: 760px) {
-  .brand-lockup {
-    gap: 7px;
+  .madar-auth-modal {
+    padding: 30px 18px 22px;
   }
 
-  .brand-logo {
-    width: 105px;
-    height: 43px;
-  }
-
-  .brand-copy strong {
-    font-size: 10px;
-  }
-
-  .brand-copy small {
-    font-size: 7px;
-    letter-spacing: .7px;
+  .madar-account-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (max-width: 380px) {
-  .brand-lockup {
+  .header-inner {
+    padding: 10px 9px;
     gap: 5px;
   }
 
-  .brand-logo {
-    width: 85px;
-    height: 38px;
-  }
-  
-/* =========================================
-   MADAR — LOGO & BRAND TEXT ALIGNMENT
-========================================= */
-
-.header .brand,
-.footer .brand {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.brand-lockup {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  white-space: nowrap;
-  direction: rtl;
-}
-
-.brand-logo {
-  display: block !important;
-  width: 130px !important;
-  height: 55px !important;
-  object-fit: contain !important;
-  flex-shrink: 0;
-}
-
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 3px;
-  line-height: 1.35;
-  text-align: right;
-}
-
-.brand-copy strong {
-  color: var(--text, #fff);
-  font-family: "Cairo", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.brand-copy small {
-  color: #c5a15c;
-  font-family: "Cinzel", serif;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 1.2px;
-}
-
-/* English layout */
-.brand-en .brand-copy {
-  align-items: flex-start;
-  text-align: left;
-}
-
-.brand-en .brand-copy strong {
-  font-family: "Cinzel", serif;
-  letter-spacing: 1.5px;
-}
-
-/* Header alignment */
-.header-inner {
-  align-items: center;
-}
-
-.header .brand {
-  margin-inline-end: 18px;
-}
-
-/* Footer alignment */
-.footer-brand .brand {
-  margin-bottom: 14px;
-}
-
-.footer-brand .brand-logo {
-  width: 120px !important;
-  height: 52px !important;
-}
-
-/* Mobile */
-@media (max-width: 760px) {
-  .header .brand {
-    margin-inline-end: 5px;
+  .header .brand-lockup {
+    gap: 4px;
   }
 
-  .brand-lockup {
-    gap: 6px;
-  }
-
-  .brand-logo {
-    width: 88px !important;
-    height: 42px !important;
-  }
-
-  .brand-copy strong {
-    font-size: 10px;
-  }
-
-  .brand-copy small {
-    font-size: 7px;
-    letter-spacing: .7px;
-  }
-}
-
-@media (max-width: 380px) {
-  .brand-logo {
-    width: 73px !important;
+  .header .brand-logo {
+    width: 68px !important;
     height: 36px !important;
   }
 
-  .brand-copy strong {
-    font-size: 9px;
+  .header .brand-copy strong {
+    font-size: 8px;
   }
 
-  .brand-copy small {
-    font-size: 6px;
-    letter-spacing: .5px;
+  .header .brand-copy small {
+    font-size: 5.5px;
+    letter-spacing: .25px;
+  }
+
+  .hero h1 {
+    font-size: 39px;
+  }
+
+  .category-grid {
+    gap: 9px;
   }
 }
 
+/* Light theme: keep the cinematic marble hero readable */
+html[data-theme="light"] .hero,
+html[data-theme="light"] .hero h1,
+html[data-theme="light"] .hero h2,
+html[data-theme="light"] .hero p {
+  color: #fff !important;
+}
 
-  .brand-copy strong {
-    font-size: 9px;
-  }
+html[data-theme="light"] .hero {
+  background-color: #080808 !important;
+}
 
-  .brand-copy small {
-    font-size: 6px;
-  }
+html[data-theme="light"] .hero-description {
+  color: rgba(255,255,255,.82) !important;
+}
+
+html[data-theme="light"] .hero-note {
+  color: #bcb6aa;
 }
