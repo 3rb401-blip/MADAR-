@@ -2,401 +2,695 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
-  SlidersHorizontal,
+  Menu,
+  X,
   Gem,
-  MapPin,
-  Ruler,
+  ArrowLeft,
+  ArrowUpLeft,
+  Building2,
+  Store,
+  Hammer,
+  Factory,
+  Globe,
+  UserRound,
+  Sparkles,
+  Layers3,
+  ShieldCheck,
+  MessageCircle,
 } from "lucide-react";
-import { supabase } from "../lib/supabase";
+
+import StoneCatalog from "./components/StoneCatalog";
+import AuthModal from "./components/AuthModal";
 
 type Language = "AR" | "EN";
+type AuthMode = "login" | "register";
+type Page = "home" | "catalog";
 
-type Category = {
-  id: number;
-  name_ar: string;
-  name_en: string;
-};
+const categories = [
+  { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية" },
+  { name: "الجرانيت", english: "Granite", icon: "◈", count: "قوة ومتانة" },
+  { name: "الكوارتز", english: "Quartz", icon: "◇", count: "تصميم عصري" },
+  { name: "الكوارتزيت", english: "Quartzite", icon: "✧", count: "جمال طبيعي" },
+  { name: "الترافرتين", english: "Travertine", icon: "▧", count: "طابع مميز" },
+  { name: "الأونيكس", english: "Onyx", icon: "◉", count: "فخامة استثنائية" },
+];
 
-type Stone = {
-  id: number;
-  category_id: number;
-  name_ar: string;
-  name_en: string | null;
-  slug: string;
-  origin_country: string | null;
-  description_ar: string | null;
-  image_url: string | null;
-  finishes: string[] | null;
-  specs: Record<string, unknown> | null;
-};
+const suppliers = [
+  {
+    name: "موردو الأحجار",
+    english: "Stone Suppliers",
+    description: "اكتشف التجار وموردي الخامات",
+    englishDescription: "Discover stone traders and suppliers",
+    icon: Store,
+    target: "catalog",
+  },
+  {
+    name: "المصانع والشركات",
+    english: "Factories & Companies",
+    description: "تعرّف على المصانع والمستوردين",
+    englishDescription: "Explore factories and importers",
+    icon: Factory,
+    target: "catalog",
+  },
+  {
+    name: "الورش والحرفيون",
+    english: "Workshops & Craftsmen",
+    description: "ابحث عن خدمات التصنيع والتركيب",
+    englishDescription: "Find fabrication and installation services",
+    icon: Hammer,
+    target: "catalog",
+  },
+];
 
-type Listing = {
-  id: number;
-  stone_type_id: number;
-  title: string;
-  finish: string | null;
-  dimensions: string | null;
-  image_url: string | null;
-  availability: string | null;
-};
+const features = [
+  {
+    icon: Layers3,
+    title: "كتالوج الأحجار",
+    englishTitle: "Stone Catalog",
+    description: "اكتشف أنواعًا متعددة من الأحجار ومواصفاتها وتشطيباتها.",
+    englishDescription: "Explore stone types, specifications, and finishes.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "ملفات الموردين",
+    englishTitle: "ملفات الموردين",
+    description: "تعرّف على الأنشطة التجارية والخدمات ومعلومات الموردين.",
+    englishDescription: "Discover businesses, services, and supplier information.",
+  },
+  {
+    icon: MessageCircle,
+    title: "طلبات وعروض الأسعار",
+    englishTitle: "Quotes & Requests",
+    description: "أرسل استفساراتك وتواصل مباشرة مع الموردين.",
+    englishDescription: "Send inquiries and communicate directly with suppliers.",
+  },
+];
 
-type Props = {
-  language: Language;
-  initialSearch?: string;
-};
-
-const text = {
+const translations = {
   AR: {
-    loading: "جارٍ تحميل كتالوج MADAR...",
-    databaseError: "يرجى إعداد اتصال قاعدة البيانات أولاً.",
-    loadError: "تعذر تحميل بيانات الكتالوج.",
-    heading: "اكتشف عالم الخامات",
-    description:
-      "ابحث عن الرخام والجرانيت وجميع أنواع الأحجار ومواصفاتها وعروض الموردين.",
-    search: "ابحث باسم الخامة أو بالإنجليزية...",
-    category: "تصنيف الخامة",
-    allCategories: "كل التصنيفات",
-    origin: "بلد المنشأ",
-    allOrigins: "كل المناشئ",
-    stoneCount: "خامة",
-    originLabel: "المنشأ:",
-    finishes: "التشطيبات:",
-    offers: "عرض من الموردين",
-    noOffers: "لا توجد عروض منشورة حاليًا",
-    noResults: "لا توجد خامات مطابقة للبحث.",
-    stones: "أحجار",
+    home: "الرئيسية",
+    catalog: "كتالوج الأحجار",
+    suppliers: "الموردون",
+    about: "عن MADAR",
+    login: "دخول",
+    register: "إنشاء حساب",
+    announcement: "اكتشف عالم الأحجار الطبيعية في مكان واحد",
+    heroLabel: "منصة الأحجار المتكاملة في مصر",
+    hero1: "اكتشف عالمًا",
+    hero2: "من الأحجار",
+    hero3: "بلا حدود",
+    heroDescription:
+      "وجهتك لاكتشاف الرخام والجرانيت والكوارتز والأحجار الطبيعية، والتواصل مع الموردين والمصانع والمتخصصين.",
+    exploreCatalog: "اكتشف الكتالوج",
+    exploreSuppliers: "استكشف الموردين",
+    heroNote: "منصة تجمع أطراف صناعة الأحجار في مكان واحد",
+    startJourney: "ابدأ رحلتك",
+    whatLookingFor: "ماذا تبحث عنه؟",
+    searchPlaceholder: "ابحث عن رخام، جرانيت، كوارتز...",
+    search: "بحث",
+    collection: "STONE COLLECTION",
+    discoverStones: "اكتشف أنواع الأحجار",
+    collectionDescription:
+      "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
+    showAll: "عرض الكل",
+    noResults: "لا توجد أنواع مطابقة للبحث.",
+    showAllTypes: "عرض جميع الأنواع",
+    network: "OUR NETWORK",
+    networkTitle: "شبكة MADAR التجارية",
+    networkDescription:
+      "مساحة تجمع كل المتخصصين في صناعة وتجارة الأحجار.",
+    discoverMore: "اكتشف المزيد",
+    why: "WHY MADAR",
+    featuresTitle: "كل ما تحتاجه في منصة واحدة",
+    featuresDescription:
+      "أدوات تساعدك على اكتشاف الخامات والوصول إلى المتخصصين.",
+    join: "JOIN MADAR",
+    joinTitle: "كن جزءًا من عالم الأحجار",
+    joinDescription:
+      "سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة، اكتشف فرص التواصل والتعاون من خلال MADAR.",
+    joinButton: "انضم إلى MADAR",
+    discover: "اكتشف",
+    platform: "المنصة",
+    contact: "تواصل معنا",
+    footerDescription:
+      "منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية والموردين والمتخصصين في مكان واحد.",
+    footerTagline: "صُنع ليربط عالم الأحجار",
+    rights: "جميع الحقوق محفوظة.",
+    backHome: "العودة للرئيسية",
+    catalogLabel: "الكتالوج",
   },
   EN: {
-    loading: "Loading MADAR catalog...",
-    databaseError: "Please configure the database connection first.",
-    loadError: "Unable to load catalog data.",
-    heading: "Discover Stone Materials",
-    description:
-      "Explore marble, granite, and other stone types, specifications, and supplier listings.",
-    search: "Search by stone name...",
-    category: "Stone category",
-    allCategories: "All Categories",
-    origin: "Country of Origin",
-    allOrigins: "All Origins",
-    stoneCount: "materials",
-    originLabel: "Origin:",
-    finishes: "Finishes:",
-    offers: "supplier listings",
-    noOffers: "No listings published yet",
-    noResults: "No matching materials found.",
-    stones: "Stones",
+    home: "Home",
+    catalog: "Stone Catalog",
+    suppliers: "Suppliers",
+    about: "About MADAR",
+    login: "Login",
+    register: "Create Account",
+    announcement: "Discover the world of natural stones in one place",
+    heroLabel: "Egypt's integrated stone platform",
+    hero1: "Discover a world",
+    hero2: "of stones",
+    hero3: "without limits",
+    heroDescription:
+      "Your destination to explore marble, granite, quartz, and natural stones, and connect with suppliers, factories, and specialists.",
+    exploreCatalog: "Explore Catalog",
+    exploreSuppliers: "Explore Suppliers",
+    heroNote: "One platform connecting the stone industry",
+    startJourney: "START YOUR JOURNEY",
+    whatLookingFor: "What are you looking for?",
+    searchPlaceholder: "Search marble, granite, quartz...",
+    search: "Search",
+    collection: "STONE COLLECTION",
+    discoverStones: "Discover Stone Types",
+    collectionDescription:
+      "A diverse collection of materials for different projects and designs.",
+    showAll: "Show All",
+    noResults: "No matching stone types found.",
+    showAllTypes: "Show all types",
+    network: "OUR NETWORK",
+    networkTitle: "MADAR Business Network",
+    networkDescription:
+      "A space connecting professionals in the stone industry and trade.",
+    discoverMore: "Discover More",
+    why: "WHY MADAR",
+    featuresTitle: "Everything You Need in One Platform",
+    featuresDescription:
+      "Tools to help you discover materials and reach specialists.",
+    join: "JOIN MADAR",
+    joinTitle: "Be Part of the World of Stones",
+    joinDescription:
+      "Whether you are a buyer, trader, workshop, or company, discover opportunities to connect and collaborate through MADAR.",
+    joinButton: "Join MADAR",
+    discover: "Discover",
+    platform: "Platform",
+    contact: "Contact Us",
+    footerDescription:
+      "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists.",
+    footerTagline: "Connecting the world of stones",
+    rights: "All rights reserved.",
+    backHome: "Back to Home",
+    catalogLabel: "CATALOG",
   },
 };
 
-const countryNames: Record<string, string> = {
-  مصر: "Egypt",
-  تركيا: "Turkey",
-  إيطاليا: "Italy",
-  اليونان: "Greece",
-  الهند: "India",
-  الصين: "China",
-  إسبانيا: "Spain",
-  البرازيل: "Brazil",
-  إيران: "Iran",
-  البرتغال: "Portugal",
-  مصرية: "Egyptian",
-  تركية: "Turkish",
-  إيطالية: "Italian",
-};
+function getCurrentPage(): Page {
+  return window.location.pathname.replace(/\/$/, "") === "/catalog"
+    ? "catalog"
+    : "home";
+}
 
-const finishNames: Record<string, string> = {
-  لامع: "Polished",
-  مطفي: "Honed",
-  مصقول: "Polished",
-  مشطوف: "Bush Hammered",
-  محروق: "Flamed",
-  جلد: "Leather",
-  رملي: "Sandblasted",
-  فرش: "Brushed",
-};
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [language, setLanguage] = useState<Language>("AR");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [page, setPage] = useState<Page>(getCurrentPage);
 
-export default function StoneCatalog({
-  language,
-  initialSearch = "",
-}: Props) {
+  const t = translations[language];
   const isArabic = language === "AR";
-  const t = text[language];
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [stones, setStones] = useState<Stone[]>([]);
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [search, setSearch] = useState(initialSearch);
-  const [category, setCategory] = useState("all");
-  const [origin, setOrigin] = useState("all");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    setSearch(initialSearch);
-  }, [initialSearch]);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadCatalog() {
-      if (!supabase) {
-        setError(t.databaseError);
-        setLoading(false);
-        return;
-      }
-
-      const [categoryResult, stoneResult, listingResult] =
-        await Promise.all([
-          supabase
-            .from("hf_categories")
-            .select("id,name_ar,name_en")
-            .eq("is_active", true)
-            .order("sort_order"),
-
-          supabase
-            .from("hf_stone_types")
-            .select(
-              "id,category_id,name_ar,name_en,slug,origin_country,description_ar,image_url,finishes,specs"
-            )
-            .eq("is_active", true)
-            .order("name_ar"),
-
-          supabase
-            .from("hf_listings")
-            .select(
-              "id,stone_type_id,title,finish,dimensions,image_url,availability"
-            )
-            .eq("status", "active"),
-        ]);
-
-      if (!active) return;
-
-      if (categoryResult.error || stoneResult.error) {
-        setError(t.loadError);
-        setLoading(false);
-        return;
-      }
-
-      setCategories(categoryResult.data ?? []);
-      setStones(stoneResult.data ?? []);
-      setListings(listingResult.data ?? []);
-      setLoading(false);
-    }
-
-    loadCatalog();
-
-    return () => {
-      active = false;
-    };
-  }, [t.databaseError, t.loadError]);
-
-  const origins = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          stones
-            .map((stone) => stone.origin_country)
-            .filter((value): value is string => Boolean(value))
-        )
-      ),
-    [stones]
-  );
-
-  const filteredStones = useMemo(() => {
+  const filteredCategories = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return stones.filter((stone) => {
-      const categoryMatch =
-        category === "all" ||
-        String(stone.category_id) === category;
+    if (!query) return categories;
 
-      const originMatch =
-        origin === "all" || stone.origin_country === origin;
-
-      const searchableText = [
-        stone.name_ar,
-        stone.name_en ?? "",
-        stone.origin_country ?? "",
-        stone.slug,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        categoryMatch &&
-        originMatch &&
-        (!query || searchableText.includes(query))
-      );
-    });
-  }, [stones, search, category, origin]);
-
-  function getOffers(stoneId: number) {
-    return listings.filter(
-      (listing) => listing.stone_type_id === stoneId
+    return categories.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.english.toLowerCase().includes(query)
     );
+  }, [search]);
+
+  useEffect(() => {
+    document.documentElement.lang = language.toLowerCase();
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+  }, [language, isArabic]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPage(getCurrentPage());
+      setMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  function navigateTo(path: "/" | "/catalog") {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+
+    setPage(path === "/catalog" ? "catalog" : "home");
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function getCategoryName(item: Category | undefined) {
-    if (!item) return t.stones;
-    return isArabic ? item.name_ar : item.name_en || item.name_ar;
+  function openCatalog() {
+    navigateTo("/catalog");
   }
 
-  function getOriginName(value: string) {
-    return isArabic ? value : countryNames[value] || value;
+  function scrollTo(id: string) {
+    if (id === "catalog") {
+      openCatalog();
+      return;
+    }
+
+    if (page !== "home") {
+      navigateTo("/");
+    }
+
+    setMenuOpen(false);
+
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 50);
   }
 
-  function getFinishNames(values: string[]) {
-    return isArabic
-      ? values.join("، ")
-      : values.map((value) => finishNames[value] || value).join(", ");
+  function openAuth(mode: AuthMode) {
+    setAuthMode(mode);
+    setAuthOpen(true);
+    setMenuOpen(false);
   }
 
-  if (loading) {
-    return (
-      <section className="stone-catalog" dir={isArabic ? "rtl" : "ltr"}>
-        <p className="catalog-status">{t.loading}</p>
-      </section>
-    );
+  function toggleLanguage() {
+    setLanguage((current) => (current === "AR" ? "EN" : "AR"));
   }
 
-  if (error) {
-    return (
-      <section className="stone-catalog" dir={isArabic ? "rtl" : "ltr"}>
-        <p className="catalog-status">{error}</p>
-      </section>
-    );
+  function handleSearch() {
+    openCatalog();
+  }
+
+  function selectCategory(categoryName: string) {
+    setSearch(categoryName);
+    openCatalog();
   }
 
   return (
-    <section
-      className="stone-catalog"
+    <div
+      className="madar-app"
       dir={isArabic ? "rtl" : "ltr"}
       lang={language.toLowerCase()}
     >
-      <div className="catalog-heading">
-        <span className="catalog-eyebrow">MADAR STONE CATALOG</span>
-        <h2>{t.heading}</h2>
-        <p>{t.description}</p>
+      <div className="announcement">
+        <Sparkles size={14} />
+        <span>{t.announcement}</span>
       </div>
 
-      <div className="catalog-filters">
-        <div className="catalog-search">
-          <Search size={20} />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t.search}
-            aria-label={t.search}
-          />
+      <header className="header">
+        <div className="header-inner">
+          <button
+            className="mobile-menu-button"
+            onClick={() => setMenuOpen((current) => !current)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+
+          <a
+            className="brand"
+            href="/"
+            aria-label="MADAR Home"
+            onClick={(event) => {
+              event.preventDefault();
+              navigateTo("/");
+            }}
+          >
+            <span className="brand-symbol">
+              <Gem size={27} strokeWidth={1.5} />
+            </span>
+            <span className="brand-text">
+              <strong>MADAR</strong>
+              <small>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</small>
+            </span>
+          </a>
+
+          <nav className={`navigation ${menuOpen ? "open" : ""}`}>
+            <button onClick={() => scrollTo("home")}>{t.home}</button>
+            <button onClick={openCatalog}>{t.catalog}</button>
+            <button onClick={() => scrollTo("suppliers")}>
+              {t.suppliers}
+            </button>
+            <button onClick={() => scrollTo("about")}>{t.about}</button>
+          </nav>
+
+          <div className="header-actions">
+            <button
+              className="language-button"
+              onClick={toggleLanguage}
+              aria-label="Change language"
+            >
+              <Globe size={16} />
+              {language}
+            </button>
+
+            <button
+              className="login-button"
+              onClick={() => openAuth("login")}
+            >
+              <UserRound size={17} />
+              {t.login}
+            </button>
+
+            <button
+              className="register-button"
+              onClick={() => openAuth("register")}
+            >
+              {t.register}
+            </button>
+          </div>
         </div>
+      </header>
 
-        <select
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          aria-label={t.category}
-        >
-          <option value="all">{t.allCategories}</option>
-          {categories.map((item) => (
-            <option key={item.id} value={String(item.id)}>
-              {getCategoryName(item)}
-            </option>
-          ))}
-        </select>
+      <main>
+        {page === "catalog" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button
+                className="catalog-back-button"
+                onClick={() => navigateTo("/")}
+              >
+                <ArrowLeft size={17} />
+                {t.backHome}
+              </button>
 
-        <select
-          value={origin}
-          onChange={(event) => setOrigin(event.target.value)}
-          aria-label={t.origin}
-        >
-          <option value="all">{t.allOrigins}</option>
-          {origins.map((item) => (
-            <option key={item} value={item}>
-              {getOriginName(item)}
-            </option>
-          ))}
-        </select>
-      </div>
+              <span className="catalog-page-brand">
+                MADAR / {t.catalogLabel}
+              </span>
+            </div>
 
-      <div className="catalog-results">
-        <span>
-          <SlidersHorizontal size={16} />
-          {filteredStones.length} {t.stoneCount}
-        </span>
-      </div>
+            <StoneCatalog
+              language={language}
+              initialSearch={search}
+            />
+          </section>
+        ) : (
+          <>
+            <section className="hero" id="home">
+              <div className="hero-background" />
 
-      <div className="stone-grid">
-        {filteredStones.map((stone) => {
-          const offers = getOffers(stone.id);
-          const image = stone.image_url || offers[0]?.image_url;
-          const stoneName = isArabic
-            ? stone.name_ar
-            : stone.name_en || stone.slug;
+              <div className="hero-content">
+                <div className="hero-label">
+                  <span className="gold-dot" />
+                  {t.heroLabel}
+                </div>
 
-          const categoryItem = categories.find(
-            (item) => item.id === stone.category_id
-          );
+                <h1>
+                  {t.hero1}
+                  <br />
+                  <span>{t.hero2}</span>
+                  <br />
+                  {t.hero3}
+                </h1>
 
-          return (
-            <article className="stone-card" key={stone.id}>
-              <div className="stone-card-image">
-                {image ? (
-                  <img src={image} alt={stoneName} loading="lazy" />
-                ) : (
-                  <div className="stone-image-placeholder">
-                    <Gem size={48} />
-                  </div>
+                <p className="hero-description">{t.heroDescription}</p>
+
+                <div className="hero-buttons">
+                  <button
+                    className="primary-button"
+                    onClick={openCatalog}
+                  >
+                    {t.exploreCatalog}
+                    <ArrowLeft size={18} />
+                  </button>
+
+                  <button
+                    className="secondary-button"
+                    onClick={() => scrollTo("suppliers")}
+                  >
+                    {t.exploreSuppliers}
+                  </button>
+                </div>
+
+                <div className="hero-note">
+                  <ShieldCheck size={17} />
+                  {t.heroNote}
+                </div>
+              </div>
+
+              <div className="hero-decoration">
+                <div className="stone-orbit orbit-one" />
+                <div className="stone-orbit orbit-two" />
+                <div className="stone-shape">
+                  <Gem size={105} strokeWidth={0.7} />
+                  <span>M</span>
+                </div>
+                <div className="decoration-caption">
+                  <small>THE WORLD OF STONES</small>
+                  <strong>MADAR</strong>
+                </div>
+              </div>
+
+              <div className="hero-bottom">
+                <span>01 / {t.discover}</span>
+                <span className="hero-line" />
+                <span>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</span>
+              </div>
+            </section>
+
+            <section className="search-section">
+              <div className="search-heading">
+                <span>{t.startJourney}</span>
+                <h2>{t.whatLookingFor}</h2>
+              </div>
+
+              <div className="search-box">
+                <Search size={21} />
+                <input
+                  type="search"
+                  placeholder={t.searchPlaceholder}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") handleSearch();
+                  }}
+                />
+
+                {search && (
+                  <button
+                    className="clear-search"
+                    onClick={() => setSearch("")}
+                    aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                  >
+                    <X size={17} />
+                  </button>
                 )}
 
-                <span className="stone-category-tag">
-                  {getCategoryName(categoryItem)}
+                <button className="search-button" onClick={handleSearch}>
+                  {t.search}
+                </button>
+              </div>
+            </section>
+
+            <section className="section catalog-section">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">{t.collection}</span>
+                  <h2>{t.discoverStones}</h2>
+                  <p>{t.collectionDescription}</p>
+                </div>
+
+                <button className="text-link" onClick={openCatalog}>
+                  {t.showAll}
+                  <ArrowLeft size={17} />
+                </button>
+              </div>
+
+              <div className="category-grid">
+                {filteredCategories.map((category) => (
+                  <button
+                    className="category-card"
+                    key={category.english}
+                    onClick={() =>
+                      selectCategory(
+                        isArabic ? category.name : category.english
+                      )
+                    }
+                  >
+                    <div className="category-visual">
+                      <span>{category.icon}</span>
+                      <small>{category.english}</small>
+                    </div>
+
+                    <div className="category-info">
+                      <div>
+                        <h3>
+                          {isArabic ? category.name : category.english}
+                        </h3>
+                        <p>
+                          {isArabic ? category.count : category.english}
+                        </p>
+                      </div>
+                      <ArrowUpLeft size={20} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {filteredCategories.length === 0 && (
+                <div className="empty-search">
+                  {t.noResults}
+                  <button onClick={() => setSearch("")}>
+                    {t.showAllTypes}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="suppliers-section" id="suppliers">
+              <div className="section">
+                <div className="section-heading">
+                  <div>
+                    <span className="eyebrow">{t.network}</span>
+                    <h2>{t.networkTitle}</h2>
+                    <p>{t.networkDescription}</p>
+                  </div>
+                </div>
+
+                <div className="supplier-grid">
+                  {suppliers.map((supplier) => {
+                    const Icon = supplier.icon;
+
+                    return (
+                      <div className="supplier-card" key={supplier.name}>
+                        <div className="supplier-icon">
+                          <Icon size={29} />
+                        </div>
+                        <h3>
+                          {isArabic ? supplier.name : supplier.english}
+                        </h3>
+                        <p>
+                          {isArabic
+                            ? supplier.description
+                            : supplier.englishDescription}
+                        </p>
+                        <button
+                          className="supplier-link"
+                          onClick={() => scrollTo(supplier.target)}
+                        >
+                          {t.discoverMore}
+                          <ArrowLeft size={16} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <section className="section features-section" id="about">
+              <div className="section-heading centered-heading">
+                <div>
+                  <span className="eyebrow">{t.why}</span>
+                  <h2>{t.featuresTitle}</h2>
+                  <p>{t.featuresDescription}</p>
+                </div>
+              </div>
+
+              <div className="features-grid">
+                {features.map((feature) => {
+                  const Icon = feature.icon;
+
+                  return (
+                    <div className="feature-card" key={feature.title}>
+                      <div className="feature-icon">
+                        <Icon size={25} />
+                      </div>
+                      <h3>
+                        {isArabic ? feature.title : feature.englishTitle}
+                      </h3>
+                      <p>
+                        {isArabic
+                          ? feature.description
+                          : feature.englishDescription}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="join-section">
+              <div className="join-content">
+                <span className="eyebrow">{t.join}</span>
+                <h2>{t.joinTitle}</h2>
+                <p>{t.joinDescription}</p>
+                <button
+                  className="primary-button"
+                  onClick={() => openAuth("register")}
+                >
+                  {t.joinButton}
+                  <ArrowLeft size={18} />
+                </button>
+              </div>
+
+              <div className="join-decoration">
+                <Building2 size={110} strokeWidth={0.7} />
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      {page === "home" && (
+        <footer className="footer">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <div className="brand">
+                <span className="brand-symbol">
+                  <Gem size={26} />
+                </span>
+                <span className="brand-text">
+                  <strong>MADAR</strong>
+                  <small>
+                    {isArabic ? "عالم الأحجار" : "WORLD OF STONES"}
+                  </small>
                 </span>
               </div>
 
-              <div className="stone-card-content">
-                <h3>{stoneName}</h3>
+              <p>{t.footerDescription}</p>
+            </div>
 
-                <p className="stone-english">
-                  {isArabic
-                    ? stone.name_en || stone.slug
-                    : stone.name_ar}
-                </p>
+            <div className="footer-column">
+              <h4>{t.discover}</h4>
+              <button onClick={openCatalog}>{t.catalog}</button>
+              <button onClick={() => scrollTo("suppliers")}>
+                {t.suppliers}
+              </button>
+            </div>
 
-                {stone.origin_country && (
-                  <div className="stone-detail">
-                    <MapPin size={15} />
-                    {t.originLabel} {getOriginName(stone.origin_country)}
-                  </div>
-                )}
+            <div className="footer-column">
+              <h4>{t.platform}</h4>
+              <button onClick={() => scrollTo("about")}>{t.about}</button>
+              <button onClick={() => openAuth("register")}>
+                {t.contact}
+              </button>
+            </div>
+          </div>
 
-                {stone.finishes?.length ? (
-                  <div className="stone-detail">
-                    <Ruler size={15} />
-                    {t.finishes} {getFinishNames(stone.finishes)}
-                  </div>
-                ) : null}
-
-                {isArabic && stone.description_ar && (
-                  <p className="stone-description">
-                    {stone.description_ar}
-                  </p>
-                )}
-
-                <div className="stone-card-footer">
-                  <span>
-                    {offers.length
-                      ? `${offers.length} ${t.offers}`
-                      : t.noOffers}
-                  </span>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {!filteredStones.length && (
-        <div className="catalog-status">{t.noResults}</div>
+          <div className="footer-bottom">
+            <span>
+              © {new Date().getFullYear()} MADAR. {t.rights}
+            </span>
+            <span>{t.footerTagline}</span>
+          </div>
+        </footer>
       )}
-    </section>
+
+      <AuthModal
+        open={authOpen}
+        initialMode={authMode}
+        onClose={() => setAuthOpen(false)}
+      />
+    </div>
   );
 }
