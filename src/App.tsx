@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
+import AuthModal from "./components/AuthModal";
+
+type Language = "AR" | "EN";
+type AuthMode = "login" | "register";
 
 const categories = [
   { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية" },
@@ -33,18 +37,27 @@ const categories = [
 const suppliers = [
   {
     name: "موردو الأحجار",
+    english: "Stone Suppliers",
     description: "اكتشف التجار وموردي الخامات",
+    englishDescription: "Discover stone traders and suppliers",
     icon: Store,
+    target: "catalog",
   },
   {
     name: "المصانع والشركات",
+    english: "Factories & Companies",
     description: "تعرّف على المصانع والمستوردين",
+    englishDescription: "Explore factories and importers",
     icon: Factory,
+    target: "catalog",
   },
   {
     name: "الورش والحرفيون",
+    english: "Workshops & Craftsmen",
     description: "ابحث عن خدمات التصنيع والتركيب",
+    englishDescription: "Find fabrication and installation services",
     icon: Hammer,
+    target: "catalog",
   },
 ];
 
@@ -52,24 +65,141 @@ const features = [
   {
     icon: Layers3,
     title: "كتالوج الأحجار",
+    englishTitle: "Stone Catalog",
     description: "اكتشف أنواعًا متعددة من الأحجار ومواصفاتها وتشطيباتها.",
+    englishDescription:
+      "Explore stone types, specifications, and finishes.",
   },
   {
     icon: ShieldCheck,
     title: "ملفات الموردين",
+    englishTitle: "Supplier Profiles",
     description: "تعرّف على الأنشطة التجارية والخدمات ومعلومات الموردين.",
+    englishDescription:
+      "Discover businesses, services, and supplier information.",
   },
   {
     icon: MessageCircle,
     title: "طلبات وعروض الأسعار",
+    englishTitle: "Quotes & Requests",
     description: "أرسل استفساراتك وتواصل مباشرة مع الموردين.",
+    englishDescription:
+      "Send inquiries and communicate directly with suppliers.",
   },
 ];
+
+const translations = {
+  AR: {
+    home: "الرئيسية",
+    catalog: "كتالوج الأحجار",
+    suppliers: "الموردون",
+    about: "عن MADAR",
+    login: "دخول",
+    register: "إنشاء حساب",
+    announcement: "اكتشف عالم الأحجار الطبيعية في مكان واحد",
+    heroLabel: "منصة الأحجار المتكاملة في مصر",
+    hero1: "اكتشف عالمًا",
+    hero2: "من الأحجار",
+    hero3: "بلا حدود",
+    heroDescription:
+      "وجهتك لاكتشاف الرخام والجرانيت والكوارتز والأحجار الطبيعية، والتواصل مع الموردين والمصانع والمتخصصين.",
+    exploreCatalog: "اكتشف الكتالوج",
+    exploreSuppliers: "استكشف الموردين",
+    heroNote: "منصة تجمع أطراف صناعة الأحجار في مكان واحد",
+    startJourney: "ابدأ رحلتك",
+    whatLookingFor: "ماذا تبحث عنه؟",
+    searchPlaceholder: "ابحث عن رخام، جرانيت، كوارتز...",
+    search: "بحث",
+    collection: "STONE COLLECTION",
+    discoverStones: "اكتشف أنواع الأحجار",
+    collectionDescription:
+      "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
+    showAll: "عرض الكل",
+    noResults: "لا توجد أنواع مطابقة للبحث.",
+    showAllTypes: "عرض جميع الأنواع",
+    network: "OUR NETWORK",
+    networkTitle: "شبكة MADAR التجارية",
+    networkDescription:
+      "مساحة تجمع كل المتخصصين في صناعة وتجارة الأحجار.",
+    discoverMore: "اكتشف المزيد",
+    why: "WHY MADAR",
+    featuresTitle: "كل ما تحتاجه في منصة واحدة",
+    featuresDescription:
+      "أدوات تساعدك على اكتشاف الخامات والوصول إلى المتخصصين.",
+    join: "JOIN MADAR",
+    joinTitle: "كن جزءًا من عالم الأحجار",
+    joinDescription:
+      "سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة، اكتشف فرص التواصل والتعاون من خلال MADAR.",
+    joinButton: "انضم إلى MADAR",
+    discover: "اكتشف",
+    platform: "المنصة",
+    contact: "تواصل معنا",
+    footerDescription:
+      "منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية والموردين والمتخصصين في مكان واحد.",
+    footerTagline: "صُنع ليربط عالم الأحجار",
+    rights: "جميع الحقوق محفوظة.",
+  },
+  EN: {
+    home: "Home",
+    catalog: "Stone Catalog",
+    suppliers: "Suppliers",
+    about: "About MADAR",
+    login: "Login",
+    register: "Create Account",
+    announcement: "Discover the world of natural stones in one place",
+    heroLabel: "Egypt's integrated stone platform",
+    hero1: "Discover a world",
+    hero2: "of stones",
+    hero3: "without limits",
+    heroDescription:
+      "Your destination to explore marble, granite, quartz, and natural stones, and connect with suppliers, factories, and specialists.",
+    exploreCatalog: "Explore Catalog",
+    exploreSuppliers: "Explore Suppliers",
+    heroNote: "One platform connecting the stone industry",
+    startJourney: "START YOUR JOURNEY",
+    whatLookingFor: "What are you looking for?",
+    searchPlaceholder: "Search marble, granite, quartz...",
+    search: "Search",
+    collection: "STONE COLLECTION",
+    discoverStones: "Discover Stone Types",
+    collectionDescription:
+      "A diverse collection of materials for different projects and designs.",
+    showAll: "Show All",
+    noResults: "No matching stone types found.",
+    showAllTypes: "Show all types",
+    network: "OUR NETWORK",
+    networkTitle: "MADAR Business Network",
+    networkDescription:
+      "A space connecting professionals in the stone industry and trade.",
+    discoverMore: "Discover More",
+    why: "WHY MADAR",
+    featuresTitle: "Everything You Need in One Platform",
+    featuresDescription:
+      "Tools to help you discover materials and reach specialists.",
+    join: "JOIN MADAR",
+    joinTitle: "Be Part of the World of Stones",
+    joinDescription:
+      "Whether you are a buyer, trader, workshop, or company, discover opportunities to connect and collaborate through MADAR.",
+    joinButton: "Join MADAR",
+    discover: "Discover",
+    platform: "Platform",
+    contact: "Contact Us",
+    footerDescription:
+      "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists.",
+    footerTagline: "Connecting the world of stones",
+    rights: "All rights reserved.",
+  },
+};
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [language, setLanguage] = useState("AR");
+  const [language, setLanguage] = useState<Language>("AR");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+
+  const t = translations[language];
+  const isArabic = language === "AR";
 
   const filteredCategories = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -86,28 +216,57 @@ export default function App() {
   function scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({
       behavior: "smooth",
+      block: "start",
     });
     setMenuOpen(false);
   }
 
+  function openAuth(mode: AuthMode) {
+    setAuthMode(mode);
+    setAuthOpen(true);
+    setMenuOpen(false);
+  }
+
+  function toggleLanguage() {
+    setLanguage((current) => (current === "AR" ? "EN" : "AR"));
+  }
+
+  function handleSearch() {
+    scrollTo("catalog");
+  }
+
+  function selectCategory(categoryName: string) {
+    setSearch(categoryName);
+    scrollTo("catalog");
+  }
+
   return (
-    <div className="madar-app" dir="rtl">
+    <div className="madar-app" dir={isArabic ? "rtl" : "ltr"} lang={language.toLowerCase()}>
       <div className="announcement">
         <Sparkles size={14} />
-        <span>اكتشف عالم الأحجار الطبيعية في مكان واحد</span>
+        <span>{t.announcement}</span>
       </div>
 
       <header className="header">
         <div className="header-inner">
           <button
             className="mobile-menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="فتح القائمة"
+            onClick={() => setMenuOpen((current) => !current)}
+            aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
 
-          <a className="brand" href="#" aria-label="MADAR Home">
+          <a
+            className="brand"
+            href="#home"
+            aria-label="MADAR Home"
+            onClick={(event) => {
+              event.preventDefault();
+              scrollTo("home");
+            }}
+          >
             <span className="brand-symbol">
               <Gem size={27} strokeWidth={1.5} />
             </span>
@@ -118,34 +277,35 @@ export default function App() {
           </a>
 
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
-            <button onClick={() => scrollTo("home")}>الرئيسية</button>
-            <button onClick={() => scrollTo("catalog")}>
-              كتالوج الأحجار
-            </button>
-            <button onClick={() => scrollTo("suppliers")}>
-              الموردون
-            </button>
-            <button onClick={() => scrollTo("about")}>عن MADAR</button>
+            <button onClick={() => scrollTo("home")}>{t.home}</button>
+            <button onClick={() => scrollTo("catalog")}>{t.catalog}</button>
+            <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
+            <button onClick={() => scrollTo("about")}>{t.about}</button>
           </nav>
 
           <div className="header-actions">
             <button
               className="language-button"
-              onClick={() =>
-                setLanguage(language === "AR" ? "EN" : "AR")
-              }
+              onClick={toggleLanguage}
+              aria-label="Change language"
             >
               <Globe size={16} />
               {language}
             </button>
 
-            <button className="login-button">
+            <button
+              className="login-button"
+              onClick={() => openAuth("login")}
+            >
               <UserRound size={17} />
-              دخول
+              {t.login}
             </button>
 
-            <button className="register-button">
-              إنشاء حساب
+            <button
+              className="register-button"
+              onClick={() => openAuth("register")}
+            >
+              {t.register}
             </button>
           </div>
         </div>
@@ -158,29 +318,25 @@ export default function App() {
           <div className="hero-content">
             <div className="hero-label">
               <span className="gold-dot" />
-              منصة الأحجار المتكاملة في مصر
+              {t.heroLabel}
             </div>
 
             <h1>
-              اكتشف عالمًا
+              {t.hero1}
               <br />
-              <span>من الأحجار</span>
+              <span>{t.hero2}</span>
               <br />
-              بلا حدود
+              {t.hero3}
             </h1>
 
-            <p className="hero-description">
-              وجهتك لاكتشاف الرخام والجرانيت والكوارتز
-              والأحجار الطبيعية، والتواصل مع الموردين
-              والمصانع والمتخصصين.
-            </p>
+            <p className="hero-description">{t.heroDescription}</p>
 
             <div className="hero-buttons">
               <button
                 className="primary-button"
                 onClick={() => scrollTo("catalog")}
               >
-                اكتشف الكتالوج
+                {t.exploreCatalog}
                 <ArrowLeft size={18} />
               </button>
 
@@ -188,13 +344,13 @@ export default function App() {
                 className="secondary-button"
                 onClick={() => scrollTo("suppliers")}
               >
-                استكشف الموردين
+                {t.exploreSuppliers}
               </button>
             </div>
 
             <div className="hero-note">
               <ShieldCheck size={17} />
-              منصة تجمع أطراف صناعة الأحجار في مكان واحد
+              {t.heroNote}
             </div>
           </div>
 
@@ -212,25 +368,28 @@ export default function App() {
           </div>
 
           <div className="hero-bottom">
-            <span>01 / اكتشف</span>
+            <span>01 / {t.discover}</span>
             <span className="hero-line" />
-            <span>عالم الأحجار</span>
+            <span>{isArabic ? "عالم الأحجار" : "WORLD OF STONES"}</span>
           </div>
         </section>
 
         <section className="search-section">
           <div className="search-heading">
-            <span>ابدأ رحلتك</span>
-            <h2>ماذا تبحث عنه؟</h2>
+            <span>{t.startJourney}</span>
+            <h2>{t.whatLookingFor}</h2>
           </div>
 
           <div className="search-box">
             <Search size={21} />
             <input
               type="search"
-              placeholder="ابحث عن رخام، جرانيت، كوارتز..."
+              placeholder={t.searchPlaceholder}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleSearch();
+              }}
             />
 
             {search && (
@@ -243,11 +402,8 @@ export default function App() {
               </button>
             )}
 
-            <button
-              className="search-button"
-              onClick={() => scrollTo("catalog")}
-            >
-              بحث
+            <button className="search-button" onClick={handleSearch}>
+              {t.search}
             </button>
           </div>
         </section>
@@ -255,15 +411,16 @@ export default function App() {
         <section className="section catalog-section" id="catalog">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">STONE COLLECTION</span>
-              <h2>اكتشف أنواع الأحجار</h2>
-              <p>
-                مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.
-              </p>
+              <span className="eyebrow">{t.collection}</span>
+              <h2>{t.discoverStones}</h2>
+              <p>{t.collectionDescription}</p>
             </div>
 
-            <button className="text-link" onClick={() => setSearch("")}>
-              عرض الكل
+            <button
+              className="text-link"
+              onClick={() => setSearch("")}
+            >
+              {t.showAll}
               <ArrowLeft size={17} />
             </button>
           </div>
@@ -273,7 +430,9 @@ export default function App() {
               <button
                 className="category-card"
                 key={category.english}
-                onClick={() => setSearch(category.name)}
+                onClick={() => selectCategory(
+                  isArabic ? category.name : category.english
+                )}
               >
                 <div className="category-visual">
                   <span>{category.icon}</span>
@@ -282,8 +441,8 @@ export default function App() {
 
                 <div className="category-info">
                   <div>
-                    <h3>{category.name}</h3>
-                    <p>{category.count}</p>
+                    <h3>{isArabic ? category.name : category.english}</h3>
+                    <p>{isArabic ? category.count : category.english}</p>
                   </div>
                   <ArrowUpLeft size={20} />
                 </div>
@@ -293,9 +452,9 @@ export default function App() {
 
           {filteredCategories.length === 0 && (
             <div className="empty-search">
-              لا توجد أنواع مطابقة للبحث.
+              {t.noResults}
               <button onClick={() => setSearch("")}>
-                عرض جميع الأنواع
+                {t.showAllTypes}
               </button>
             </div>
           )}
@@ -307,11 +466,9 @@ export default function App() {
           <div className="section">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">OUR NETWORK</span>
-                <h2>شبكة MADAR التجارية</h2>
-                <p>
-                  مساحة تجمع كل المتخصصين في صناعة وتجارة الأحجار.
-                </p>
+                <span className="eyebrow">{t.network}</span>
+                <h2>{t.networkTitle}</h2>
+                <p>{t.networkDescription}</p>
               </div>
             </div>
 
@@ -324,10 +481,17 @@ export default function App() {
                     <div className="supplier-icon">
                       <Icon size={29} />
                     </div>
-                    <h3>{supplier.name}</h3>
-                    <p>{supplier.description}</p>
-                    <button className="supplier-link">
-                      اكتشف المزيد
+                    <h3>{isArabic ? supplier.name : supplier.english}</h3>
+                    <p>
+                      {isArabic
+                        ? supplier.description
+                        : supplier.englishDescription}
+                    </p>
+                    <button
+                      className="supplier-link"
+                      onClick={() => scrollTo(supplier.target)}
+                    >
+                      {t.discoverMore}
                       <ArrowLeft size={16} />
                     </button>
                   </div>
@@ -340,11 +504,9 @@ export default function App() {
         <section className="section features-section" id="about">
           <div className="section-heading centered-heading">
             <div>
-              <span className="eyebrow">WHY MADAR</span>
-              <h2>كل ما تحتاجه في منصة واحدة</h2>
-              <p>
-                أدوات تساعدك على اكتشاف الخامات والوصول إلى المتخصصين.
-              </p>
+              <span className="eyebrow">{t.why}</span>
+              <h2>{t.featuresTitle}</h2>
+              <p>{t.featuresDescription}</p>
             </div>
           </div>
 
@@ -357,8 +519,14 @@ export default function App() {
                   <div className="feature-icon">
                     <Icon size={25} />
                   </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
+                  <h3>
+                    {isArabic ? feature.title : feature.englishTitle}
+                  </h3>
+                  <p>
+                    {isArabic
+                      ? feature.description
+                      : feature.englishDescription}
+                  </p>
                 </div>
               );
             })}
@@ -367,14 +535,14 @@ export default function App() {
 
         <section className="join-section">
           <div className="join-content">
-            <span className="eyebrow">JOIN MADAR</span>
-            <h2>كن جزءًا من عالم الأحجار</h2>
-            <p>
-              سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة،
-              اكتشف فرص التواصل والتعاون من خلال MADAR.
-            </p>
-            <button className="primary-button">
-              انضم إلى MADAR
+            <span className="eyebrow">{t.join}</span>
+            <h2>{t.joinTitle}</h2>
+            <p>{t.joinDescription}</p>
+            <button
+              className="primary-button"
+              onClick={() => openAuth("register")}
+            >
+              {t.joinButton}
               <ArrowLeft size={18} />
             </button>
           </div>
@@ -398,36 +566,35 @@ export default function App() {
               </span>
             </div>
 
-            <p>
-              منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية
-              والموردين والمتخصصين في مكان واحد.
-            </p>
+            <p>{t.footerDescription}</p>
           </div>
 
           <div className="footer-column">
-            <h4>اكتشف</h4>
-            <button onClick={() => scrollTo("catalog")}>
-              كتالوج الأحجار
-            </button>
-            <button onClick={() => scrollTo("suppliers")}>
-              الموردون
-            </button>
+            <h4>{t.discover}</h4>
+            <button onClick={() => scrollTo("catalog")}>{t.catalog}</button>
+            <button onClick={() => scrollTo("suppliers")}>{t.suppliers}</button>
           </div>
 
           <div className="footer-column">
-            <h4>المنصة</h4>
-            <button onClick={() => scrollTo("about")}>عن MADAR</button>
-            <button>تواصل معنا</button>
+            <h4>{t.platform}</h4>
+            <button onClick={() => scrollTo("about")}>{t.about}</button>
+            <button onClick={() => openAuth("register")}>{t.contact}</button>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} MADAR. جميع الحقوق محفوظة.
+            © {new Date().getFullYear()} MADAR. {t.rights}
           </span>
-          <span>صُنع ليربط عالم الأحجار</span>
+          <span>{t.footerTagline}</span>
         </div>
       </footer>
+
+      <AuthModal
+        open={authOpen}
+        initialMode={authMode}
+        onClose={() => setAuthOpen(false)}
+      />
     </div>
   );
 }
