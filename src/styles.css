@@ -1,4 +1,4 @@
-p
+
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
 
 :root,
@@ -1688,5 +1688,96 @@ html[data-theme="light"] .hero-note { color: #6d6659; }
       url("https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp"),
       url("https://sherkatstone.com/images/stone/features/dimensions.webp"),
       url("https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg");
+  }
+}
+/* MADAR — HORIZONTAL BRAND LOCKUP */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.brand-logo {
+  display: block;
+  width: 145px;
+  height: 55px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.brand-copy strong {
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.brand-copy small {
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.footer .brand-logo {
+  width: 145px;
+}
+
+@media (max-width: 760px) {
+  .brand-lockup {
+    gap: 7px;
+  }
+
+  .brand-logo {
+    width: 105px;
+    height: 43px;
+  }
+
+  .brand-copy strong {
+    font-size: 10px;
+  }
+
+  .brand-copy small {
+    font-size: 7px;
+    letter-spacing: .7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-lockup {
+    gap: 5px;
+  }
+
+  .brand-logo {
+    width: 85px;
+    height: 38px;
+  }
+
+  .brand-copy strong {
+    font-size: 9px;
+  }
+
+  .brand-copy small {
+    font-size: 6px;
   }
 }
