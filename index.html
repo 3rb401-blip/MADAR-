@@ -3,64 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MADAR — مدار</title>
-<meta name="description" content="MADAR — مدار: سوق مصري للرخام والجرانيت والأحجار الطبيعية">
+<title>MADAR — مدار | منصة الرخام والجرانيت والأحجار الطبيعية</title>
+<meta name="description" content="MADAR — مدار: سوق مصري متكامل للرخام والجرانيت والكوارتز والأحجار الطبيعية">
 <link rel="icon" href="assets/logo-mark.png">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--g:#202327;--m:#eeede9;--card:#fbfaf8;--line:#d6d3cc;--mut:#69645c;--ac:#2c5a4a;--ac2:#a47c45;--on:#fff;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--g:#ecebe7;--m:#16181b;--card:#1e2125;--line:#33373d;--mut:#a29d94;--ac:#6fb89f;--ac2:#d0a56a;--on:#16181b;--bad:#ff8a80}}
+:root{--g:#202327;--m:#f4f2ed;--card:#fcfbf9;--line:#d8d4cc;--mut:#69645c;--ac:#2c5a4a;--ac2:#a47c45;--on:#fff;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--g:#ecebe7;--m:#15171a;--card:#1e2125;--line:#33373d;--mut:#a29d94;--ac:#6fb89f;--ac2:#d0a56a;--on:#15171a;--bad:#ff8a80}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--m);color:var(--g);font:400 16px/1.65 Cairo,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--m);background-image:radial-gradient(at 15% 15%,rgba(164,124,69,.07) 0,transparent 45%),radial-gradient(at 85% 80%,rgba(44,90,74,.06) 0,transparent 50%);color:var(--g);font:400 16px/1.65 Cairo,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:Amiri,serif;margin:0 0 10px;line-height:1.25}
-h1{font-size:clamp(34px,6vw,58px)}h2{font-size:28px}h3{font-size:20px}
+h1{font-size:clamp(32px,5.5vw,54px)}h2{font-size:28px}h3{font-size:20px}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.w{max-width:1120px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:5;background:var(--g);color:var(--m)}
-@media(prefers-color-scheme:dark){header{background:var(--card);color:var(--g);border-bottom:1px solid var(--line)}}
-.bar{display:flex;align-items:center;gap:8px;min-height:60px;flex-wrap:wrap;padding:6px 0}
-.brand{display:flex;align-items:center;gap:8px;font:700 20px Cairo;letter-spacing:.05em;background:none;border:0;cursor:pointer;color:inherit}
+.w{max-width:1160px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:10;background:var(--g);color:var(--m);border-bottom:2px solid var(--ac2)}
+@media(prefers-color-scheme:dark){header{background:var(--card);color:var(--g)}}
+.bar{display:flex;align-items:center;gap:8px;min-height:64px;flex-wrap:wrap;padding:6px 0}
+.brand{display:flex;align-items:center;gap:8px;font:800 21px Cairo;letter-spacing:.05em;background:none;border:0;cursor:pointer;color:inherit}
 .brand img{height:34px;width:auto}
 .sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--g)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:700;color:var(--g);transition:.15s}
+.btn:hover{border-color:var(--ac2)}
 .btn.p{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.btn.gold{background:var(--ac2);border-color:var(--ac2);color:#fff}
 header .btn{background:transparent;color:inherit;border-color:currentColor}
 .btn:disabled{opacity:.55;cursor:wait}
-.hero{padding:44px 0 24px;background:linear-gradient(120deg,transparent 0 55%,rgba(128,128,128,.08) 55% 56%,transparent 56%)}
-.hero p{color:var(--mut);max-width:52ch}
+.hero{padding:42px 0 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.hero p{color:var(--mut);max-width:58ch}
 .f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:18px 0 10px}
 input,select,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--card)}
 textarea{min-height:90px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:5px 14px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:6px 14px;cursor:pointer;font-weight:600}
 .chip[aria-pressed=true]{background:var(--g);color:var(--m);border-color:var(--g)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.card:hover{border-color:var(--ac2);transform:translateY(-2px)}
 .ph{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 14px);object-fit:cover;width:100%;display:block}
-.in{padding:12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.in{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .mut{color:var(--mut);font-size:14px}
-.pr{font-weight:700;color:var(--ac2)}
-.row{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px}
+.pr{font-weight:800;color:var(--ac2)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .fav{border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}.fav[aria-pressed=true]{color:var(--bad)}
-.empty{padding:28px;border:1px dashed var(--line);text-align:center;color:var(--mut);grid-column:1/-1}
+.empty{padding:32px;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--mut);grid-column:1/-1}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.box{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:14px}
-.li{border-bottom:1px solid var(--line);padding:10px 0}.li:last-child{border:0}
-label{display:block;font-weight:600;margin:10px 0 4px}
-.chk{display:flex;gap:14px;flex-wrap:wrap}.chk label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}.chk input{width:auto}
-.err{color:var(--bad);min-height:20px;font-size:14px}
-.tag{font-size:12px;border:1px solid var(--line);padding:1px 8px}
-dialog{border:1px solid var(--line);background:var(--m);color:var(--g);width:min(520px,94vw);max-height:90vh;padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-.toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:380px;margin-inline:auto;background:var(--g);color:var(--m);padding:12px 16px;z-index:20}
-footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;color:var(--mut);font-size:14px}
-@media(max-width:720px){.f{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.li{border-bottom:1px solid var(--line);padding:12px 0}.li:last-child{border:0}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+.chk{display:flex;gap:14px;flex-wrap:wrap}.chk label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0;cursor:pointer}.chk input{width:auto}
+.err{color:var(--bad);min-height:20px;font-size:14px;font-weight:600}
+.tag{font-size:12px;border:1px solid var(--line);padding:2px 8px;border-radius:4px;background:var(--m);font-weight:700}
+.stone-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start;margin-top:20px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:10px 0}
+.thumb{width:88px;height:68px;border-radius:6px;overflow:hidden;border:2px solid var(--line);cursor:pointer;flex-shrink:0;position:relative;padding:0;background:none}
+.thumb[aria-current=true]{border-color:var(--ac2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.72);color:#fff;font-size:10px;padding:1px 2px;text-align:center}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
+.offer-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:center}
+.stars{color:#d49b27;font-weight:800}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--m);color:var(--g);width:min(540px,94vw);max-height:90vh;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:400px;margin-inline:auto;background:var(--g);color:var(--m);padding:12px 18px;border-radius:8px;z-index:20;font-weight:700;text-align:center}
+footer{border-top:1px solid var(--line);padding:24px 0;margin-top:40px;color:var(--mut);font-size:14px}
+@media(max-width:768px){.f,.stone-hero,.offer-card{grid-template-columns:1fr}.calc-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header><div class="w bar">
   <button class="brand" id="home" type="button"><img src="assets/logo-mark.png" alt="" onerror="this.style.display='none'">MADAR · مدار</button>
+  <button class="btn" id="navCat" type="button" data-i18n="catalog"></button>
+  <button class="btn" id="navAll" type="button" data-i18n="all_offers"></button>
   <span class="sp"></span>
   <select id="mode" aria-label="account" style="width:auto;display:none;background:transparent;color:inherit"></select>
   <button class="btn" id="dashb" type="button" hidden data-i18n="dash"></button>
@@ -68,200 +82,33 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;color:var
   <button class="btn" id="auth" type="button"></button>
 </div></header>
 <main class="w" id="app"></main>
-<footer><div class="w"><span data-i18n="rights"></span> © 2026 MADAR</div></footer>
+<footer><div class="w"><span data-i18n="rights"></span> © 2026 MADAR — مدار للأحجار الطبيعية</div></footer>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+<script src="https://jsdelivr.net"></script>
 <script>
-const SB_URL="https://fzlwdujhsnlqsedhnmqt.supabase.co",SB_KEY="sb_publishable_tuWSVCnLuQvaS_bWfUUC5g__Ryn7eqv";
+const SB_URL="https://supabase.co",SB_KEY="sb_publishable_tuWSVCnLuQvaS_bWfUUC5g__Ryn7eqv";
 const sb=supabase.createClient(SB_URL,SB_KEY);
+
 const GOV=[["القاهرة","Cairo"],["الجيزة","Giza"],["الإسكندرية","Alexandria"],["القليوبية","Qalyubia"],["الشرقية","Sharqia"],["الدقهلية","Dakahlia"],["البحيرة","Beheira"],["المنوفية","Monufia"],["الغربية","Gharbia"],["كفر الشيخ","Kafr El Sheikh"],["دمياط","Damietta"],["بورسعيد","Port Said"],["الإسماعيلية","Ismailia"],["السويس","Suez"],["شمال سيناء","North Sinai"],["جنوب سيناء","South Sinai"],["الفيوم","Fayoum"],["بني سويف","Beni Suef"],["المنيا","Minya"],["أسيوط","Assiut"],["سوهاج","Sohag"],["قنا","Qena"],["الأقصر","Luxor"],["أسوان","Aswan"],["البحر الأحمر","Red Sea"],["الوادي الجديد","New Valley"],["مطروح","Matrouh"]];
-const T={ar:{dash:"لوحتي",signin:"دخول / تسجيل",signout:"خروج",rights:"جميع الحقوق محفوظة.",h1:"سوق مصري للرخام والجرانيت والأحجار الطبيعية",sub:"اعثر على الخامات من تجار وشركات موثوقة، واطلب عرض سعر مباشرة.",q:"ابحث بالاسم",allgov:"كل المحافظات",s_new:"الأحدث",s_lo:"السعر: الأقل",s_hi:"السعر: الأعلى",all:"الكل",more:"عرض المزيد",none:"لا توجد إعلانات مطابقة. غيّر البحث أو التصنيف.",loading:"جارٍ التحميل…",details:"التفاصيل",ask:"استفسار / عرض سعر",kind_i:"استفسار",kind_q:"طلب عرض سعر",msg:"رسالتك",qty:"الكمية المطلوبة",send:"إرسال",sent:"تم إرسال طلبك.",login_first:"سجّل الدخول أولًا.",email:"البريد الإلكتروني",pass:"كلمة المرور",name:"الاسم الكامل",phone:"رقم الموبايل (مصر)",types:"نوع الحساب",buyer:"مشتري",trader:"تاجر",company:"شركة",login:"دخول",signup:"إنشاء حساب",forgot:"نسيت كلمة المرور؟",cancel:"إغلاق",e_email:"أدخل بريدًا صحيحًا.",e_pass:"كلمة المرور 8 أحرف على الأقل.",e_name:"أدخل اسمك.",e_phone:"أدخل رقم موبايل مصري صحيح.",e_type:"اختر نوع حساب واحدًا على الأقل.",confirm:"أرسلنا رابط تأكيد إلى بريدك. أكّده ثم سجّل الدخول.",reset_sent:"أُرسل رابط استعادة كلمة المرور.",fav:"المفضلة",reqs:"طلباتي",notifs:"الإشعارات",profile:"الملف الشخصي",business:"ملف النشاط",listings:"إعلاناتي",inbox:"الاستفسارات الواردة",save:"حفظ",saved:"تم الحفظ.",bname:"اسم النشاط",bdesc:"نبذة",city:"المدينة",gov:"المحافظة",newl:"إعلان جديد",title:"العنوان",stone:"نوع الحجر",price:"السعر (جنيه)",unit:"الوحدة",qtyav:"الكمية المتاحة",finish:"التشطيب",dims:"الأبعاد",imgs:"الصور (حتى 5 ميجا للصورة)",publish:"إرسال للمراجعة",pending:"قيد المراجعة",active:"منشور",rejected:"مرفوض",sold:"تم البيع",reply:"الرد",answered:"تم الرد",new:"جديد",empty:"لا يوجد شيء هنا بعد.",new_inquiry:"استفسار جديد",new_quotation:"طلب عرض سعر جديد",response_received:"وصلك رد على طلبك",markread:"تحديد كمقروء",e_img:"الصور يجب أن تكون JPG أو PNG أو WEBP وأقل من 5 ميجا.",e_gen:"حدث خطأ. حاول مرة أخرى.",need_role:"هذا القسم يحتاج حساب تاجر أو شركة.",origin:"بلد المنشأ"},
-en:{dash:"My dashboard",signin:"Sign in / Sign up",signout:"Sign out",rights:"All rights reserved.",h1:"An Egyptian marketplace for marble, granite and natural stone",sub:"Find materials from trusted traders and companies, and request quotations directly.",q:"Search by name",allgov:"All governorates",s_new:"Newest",s_lo:"Price: low",s_hi:"Price: high",all:"All",more:"Load more",none:"No matching listings. Change the search or category.",loading:"Loading…",details:"Details",ask:"Inquiry / quotation",kind_i:"Inquiry",kind_q:"Request a quotation",msg:"Your message",qty:"Quantity needed",send:"Send",sent:"Your request was sent.",login_first:"Please sign in first.",email:"Email",pass:"Password",name:"Full name",phone:"Mobile (Egypt)",types:"Account type",buyer:"Buyer",trader:"Trader",company:"Company",login:"Sign in",signup:"Create account",forgot:"Forgot password?",cancel:"Close",e_email:"Enter a valid email.",e_pass:"Password must be at least 8 characters.",e_name:"Enter your name.",e_phone:"Enter a valid Egyptian mobile number.",e_type:"Choose at least one account type.",confirm:"We sent a confirmation link to your email. Confirm it, then sign in.",reset_sent:"A password reset link was sent.",fav:"Favorites",reqs:"My requests",notifs:"Notifications",profile:"Profile",business:"Business profile",listings:"My listings",inbox:"Incoming inquiries",save:"Save",saved:"Saved.",bname:"Business name",bdesc:"About",city:"City",gov:"Governorate",newl:"New listing",title:"Title",stone:"Stone type",price:"Price (EGP)",unit:"Unit",qtyav:"Available quantity",finish:"Finish",dims:"Dimensions",imgs:"Images (max 5 MB each)",publish:"Submit for review",pending:"Pending review",active:"Published",rejected:"Rejected",sold:"Sold",reply:"Reply",answered:"Answered",new:"New",empty:"Nothing here yet.",new_inquiry:"New inquiry",new_quotation:"New quotation request",response_received:"You received a reply",markread:"Mark as read",e_img:"Images must be JPG, PNG or WEBP under 5 MB.",e_gen:"Something went wrong. Try again.",need_role:"This section needs a Trader or Company account.",origin:"Origin"}};
-const S={lang:"ar",user:null,roles:[],mode:null,cats:[],stones:[],favs:new Set(),f:{q:"",cat:"",gov:"",sort:"new"},page:0,view:"home"};
-const $=s=>document.querySelector(s),t=k=>T[S.lang][k]||k,PAGE=12;
-const pref=(op,k,v)=>{try{return op=="g"?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-S.lang=pref("g","madar_lang")==="en"?"en":"ar";
-function h(tag,a,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(a||{})){if(k=="on")for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k=="class")e.className=v;else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c))});return e}
-const nm=o=>o?(S.lang=="ar"?o.name_ar:(o.name_en||o.name_ar)):"";
-const govN=g=>{const x=GOV.find(v=>v[0]==g);return x?(S.lang=="ar"?x[0]:x[1]):(g||"")};
-const money=n=>new Intl.NumberFormat(S.lang=="ar"?"ar-EG":"en-EG",{style:"currency",currency:"EGP",maximumFractionDigits:0}).format(n||0);
-function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3200)}
-async function run(btn,fn){if(btn.disabled)return;btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(e.userMsg||t("e_gen"))}finally{btn.disabled=false}}
-function field(label,el){return h("div",{},h("label",{},label),el)}
-function sel(opts,val,onch){const s=h("select",{},opts.map(([v,l])=>h("option",{value:v},l)));s.value=val??"";if(onch)s.onchange=onch;return s}
-const govOpts=(all)=>[...(all?[["",t("allgov")]]:[]),...GOV.map(g=>[g[0],S.lang=="ar"?g[0]:g[1]])];
 
-/* ---------- context / auth ---------- */
-async function loadCtx(){
-  const{data:{session}}=await sb.auth.getSession();S.user=session?.user||null;S.roles=[];S.favs=new Set();
-  if(S.user){
-    let{data:r}=await sb.from("hf_account_roles").select("account_type").eq("user_id",S.user.id);
-    const md=S.user.user_metadata||{};
-    if((!r||!r.length)&&Array.isArray(md.types)&&md.types.length){
-      await sb.rpc("hf_set_accounts",{p_types:md.types.filter(x=>["buyer","trader","company"].includes(x))});
-      await sb.from("hf_profiles").upsert({user_id:S.user.id,full_name:md.full_name||null,phone:md.phone||null});
-      ({data:r}=await sb.from("hf_account_roles").select("account_type").eq("user_id",S.user.id));
-    }
-    S.roles=(r||[]).map(x=>x.account_type);
-    const saved=pref("g","madar_mode");S.mode=S.roles.includes(saved)?saved:S.roles[0]||null;
-    const{data:fv}=await sb.from("hf_favorites").select("listing_id").eq("user_id",S.user.id);S.favs=new Set((fv||[]).map(x=>x.listing_id));
-  }else S.mode=null;
-}
-function header(){
-  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=="ar"?"rtl":"ltr";
-  $("#lang").textContent=S.lang=="ar"?"EN":"عربي";
-  document.querySelectorAll("[data-i18n]").forEach(n=>n.textContent=t(n.dataset.i18n));
-  $("#auth").textContent=S.user?t("signout"):t("signin");
-  $("#dashb").hidden=!S.user;
-  const m=$("#mode");m.replaceChildren(...S.roles.map(r=>h("option",{value:r},t(r))));m.value=S.mode||"";m.style.display=S.roles.length>1?"":"none";
-}
-function authDialog(){
-  const d=$("#dlg"),err=h("div",{class:"err",role:"alert"});let up=false;
-  const em=h("input",{type:"email",autocomplete:"email"}),pw=h("input",{type:"password",autocomplete:"current-password"}),nmI=h("input",{type:"text"}),ph=h("input",{type:"tel",placeholder:"01xxxxxxxxx"});
-  const types=["buyer","trader","company"].map(k=>h("label",{},h("input",{type:"checkbox",value:k,checked:k=="buyer"}),t(k)));
-  const extra=h("div",{hidden:true},field(t("name"),nmI),field(t("phone"),ph),h("label",{},t("types")),h("div",{class:"chk"},types));
-  const go=h("button",{class:"btn p",type:"submit"},t("login")),tg=h("button",{class:"btn",type:"button"},t("signup"));
-  tg.onclick=()=>{up=!up;extra.hidden=!up;go.textContent=up?t("signup"):t("login");tg.textContent=up?t("login"):t("signup");pw.autocomplete=up?"new-password":"current-password"};
-  const fg=h("button",{class:"btn",type:"button"},t("forgot"));
-  fg.onclick=()=>run(fg,async()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()))return err.textContent=t("e_email");const{error}=await sb.auth.resetPasswordForEmail(em.value.trim(),{redirectTo:location.href.split("#")[0]});if(error)throw error;err.textContent="";toast(t("reset_sent"))});
-  const f=h("form",{novalidate:true,on:{submit:e=>{e.preventDefault();run(go,async()=>{
-    const email=em.value.trim(),p=pw.value;err.textContent="";
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent=t("e_email");
-    if(p.length<8)return err.textContent=t("e_pass");
-    if(!up){const{error}=await sb.auth.signInWithPassword({email,password:p});if(error)return err.textContent=error.message;d.close();return}
-    const tp=types.map(l=>l.firstChild).filter(c=>c.checked).map(c=>c.value),phone=ph.value.replace(/\s/g,"");
-    if(!nmI.value.trim())return err.textContent=t("e_name");
-    if(!/^(\+20|0)?1[0125]\d{8}$/.test(phone))return err.textContent=t("e_phone");
-    if(!tp.length)return err.textContent=t("e_type");
-    const{data,error}=await sb.auth.signUp({email,password:p,options:{data:{full_name:nmI.value.trim(),phone,types:tp},emailRedirectTo:location.href.split("#")[0]}});
-    if(error)return err.textContent=error.message;
-    d.close();if(!data.session)toast(t("confirm"))})}}},
-    h("h2",{},t("signin")),field(t("email"),em),field(t("pass"),pw),extra,err,
-    h("div",{class:"row"},go,tg,fg,h("span",{class:"sp"}),h("button",{class:"btn",type:"button",on:{click:()=>d.close()}},t("cancel"))));
-  d.replaceChildren(f);d.showModal();
-}
-
-/* ---------- home ---------- */
-async function loadMeta(){
-  const[c,s]=await Promise.all([sb.from("hf_categories").select("id,name_ar,name_en").eq("is_active",true).order("sort_order"),sb.from("hf_stone_types").select("id,category_id,name_ar,name_en").eq("is_active",true).order("name_ar")]);
-  S.cats=c.data||[];S.stones=s.data||[];
-}
-function home(){
-  S.view="home";const app=$("#app");
-  const q=h("input",{type:"search",placeholder:t("q"),value:S.f.q,"aria-label":t("q")});
-  const gv=sel(govOpts(true),S.f.gov,()=>{S.f.gov=gv.value;list(true)});
-  const so=sel([["new",t("s_new")],["lo",t("s_lo")],["hi",t("s_hi")]],S.f.sort,()=>{S.f.sort=so.value;list(true)});
-  let dt;q.oninput=()=>{clearTimeout(dt);dt=setTimeout(()=>{S.f.q=q.value.trim();list(true)},350)};
-  const chips=h("div",{class:"chips"},[{id:"",name_ar:t("all"),name_en:t("all")},...S.cats].map(c=>h("button",{class:"chip",type:"button","aria-pressed":String(S.f.cat==String(c.id)),on:{click:()=>{S.f.cat=String(c.id);home()}}},nm(c))));
-  app.replaceChildren(h("section",{class:"hero"},h("h1",{},t("h1")),h("p",{},t("sub")),h("div",{class:"f"},q,gv,so)),chips,h("div",{class:"grid",id:"grid"}),h("div",{class:"row",id:"moreRow"}));
-  list(true);
-}
-async function list(reset){
-  if(reset)S.page=0;const g=$("#grid");if(!g)return;
-  if(reset)g.replaceChildren(h("div",{class:"empty"},t("loading")));
-  let qy=sb.from("hf_listings").select("id,title,price,unit,governorate,finish,dimensions,description,quantity,seller_id,image_url,hf_stone_types!inner(name_ar,name_en,category_id,origin_country),hf_listing_images(url,sort_order)").eq("status","active");
-  if(S.f.q)qy=qy.ilike("title","%"+S.f.q.replace(/[%,()]/g,"")+"%");
-  if(S.f.cat)qy=qy.eq("hf_stone_types.category_id",S.f.cat);
-  if(S.f.gov)qy=qy.eq("governorate",S.f.gov);
-  qy=S.f.sort=="lo"?qy.order("price",{ascending:true}):S.f.sort=="hi"?qy.order("price",{ascending:false}):qy.order("created_at",{ascending:false});
-  const{data,error}=await qy.range(S.page*PAGE,S.page*PAGE+PAGE-1);
-  if(reset)g.replaceChildren();
-  if(error){g.replaceChildren(h("div",{class:"empty"},t("e_gen")));return}
-  if(reset&&!data.length)g.append(h("div",{class:"empty"},t("none")));
-  data.forEach(l=>g.append(card(l)));
-  const mr=$("#moreRow");mr.replaceChildren();
-  if(data.length==PAGE){const b=h("button",{class:"btn",type:"button"},t("more"));b.onclick=()=>run(b,async()=>{S.page++;await list(false)});mr.append(b)}
-}
-const img=l=>(l.hf_listing_images||[]).sort((a,b)=>a.sort_order-b.sort_order)[0]?.url||l.image_url;
-function card(l){
-  const u=img(l),fv=h("button",{class:"fav",type:"button","aria-pressed":String(S.favs.has(l.id)),"aria-label":t("fav")},"♥");
-  fv.onclick=()=>run(fv,async()=>{if(!S.user)return toast(t("login_first"));const on=!S.favs.has(l.id);
-    const{error}=on?await sb.from("hf_favorites").insert({user_id:S.user.id,listing_id:l.id}):await sb.from("hf_favorites").delete().eq("user_id",S.user.id).eq("listing_id",l.id);
-    if(error)throw error;on?S.favs.add(l.id):S.favs.delete(l.id);fv.setAttribute("aria-pressed",String(on))});
-  return h("article",{class:"card"},u?h("img",{class:"ph",src:u,alt:l.title,loading:"lazy"}):h("div",{class:"ph"}),
-    h("div",{class:"in"},h("b",{},l.title),h("span",{class:"mut"},nm(l.hf_stone_types)+" · "+govN(l.governorate)),
-      h("div",{class:"row"},h("span",{class:"pr"},money(l.price)+" / "+(l.unit||"")),h("span",{class:"sp"}),fv),
-      h("button",{class:"btn",type:"button",on:{click:()=>detail(l)}},t("details"))))
-}
-function detail(l){
-  const d=$("#dlg"),u=img(l),kind=sel([["inquiry",t("kind_i")],["quotation",t("kind_q")]],"inquiry"),
-  qty=h("input",{type:"number",min:"0",step:"any"}),msg=h("textarea",{maxlength:"2000"}),err=h("div",{class:"err",role:"alert"}),send=h("button",{class:"btn p",type:"submit"},t("send"));
-  const f=h("form",{novalidate:true,on:{submit:e=>{e.preventDefault();run(send,async()=>{
-    if(!S.user)return err.textContent=t("login_first");
-    const m=msg.value.trim();if(m.length<3){return err.textContent=t("msg")}
-    const{error}=await sb.from("hf_inquiries").insert({listing_id:l.id,buyer_id:S.user.id,kind:kind.value,message:m,quantity:qty.value?Number(qty.value):null});
-    if(error){err.textContent=error.message;return}d.close();toast(t("sent"))})}}},
-    h("h3",{},t("ask")),field(t("kind_i")+" / "+t("kind_q"),kind),field(t("qty"),qty),field(t("msg"),msg),err,h("div",{class:"row"},send,h("button",{class:"btn",type:"button",on:{click:()=>d.close()}},t("cancel"))));
-  d.replaceChildren(u?h("img",{class:"ph",src:u,alt:l.title}):null,h("h2",{},l.title),
-    h("p",{class:"pr"},money(l.price)+" / "+(l.unit||"")),
-    h("p",{class:"mut"},[nm(l.hf_stone_types),l.hf_stone_types?.origin_country&&t("origin")+": "+l.hf_stone_types.origin_country,govN(l.governorate),l.finish,l.dimensions].filter(Boolean).join(" · ")),
-    h("p",{},l.description||""),f);d.showModal();
-}
-
-/* ---------- dashboard ---------- */
-async function dash(tab){
-  if(!S.user){home();return authDialog()}
-  S.view="dash";const app=$("#app"),biz=S.mode=="trader"||S.mode=="company";
-  const tabs=biz?["listings","inbox","business","notifs"]:["fav","reqs","notifs","profile"];
-  tab=tabs.includes(tab)?tab:tabs[0];
-  const body=h("div",{},h("div",{class:"empty"},t("loading")));
-  app.replaceChildren(h("h2",{style:"margin-top:24px"},t(S.mode)),h("div",{class:"tabs"},tabs.map(k=>h("button",{class:"chip",type:"button","aria-pressed":String(k==tab),on:{click:()=>dash(k)}},t(k)))),body);
-  const view={listings:vListings,inbox:vInbox,business:vBiz,notifs:vNotifs,fav:vFav,reqs:vReqs,profile:vProfile}[tab];
-  body.replaceChildren(await view());
-}
-const empty=()=>h("div",{class:"empty"},t("empty"));
-async function vFav(){const{data}=await sb.from("hf_favorites").select("listing_id,hf_listings(id,title,price,unit,governorate,image_url,seller_id,description,finish,dimensions,hf_stone_types(name_ar,name_en,origin_country),hf_listing_images(url,sort_order))").eq("user_id",S.user.id);
-  const ls=(data||[]).map(x=>x.hf_listings).filter(Boolean);return ls.length?h("div",{class:"grid"},ls.map(card)):empty()}
-async function vReqs(){const{data}=await sb.from("hf_inquiries").select("*,hf_listings(title)").eq("buyer_id",S.user.id).order("created_at",{ascending:false});
-  return data?.length?h("div",{class:"box"},data.map(r=>h("div",{class:"li"},h("b",{},r.hf_listings?.title||""),h("span",{class:"tag"},t(r.kind=="quotation"?"kind_q":"kind_i")),h("span",{class:"tag"},t(r.status)),h("p",{},r.message),r.response?h("p",{class:"pr"},t("reply")+": "+r.response):null))):empty()}
-async function vNotifs(){const{data}=await sb.from("hf_notifications").select("*").eq("user_id",S.user.id).order("created_at",{ascending:false}).limit(50);
-  return data?.length?h("div",{class:"box"},data.map(n=>{const b=h("button",{class:"btn",type:"button",hidden:n.is_read},t("markread"));b.onclick=()=>run(b,async()=>{const{error}=await sb.from("hf_notifications").update({is_read:true}).eq("id",n.id);if(error)throw error;b.hidden=true});
-    return h("div",{class:"li row"},h("span",{},t(n.title)+" · "+new Date(n.created_at).toLocaleDateString(S.lang=="ar"?"ar-EG":"en-GB")),h("span",{class:"sp"}),b)})):empty()}
-async function vProfile(){const{data}=await sb.from("hf_profiles").select("*").eq("user_id",S.user.id).maybeSingle();
-  const n=h("input",{value:data?.full_name||""}),p=h("input",{type:"tel",value:data?.phone||""}),w=h("input",{type:"tel",value:data?.whatsapp||""}),err=h("div",{class:"err"}),b=h("button",{class:"btn p",type:"submit"},t("save"));
-  return h("form",{class:"box",novalidate:true,on:{submit:e=>{e.preventDefault();run(b,async()=>{
-    const re=/^(\+20|0)?1[0125]\d{8}$/;if(!n.value.trim())return err.textContent=t("e_name");
-    if(p.value&&!re.test(p.value.replace(/\s/g,"")))return err.textContent=t("e_phone");if(w.value&&!re.test(w.value.replace(/\s/g,"")))return err.textContent=t("e_phone");
-    const{error}=await sb.from("hf_profiles").upsert({user_id:S.user.id,full_name:n.value.trim(),phone:p.value.trim()||null,whatsapp:w.value.trim()||null});
-    if(error)throw error;err.textContent="";toast(t("saved"))})}}},field(t("name"),n),field(t("phone"),p),field("WhatsApp",w),err,b)}
-async function vBiz(){const{data}=await sb.from("hf_business_profiles").select("*").eq("user_id",S.user.id).eq("business_type",S.mode).maybeSingle();
-  const n=h("input",{value:data?.business_name||""}),d=h("textarea",{},data?.description||""),c=h("input",{value:data?.city||""}),g=sel(govOpts(false),data?.governorate||GOV[0][0]),err=h("div",{class:"err"}),b=h("button",{class:"btn p",type:"submit"},t("save"));
-  return h("form",{class:"box",novalidate:true,on:{submit:e=>{e.preventDefault();run(b,async()=>{
-    if(!n.value.trim())return err.textContent=t("bname");
-    const row={user_id:S.user.id,business_type:S.mode,business_name:n.value.trim(),description:d.value.trim()||null,city:c.value.trim()||null,governorate:g.value,country:"Egypt"};
-    const{error}=data?await sb.from("hf_business_profiles").update(row).eq("id",data.id):await sb.from("hf_business_profiles").insert(row);
-    if(error)throw error;err.textContent="";toast(t("saved"))})}}},field(t("bname"),n),field(t("bdesc"),d),field(t("city"),c),field(t("gov"),g),err,b)}
-async function vInbox(){const{data}=await sb.from("hf_inquiries").select("*,hf_listings(title)").eq("seller_id",S.user.id).order("created_at",{ascending:false});
-  return data?.length?h("div",{class:"box"},data.map(r=>{const rp=h("textarea",{maxlength:"2000"},r.response||""),b=h("button",{class:"btn p",type:"button"},t("reply"));
-    b.onclick=()=>run(b,async()=>{if(!rp.value.trim())return;const{error}=await sb.from("hf_inquiries").update({response:rp.value.trim()}).eq("id",r.id);if(error)throw error;toast(t("saved"))});
-    return h("div",{class:"li"},h("b",{},r.hf_listings?.title||""),h("span",{class:"tag"},t(r.kind=="quotation"?"kind_q":"kind_i")),h("span",{class:"tag"},t(r.status)),h("p",{},r.message+(r.quantity?" ("+r.quantity+")":"")),rp,b)})):empty()}
-async function vListings(){
-  const{data}=await sb.from("hf_listings").select("id,title,price,unit,status").eq("seller_id",S.user.id).order("created_at",{ascending:false});
-  const ti=h("input",{maxlength:"140"}),st=sel(S.stones.map(s=>[s.id,nm(s)]),S.stones[0]?.id),pr=h("input",{type:"number",min:"0",step:"any"}),un=h("input",{value:"متر مربع"}),qt=h("input",{type:"number",min:"0",step:"any"}),fi=h("input"),di=h("input"),gv=sel(govOpts(false),GOV[0][0]),ds=h("textarea",{}),fl=h("input",{type:"file",accept:"image/jpeg,image/png,image/webp",multiple:true}),err=h("div",{class:"err",role:"alert"}),b=h("button",{class:"btn p",type:"submit"},t("publish"));
-  const form=h("form",{class:"box",novalidate:true,on:{submit:e=>{e.preventDefault();run(b,async()=>{
-    err.textContent="";if(ti.value.trim().length<3)return err.textContent=t("title");if(!(Number(pr.value)>0))return err.textContent=t("price");
-    const files=[...fl.files].slice(0,8);if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5242880))return err.textContent=t("e_img");
-    const{data:row,error}=await sb.from("hf_listings").insert({seller_id:S.user.id,status:"pending",stone_type_id:Number(st.value),title:ti.value.trim(),description:ds.value.trim()||null,price:Number(pr.value),currency:"EGP",unit:un.value.trim()||null,quantity:qt.value?Number(qt.value):null,governorate:gv.value,finish:fi.value.trim()||null,dimensions:di.value.trim()||null}).select("id").single();
-    if(error)throw error;
-    for(let i=0;i<files.length;i++){const ext=files[i].type.split("/")[1],path=S.user.id+"/"+row.id+"-"+i+"."+ext;
-      const up=await sb.storage.from("hf-listings").upload(path,files[i],{contentType:files[i].type});if(up.error)throw up.error;
-      const url=sb.storage.from("hf-listings").getPublicUrl(path).data.publicUrl;
-      const{error:e2}=await sb.from("hf_listing_images").insert({listing_id:row.id,url,sort_order:i});if(e2)throw e2;
-      if(i==0)await sb.from("hf_listings").update({image_url:url}).eq("id",row.id)}
-    toast(t("saved"));dash("listings")})}}},h("h3",{},t("newl")),field(t("title"),ti),field(t("stone"),st),field(t("price"),pr),field(t("unit"),un),field(t("qtyav"),qt),field(t("gov"),gv),field(t("finish"),fi),field(t("dims"),di),field(t("bdesc"),ds),field(t("imgs"),fl),err,b);
-  const mine=data?.length?h("div",{class:"box"},data.map(l=>h("div",{class:"li"},h("b",{},l.title)," ",h("span",{class:"tag"},t(l.status)),h("span",{class:"mut"}," "+money(l.price)+" / "+(l.unit||""))))):empty();
-  return h("div",{},mine,form)}
-
-/* ---------- wiring ---------- */
-async function refresh(){await loadCtx();header();S.view=="dash"&&S.user?dash():home()}
-$("#home").onclick=()=>home();
-$("#dashb").onclick=()=>dash();
-$("#mode").onchange=e=>{S.mode=e.target.value;pref("s","madar_mode",S.mode);header();dash()};
-$("#lang").onclick=()=>{S.lang=S.lang=="ar"?"en":"ar";pref("s","madar_lang",S.lang);header();S.view=="dash"?dash():home()};
-$("#auth").onclick=async()=>{if(S.user){await sb.auth.signOut();return}authDialog()};
-sb.auth.onAuthStateChange((ev)=>{if(ev=="INITIAL_SESSION")return;setTimeout(async()=>{await loadCtx();header();S.view=="dash"&&S.user?dash():home()},0)});
-(async()=>{try{await loadMeta();await loadCtx()}catch(e){console.error(e)}header();home()})();
-</script>
-</body>
-</html>
+const T={
+ar:{
+  catalog:"كتالوج الأحجار",all_offers:"كل العروض",dash:"لوحتي",signin:"دخول / تسجيل",signout:"خروج",rights:"جميع الحقوق محفوظة.",
+  h1:"فخامة الرخام والجرانيت والأحجار الطبيعية",
+  sub:"تصفح كتالوج الأحجار الطبيعية، شاهد رسمة اللوح وصوره بعد التركيب، واحسب مساحتك لمقارنة أسعار وتقييمات التجار والشركات.",
+  q:"ابحث عن نوع رخام أو جرانيت...",allgov:"كل المحافظات",all:"الكل",
+  s_new:"الأحدث",s_lo:"السعر: من الأقل للأعلى",s_hi:"السعر: من الأعلى للأقل",s_r_hi:"التقييم: من الأعلى للأقل",s_r_lo:"التقييم: من الأقل للأعلى",
+  more:"عرض المزيد",none:"لا توجد نتائج مطابقة.",loading:"جارٍ التحميل…",
+  details:"معاينة الحجر والتركيب",find_offers:"لاقي عروض من التجار والشركات",
+  slab_lbl:"رسمة اللوح",inst_lbl:"بعد التركيب",back_cat:"← العودة إلى الكتالوج",
+  calc_title:"حاسبة الكميات والمساحات",len:"الطول (متر)",wid:"العرض (متر)",pieces:"عدد القطع",total_area:"المساحة الإجمالية",
+  est_total:"الإجمالي التقديري لمساحتك",show_contact:"إظهار رقم الهاتف والواتساب",rate_seller:"قيّم التاجر",
+  ask:"استفسار / طلب عرض سعر",kind_i:"استفسار",kind_q:"طلب عرض سعر",msg:"رسالتك وتفاصيل المشروع",qty:"الكمية المطلوبة",send:"إرسال",sent:"تم إرسال طلبك بنجاح.",
+  login_first:"يجب تسجيل الدخول أو إنشاء حساب أولاً لعرض الأسعار وبيانات التواصل.",
+  email:"البريد الإلكتروني",pass:"كلمة المرور",name:"الاسم الكامل / اسم النشاط",phone:"رقم الموبايل (مصر)",whatsapp:"رقم الواتساب",
+  types:"نوع الحساب (يمكن اختيار أكثر من نشاط)",buyer:"مشتري (فرد/مهندس/مقاول)",trader:"تاجر",workshop:"ورشة / حرفي / فني",company:"شركة / مصنع / مستورد",
+  login:"دخول",signup:"إنشاء حساب",forgot:"نسيت كلمة المرور؟",cancel:"إغلاق",
+  e_email:"أدخل بريدًا صحيحًا.",e_pass:"كلمة المرور 8 أحرف على الأقل.",e_name:"أدخل الاسم.",e_phone:"أدخل رقم موبايل مصري صحيح.",e_type:"اختر نوع حساب واحدًا على الأقل.",
+  confirm:"أرسلنا رابط تأكيد إلى بريدك. أكّده ثم سجّل الدخول.",reset_sent:"أُرسل رابط استعادة كلمة المرور.",
