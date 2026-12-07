@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Camera, Save, UserRound, BadgeCheck, Building2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -48,7 +48,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   }
   useEffect(() => { void load(); }, [profileId]);
 
-  async function upload(event: React.ChangeEvent<HTMLInputElement>) {
+  async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
     if (!file || !supabase || !viewerId) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
