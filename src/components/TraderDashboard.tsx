@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
@@ -58,7 +59,7 @@ const copy = {
   }
 };
 
-const inputStyle: React.CSSProperties = { width: "100%", minWidth: 0, minHeight: 44, padding: "10px 12px", border: "1px solid var(--border-strong)", borderRadius: 8, background: "var(--input)", color: "var(--text)", font: "inherit", boxSizing: "border-box" };
+const inputStyle: CSSProperties = { width: "100%", minWidth: 0, minHeight: 44, padding: "10px 12px", border: "1px solid var(--border-strong)", borderRadius: 8, background: "var(--input)", color: "var(--text)", font: "inherit", boxSizing: "border-box" };
 const labelStyle: React.CSSProperties = { display: "grid", gap: 7, color: "var(--text-soft)", fontSize: 13 };
 
 export default function TraderDashboard({ userId, language }: { userId: string; language: Language }) {
@@ -100,7 +101,7 @@ export default function TraderDashboard({ userId, language }: { userId: string; 
 
   useEffect(() => { void load(); },[load]);
 
-  async function saveProfile(e: React.FormEvent) {
+  async function saveProfile(e: FormEvent) {
     e.preventDefault(); if (!supabase) return; setBusy(true); setMessage("");
     const { error } = await supabase.from("hf_business_profiles").upsert({ user_id:userId, business_type:"trader", business_name:profile.business_name.trim(), city:profile.city.trim() || null, governorate:profile.governorate.trim() || null, description:profile.description.trim() || null },{ onConflict:"user_id,business_type" });
     setMessage(error ? t.failed : t.saved); setBusy(false);
