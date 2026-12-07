@@ -561,6 +561,37 @@ export default function App() {
             </button>
           </nav>
 
+          <form
+            className="header-search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSearch();
+            }}
+          >
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchPlaceholder}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {search && (
+              <button
+                className="header-search-clear"
+                onClick={() => setSearch("")}
+                aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                type="button"
+              >
+                <X size={15} />
+              </button>
+            )}
+            <button className="header-search-submit" type="submit" aria-label={t.search}>
+              <Search size={17} />
+            </button>
+          </form>
+
           <div className="header-actions">
             <button
               className="theme-button"
@@ -722,46 +753,6 @@ export default function App() {
           </section>
         ) : (
           <>
-            <section className="search-section">
-              <div className="search-heading">
-                <span>{t.startJourney}</span>
-                <h2>{t.whatLookingFor}</h2>
-              </div>
-
-              <div className="search-box">
-                <Search size={21} />
-
-                <input
-                  type="search"
-                  placeholder={t.searchPlaceholder}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") handleSearch();
-                  }}
-                />
-
-                {search && (
-                  <button
-                    className="clear-search"
-                    onClick={() => setSearch("")}
-                    aria-label={isArabic ? "مسح البحث" : "Clear search"}
-                    type="button"
-                  >
-                    <X size={17} />
-                  </button>
-                )}
-
-                <button
-                  className="search-button"
-                  onClick={handleSearch}
-                  type="button"
-                >
-                  {t.search}
-                </button>
-              </div>
-            </section>
-
             <section className="hero" id="home">
               <div className="hero-background" aria-hidden="true">
                 {heroSlides.map((slide, index) => (
