@@ -108,6 +108,7 @@ const translations = {
     contactSeller: "بيانات التاجر والتواصل",
     signInContact: "سجّل الدخول لعرض بيانات التواصل",
     contactError: "تعذر عرض بيانات التاجر. حاول مرة أخرى.",
+    inquiry: "إرسال استفسار", inquiryMessage: "اكتب استفسارك للتاجر", inquiryQuantity: "الكمية المطلوبة", sendInquiry: "إرسال الاستفسار", cancelInquiry: "إلغاء", inquirySent: "تم إرسال استفسارك للتاجر.", inquiryLogin: "سجّل الدخول بحساب مشتري لإرسال استفسار.", inquiryError: "تعذر إرسال الاستفسار. حاول مرة أخرى.",
     whatsapp: "تواصل عبر واتساب",
   },
   EN: {
@@ -165,6 +166,7 @@ const translations = {
     contactSeller: "Trader contact details",
     signInContact: "Sign in to view contact details",
     contactError: "Unable to load trader details. Please try again.",
+    inquiry: "Send inquiry", inquiryMessage: "Write your inquiry to the trader", inquiryQuantity: "Requested quantity", sendInquiry: "Send inquiry", cancelInquiry: "Cancel", inquirySent: "Your inquiry was sent to the trader.", inquiryLogin: "Sign in with a buyer account to send an inquiry.", inquiryError: "Unable to send inquiry. Please try again.",
     whatsapp: "Contact on WhatsApp",
   },
 };
@@ -268,6 +270,11 @@ export default function StoneCatalog({
   const [sellerContacts, setSellerContacts] = useState<Record<string, SellerContact>>({});
   const [contactLoading, setContactLoading] = useState<Record<string, boolean>>({});
   const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
+  const [inquiryTarget, setInquiryTarget] = useState<Listing | null>(null);
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquiryQuantity, setInquiryQuantity] = useState("");
+  const [inquiryNotice, setInquiryNotice] = useState("");
+  const [inquirySaving, setInquirySaving] = useState(false);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -488,6 +495,18 @@ export default function StoneCatalog({
       return;
     }
     setSellerContacts((current) => ({ ...current, [sellerId]: data[0] as SellerContact }));
+  }
+
+  async function sendInquiry() {
+    if (!supabase || !inquiryTarget) return;
+    if (inquiryMessage.trim().length < 3) { setInquiryNotice(t.inquiryError); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setInquiryNotice(t.inquiryLogin); return; }
+    setInquirySaving(true); setInquiryNotice("");
+    const { error: inquiryError } = await supabase.from("hf_inquiries").insert({ listing_id: inquiryTarget.id, buyer_id: user.id, kind: "inquiry", message: inquiryMessage.trim(), quantity: inquiryQuantity.trim() ? Number(inquiryQuantity) : null });
+    setInquirySaving(false);
+    if (inquiryError) { console.error("MADAR inquiry:", inquiryError); setInquiryNotice(t.inquiryError); return; }
+    setInquiryNotice(t.inquirySent); setInquiryTarget(null); setInquiryMessage(""); setInquiryQuantity("");
   }
 
   function clearFilters() {
@@ -722,6 +741,18 @@ export default function StoneCatalog({
         </div>
       )}
 
+      {inquiryTarget && (
+        <div className="stone-modal-overlay" onClick={() => setInquiryTarget(null)} role="presentation">
+          <div className="stone-inquiry-modal" role="dialog" aria-modal="true" aria-label={t.inquiry} onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="stone-modal-close" onClick={() => setInquiryTarget(null)} aria-label={t.close}><X size={20}/></button>
+            <h3>{t.inquiry}</h3><p>{inquiryTarget.title}</p>
+            <label>{t.inquiryMessage}<textarea rows={4} maxLength={2000} value={inquiryMessage} onChange={(event) => setInquiryMessage(event.target.value)} /></label>
+            <label>{t.inquiryQuantity}<input type="number" min="0.01" step="0.01" value={inquiryQuantity} onChange={(event) => setInquiryQuantity(event.target.value)} /></label>
+            {inquiryNotice && <p className="stone-inquiry-notice" role="status">{inquiryNotice}</p>}
+            <div className="stone-inquiry-actions"><button type="button" className="stone-contact-button" disabled={inquirySaving} onClick={() => void sendInquiry()}>{inquirySaving ? t.loading : t.sendInquiry}</button><button type="button" className="stone-inquiry-cancel" onClick={() => setInquiryTarget(null)}>{t.cancelInquiry}</button></div>
+          </div>
+        </div>
+      )}
       {selectedStone && (
         <div className="stone-modal-overlay" onClick={() => setSelectedStone(null)} role="presentation">
           <div
@@ -836,6 +867,11 @@ export default function StoneCatalog({
                                     </div>
                                   )}
                                 </div>
+                              )}
+                              {offer.seller_id && (
+                                <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>
+                                  {t.inquiry}
+                                </button>
                               )}
                             </div>
                           </div>
