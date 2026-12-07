@@ -1,0 +1,128 @@
+import { useEffect, useState } from "react";
+import { Camera, Save, UserRound, BadgeCheck, Building2 } from "lucide-react";
+import { supabase } from "../lib/supabase";
+
+type Language = "AR" | "EN";
+type Profile = {
+  user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
+  website: string | null; city: string | null; governorate: string | null; account_type: string | null;
+  business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null;
+};
+
+export default function UserProfile({ language, profileId, viewerId, onDashboard }: {
+  language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void;
+}) {
+  const ar = language === "AR";
+  const own = Boolean(profileId && viewerId && profileId === viewerId);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("");
+  const [bio, setBio] = useState("");
+  const [website, setWebsite] = useState("");
+  const [city, setCity] = useState("");
+  const [governorate, setGovernorate] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [businessDescription, setBusinessDescription] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function load() {
+    if (!supabase || !profileId) { setLoading(false); return; }
+    setLoading(true);
+    const { data, error: loadError } = await supabase.from("hf_public_profiles").select("*").eq("user_id", profileId).maybeSingle();
+    if (loadError) { setError(ar ? "تعذر تحميل الملف الشخصي." : "Unable to load profile."); setLoading(false); return; }
+    const row = data as Profile | null;
+    setProfile(row);
+    setName(row?.full_name || "");
+    setAvatar(row?.avatar_url || "");
+    setBio(row?.bio || "");
+    setWebsite(row?.website || "");
+    setCity(row?.city || "");
+    setGovernorate(row?.governorate || "");
+    setBusinessName(row?.business_name || "");
+    setBusinessDescription(row?.business_description || "");
+    if (!row && !own) setError(ar ? "الملف الشخصي غير متاح." : "Profile not available.");
+    setLoading(false);
+  }
+  useEffect(() => { void load(); }, [profileId]);
+
+  async function upload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]; event.target.value = "";
+    if (!file || !supabase || !viewerId) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError(ar ? "ارفع صورة JPG أو PNG أو WEBP أقل من 5 ميجابايت." : "Use a JPG, PNG or WEBP image under 5 MB."); return;
+    }
+    setBusy(true); setError("");
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = viewerId + "/" + crypto.randomUUID() + "." + ext;
+    const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
+    if (uploadError) { setError(ar ? "تعذر رفع الصورة." : "Image upload failed."); setBusy(false); return; }
+    const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+    const { error: saveError } = await supabase.from("hf_profiles").upsert({ user_id: viewerId, avatar_url: url, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (saveError) setError(ar ? "تم رفع الصورة لكن تعذر حفظها في الملف." : "Uploaded, but could not update the profile.");
+    else { setAvatar(url); setNotice(ar ? "تم تحديث الصورة." : "Photo updated."); await load(); }
+    setBusy(false);
+  }
+
+  async function save() {
+    if (!supabase || !viewerId || !own) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: profileError } = await supabase.from("hf_profiles").upsert({
+      user_id: viewerId, full_name: name.trim() || null, avatar_url: avatar || null,
+      bio: bio.trim() || null, website: website.trim() || null, city: city.trim() || null,
+      governorate: governorate.trim() || null, updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (profileError) { setError(ar ? "تعذر حفظ الملف الشخصي." : "Could not save profile."); setBusy(false); return; }
+    if (profile?.account_type === "trader" && businessName.trim()) {
+      const payload = { business_name: businessName.trim(), business_type: "trader", description: businessDescription.trim() || null, city: city.trim() || null, governorate: governorate.trim() || null, country: "Egypt", updated_at: new Date().toISOString() };
+      const { data: existing } = await supabase.from("hf_business_profiles").select("id").eq("user_id", viewerId).maybeSingle();
+      const result = existing ? await supabase.from("hf_business_profiles").update(payload).eq("id", existing.id) : await supabase.from("hf_business_profiles").insert({ ...payload, user_id: viewerId });
+      if (result.error) setError(ar ? "حُفظ الملف الشخصي وتعذر حفظ بيانات النشاط." : "Personal profile saved, business details failed.");
+    }
+    setBusy(false); setNotice(ar ? "تم حفظ التغييرات." : "Changes saved."); await load();
+  }
+
+  if (loading) return <div className="catalog-status">{ar ? "جارٍ تحميل الملف الشخصي..." : "Loading profile..."}</div>;
+  if (!profileId) return <div className="catalog-status">{ar ? "سجّل الدخول لفتح ملفك الشخصي." : "Sign in to open your profile."}</div>;
+  return <section className="madar-profile-page" dir={ar ? "rtl" : "ltr"}>
+    <div className="madar-profile-card">
+      <aside className="madar-profile-aside">
+        {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
+        <h1 className="madar-profile-name">{name || (ar ? "عضو MADAR" : "MADAR Member")}</h1>
+        <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر" : "Trader") : (ar ? "مشتري / عضو" : "Buyer / Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
+        {profile?.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
+        {profile?.business_name && <strong>{profile.business_name}</strong>}
+        {own && profile?.account_type === "trader" && <button className="secondary-button" onClick={onDashboard} type="button">{ar ? "لوحة التاجر" : "Trader workspace"}</button>}
+      </aside>
+      <div className="madar-profile-main">
+        <span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span>
+        {error && <p className="madar-profile-notice madar-profile-error" role="alert">{error}</p>}
+        {!own ? <>
+          <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
+          <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
+          {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
+          {website && <a className="madar-profile-links" href={website.startsWith("http") ? website : "https://" + website} target="_blank" rel="noreferrer">{website}</a>}
+        </> : <>
+          <h2>{ar ? "بياناتك ومساحتك الشخصية" : "Your public profile"}</h2>
+          <p className="madar-profile-bio">{ar ? "أضف صورتك ونبذة عنك وبيانات نشاطك. بريدك الإلكتروني ورقم هاتفك لا يظهران للعامة." : "Add your photo, bio and business details. Your email and phone are never shown publicly."}</p>
+          <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
+          <div className="madar-profile-fields">
+            <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
+            <label>{ar ? "الموقع الإلكتروني" : "Website"}<input value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={240} /></label>
+            <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
+            <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
+            <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
+            {profile?.account_type === "trader" && <>
+              <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} /></label>
+              <label className="madar-profile-full">{ar ? "نبذة عن النشاط التجاري" : "Business description"}<textarea value={businessDescription} onChange={(e) => setBusinessDescription(e.target.value)} rows={4} maxLength={1200} /></label>
+            </>}
+          </div>
+          {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
+          <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => void save()} disabled={busy}><Save size={17} />{busy ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button></div>
+        </>}
+      </div>
+    </div>
+  </section>;
+}
