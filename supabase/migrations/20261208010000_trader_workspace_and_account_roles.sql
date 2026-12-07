@@ -86,3 +86,25 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+
+-- Keep seller self-service status changes consistent across both existing guards.
+CREATE OR REPLACE FUNCTION public.hf_protect_listing_status()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO ''
+AS $function$
+BEGIN
+  IF NEW.status IS DISTINCT FROM OLD.status
+     AND auth.uid() IS NOT NULL
+     AND NOT public.hf_is_admin()
+     AND NOT (
+       (OLD.status = 'active' AND NEW.status = 'paused')
+       OR (OLD.status = 'paused' AND NEW.status = 'active')
+     )
+  THEN
+    RAISE EXCEPTION 'Listing status can only be changed by an administrator or the listing owner for pause/resume.';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
