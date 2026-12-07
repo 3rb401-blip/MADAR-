@@ -767,7 +767,7 @@ export default function App() {
 
                   <button
                     className="secondary-button"
-                    onClick={() => scrollTo("suppliers")}
+                    onClick={() => navigateTo("/suppliers")}
                     type="button"
                   >
                     {t.exploreSuppliers}
