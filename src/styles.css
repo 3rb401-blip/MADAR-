@@ -3074,3 +3074,64 @@ html[data-theme="light"] .stone-image-expand {
     animation-duration: 3s;
   }
 }
+
+
+.trader-workspace{max-width:1240px;margin:0 auto;padding:64px 28px 90px;color:var(--text-primary,#f4f0e8)}
+.workspace-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.workspace-kicker{color:#c5a46d;font-size:12px;letter-spacing:.13em;font-weight:800}
+.workspace-heading h1{font-size:clamp(32px,4vw,48px);margin:10px 0 8px}
+.workspace-heading p,.workspace-panel-heading p{color:var(--text-muted,#a5a19a);margin:0}
+.workspace-account{display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid rgba(197,164,109,.35);border-radius:999px;color:#c5a46d}
+.workspace-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;border-bottom:1px solid rgba(197,164,109,.2);padding-bottom:15px}
+.workspace-tabs button{display:flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.workspace-tabs button.active{background:rgba(197,164,109,.13);border-color:rgba(197,164,109,.4);color:#d8b77c}
+.workspace-tabs button span{font-size:12px;background:rgba(255,255,255,.1);border-radius:99px;padding:2px 7px}
+.workspace-panel{background:var(--surface,#171717);border:1px solid rgba(197,164,109,.19);border-radius:18px;padding:25px;min-width:0}
+.workspace-panel h2{margin:0 0 22px;font-size:21px}
+.workspace-panel-heading{margin-bottom:22px}
+.workspace-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.workspace-form-grid-two{gap:12px}
+.workspace-panel label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted,#bdb7ac);margin-bottom:15px}
+.workspace-panel input,.workspace-panel select,.workspace-panel textarea{width:100%;box-sizing:border-box;background:var(--input-bg,#101010);color:var(--text-primary,#f4f0e8);border:1px solid rgba(197,164,109,.25);border-radius:10px;padding:12px 13px;font:inherit;min-height:44px}
+.workspace-panel textarea{resize:vertical}
+.workspace-full{grid-column:1/-1}
+.workspace-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#b9945c;color:#15120d;border:0;border-radius:10px;padding:13px 20px;font-weight:800;cursor:pointer}
+.workspace-primary:disabled{opacity:.55;cursor:not-allowed}
+.workspace-columns{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.workspace-create-form{position:sticky;top:20px}
+.workspace-hint{font-size:12px;line-height:1.7;color:var(--text-muted,#a5a19a);margin:15px 0 0}
+.workspace-empty,.workspace-state{padding:30px 18px;text-align:center;color:var(--text-muted,#aaa)}
+.workspace-records{display:flex;flex-direction:column;gap:12px}
+.workspace-record{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid rgba(197,164,109,.14);border-radius:13px;min-width:0}
+.workspace-record>img,.workspace-record-placeholder{width:76px;height:68px;object-fit:cover;border-radius:9px;flex:none;background:rgba(197,164,109,.1);display:grid;place-items:center;color:#c5a46d}
+.workspace-record-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.workspace-record-main strong{overflow-wrap:anywhere}
+.workspace-record-main span,.workspace-record-main small{color:var(--text-muted,#aaa);font-size:12px}
+.workspace-status{display:inline-flex;align-items:center;gap:5px;color:#c5a46d!important}
+.workspace-record-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.workspace-record-actions button{border:1px solid rgba(197,164,109,.3);background:transparent;color:inherit;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;font-size:12px}
+.workspace-record-actions .workspace-delete{color:#e28b80;border-color:rgba(226,139,128,.3)}
+.workspace-notice,.workspace-error-banner{display:flex;align-items:center;gap:9px;padding:13px 16px;border-radius:10px;margin-bottom:18px;background:rgba(55,150,104,.13);color:#8bd3ad}
+.workspace-error-banner{background:rgba(180,65,65,.13);color:#ef9b91}
+.workspace-state button{margin-inline-start:12px;padding:8px 13px;border-radius:8px;border:1px solid rgba(197,164,109,.4);background:transparent;color:inherit;cursor:pointer}
+.workspace-spin{animation:workspace-spin 1s linear infinite;color:#c5a46d}
+@keyframes workspace-spin{to{transform:rotate(360deg)}}
+@media(max-width:850px){.workspace-columns{grid-template-columns:1fr}.workspace-create-form{position:static}}
+@media(max-width:600px){.trader-workspace{padding:42px 15px 70px}.workspace-heading{align-items:flex-start;flex-direction:column}.workspace-form-grid{grid-template-columns:1fr}.workspace-record{align-items:flex-start;flex-wrap:wrap}.workspace-record-main{min-width:calc(100% - 105px)}.workspace-record-actions{width:100%;justify-content:flex-end}.workspace-panel{padding:18px}}
+
+
+.stone-seller-contact{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(197,164,109,.18)}
+.stone-contact-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;align-self:flex-start;border:1px solid rgba(197,164,109,.45);border-radius:8px;background:rgba(197,164,109,.1);color:inherit;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}
+.stone-contact-button:disabled{opacity:.55;cursor:wait}
+.stone-seller-contact small{color:#df9a90;font-size:12px}
+.stone-seller-contact-details{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-muted,#aaa)}
+.stone-seller-contact-details strong{color:var(--text-primary,#eee);font-size:14px}
+.stone-seller-contact-details a{display:inline-flex;align-items:center;gap:6px;color:#7bd2a2;text-decoration:none;font-weight:700;margin-top:4px}
+
+
+.stone-inquiry-open{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:8px 12px;border:0;border-radius:8px;background:#b9945c;color:#17130c;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.stone-inquiry-modal{position:relative;width:min(480px,calc(100% - 28px));background:var(--surface,#171717);color:var(--text-primary,#eee);border:1px solid rgba(197,164,109,.35);border-radius:16px;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.5)}
+.stone-inquiry-modal h3{margin:0 0 8px}.stone-inquiry-modal>p{color:var(--text-muted,#aaa);margin:0 0 20px}.stone-inquiry-modal label{display:flex;flex-direction:column;gap:7px;margin:14px 0;color:var(--text-muted,#bbb);font-size:13px}.stone-inquiry-modal input,.stone-inquiry-modal textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(197,164,109,.25);border-radius:9px;background:#101010;color:#fff;font:inherit}.stone-inquiry-actions{display:flex;gap:10px;margin-top:18px}.stone-inquiry-cancel{border:1px solid rgba(197,164,109,.35);background:transparent;color:inherit;border-radius:8px;padding:8px 13px;cursor:pointer}.stone-inquiry-notice{font-size:12px;color:#df9a90}
+
+
+.workspace-inquiry{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid rgba(197,164,109,.18);border-radius:13px}.workspace-inquiry p{margin:0;line-height:1.7}.workspace-inquiry small{font-size:12px;color:var(--text-muted,#aaa)}.workspace-inquiry textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid rgba(197,164,109,.25);border-radius:9px;background:#101010;color:#fff;font:inherit}
