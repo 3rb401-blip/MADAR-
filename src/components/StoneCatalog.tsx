@@ -9,6 +9,7 @@ import MerchantReviews from "./MerchantReviews";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
+type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
 
 type StoneCatalogProps = {
   language: Language;
@@ -64,6 +65,8 @@ const translations = {
     allFinishes: "كل التشطيبات",
     allThicknesses: "كل التخانات",
     allDimensions: "كل المقاسات",
+    familyAll: "كل الخامات", familyEgyptianMarble: "رخام مصري", familyImportedMarble: "رخام مستورد", familyEgyptianGranite: "جرانيت مصري", familyImportedGranite: "جرانيت مستورد", familyQuartz: "كوارتز",
+    color: "اللون", allColors: "كل الألوان", format: "الشكل والتوريد", allFormats: "كل الأشكال",
     category: "تصنيف الخامة",
     origin: "بلد المنشأ",
     finish: "التشطيب",
@@ -122,6 +125,8 @@ const translations = {
     allFinishes: "All Finishes",
     allThicknesses: "All Thicknesses",
     allDimensions: "All Dimensions",
+    familyAll: "All Materials", familyEgyptianMarble: "Egyptian Marble", familyImportedMarble: "Imported Marble", familyEgyptianGranite: "Egyptian Granite", familyImportedGranite: "Imported Granite", familyQuartz: "Quartz",
+    color: "Color", allColors: "All Colors", format: "Format", allFormats: "All Formats",
     category: "Stone Category",
     origin: "Country of Origin",
     finish: "Finish",
@@ -220,6 +225,28 @@ function getSpecificationValues(
     });
 }
 
+function getStoneSpecList(stone: Stone, keys: string[]): string[] {
+  if (!stone.specs) return [];
+  return Object.entries(stone.specs)
+    .filter(([key]) => keys.some((needle) => key.toLowerCase().includes(needle)))
+    .flatMap(([, value]) => Array.isArray(value) ? value.map(String) : [getDisplayValue(value)])
+    .map((value) => value.trim()).filter(Boolean);
+}
+
+function isEgyptianStone(stone: Stone): boolean {
+  const origin = (stone.origin_country ?? "").trim().toLowerCase();
+  return origin === "مصر" || origin === "egypt" || origin.includes("egypt");
+}
+
+function matchesCatalogFamily(stone: Stone, family: CatalogFamily): boolean {
+  if (family === "all") return true;
+  if (family === "quartz") return stone.category_id === 3;
+  if (family === "egyptian-marble") return stone.category_id === 1 && isEgyptianStone(stone);
+  if (family === "imported-marble") return stone.category_id === 1 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+  if (family === "egyptian-granite") return stone.category_id === 2 && isEgyptianStone(stone);
+  return stone.category_id === 2 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+}
+
 function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
   const specValues = getSpecificationValues(stone.specs, [
     "thickness", "thick", "gauge", "سُمك", "سمك", "تخانة", "السماكة",
@@ -259,6 +286,9 @@ export default function StoneCatalog({
   const [listings, setListings] = useState<Listing[]>([]);
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState("all");
+  const [family, setFamily] = useState<CatalogFamily>("all");
+  const [color, setColor] = useState("all");
+  const [format, setFormat] = useState("all");
   const [origin, setOrigin] = useState("all");
   const [finish, setFinish] = useState("all");
   const [thickness, setThickness] = useState("all");
@@ -397,6 +427,9 @@ export default function StoneCatalog({
     isArabic ? stone.name_ar : stone.name_en || stone.name_ar,
   [isArabic]);
 
+  const colors = useMemo(() => uniqueValues(stones.flatMap((stone) => getStoneSpecList(stone, ["color", "لون"]))), [stones]);
+  const formats = useMemo(() => uniqueValues(stones.flatMap((stone) => getStoneSpecList(stone, ["format", "formats", "shape", "شكل"]))), [stones]);
+
   const origins = useMemo(
     () => uniqueValues(stones.map((stone) => stone.origin_country)),
     [stones]
@@ -432,7 +465,10 @@ export default function StoneCatalog({
 
       if (isBuyMode && offers.length === 0) return false;
 
+      const familyMatch = matchesCatalogFamily(stone, family);
       const categoryMatch = category === "all" || String(stone.category_id) === category;
+      const colorMatch = color === "all" || getStoneSpecList(stone, ["color", "لون"]).includes(color);
+      const formatMatch = format === "all" || getStoneSpecList(stone, ["format", "formats", "shape", "شكل"]).includes(format);
       const originMatch = origin === "all" || stone.origin_country === origin;
       const finishMatch =
         finish === "all" ||
@@ -465,7 +501,10 @@ export default function StoneCatalog({
       ].join(" ").toLocaleLowerCase();
 
       return (
+        familyMatch &&
         categoryMatch &&
+        colorMatch &&
+        formatMatch &&
         originMatch &&
         finishMatch &&
         thicknessMatch &&
@@ -474,7 +513,7 @@ export default function StoneCatalog({
       );
     });
   }, [
-    stones, getOffers, search, category, origin, finish,
+    stones, getOffers, search, category, family, color, format, origin, finish,
     thickness, dimension, isBuyMode,
   ]);
 
@@ -512,6 +551,9 @@ export default function StoneCatalog({
   function clearFilters() {
     setSearch("");
     setCategory("all");
+    setFamily("all");
+    setColor("all");
+    setFormat("all");
     setOrigin("all");
     setFinish("all");
     setThickness("all");
@@ -520,7 +562,7 @@ export default function StoneCatalog({
 
   const hasActiveFilters =
     search.trim() !== "" ||
-    category !== "all" ||
+    category !== "all" || family !== "all" || color !== "all" || format !== "all" ||
     origin !== "all" ||
     finish !== "all" ||
     thickness !== "all" ||
@@ -560,6 +602,21 @@ export default function StoneCatalog({
         <div className="catalog-mode-indicator">
           {isBuyMode ? <><ShoppingBag size={16} /><span>{t.buyMode}</span></> : <><Compass size={16} /><span>{t.exploreMode}</span></>}
         </div>
+      </div>
+
+      <div className="catalog-family-tabs" role="group" aria-label={isArabic ? "أقسام الكتالوج" : "Catalog collections"}>
+        {([
+          ["all", t.familyAll],
+          ["egyptian-marble", t.familyEgyptianMarble],
+          ["imported-marble", t.familyImportedMarble],
+          ["egyptian-granite", t.familyEgyptianGranite],
+          ["imported-granite", t.familyImportedGranite],
+          ["quartz", t.familyQuartz],
+        ] as [CatalogFamily, string][]).map(([value, label]) => (
+          <button key={value} type="button" className={family === value ? "active" : ""} aria-pressed={family === value} onClick={() => setFamily(value)}>
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="catalog-filter-panel">
@@ -613,6 +670,16 @@ export default function StoneCatalog({
                   {isArabic ? item.name_ar : item.name_en || item.name_ar}
                 </option>
               ))}
+            </select>
+
+            <select value={color} onChange={(event) => setColor(event.target.value)} aria-label={t.color}>
+              <option value="all">{t.allColors}</option>
+              {colors.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+
+            <select value={format} onChange={(event) => setFormat(event.target.value)} aria-label={t.format}>
+              <option value="all">{t.allFormats}</option>
+              {formats.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
 
             <select value={origin} onChange={(event) => setOrigin(event.target.value)} aria-label={t.origin}>
