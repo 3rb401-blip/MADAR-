@@ -33,7 +33,8 @@ export default {
     }
 
     const assetPath = pathname === "/" ? "/index.html" : pathname;
-    const extension = assetPath.split(".").pop()?.toLowerCase() ?? "";
+    const fileName = assetPath.split("/").pop() ?? "";
+    const extension = fileName.includes(".") ? fileName.split(".").pop()?.toLowerCase() ?? "" : "";
     const isHashedAsset = assetPath.startsWith("/assets/");
     const cacheTtl = isHashedAsset ? 31536000 : 60;
 
