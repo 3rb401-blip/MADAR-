@@ -141,13 +141,7 @@ const translations = {
     whatLookingFor: "ماذا تبحث عنه؟",
     searchPlaceholder: "ابحث عن رخام، جرانيت، كوارتز...",
     search: "بحث",
-    collection: "STONE COLLECTION",
-    discoverStones: "اكتشف أنواع الأحجار",
-    collectionDescription:
       "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
-    showAll: "عرض الكل",
-    noResults: "لا توجد أنواع مطابقة للبحث.",
-    showAllTypes: "عرض جميع الأنواع",
     network: "OUR NETWORK",
     networkTitle: "شبكة MADAR التجارية",
     networkDescription:
@@ -200,13 +194,7 @@ const translations = {
     whatLookingFor: "What are you looking for?",
     searchPlaceholder: "Search marble, granite, quartz...",
     search: "Search",
-    collection: "STONE COLLECTION",
-    discoverStones: "Discover Stone Types",
-    collectionDescription:
       "A diverse collection of materials for different projects and designs.",
-    showAll: "Show All",
-    noResults: "No matching stone types found.",
-    showAllTypes: "Show all types",
     network: "OUR NETWORK",
     networkTitle: "MADAR Business Network",
     networkDescription:
