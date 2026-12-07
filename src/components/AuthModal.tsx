@@ -7,7 +7,7 @@ import { X, Eye, EyeOff, Loader2 } from "lucide-react";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type AccountType = "buyer" | "trader" | "workshop" | "company";
+type AccountType = "buyer" | "trader";
 
 type AuthModalProps = {
   open: boolean;
@@ -22,15 +22,11 @@ const accountOptions: {
 }[] = [
   { value: "buyer", label: { AR: "مشتري", EN: "Buyer" } },
   { value: "trader", label: { AR: "تاجر", EN: "Trader" } },
-  { value: "workshop", label: { AR: "ورشة", EN: "Workshop" } },
-  { value: "company", label: { AR: "شركة", EN: "Company" } },
 ];
 
 const accountLabels: Record<AccountType, string> = {
   buyer: "مشتري",
   trader: "تاجر",
-  workshop: "ورشة",
-  company: "شركة",
 };
 
 const translations = {
@@ -146,8 +142,6 @@ export default function AuthModal({
   >({
     buyer: "",
     trader: "",
-    workshop: "",
-    company: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -264,12 +258,10 @@ export default function AuthModal({
 
       const primaryAccount = accountTypes[0] ?? "buyer";
 
-      const legacyRole =
-        primaryAccount === "trader"
-          ? "merchant"
-          : primaryAccount === "company"
-            ? "company"
-            : "buyer";
+      // Keep the legacy profiles.role value compatible with the
+      // existing database constraint while storing the full MADAR role
+      // selection in hf_account_roles through account_types metadata.
+      const legacyRole = primaryAccount === "trader" ? "merchant" : "buyer";
 
       const { data, error: authError } =
         await supabase.auth.signUp({
