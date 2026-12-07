@@ -357,7 +357,7 @@ export default function AuthModal({
     setError("");
     setMessage("");
 
-    if (!supabase || !email.trim() || !/^\\d{6}$/.test(emailOtp.trim())) {
+    if (!supabase || !email.trim() || !/^\d{6}$/.test(emailOtp.trim())) {
       setError(t.otpInvalid);
       return;
     }
@@ -660,7 +660,7 @@ export default function AuthModal({
                   pattern="[0-9]{6}"
                   maxLength={6}
                   value={emailOtp}
-                  onChange={(event) => setEmailOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))}
+                  onChange={(event) => setEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder={t.otpPlaceholder}
                   required
                 />
