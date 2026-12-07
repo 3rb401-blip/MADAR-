@@ -20,6 +20,15 @@ begin
   if not exists (
     select 1
     from public.hf_account_roles r
+    where r.user_id = new.reviewer_id
+      and r.account_type = 'buyer'
+  ) then
+    raise exception 'only buyer accounts can submit reviews';
+  end if;
+
+  if not exists (
+    select 1
+    from public.hf_account_roles r
     where r.user_id = new.seller_id
       and r.account_type = 'trader'
   ) then
