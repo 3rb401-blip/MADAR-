@@ -28,11 +28,12 @@ import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import ServicesDirectory from "./components/ServicesDirectory";
 import AdminDashboard from "./components/AdminDashboard";
+import UserProfile from "./components/UserProfile";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin";
+type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin" | "profile";
 type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
 type Theme = "dark" | "light";
 
@@ -47,21 +48,21 @@ const MADAR_WHATSAPP_URL = `https://wa.me/${MADAR_WHATSAPP_NUMBER}?text=${encode
 const heroSlides = [
   {
     image:
-      "https://makstonemaden.com/upload/kurumsal/mak_07fe176c3a.jpg",
+      "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp",
     labelAR: "من قلب المحجر",
     labelEN: "FROM THE QUARRY",
     alt: "استخراج كتل الأحجار الطبيعية من المحجر",
   },
   {
     image:
-      "https://sherkatstone.com/images/stone/features/dimensions.webp",
+      "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg",
     labelAR: "دقة التصنيع والتقطيع",
     labelEN: "PRECISION CRAFTING",
     alt: "مراحل تقطيع وتصنيع الأحجار",
   },
   {
     image:
-      "https://site.cdnfile.io/www.zahranmarbles.com/e6bcad46479f0582cad22b10980f0182.webp",
+      "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg",
     labelAR: "جمال الألواح النهائية",
     labelEN: "THE FINISHED STONE",
     alt: "ألواح رخام طبيعية مصقولة",
@@ -233,7 +234,13 @@ function getCurrentPage(): Page {
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
   if (path === "/admin") return "admin";
+  if (path.startsWith("/profile/")) return "profile";
   return "home";
+}
+
+function getProfileTargetId(): string | null {
+  const path = window.location.pathname;
+  return path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null;
 }
 
 function getInitialTheme(): Theme {
@@ -271,6 +278,24 @@ function BrandLogo({ language }: { language: Language }) {
   );
 }
 
+function CatalogCollections({ isArabic, onSelect }: { isArabic: boolean; onSelect: (family: CatalogFamily) => void }) {
+  const collections: { id: CatalogFamily; title: string; note: string; image: string }[] = [
+    { id: "egyptian-marble", title: isArabic ? "رخام مصري" : "Egyptian Marble", note: isArabic ? "الجلالة، الصني، السيلفيا والتريستا" : "Galala, Sunny, Silvia and Triesta", image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" },
+    { id: "imported-marble", title: isArabic ? "رخام مستورد" : "Imported Marble", note: isArabic ? "كرارة، كالاكاتا وأصناف عالمية" : "Carrara, Calacatta and global selections", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg" },
+    { id: "egyptian-granite", title: isArabic ? "جرانيت مصري" : "Egyptian Granite", note: isArabic ? "أسوان، حلايب، جاندولا وروزا النصر" : "Aswan, Halayeb, Gandola and Rosa El Nasr", image: "https://marbex.net/images/stones/red-aswan/red-aswan.webp" },
+    { id: "imported-granite", title: isArabic ? "جرانيت مستورد" : "Imported Granite", note: isArabic ? "بلاك جالاكسي، بلو بيرل وبالتك براون" : "Black Galaxy, Blue Pearl and Baltic Brown", image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg" },
+    { id: "quartz", title: isArabic ? "الكوارتز" : "Quartz", note: isArabic ? "ألوان سادة وعروق رخامية وتصميمات حديثة" : "Solid colours, marble-look veins and modern designs", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top.jpg" },
+  ];
+  return <section className="catalog-collections-section" aria-labelledby="catalog-collections-title">
+    <div className="catalog-collections-heading"><span className="eyebrow">MADAR / STONE COLLECTIONS</span>
+      <h2 id="catalog-collections-title">{isArabic ? "ثلاث عائلات رئيسية... وكل خاماتها" : "Three stone families. Every material."}</h2>
+      <p>{isArabic ? "اختار الرخام أو الجرانيت أو الكوارتز، وبعدها صفّي حسب بلد المنشأ واللون والشكل والتشطيب." : "Choose marble, granite or quartz, then filter by origin, colour, format and finish."}</p></div>
+    <div className="catalog-collections-grid">{collections.map((item) => <button className="catalog-collection-card" key={item.id} type="button" onClick={() => onSelect(item.id)}>
+      <img src={item.image} alt={item.title} loading="lazy" /><span className="catalog-collection-shade" />
+      <span className="catalog-collection-copy"><strong>{item.title}</strong><small>{item.note}</small><em>{isArabic ? "شاهد الخامات والصور" : "Browse stones and images"} <ArrowLeft size={15} /></em></span></button>)}</div>
+  </section>;
+}
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -287,8 +312,10 @@ export default function App() {
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
   const [catalogFamily, setCatalogFamily] = useState<CatalogFamily>("all");
+  const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -299,6 +326,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase) {
       setUserEmail(null);
+      setUserId(null);
       setAuthReady(true);
       return;
     }
@@ -314,6 +342,7 @@ export default function App() {
       if (!mounted) return;
 
       setUserEmail(session?.user?.email ?? null);
+      setUserId(session?.user?.id ?? null);
       setAuthReady(true);
     });
 
@@ -327,6 +356,7 @@ export default function App() {
         }
 
         setUserEmail(data.session?.user?.email ?? null);
+        setUserId(data.session?.user?.id ?? null);
         setAuthReady(true);
       })
       .catch((error) => {
@@ -334,6 +364,7 @@ export default function App() {
 
         console.error("Session initialization failed:", error);
         setUserEmail(null);
+        setUserId(null);
         setAuthReady(true);
       });
 
@@ -370,6 +401,7 @@ export default function App() {
     }
 
     setUserEmail(null);
+    setUserId(null);
     setAuthOpen(false);
     navigateTo("/");
   }
@@ -428,6 +460,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       setPage(getCurrentPage());
+      setProfileTargetId(getProfileTargetId());
       setMenuOpen(false);
       window.scrollTo({ top: 0, behavior: "auto" });
     };
@@ -437,14 +470,17 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog" | "/market" | "/services" | "/dashboard" | "/suppliers" | "/admin") {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, "", path);
-    }
-
-    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : "home");
+  function navigateTo(path: string) {
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path.startsWith("/profile/") ? "profile" : "home");
+    setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openMyProfile() {
+    if (!userId) { openAuth("login"); return; }
+    navigateTo("/profile/" + userId);
   }
 
   function openCatalog(family: CatalogFamily = "all") {
@@ -629,7 +665,7 @@ export default function App() {
                   className="login-button"
                   title={userEmail}
                   aria-label={t.account}
-                  onClick={() => navigateTo("/dashboard")}
+                  onClick={openMyProfile}
                   type="button"
                 >
                   <UserRound size={17} />
@@ -688,11 +724,23 @@ export default function App() {
               </span>
             </div>
 
+            <CatalogCollections isArabic={isArabic} onSelect={openCatalog} />
+
             <StoneCatalog
               language={language}
               initialSearch={search}
               initialFamily={catalogFamily}
             />
+          </section>
+        ) : page === "profile" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                <ArrowLeft size={17} /> {t.backHome}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "الملف الشخصي" : "PUBLIC PROFILE"}</span>
+            </div>
+            <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
           </section>
         ) : page === "market" ? (
           <section className="catalog-page">
@@ -878,29 +926,6 @@ export default function App() {
               </div>
             </section>
 
-            <section className="catalog-collections-section" aria-labelledby="catalog-collections-title">
-              <div className="catalog-collections-heading">
-                <span className="eyebrow">MADAR / STONE COLLECTIONS</span>
-                <h2 id="catalog-collections-title">{isArabic ? "اختار نوع الحجر اللي بتدور عليه" : "Choose your stone collection"}</h2>
-                <p>{isArabic ? "ثلاث عائلات رئيسية، وخمس مجموعات مرتبة حسب نوع الخامة وبلد المنشأ." : "Three main stone families, organized into five collections by material and origin."}</p>
-              </div>
-              <div className="catalog-collections-grid">
-                {([
-                  { id: "egyptian-marble", title: isArabic ? "رخام مصري" : "Egyptian Marble", note: isArabic ? "الجلالة، الصني، التريستا والمزيد" : "Galala, Sunny, Triesta and more", image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" },
-                  { id: "imported-marble", title: isArabic ? "رخام مستورد" : "Imported Marble", note: isArabic ? "كرارة، كالاتا وأصناف عالمية" : "Carrara, Calacatta and global selections", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg" },
-                  { id: "egyptian-granite", title: isArabic ? "جرانيت مصري" : "Egyptian Granite", note: isArabic ? "أسوان، حلايب، جاندولا وروزا النصر" : "Aswan, Halayeb, Gandola and Rosa El Nasr", image: "https://marbex.net/images/stones/red-aswan/red-aswan.webp" },
-                  { id: "imported-granite", title: isArabic ? "جرانيت مستورد" : "Imported Granite", note: isArabic ? "بلاك جالاكسي، بلو بيرل وبالتك براون" : "Black Galaxy, Blue Pearl and Baltic Brown", image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg" },
-                  { id: "quartz", title: isArabic ? "الكوارتز" : "Quartz", note: isArabic ? "ألوان سادة وعروق رخامية وتصميمات حديثة" : "Solid colours, marble-look veins and modern designs", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top-Engineered-Table-Tops.jpg" },
-                ] as {id: CatalogFamily; title: string; note: string; image: string}[]).map((item) => (
-                  <button className="catalog-collection-card" key={item.id} type="button" onClick={() => openCatalog(item.id)}>
-                    <img src={item.image} alt="" loading="lazy" />
-                    <span className="catalog-collection-shade" />
-                    <span className="catalog-collection-copy"><strong>{item.title}</strong><small>{item.note}</small><em>{isArabic ? "استكشف المجموعة" : "Explore collection"} <ArrowLeft size={15} /></em></span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
               <div className="madar-promo-copy">
                 <span className="madar-promo-kicker">MADAR / EMPIRE OF STONES</span>
@@ -938,6 +963,7 @@ export default function App() {
               language={language}
               onBrowse={openMarket}
               onRegister={() => openAuth("register")}
+              onProfile={(id) => navigateTo("/profile/" + id)}
             />
 
             <section className="suppliers-section" id="suppliers">
