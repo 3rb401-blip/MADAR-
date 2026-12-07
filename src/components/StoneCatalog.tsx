@@ -506,7 +506,7 @@ export default function StoneCatalog({
     const { error: inquiryError } = await supabase.from("hf_inquiries").insert({ listing_id: inquiryTarget.id, buyer_id: user.id, kind: "inquiry", message: inquiryMessage.trim(), quantity: inquiryQuantity.trim() ? Number(inquiryQuantity) : null });
     setInquirySaving(false);
     if (inquiryError) { console.error("MADAR inquiry:", inquiryError); setInquiryNotice(t.inquiryError); return; }
-    setInquiryNotice(t.inquirySent); setInquiryTarget(null); setInquiryMessage(""); setInquiryQuantity("");
+    setInquiryNotice(t.inquirySent); setInquiryMessage(""); setInquiryQuantity("");
   }
 
   function clearFilters() {
