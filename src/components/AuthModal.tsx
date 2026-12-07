@@ -49,6 +49,8 @@ const translations = {
     passwordPlaceholder: "اكتب كلمة المرور",
     newPasswordPlaceholder: "8 أحرف على الأقل",
     forgotPassword: "نسيت كلمة المرور؟",
+    confirmPassword: "تأكيد كلمة المرور",
+    passwordMismatch: "كلمتا المرور غير متطابقتين.",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
     close: "إغلاق",
@@ -93,6 +95,8 @@ const translations = {
     passwordPlaceholder: "Enter your password",
     newPasswordPlaceholder: "At least 8 characters",
     forgotPassword: "Forgot password?",
+    confirmPassword: "Confirm password",
+    passwordMismatch: "The passwords do not match.",
     showPassword: "Show password",
     hidePassword: "Hide password",
     close: "Close",
@@ -134,6 +138,8 @@ export default function AuthModal({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [accountTypes, setAccountTypes] = useState<AccountType[]>(["buyer"]);
 
@@ -154,6 +160,7 @@ export default function AuthModal({
       setMode(initialMode);
       setError("");
       setMessage("");
+      setConfirmPassword("");
     }
   }, [open, initialMode]);
 
@@ -164,6 +171,7 @@ export default function AuthModal({
     setError("");
     setMessage("");
     setPassword("");
+    setConfirmPassword("");
   }
 
   function toggleAccount(type: AccountType) {
@@ -193,7 +201,6 @@ export default function AuthModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setError("");
     setMessage("");
 
@@ -215,6 +222,11 @@ export default function AuthModal({
     if (mode === "register") {
       if (password.length < 8) {
         setError(t.passwordLength);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setError(t.passwordMismatch);
         return;
       }
 
@@ -530,6 +542,30 @@ export default function AuthModal({
               </button>
             </div>
           </label>
+
+          {mode === "register" && (
+            <label>
+              {t.confirmPassword}
+              <div className="madar-password-wrap">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder={t.confirmPassword}
+                  minLength={8}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((value) => !value)}
+                  aria-label={showConfirmPassword ? t.hidePassword : t.showPassword}
+                >
+                  {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+            </label>
+          )}
 
           {mode === "login" && (
             <button

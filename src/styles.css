@@ -3188,3 +3188,65 @@ html[data-theme="light"] .stone-image-expand {
 .admin-notice{text-align:center;color:var(--gold-light)}
 .admin-error{text-align:center;color:#d97757}
 @media(max-width:700px){.services-directory{padding:54px 18px}.services-directory-tools{flex-direction:column}.services-directory-tools select{width:100%;min-height:46px}.service-card{padding:15px}.admin-console{padding:24px 12px 50px}.admin-columns{grid-template-columns:1fr}.admin-list article{align-items:flex-start}}
+
+
+/* MADAR cinematic promo refresh */
+.hero { min-height: clamp(640px, calc(100svh - 110px), 850px); background: #080807 !important; }
+.hero-background::after {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.34) 30%, rgba(0,0,0,.78) 66%, rgba(0,0,0,.94) 100%),
+    linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.08) 42%, rgba(0,0,0,.24) 100%);
+}
+.hero-content { max-width: 1380px; padding: clamp(90px, 11vh, 140px) 6% 145px; }
+.hero-label { padding: 9px 15px; border: 1px solid rgba(230,201,137,.34); border-radius: 999px; background: rgba(14,13,11,.38); backdrop-filter: blur(10px); letter-spacing: .04em; }
+.hero h1 { max-width: 760px; font-size: clamp(48px, 7.2vw, 96px); line-height: 1.23; letter-spacing: -.035em; }
+.hero-description { max-width: 570px; font-size: clamp(14px, 1.25vw, 17px); line-height: 2.05; }
+.hero-buttons { gap: 13px; }
+.hero-buttons .primary-button,.hero-buttons .secondary-button { min-height: 54px; padding-inline: 25px; border-radius: 3px; }
+.hero-buttons .primary-button { box-shadow: 0 12px 32px rgba(201,164,92,.18); }
+.hero-buttons .secondary-button { border-color: rgba(230,201,137,.58); background: rgba(8,8,7,.22); backdrop-filter: blur(8px); }
+.hero-buttons .secondary-button:hover { background: rgba(201,164,92,.18); border-color: var(--gold-light); }
+.hero-note { color: rgba(255,255,255,.72); }
+.hero-bottom { inset-inline-end: 6%; bottom: 34px; }
+.hero-controls { inset-inline-start: 6%; bottom: 27px; }
+.hero-arrow { width: 42px; height: 42px; border: 1px solid rgba(230,201,137,.42); background: rgba(0,0,0,.28); color: #f6f0e3; backdrop-filter: blur(9px); }
+.hero-indicator { width: 22px; height: 3px; border-radius: 4px; }
+.hero-indicator.active { width: 44px; }
+.madar-promo-section {
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(230px, .65fr);
+  align-items: center; gap: 34px; max-width: 1320px; min-height: 350px;
+  margin: 72px auto; padding: clamp(30px, 5vw, 68px); overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: radial-gradient(ellipse at 12% 15%, rgba(201,164,92,.16), transparent 40%), linear-gradient(125deg, var(--surface-2), var(--surface) 58%, #12110e);
+  box-shadow: var(--shadow);
+}
+.madar-promo-section::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(201,164,92,.12); pointer-events: none; z-index: -1; }
+.madar-promo-copy { position: relative; z-index: 1; }
+.madar-promo-kicker { display: inline-block; color: var(--gold-light); font-family: 'Cinzel', Georgia, serif; font-size: 10px; font-weight: 700; letter-spacing: .22em; }
+.madar-promo-copy h2 { max-width: 760px; margin: 17px 0 13px; color: var(--text); font-size: clamp(30px, 4.2vw, 54px); line-height: 1.45; }
+.madar-promo-copy p { max-width: 720px; margin: 0; color: var(--muted); font-size: 14px; line-height: 2.05; }
+.madar-promo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.madar-promo-actions .primary-button,.madar-promo-actions .secondary-button { min-height: 48px; border-radius: 3px; }
+.madar-promo-actions .secondary-button { color: var(--text); }
+.madar-promo-text-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 7px; border: 0; background: transparent; color: var(--gold-light); font: inherit; font-size: 13px; font-weight: 700; }
+.madar-promo-visual { position: relative; display: grid; place-items: center; min-height: 230px; overflow: hidden; }
+.madar-promo-orbit { position: absolute; width: 205px; height: 205px; border: 1px solid rgba(201,164,92,.34); transform: rotate(45deg); }
+.madar-promo-orbit-one { border-radius: 46% 54% 48% 52%; }
+.madar-promo-orbit-two { width: 155px; height: 155px; border-color: rgba(230,201,137,.55); transform: rotate(22deg); }
+.madar-promo-monogram { color: var(--gold-light); font-family: 'Cinzel', Georgia, serif; font-size: 118px; font-weight: 500; line-height: 1; text-shadow: 0 12px 40px rgba(201,164,92,.2); }
+.madar-promo-caption { position: absolute; bottom: 5px; color: var(--muted); font-family: 'Cinzel', Georgia, serif; font-size: 9px; letter-spacing: .2em; }
+@media (max-width: 900px) { .madar-promo-section { margin: 55px 20px; grid-template-columns: 1fr; } .madar-promo-visual { min-height: 185px; } }
+@media (max-width: 600px) {
+  .hero { min-height: 680px; } .hero-content { padding: 82px 22px 135px; }
+  .hero h1 { font-size: clamp(43px, 12vw, 62px); } .hero-description { font-size: 13px; }
+  .hero-buttons { align-items: stretch; flex-direction: column; max-width: 330px; }
+  .hero-buttons button { width: 100%; } .hero-bottom { inset-inline-end: 22px; bottom: 22px; }
+  .hero-controls { inset-inline-start: 22px; bottom: 16px; }
+  .madar-promo-section { margin: 42px 14px; padding: 28px 22px; gap: 14px; }
+  .madar-promo-section::before { inset: 8px; } .madar-promo-copy h2 { font-size: 29px; }
+  .madar-promo-copy p { font-size: 12px; } .madar-promo-actions { align-items: stretch; flex-direction: column; }
+  .madar-promo-actions button { width: 100%; justify-content: center; }
+  .madar-promo-visual { min-height: 165px; } .madar-promo-monogram { font-size: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; transform: none; } }
