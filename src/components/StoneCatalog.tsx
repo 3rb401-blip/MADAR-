@@ -764,6 +764,18 @@ export default function StoneCatalog({
                     <span>{t.originLabel}: {stone.origin_country}</span>
                   </div>
                 )}
+                {getStoneSpecList(stone, ["colors", "color", "لون"]).length > 0 && (
+                  <div className="stone-detail">
+                    <span className="stone-detail-dot" />
+                    <span>{isArabic ? "الألوان" : "Colours"}: {getStoneSpecList(stone, ["colors", "color", "لون"]).join("، ")}</span>
+                  </div>
+                )}
+                {getStoneSpecList(stone, ["formats", "format", "shape", "شكل"]).length > 0 && (
+                  <div className="stone-detail stone-format-detail">
+                    <Layers3 size={15} />
+                    <span>{isArabic ? "الأشكال" : "Formats"}: {getStoneSpecList(stone, ["formats", "format", "shape", "شكل"]).join("، ")}</span>
+                  </div>
+                )}
 
                 {stone.finishes && stone.finishes.length > 0 && (
                   <div className="stone-detail">
