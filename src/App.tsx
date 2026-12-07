@@ -506,7 +506,7 @@ export default function App() {
       window.history.pushState({}, "", path);
     }
 
-    setPage(path === "/catalog" ? "catalog" : "home");
+    setPage(path === "/catalog" ? "catalog" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : "home");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
