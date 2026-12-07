@@ -49,6 +49,16 @@ const translations = {
     passwordPlaceholder: "اكتب كلمة المرور",
     newPasswordPlaceholder: "8 أحرف على الأقل",
     forgotPassword: "نسيت كلمة المرور؟",
+    confirmPassword: "تأكيد كلمة المرور",
+    passwordMismatch: "كلمتا المرور غير متطابقتين.",
+    otpTitle: "تأكيد البريد الإلكتروني",
+    otpDescription: "أدخل رمز التأكيد المكوّن من 6 أرقام الذي أرسلناه إلى بريدك الإلكتروني.",
+    otpPlaceholder: "123456",
+    verifyOtp: "تأكيد الرمز وإنشاء الحساب",
+    resendOtp: "إعادة إرسال الرمز",
+    otpSent: "أرسلنا رمز التأكيد إلى بريدك الإلكتروني. أدخله لتفعيل حسابك.",
+    otpInvalid: "رمز التأكيد غير صحيح أو انتهت صلاحيته. حاول مرة أخرى.",
+    otpResent: "تم إرسال رمز جديد إلى بريدك الإلكتروني.",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
     close: "إغلاق",
@@ -93,6 +103,16 @@ const translations = {
     passwordPlaceholder: "Enter your password",
     newPasswordPlaceholder: "At least 8 characters",
     forgotPassword: "Forgot password?",
+    confirmPassword: "Confirm password",
+    passwordMismatch: "The passwords do not match.",
+    otpTitle: "Verify your email",
+    otpDescription: "Enter the 6-digit verification code sent to your email address.",
+    otpPlaceholder: "123456",
+    verifyOtp: "Verify code and create account",
+    resendOtp: "Resend code",
+    otpSent: "We sent a verification code to your email. Enter it to activate your account.",
+    otpInvalid: "The verification code is invalid or expired. Please try again.",
+    otpResent: "A new verification code has been sent to your email.",
     showPassword: "Show password",
     hidePassword: "Hide password",
     close: "Close",
@@ -134,6 +154,10 @@ export default function AuthModal({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [awaitingEmailOtp, setAwaitingEmailOtp] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
 
   const [accountTypes, setAccountTypes] = useState<AccountType[]>(["buyer"]);
 
@@ -154,6 +178,9 @@ export default function AuthModal({
       setMode(initialMode);
       setError("");
       setMessage("");
+      setAwaitingEmailOtp(false);
+      setEmailOtp("");
+      setConfirmPassword("");
     }
   }, [open, initialMode]);
 
@@ -164,6 +191,9 @@ export default function AuthModal({
     setError("");
     setMessage("");
     setPassword("");
+    setConfirmPassword("");
+    setAwaitingEmailOtp(false);
+    setEmailOtp("");
   }
 
   function toggleAccount(type: AccountType) {
@@ -193,6 +223,10 @@ export default function AuthModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (awaitingEmailOtp) {
+      await handleVerifyEmailOtp();
+      return;
+    }
 
     setError("");
     setMessage("");
@@ -215,6 +249,11 @@ export default function AuthModal({
     if (mode === "register") {
       if (password.length < 8) {
         setError(t.passwordLength);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setError(t.passwordMismatch);
         return;
       }
 
@@ -285,7 +324,8 @@ export default function AuthModal({
         return;
       }
 
-      setMessage(t.confirmEmail);
+      setAwaitingEmailOtp(true);
+      setMessage(t.otpSent);
     } catch (err) {
       const authError = err as { message?: string };
       const rawMessage = authError.message || "";
@@ -308,6 +348,56 @@ export default function AuthModal({
       } else {
         setError(rawMessage || t.unexpected);
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyEmailOtp() {
+    setError("");
+    setMessage("");
+
+    if (!supabase || !email.trim() || !/^\\d{6}$/.test(emailOtp.trim())) {
+      setError(t.otpInvalid);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: emailOtp.trim(),
+        type: "email",
+      });
+      if (verifyError) throw verifyError;
+      setMessage(t.registerSuccess);
+      onClose();
+    } catch {
+      setError(t.otpInvalid);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendEmailOtp() {
+    setError("");
+    setMessage("");
+    if (!supabase || !email.trim()) {
+      setError(t.emailRequired);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (resendError) throw resendError;
+      setMessage(t.otpResent);
+    } catch {
+      setError(t.otpInvalid);
     } finally {
       setLoading(false);
     }
@@ -409,7 +499,7 @@ export default function AuthModal({
         </div>
 
         <form onSubmit={handleSubmit} className="madar-auth-form">
-          {mode === "register" && (
+          {!awaitingEmailOtp && mode === "register" && (
             <>
               <label>
                 {t.fullName}
@@ -482,7 +572,7 @@ export default function AuthModal({
             </>
           )}
 
-          <label>
+          {!awaitingEmailOtp && <label>
             {t.email}
             <input
               type="email"
@@ -492,9 +582,9 @@ export default function AuthModal({
               placeholder="name@example.com"
               required
             />
-          </label>
+          </label>}
 
-          <label>
+          {!awaitingEmailOtp && <label>
             {t.password}
             <div className="madar-password-wrap">
               <input
@@ -529,9 +619,59 @@ export default function AuthModal({
                 )}
               </button>
             </div>
-          </label>
+          </label>}
 
-          {mode === "login" && (
+          {!awaitingEmailOtp && mode === "register" && (
+            <label>
+              {t.confirmPassword}
+              <div className="madar-password-wrap">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder={t.confirmPassword}
+                  minLength={8}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((value) => !value)}
+                  aria-label={showConfirmPassword ? t.hidePassword : t.showPassword}
+                >
+                  {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+            </label>
+          )}
+
+          {awaitingEmailOtp && (
+            <>
+              <div className="madar-auth-description">
+                <strong>{t.otpTitle}</strong>
+                <p>{t.otpDescription}</p>
+              </div>
+              <label>
+                {t.email} — {email.trim().toLowerCase()}
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={emailOtp}
+                  onChange={(event) => setEmailOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))}
+                  placeholder={t.otpPlaceholder}
+                  required
+                />
+              </label>
+              <button type="button" className="madar-forgot-password" onClick={handleResendEmailOtp} disabled={loading}>
+                {t.resendOtp}
+              </button>
+            </>
+          )}
+
+          {!awaitingEmailOtp && mode === "login" && (
             <button
               type="button"
               className="madar-forgot-password"
@@ -569,6 +709,8 @@ export default function AuthModal({
               </>
             ) : mode === "login" ? (
               t.loginButton
+            ) : awaitingEmailOtp ? (
+              t.verifyOtp
             ) : (
               t.registerButton
             )}
