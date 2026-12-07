@@ -25,11 +25,12 @@ import {
 import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
 import MarbleJourney from "./components/MarbleJourney";
+import TraderDashboard from "./components/TraderDashboard";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog";
+type Page = "home" | "catalog" | "dashboard";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -281,9 +282,10 @@ const translations = {
 };
 
 function getCurrentPage(): Page {
-  return window.location.pathname.replace(/\/$/, "") === "/catalog"
-    ? "catalog"
-    : "home";
+  const path = window.location.pathname.replace(/\/$/, "");
+  if (path === "/catalog") return "catalog";
+  if (path === "/dashboard") return "dashboard";
+  return "home";
 }
 
 function getInitialTheme(): Theme {
@@ -338,6 +340,7 @@ export default function App() {
   const [activeSlide, setActiveSlide] = useState(0);
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   const t = translations[language];
@@ -347,6 +350,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase) {
       setUserEmail(null);
+      setUserId(null);
       setAuthReady(true);
       return;
     }
@@ -362,6 +366,7 @@ export default function App() {
       if (!mounted) return;
 
       setUserEmail(session?.user?.email ?? null);
+      setUserId(session?.user?.id ?? null);
       setAuthReady(true);
     });
 
@@ -375,6 +380,7 @@ export default function App() {
         }
 
         setUserEmail(data.session?.user?.email ?? null);
+        setUserId(data.session?.user?.id ?? null);
         setAuthReady(true);
       })
       .catch((error) => {
@@ -382,6 +388,7 @@ export default function App() {
 
         console.error("Session initialization failed:", error);
         setUserEmail(null);
+        setUserId(null);
         setAuthReady(true);
       });
 
@@ -409,6 +416,7 @@ export default function App() {
     }
 
     setUserEmail(null);
+    setUserId(null);
     setAuthOpen(false);
     navigateTo("/");
   }
@@ -486,18 +494,22 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog") {
+  function navigateTo(path: "/" | "/catalog" | "/dashboard") {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
 
-    setPage(path === "/catalog" ? "catalog" : "home");
+    setPage(path === "/catalog" ? "catalog" : path === "/dashboard" ? "dashboard" : "home");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openCatalog() {
     navigateTo("/catalog");
+  }
+
+  function openDashboard() {
+    navigateTo("/dashboard");
   }
 
   function scrollTo(id: string) {
@@ -627,6 +639,10 @@ export default function App() {
 
             {authReady && userEmail ? (
               <>
+                <button className="login-button" onClick={openDashboard} type="button">
+                  <Store size={17} />
+                  {isArabic ? "لوحة التاجر" : "Trader workspace"}
+                </button>
                 <span
                   className="login-button"
                   title={userEmail}
@@ -671,7 +687,9 @@ export default function App() {
       </header>
 
       <main>
-        {page === "catalog" ? (
+        {page === "dashboard" ? (
+          userId ? <TraderDashboard userId={userId} language={language} /> : null
+        ) : page === "catalog" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
               <button
