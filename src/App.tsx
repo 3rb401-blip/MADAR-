@@ -603,9 +603,6 @@ export default function App() {
             <button onClick={() => scrollTo("services-directory")} type="button">
               {isArabic ? "الخدمات والصناعة" : "Services & Industry"}
             </button>
-            <button onClick={() => document.getElementById("services-directory")?.scrollIntoView({behavior:"smooth"})} type="button">
-              {isArabic ? "الخدمات والصناعة" : "Services & Industry"}
-            </button>
 
             <button onClick={() => scrollTo("suppliers")} type="button">
               {t.suppliers}
@@ -1117,6 +1114,10 @@ export default function App() {
 
             <button onClick={openCatalog} type="button">
               {t.catalog}
+            </button>
+
+            <button onClick={() => scrollTo("services-directory")} type="button">
+              {isArabic ? "الخدمات والصناعة" : "Services & Industry"}
             </button>
 
             <button
