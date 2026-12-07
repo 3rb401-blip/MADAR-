@@ -157,7 +157,7 @@ const translations = {
   },
 };
 
-function formatListingPrice(price: number | null, currency: string | null, unit: string | null, language: Language): string {
+function formatListingPrice(price: number | string | null, currency: string | null, unit: string | null, language: Language): string {
   const numericPrice = price === null ? NaN : Number(price);
   if (!Number.isFinite(numericPrice)) return translations[language].contactForPrice;
   try {
