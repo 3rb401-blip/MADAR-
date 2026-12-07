@@ -25,11 +25,12 @@ import {
 import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
 import MarbleJourney from "./components/MarbleJourney";
+import TraderDashboard from "./components/TraderDashboard";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog";
+type Page = "home" | "catalog" | "dashboard";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -281,9 +282,10 @@ const translations = {
 };
 
 function getCurrentPage(): Page {
-  return window.location.pathname.replace(/\/$/, "") === "/catalog"
-    ? "catalog"
-    : "home";
+  const path = window.location.pathname.replace(/\/$/, "");
+  if (path === "/catalog") return "catalog";
+  if (path === "/dashboard") return "dashboard";
+  return "home";
 }
 
 function getInitialTheme(): Theme {
@@ -486,7 +488,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog") {
+  function navigateTo(path: "/" | "/catalog" | "/dashboard") {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
@@ -627,14 +629,16 @@ export default function App() {
 
             {authReady && userEmail ? (
               <>
-                <span
+                <button
                   className="login-button"
                   title={userEmail}
                   aria-label={t.account}
+                  onClick={() => navigateTo("/dashboard")}
+                  type="button"
                 >
                   <UserRound size={17} />
                   {t.account}
-                </span>
+                </button>
 
                 <button
                   className="register-button"
@@ -692,6 +696,16 @@ export default function App() {
               language={language}
               initialSearch={search}
             />
+          </section>
+        ) : page === "dashboard" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                <ArrowLeft size={17} /> {t.backHome}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
+            </div>
+            <TraderDashboard language={language} />
           </section>
         ) : (
           <>
