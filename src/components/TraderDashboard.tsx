@@ -1,10 +1,11 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, MapPin, CircleCheck, Clock3 } from "lucide-react";
+import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, MapPin, CircleCheck, Clock3, MessageCircle } from "lucide-react";
 import { supabase } from "../lib/supabase";
 type Language = "AR" | "EN";
 type StoneType = { id:number; name_ar:string; name_en:string|null; category_id:number };
 type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; created_at:string; image_url:string|null };
 type Service = { id:number; title:string; service_type:string; governorate:string|null; status:string; created_at:string };
+type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string };
 const copy = {
@@ -14,29 +15,31 @@ const copy = {
 const governorates=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الغربية","المنوفية","الدقهلية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 export default function TraderDashboard({language}:{language:Language}){
  const t=copy[language],ar=language==="AR";
- const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
- const [stones,setStones]=useState<StoneType[]>([]); const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]);
+ const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
+ const [stones,setStones]=useState<StoneType[]>([]); const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
  const [business,setBusiness]=useState<Business>({business_name:"",description:"",governorate:"",city:"",logo_url:""}); const [contact,setContact]=useState<Contact>({phone:"",whatsapp:""});
  const [listing,setListing]=useState({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",dimensions:"",image_url:"",availability:"in_stock"});
  const [service,setService]=useState({title:"",service_type:"fabrication",description:"",governorate:""});
- const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services">("profile");
+ const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries">("profile");
  const load=useCallback(async()=>{
   if(!supabase){setError(t.setup);setLoading(false);return;}
   setLoading(true);setError("");
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError||!user){setError(t.noTrader);setLoading(false);return;}
   setUserId(user.id);
-  const [roles,bp,sc,st,li,se,profile]=await Promise.all([
+  const [roles,bp,sc,st,li,se,profile,sellerInquiries,ownInquiries]=await Promise.all([
    supabase.from("hf_account_roles").select("account_type").eq("user_id",user.id),
    supabase.from("hf_business_profiles").select("id,business_name,description,governorate,city,logo_url").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_seller_contacts").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_stone_types").select("id,name_ar,name_en,category_id").eq("is_active",true).order("name_ar"),
    supabase.from("hf_listings").select("id,title,status,price,currency,unit,quantity,created_at,image_url").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_services").select("id,title,service_type,governorate,status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}),
-   supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id",user.id).maybeSingle()
+   supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
+   supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("seller_id",user.id).order("created_at",{ascending:false}),
+   supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("buyer_id",user.id).order("created_at",{ascending:false})
   ]);
-  if(roles.error||st.error||li.error||se.error){console.error("MADAR workspace load",roles.error,st.error,li.error,se.error);setError(t.errorLoad);setLoading(false);return;}
-  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setStones(st.data??[]);setListings(li.data??[]);setServices(se.data??[]);
+  if(roles.error||st.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,st.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
+  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setStones(st.data??[]);setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
   setBusiness({business_name:bp.data?.business_name??"",description:bp.data?.description??"",governorate:bp.data?.governorate??"",city:bp.data?.city??"",logo_url:bp.data?.logo_url??""});
   setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??""});setLoading(false);
  },[t.setup,t.noTrader,t.errorLoad]);
@@ -61,9 +64,11 @@ export default function TraderDashboard({language}:{language:Language}){
  async function removeListing(id:number){if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;const {error:e}=await supabase.from("hf_listings").delete().eq("id",id);if(e){setError(t.failed);return;}await load();}
  async function changeListingStatus(item:Listing){if(!supabase||!["active","paused"].includes(item.status))return;const {error:e}=await supabase.from("hf_listings").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
  async function changeServiceStatus(item:Service){if(!supabase)return;const {error:e}=await supabase.from("hf_services").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
+ async function saveInquiryReply(id:number){if(!supabase)return;const response=(replyDrafts[id]??"").trim();if(!response)return;const {error:e}=await supabase.from("hf_inquiries").update({response}).eq("id",id);if(e){console.error("MADAR inquiry reply",e);setError(t.failed);return;}setReplyDrafts(v=>({...v,[id]:""}));await load();}
  async function removeService(id:number){if(!supabase||!window.confirm(ar?"حذف هذه الخدمة؟":"Delete this service?"))return;const {error:e}=await supabase.from("hf_services").delete().eq("id",id);if(e){setError(t.failed);return;}await load();}
  if(loading)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state"><RefreshCw className="workspace-spin"/>{t.loading}</div></section>;
  if(error&&!userId)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state workspace-error">{error}<button onClick={()=>void load()}>{t.retry}</button></div></section>;
+ if(!isTrader && isBuyer)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"حساب المشتري":"BUYER ACCOUNT"}</span><h1>{ar?"طلباتي":"My inquiries"}</h1><p>{ar?"تابع استفساراتك وردود التجار.":"Track your inquiries and trader responses."}</p></div></div><div className="workspace-panel workspace-list-panel">{buyerInquiries.length===0?<div className="workspace-empty">{ar?"لم ترسل استفسارات بعد.":"You have not sent any inquiries yet."}</div>:<div className="workspace-records">{buyerInquiries.map(item=><article className="workspace-inquiry" key={item.id}><strong>{item.listing?.title||("Listing #"+item.listing_id)}</strong><p>{item.message}</p><small>{ar?"الحالة:":"Status:"} {item.status==="answered"?(ar?"تم الرد":"Answered"):(ar?"بانتظار الرد":"Awaiting response")}</small>{item.response&&<div className="workspace-inquiry-reply"><b>{ar?"رد التاجر":"Trader response"}</b><p>{item.response}</p></div>}</article>)}</div>}</div></section>;
  if(!isTrader)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state">{t.noTrader}</div></section>;
  const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
  const serviceTypes=["fabrication","cutting","installation","finishing","polishing","restoration","other"];
