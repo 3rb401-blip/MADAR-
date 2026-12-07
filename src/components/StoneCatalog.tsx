@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X,
+  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle,
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -34,6 +34,8 @@ type Stone = {
   finishes: string[] | null;
   specs: Record<string, unknown> | null;
 };
+
+type SellerContact = { business_name:string|null; business_type:string|null; description:string|null; city:string|null; governorate:string|null; phone:string|null; whatsapp:string|null };
 
 type Listing = {
   id: number;
@@ -103,6 +105,10 @@ const translations = {
     buyMode: "عروض الشراء",
     exploreMode: "استكشاف الخامات",
     backToTop: "العودة لأعلى",
+    contactSeller: "بيانات التاجر والتواصل",
+    signInContact: "سجّل الدخول لعرض بيانات التواصل",
+    contactError: "تعذر عرض بيانات التاجر. حاول مرة أخرى.",
+    whatsapp: "تواصل عبر واتساب",
   },
   EN: {
     eyebrow: "MADAR STONE CATALOG",
@@ -156,6 +162,10 @@ const translations = {
     buyMode: "Purchase Offers",
     exploreMode: "Explore Materials",
     backToTop: "Back to Top",
+    contactSeller: "Trader contact details",
+    signInContact: "Sign in to view contact details",
+    contactError: "Unable to load trader details. Please try again.",
+    whatsapp: "Contact on WhatsApp",
   },
 };
 
@@ -255,6 +265,9 @@ export default function StoneCatalog({
   const [selectedStone, setSelectedStone] = useState<Stone | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sellerContacts, setSellerContacts] = useState<Record<string, SellerContact>>({});
+  const [contactLoading, setContactLoading] = useState<Record<string, boolean>>({});
+  const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -457,6 +470,25 @@ export default function StoneCatalog({
     stones, getOffers, search, category, origin, finish,
     thickness, dimension, isBuyMode,
   ]);
+
+  async function revealSellerContact(sellerId: string) {
+    if (!supabase) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setContactErrors((current) => ({ ...current, [sellerId]: t.signInContact }));
+      return;
+    }
+    setContactLoading((current) => ({ ...current, [sellerId]: true }));
+    setContactErrors((current) => ({ ...current, [sellerId]: "" }));
+    const { data, error: contactError } = await supabase.rpc("hf_get_supplier_contact", { p_seller_id: sellerId });
+    setContactLoading((current) => ({ ...current, [sellerId]: false }));
+    if (contactError || !data?.length) {
+      console.error("MADAR supplier contact:", contactError);
+      setContactErrors((current) => ({ ...current, [sellerId]: t.contactError }));
+      return;
+    }
+    setSellerContacts((current) => ({ ...current, [sellerId]: data[0] as SellerContact }));
+  }
 
   function clearFilters() {
     setSearch("");
@@ -788,6 +820,23 @@ export default function StoneCatalog({
                               {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
                               <span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
                               <span>{t.availability}: {offer.availability || t.notSpecified}</span>
+                              {offer.seller_id && (
+                                <div className="stone-seller-contact">
+                                  <button type="button" className="stone-contact-button" disabled={contactLoading[offer.seller_id]} onClick={() => void revealSellerContact(offer.seller_id!)}>
+                                    <MessageCircle size={15} /> {contactLoading[offer.seller_id] ? t.loading : t.contactSeller}
+                                  </button>
+                                  {contactErrors[offer.seller_id] && <small role="status">{contactErrors[offer.seller_id]}</small>}
+                                  {sellerContacts[offer.seller_id] && (
+                                    <div className="stone-seller-contact-details">
+                                      <strong>{sellerContacts[offer.seller_id].business_name || t.offerName}</strong>
+                                      <span>{[sellerContacts[offer.seller_id].city, sellerContacts[offer.seller_id].governorate].filter(Boolean).join("، ")}</span>
+                                      {sellerContacts[offer.seller_id].whatsapp && (
+                                        <a href={"https://wa.me/" + sellerContacts[offer.seller_id].whatsapp!.replace(/\\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}
