@@ -50,8 +50,12 @@ export default function TraderDashboard({language}:{language:Language}){
   let businessError=readError;
   if(!businessError){const payload={user_id:userId,business_name:business.business_name.trim(),business_type:"trader",description:business.description.trim()||null,governorate:business.governorate||null,city:business.city.trim()||null,logo_url:business.logo_url.trim()||null,updated_at:new Date().toISOString()};
    const result=existing?await supabase.from("hf_business_profiles").update(payload).eq("id",existing.id):await supabase.from("hf_business_profiles").insert(payload);businessError=result.error;}
-  const {error:contactError}=await supabase.from("hf_seller_contacts").upsert({user_id:userId,phone:contact.phone.trim()||null,whatsapp:contact.whatsapp.trim()||null,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-  setSaving(false);if(businessError||contactError){console.error("MADAR profile save",businessError,contactError);setError(t.failed);return;}setNotice(t.saved);
+  const contactPayload={user_id:userId,phone:contact.phone.trim()||null,whatsapp:contact.whatsapp.trim()||null,updated_at:new Date().toISOString()};
+  const {error:contactError}=await supabase.from("hf_seller_contacts").upsert(contactPayload,{onConflict:"user_id"});
+  const {data:profileRow,error:profileReadError}=await supabase.from("hf_profiles").select("user_id").eq("user_id",userId).maybeSingle();
+  let profileError=profileReadError;
+  if(!profileError){const profileResult=profileRow?await supabase.from("hf_profiles").update({phone:contactPayload.phone,whatsapp:contactPayload.whatsapp,updated_at:new Date().toISOString()}).eq("user_id",userId):await supabase.from("hf_profiles").insert(contactPayload);profileError=profileResult.error;}
+  setSaving(false);if(businessError||contactError||profileError){console.error("MADAR profile save",businessError,contactError,profileError);setError(t.failed);return;}setNotice(t.saved);
  }
  async function createListing(e:FormEvent){e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.stone_type_id)return;setSaving(true);setNotice("");setError("");
   const payload={seller_id:userId,stone_type_id:Number(listing.stone_type_id),title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,dimensions:listing.dimensions.trim()||null,image_url:listing.image_url.trim()||null,availability:listing.availability,status:"pending"};
