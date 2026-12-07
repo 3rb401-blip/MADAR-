@@ -203,7 +203,7 @@ const translations = {
     join: "JOIN MADAR",
     joinTitle: "كن جزءًا من عالم الأحجار",
     joinDescription:
-      "سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة، اكتشف فرص التواصل والتعاون من خلال MADAR.",
+      "سواء كنت مشتريًا أو تاجرًا، اكتشف فرص التواصل والتعاون من خلال MADAR.",
     joinButton: "انضم إلى MADAR",
     discover: "اكتشف",
     platform: "المنصة",
@@ -262,7 +262,7 @@ const translations = {
     join: "JOIN MADAR",
     joinTitle: "Be Part of the World of Stones",
     joinDescription:
-      "Whether you are a buyer, trader, workshop, or company, discover opportunities to connect and collaborate through MADAR.",
+      "Whether you are a buyer or a trader, discover opportunities to connect and collaborate through MADAR.",
     joinButton: "Join MADAR",
     discover: "Discover",
     platform: "Platform",
