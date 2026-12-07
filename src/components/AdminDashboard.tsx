@@ -16,7 +16,7 @@ EN:{title:"MADAR Admin",loading:"Checking permissions…",denied:"You do not hav
 
 export default function AdminDashboard({language}:{language:Language}){
  const ar=language==="AR",t=copy[language];const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [tab,setTab]=useState<"listings"|"reviews"|"reports"|"categories"|"stones">("listings");
+ const [tab,setTab]=useState<"listings"|"services"|"reviews"|"reports"|"categories"|"stones">("listings");
  const [listings,setListings]=useState<Listing[]>([]),[reviews,setReviews]=useState<Review[]>([]),[reports,setReports]=useState<Report[]>([]),[services,setServices]=useState<Service[]>([]),[categories,setCategories]=useState<Category[]>([]),[stones,setStones]=useState<Stone[]>([]);
  const [category,setCategory]=useState({name_ar:"",name_en:"",slug:"",parent_id:""});
  const [stone,setStone]=useState({category_id:"",name_ar:"",name_en:"",slug:"",origin_country:""});
