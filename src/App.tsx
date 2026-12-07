@@ -65,12 +65,48 @@ const heroSlides = [
 ];
 
 const categories = [
-  { name: "الرخام", english: "Marble", icon: "◆", count: "خامات طبيعية", englishCount: "Natural materials" },
-  { name: "الجرانيت", english: "Granite", icon: "◈", count: "قوة ومتانة", englishCount: "Strength & durability" },
-  { name: "الكوارتز", english: "Quartz", icon: "◇", count: "تصميم عصري", englishCount: "Modern design" },
-  { name: "الكوارتزيت", english: "Quartzite", icon: "✧", count: "جمال طبيعي", englishCount: "Natural beauty" },
-  { name: "الترافرتين", english: "Travertine", icon: "▧", count: "طابع مميز", englishCount: "Distinctive character" },
-  { name: "الأونيكس", english: "Onyx", icon: "◉", count: "فخامة استثنائية", englishCount: "Exceptional luxury" },
+  {
+    name: "الرخام",
+    english: "Marble",
+    icon: "◆",
+    count: "خامات طبيعية",
+    englishCount: "Natural materials",
+  },
+  {
+    name: "الجرانيت",
+    english: "Granite",
+    icon: "◈",
+    count: "قوة ومتانة",
+    englishCount: "Strength & durability",
+  },
+  {
+    name: "الكوارتز",
+    english: "Quartz",
+    icon: "◇",
+    count: "تصميم عصري",
+    englishCount: "Modern design",
+  },
+  {
+    name: "الكوارتزيت",
+    english: "Quartzite",
+    icon: "✧",
+    count: "جمال طبيعي",
+    englishCount: "Natural beauty",
+  },
+  {
+    name: "الترافرتين",
+    english: "Travertine",
+    icon: "▧",
+    count: "طابع مميز",
+    englishCount: "Distinctive character",
+  },
+  {
+    name: "الأونيكس",
+    english: "Onyx",
+    icon: "◉",
+    count: "فخامة استثنائية",
+    englishCount: "Exceptional luxury",
+  },
 ];
 
 const suppliers = [
@@ -139,7 +175,8 @@ const translations = {
     hero1: "اكتشف عالمًا",
     hero2: "من الأحجار",
     hero3: "بلا حدود",
-    heroDescription: "وجهتك لاكتشاف الرخام والجرانيت والكوارتز والأحجار الطبيعية، والتواصل مع الموردين والمصانع والمتخصصين.",
+    heroDescription:
+      "وجهتك لاكتشاف الرخام والجرانيت والكوارتز والأحجار الطبيعية، والتواصل مع الموردين والمصانع والمتخصصين.",
     exploreCatalog: "اكتشف الكتالوج",
     exploreSuppliers: "استكشف الموردين",
     heroNote: "منصة تجمع أطراف صناعة الأحجار في مكان واحد",
@@ -149,25 +186,30 @@ const translations = {
     search: "بحث",
     collection: "STONE COLLECTION",
     discoverStones: "اكتشف أنواع الأحجار",
-    collectionDescription: "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
+    collectionDescription:
+      "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
     showAll: "عرض الكل",
     noResults: "لا توجد أنواع مطابقة للبحث.",
     showAllTypes: "عرض جميع الأنواع",
     network: "OUR NETWORK",
     networkTitle: "شبكة MADAR التجارية",
-    networkDescription: "مساحة تجمع كل المتخصصين في صناعة وتجارة الأحجار.",
+    networkDescription:
+      "مساحة تجمع كل المتخصصين في صناعة وتجارة الأحجار.",
     discoverMore: "اكتشف المزيد",
     why: "WHY MADAR",
     featuresTitle: "كل ما تحتاجه في منصة واحدة",
-    featuresDescription: "أدوات تساعدك على اكتشاف الخامات والوصول إلى المتخصصين.",
+    featuresDescription:
+      "أدوات تساعدك على اكتشاف الخامات والوصول إلى المتخصصين.",
     join: "JOIN MADAR",
     joinTitle: "كن جزءًا من عالم الأحجار",
-    joinDescription: "سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة، اكتشف فرص التواصل والتعاون من خلال MADAR.",
+    joinDescription:
+      "سواء كنت مشتريًا أو تاجرًا أو صاحب ورشة أو شركة، اكتشف فرص التواصل والتعاون من خلال MADAR.",
     joinButton: "انضم إلى MADAR",
     discover: "اكتشف",
     platform: "المنصة",
     contact: "تواصل معنا",
-    footerDescription: "منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية والموردين والمتخصصين في مكان واحد.",
+    footerDescription:
+      "منصة مصرية تجمع عالم الأحجار الطبيعية والصناعية والموردين والمتخصصين في مكان واحد.",
     footerTagline: "إمبراطورية تجمع عالم الأحجار",
     rights: "جميع الحقوق محفوظة.",
     backHome: "العودة للرئيسية",
@@ -192,7 +234,8 @@ const translations = {
     hero1: "Discover a world",
     hero2: "of stones",
     hero3: "without limits",
-    heroDescription: "Your destination to explore marble, granite, quartz, and natural stones, and connect with suppliers, factories, and specialists.",
+    heroDescription:
+      "Your destination to explore marble, granite, quartz, and natural stones, and connect with suppliers, factories, and specialists.",
     exploreCatalog: "Explore Catalog",
     exploreSuppliers: "Explore Suppliers",
     heroNote: "One platform connecting the stone industry",
@@ -202,25 +245,30 @@ const translations = {
     search: "Search",
     collection: "STONE COLLECTION",
     discoverStones: "Discover Stone Types",
-    collectionDescription: "A diverse collection of materials for different projects and designs.",
+    collectionDescription:
+      "A diverse collection of materials for different projects and designs.",
     showAll: "Show All",
     noResults: "No matching stone types found.",
     showAllTypes: "Show all types",
     network: "OUR NETWORK",
     networkTitle: "MADAR Business Network",
-    networkDescription: "A space connecting professionals in the stone industry and trade.",
+    networkDescription:
+      "A space connecting professionals in the stone industry and trade.",
     discoverMore: "Discover More",
     why: "WHY MADAR",
     featuresTitle: "Everything You Need in One Platform",
-    featuresDescription: "Tools to help you discover materials and reach specialists.",
+    featuresDescription:
+      "Tools to help you discover materials and reach specialists.",
     join: "JOIN MADAR",
     joinTitle: "Be Part of the World of Stones",
-    joinDescription: "Whether you are a buyer, trader, workshop, or company, discover opportunities to connect and collaborate through MADAR.",
+    joinDescription:
+      "Whether you are a buyer, trader, workshop, or company, discover opportunities to connect and collaborate through MADAR.",
     joinButton: "Join MADAR",
     discover: "Discover",
     platform: "Platform",
     contact: "Contact Us",
-    footerDescription: "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists in one place.",
+    footerDescription:
+      "An Egyptian platform connecting natural and engineered stones, suppliers, and specialists in one place.",
     footerTagline: "An Empire Connecting the World of Stones",
     rights: "All rights reserved.",
     backHome: "Back to Home",
@@ -289,34 +337,47 @@ export default function App() {
   const t = translations[language];
   const isArabic = language === "AR";
 
-  // Restore the saved Supabase session and listen for login/logout changes.
+  // Restore Supabase session safely and prevent stale session updates.
   useEffect(() => {
     if (!supabase) {
+      setUserEmail(null);
       setAuthReady(true);
       return;
     }
 
     let mounted = true;
+    let authEventReceived = false;
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+
       if (!mounted) return;
 
       setUserEmail(session?.user?.email ?? null);
       setAuthReady(true);
     });
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return;
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!mounted || authEventReceived) return;
 
-      if (error) {
-        console.error("Session restore error:", error.message);
-      }
+        if (error) {
+          console.error("Session restore error:", error.message);
+        }
 
-      setUserEmail(data.session?.user?.email ?? null);
-      setAuthReady(true);
-    });
+        setUserEmail(data.session?.user?.email ?? null);
+        setAuthReady(true);
+      })
+      .catch((error) => {
+        if (!mounted || authEventReceived) return;
+
+        console.error("Session initialization failed:", error);
+        setUserEmail(null);
+        setAuthReady(true);
+      });
 
     return () => {
       mounted = false;
