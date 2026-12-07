@@ -5,6 +5,7 @@ import {
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import MerchantReviews from "./MerchantReviews";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
@@ -37,6 +38,7 @@ type Stone = {
 type Listing = {
   id: number;
   stone_type_id: number;
+  seller_id: string | null;
   title: string;
   finish: string | null;
   dimensions: string | null;
@@ -301,7 +303,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,title,finish,dimensions,image_url,availability,price,currency,unit,quantity")
+          .select("id,stone_type_id,seller_id,title,finish,dimensions,image_url,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
@@ -793,6 +795,10 @@ export default function StoneCatalog({
                     ) : (
                       <p className="stone-modal-empty">{t.noOffers}</p>
                     )}
+
+                    {Array.from(new Set(offers.map((offer) => offer.seller_id).filter((id): id is string => Boolean(id)))).map((sellerId) => (
+                      <MerchantReviews key={sellerId} sellerId={sellerId} language={language} />
+                    ))}
                   </div>
                 </>
               );
