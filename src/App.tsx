@@ -530,7 +530,7 @@ export default function App() {
               {t.home}
             </button>
 
-            <button onClick={openCatalog} type="button">
+            <button onClick={() => openCatalog()} type="button">
               {t.catalog}
             </button>
 
@@ -781,7 +781,7 @@ export default function App() {
                 <div className="hero-buttons">
                   <button
                     className="primary-button"
-                    onClick={openCatalog}
+                    onClick={() => openCatalog()}
                     type="button"
                   >
                     {t.exploreCatalog}
@@ -913,7 +913,7 @@ export default function App() {
                     : "Discover materials, explore purchase offers, and connect with factories and specialist service providers — all through one platform built for the stone industry."}
                 </p>
                 <div className="madar-promo-actions">
-                  <button className="primary-button" onClick={openCatalog} type="button">
+                  <button className="primary-button" onClick={() => openCatalog()} type="button">
                     {isArabic ? "ابدأ اكتشاف الخامات" : "Explore materials"}
                     <ArrowLeft size={18} />
                   </button>
@@ -1091,7 +1091,7 @@ export default function App() {
           <div className="footer-column">
             <h4>{t.discover}</h4>
 
-            <button onClick={openCatalog} type="button">
+            <button onClick={() => openCatalog()} type="button">
               {t.catalog}
             </button>
 
