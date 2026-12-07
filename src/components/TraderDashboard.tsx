@@ -1,4 +1,5 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, MapPin, CircleCheck, Clock3, MessageCircle } from "lucide-react";
 import { supabase } from "../lib/supabase";
 type Language = "AR" | "EN";
