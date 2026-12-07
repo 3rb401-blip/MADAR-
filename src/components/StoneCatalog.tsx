@@ -42,6 +42,10 @@ type Listing = {
   dimensions: string | null;
   image_url: string | null;
   availability: string | null;
+  price: number | string | null;
+  currency: "EGP" | "USD" | "EUR" | string | null;
+  unit: string | null;
+  quantity: number | string | null;
 };
 
 const translations = {
@@ -84,6 +88,9 @@ const translations = {
     offerFinish: "التشطيب",
     offerDimensions: "المقاسات",
     availability: "التوفر",
+    price: "السعر",
+    contactForPrice: "السعر عند التواصل",
+    quantity: "الكمية المتاحة",
     notSpecified: "غير محدد",
     viewDetails: "التفاصيل",
     noDescription: "لا يوجد وصف إضافي لهذه الخامة حاليًا.",
@@ -134,6 +141,9 @@ const translations = {
     offerFinish: "Finish",
     offerDimensions: "Dimensions",
     availability: "Availability",
+    price: "Price",
+    contactForPrice: "Contact for price",
+    quantity: "Available quantity",
     notSpecified: "Not specified",
     viewDetails: "Details",
     noDescription: "No additional description is available for this stone.",
@@ -146,6 +156,21 @@ const translations = {
     backToTop: "Back to Top",
   },
 };
+
+function formatListingPrice(price: number | string | null, currency: string | null, unit: string | null, language: Language): string {
+  const numericPrice = price === null ? NaN : Number(price);
+  if (!Number.isFinite(numericPrice)) return translations[language].contactForPrice;
+  try {
+    const formatted = new Intl.NumberFormat(language === "AR" ? "ar-EG" : "en-US", {
+      style: "currency",
+      currency: currency || "EGP",
+      maximumFractionDigits: 2,
+    }).format(numericPrice);
+    return unit ? `${formatted} / ${unit}` : formatted;
+  } catch {
+    return `${numericPrice.toLocaleString(language === "AR" ? "ar-EG" : "en-US")} ${currency || "EGP"}${unit ? ` / ${unit}` : ""}`;
+  }
+}
 
 function getDisplayValue(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -276,7 +301,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,title,finish,dimensions,image_url,availability")
+          .select("id,stone_type_id,title,finish,dimensions,image_url,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
@@ -285,7 +310,7 @@ export default function StoneCatalog({
 
         if (listingError) {
           console.error("MADAR listings error:", listingError);
-          break;
+          throw listingError;
         }
 
         const page = data ?? [];
@@ -757,6 +782,8 @@ export default function StoneCatalog({
                             <div className="stone-modal-offer-info">
                               <strong>{offer.title}</strong>
                               <span>{t.offerFinish}: {offer.finish || t.notSpecified}</span>
+                              <span>{t.price}: {formatListingPrice(offer.price, offer.currency, offer.unit, language)}</span>
+                              {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
                               <span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
                               <span>{t.availability}: {offer.availability || t.notSpecified}</span>
                             </div>

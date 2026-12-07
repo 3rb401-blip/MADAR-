@@ -324,7 +324,13 @@ function BrandLogo({ language }: { language: Language }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [language, setLanguage] = useState<Language>("AR");
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return localStorage.getItem("madar-language") === "EN" ? "EN" : "AR";
+    } catch {
+      return "AR";
+    }
+  });
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
@@ -449,6 +455,12 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language.toLowerCase();
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
+
+    try {
+      localStorage.setItem("madar-language", language);
+    } catch {
+      // Storage may be unavailable; keep the current in-memory language.
+    }
   }, [language, isArabic]);
 
   useEffect(() => {
