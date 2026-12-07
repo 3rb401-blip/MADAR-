@@ -15,6 +15,7 @@ type StoneCatalogProps = {
   language: Language;
   initialSearch?: string;
   mode?: CatalogMode;
+  initialFamily?: CatalogFamily;
 };
 
 type Category = {
@@ -275,6 +276,7 @@ export default function StoneCatalog({
   language,
   initialSearch = "",
   mode = "explore",
+  initialFamily = "all",
 }: StoneCatalogProps) {
   const isArabic = language === "AR";
   const t = translations[language];
@@ -286,7 +288,7 @@ export default function StoneCatalog({
   const [listings, setListings] = useState<Listing[]>([]);
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState("all");
-  const [family, setFamily] = useState<CatalogFamily>("all");
+  const [family, setFamily] = useState<CatalogFamily>(initialFamily);
   const [color, setColor] = useState("all");
   const [format, setFormat] = useState("all");
   const [origin, setOrigin] = useState("all");
@@ -309,6 +311,10 @@ export default function StoneCatalog({
   useEffect(() => {
     setSearch(initialSearch);
   }, [initialSearch]);
+
+  useEffect(() => {
+    setFamily(initialFamily);
+  }, [initialFamily]);
 
   const loadCatalog = useCallback(async () => {
     const currentRequest = ++requestId.current;
