@@ -1,19 +1,37 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-// Public Supabase project configuration
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL?.trim() ||
-  "https://fzlwdujhsnlqsedhnmqt.supabase.co";
-
+// Browser applications must use only the Supabase publishable/anon key.
+// Never place a service_role key in VITE_* variables or frontend code.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? "";
 const supabaseKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-  "sb_publishable_tuWSVCnLuQvaS_bWfUUC5g__Ryn7eqv";
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
 
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl && supabaseKey
+function hasValidSupabaseConfig(url: string, key: string): boolean {
+  if (!url || !key || key.startsWith("YOUR_")) return false;
+
+  try {
+    const parsedUrl = new URL(url);
+    return (
+      parsedUrl.protocol === "https:" &&
+      parsedUrl.hostname.endsWith(".supabase.co")
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const isSupabaseConfigured = hasValidSupabaseConfig(
+  supabaseUrl,
+  supabaseKey
 );
 
 export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseKey!)
+  ? createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
   : null;
