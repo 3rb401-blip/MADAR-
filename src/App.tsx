@@ -520,7 +520,7 @@ export default function App() {
     let active = true;
     supabase.rpc("hf_is_admin").then(({ data, error }) => {
       if (active) setIsAdmin(!error && data === true);
-    }).catch(() => { if (active) setIsAdmin(false); });
+    }, () => { if (active) setIsAdmin(false); });
     return () => { active = false; };
   }, [userId]);
 
