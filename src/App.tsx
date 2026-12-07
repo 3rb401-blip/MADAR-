@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -25,6 +24,7 @@ import {
 import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
 import MarbleJourney from "./components/MarbleJourney";
+import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
@@ -126,6 +126,8 @@ const translations = {
     about: "عن MADAR",
     login: "دخول",
     register: "إنشاء حساب",
+    account: "حسابي",
+    logout: "تسجيل الخروج",
     announcement: "مرحبًا بك في إمبراطورية الأحجار",
     heroLabel: "إمبراطورية الأحجار المتكاملة في مصر",
     hero1: "اكتشف عالمًا",
@@ -177,6 +179,8 @@ const translations = {
     about: "About MADAR",
     login: "Login",
     register: "Create Account",
+    account: "My Account",
+    logout: "Sign Out",
     announcement: "Welcome to the Empire of Stones",
     heroLabel: "Egypt's integrated stone empire",
     hero1: "Discover a world",
@@ -273,8 +277,68 @@ export default function App() {
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
 
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
   const t = translations[language];
   const isArabic = language === "AR";
+
+  // Restore the saved Supabase session and listen for login/logout changes.
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    let mounted = true;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+
+      setUserEmail(session?.user?.email ?? null);
+      setAuthReady(true);
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Session restore error:", error.message);
+      }
+
+      setUserEmail(data.session?.user?.email ?? null);
+      setAuthReady(true);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleSignOut() {
+    if (!supabase) return;
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error("Sign out error:", error.message);
+
+      window.alert(
+        isArabic
+          ? "تعذر تسجيل الخروج. حاول مرة أخرى."
+          : "Unable to sign out. Please try again."
+      );
+
+      return;
+    }
+
+    setUserEmail(null);
+    setAuthOpen(false);
+    navigateTo("/");
+  }
 
   const filteredCategories = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -429,12 +493,15 @@ export default function App() {
             <button onClick={() => scrollTo("home")} type="button">
               {t.home}
             </button>
+
             <button onClick={openCatalog} type="button">
               {t.catalog}
             </button>
+
             <button onClick={() => scrollTo("suppliers")} type="button">
               {t.suppliers}
             </button>
+
             <button onClick={() => scrollTo("about")} type="button">
               {t.about}
             </button>
@@ -479,22 +546,47 @@ export default function App() {
               {language}
             </button>
 
-            <button
-              className="login-button"
-              onClick={() => openAuth("login")}
-              type="button"
-            >
-              <UserRound size={17} />
-              {t.login}
-            </button>
+            {authReady && userEmail ? (
+              <>
+                <span
+                  className="login-button"
+                  title={userEmail}
+                  aria-label={t.account}
+                >
+                  <UserRound size={17} />
+                  {t.account}
+                </span>
 
-            <button
-              className="register-button"
-              onClick={() => openAuth("register")}
-              type="button"
-            >
-              {t.register}
-            </button>
+                <button
+                  className="register-button"
+                  onClick={handleSignOut}
+                  type="button"
+                >
+                  {t.logout}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="login-button"
+                  onClick={() => openAuth("login")}
+                  type="button"
+                  disabled={!authReady}
+                >
+                  <UserRound size={17} />
+                  {t.login}
+                </button>
+
+                <button
+                  className="register-button"
+                  onClick={() => openAuth("register")}
+                  type="button"
+                  disabled={!authReady}
+                >
+                  {t.register}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -602,7 +694,9 @@ export default function App() {
                 <span>
                   {String(activeSlide + 1).padStart(2, "0")} / 03
                 </span>
+
                 <span className="hero-line" />
+
                 <span>
                   {isArabic
                     ? heroSlides[activeSlide].labelAR
@@ -745,6 +839,7 @@ export default function App() {
               {filteredCategories.length === 0 && (
                 <div className="empty-search">
                   {t.noResults}
+
                   <button
                     onClick={() => setSearch("")}
                     type="button"
@@ -895,9 +990,11 @@ export default function App() {
 
             <div className="footer-column">
               <h4>{t.discover}</h4>
+
               <button onClick={openCatalog} type="button">
                 {t.catalog}
               </button>
+
               <button
                 onClick={() => scrollTo("suppliers")}
                 type="button"
@@ -908,12 +1005,14 @@ export default function App() {
 
             <div className="footer-column">
               <h4>{t.platform}</h4>
+
               <button
                 onClick={() => scrollTo("about")}
                 type="button"
               >
                 {t.about}
               </button>
+
               <button
                 onClick={() => openAuth("register")}
                 type="button"
@@ -927,6 +1026,7 @@ export default function App() {
             <span>
               © {new Date().getFullYear()} MADAR. {t.rights}
             </span>
+
             <span>{t.footerTagline}</span>
           </div>
         </footer>
@@ -940,4 +1040,4 @@ export default function App() {
       />
     </div>
   );
-}
+      }
