@@ -38,6 +38,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan cloudflare-static
           git rm -rf . || true
+          git clean -fdx
           cp -R /tmp/madar-static-site/. .
           git add -A
           git commit -m "Build MADAR production assets"
