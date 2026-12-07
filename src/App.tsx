@@ -760,7 +760,7 @@ export default function App() {
                   {t.search}
                 </button>
               </div>
-          
+            </section>
 
             <section className="hero" id="home">
               <div className="hero-background" aria-hidden="true">
@@ -895,10 +895,6 @@ export default function App() {
                 </button>
               </div>
             </section>
-
-  </section>
-
-  </section>
 
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
               <div className="madar-promo-copy">
