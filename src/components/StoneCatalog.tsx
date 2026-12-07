@@ -42,10 +42,10 @@ type Listing = {
   dimensions: string | null;
   image_url: string | null;
   availability: string | null;
-  price: number | null;
+  price: number | string | null;
   currency: "EGP" | "USD" | "EUR" | string | null;
   unit: string | null;
-  quantity: number | null;
+  quantity: number | string | null;
 };
 
 const translations = {
@@ -158,16 +158,17 @@ const translations = {
 };
 
 function formatListingPrice(price: number | null, currency: string | null, unit: string | null, language: Language): string {
-  if (price === null || !Number.isFinite(price)) return translations[language].contactForPrice;
+  const numericPrice = price === null ? NaN : Number(price);
+  if (!Number.isFinite(numericPrice)) return translations[language].contactForPrice;
   try {
     const formatted = new Intl.NumberFormat(language === "AR" ? "ar-EG" : "en-US", {
       style: "currency",
       currency: currency || "EGP",
       maximumFractionDigits: 2,
-    }).format(price);
+    }).format(numericPrice);
     return unit ? `${formatted} / ${unit}` : formatted;
   } catch {
-    return `${price.toLocaleString(language === "AR" ? "ar-EG" : "en-US")} ${currency || "EGP"}${unit ? ` / ${unit}` : ""}`;
+    return `${numericPrice.toLocaleString(language === "AR" ? "ar-EG" : "en-US")} ${currency || "EGP"}${unit ? ` / ${unit}` : ""}`;
   }
 }
 
@@ -782,7 +783,7 @@ export default function StoneCatalog({
                               <strong>{offer.title}</strong>
                               <span>{t.offerFinish}: {offer.finish || t.notSpecified}</span>
                               <span>{t.price}: {formatListingPrice(offer.price, offer.currency, offer.unit, language)}</span>
-                              {offer.quantity !== null && <span>{t.quantity}: {offer.quantity.toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
+                              {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
                               <span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
                               <span>{t.availability}: {offer.availability || t.notSpecified}</span>
                             </div>
