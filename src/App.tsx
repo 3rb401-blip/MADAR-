@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
+import MarketHighlights from "./components/MarketHighlights";
 import AuthModal from "./components/AuthModal";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
@@ -32,6 +33,7 @@ import { supabase } from "./lib/supabase";
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
 type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin";
+type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -284,6 +286,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [catalogFamily, setCatalogFamily] = useState<CatalogFamily>("all");
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -444,7 +447,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function openCatalog() {
+  function openCatalog(family: CatalogFamily = "all") {
+    setCatalogFamily(family);
     navigateTo("/catalog");
   }
 
@@ -687,6 +691,7 @@ export default function App() {
             <StoneCatalog
               language={language}
               initialSearch={search}
+              initialFamily={catalogFamily}
             />
           </section>
         ) : page === "market" ? (
@@ -873,6 +878,29 @@ export default function App() {
               </div>
             </section>
 
+            <section className="catalog-collections-section" aria-labelledby="catalog-collections-title">
+              <div className="catalog-collections-heading">
+                <span className="eyebrow">MADAR / STONE COLLECTIONS</span>
+                <h2 id="catalog-collections-title">{isArabic ? "اختار نوع الحجر اللي بتدور عليه" : "Choose your stone collection"}</h2>
+                <p>{isArabic ? "ثلاث عائلات رئيسية، وخمس مجموعات مرتبة حسب نوع الخامة وبلد المنشأ." : "Three main stone families, organized into five collections by material and origin."}</p>
+              </div>
+              <div className="catalog-collections-grid">
+                {([
+                  { id: "egyptian-marble", title: isArabic ? "رخام مصري" : "Egyptian Marble", note: isArabic ? "الجلالة، الصني، التريستا والمزيد" : "Galala, Sunny, Triesta and more", image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" },
+                  { id: "imported-marble", title: isArabic ? "رخام مستورد" : "Imported Marble", note: isArabic ? "كرارة، كالاتا وأصناف عالمية" : "Carrara, Calacatta and global selections", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg" },
+                  { id: "egyptian-granite", title: isArabic ? "جرانيت مصري" : "Egyptian Granite", note: isArabic ? "أسوان، حلايب، جاندولا وروزا النصر" : "Aswan, Halayeb, Gandola and Rosa El Nasr", image: "https://marbex.net/images/stones/red-aswan/red-aswan.webp" },
+                  { id: "imported-granite", title: isArabic ? "جرانيت مستورد" : "Imported Granite", note: isArabic ? "بلاك جالاكسي، بلو بيرل وبالتك براون" : "Black Galaxy, Blue Pearl and Baltic Brown", image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg" },
+                  { id: "quartz", title: isArabic ? "الكوارتز" : "Quartz", note: isArabic ? "ألوان سادة وعروق رخامية وتصميمات حديثة" : "Solid colours, marble-look veins and modern designs", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top-Engineered-Table-Tops.jpg" },
+                ] as {id: CatalogFamily; title: string; note: string; image: string}[]).map((item) => (
+                  <button className="catalog-collection-card" key={item.id} type="button" onClick={() => openCatalog(item.id)}>
+                    <img src={item.image} alt="" loading="lazy" />
+                    <span className="catalog-collection-shade" />
+                    <span className="catalog-collection-copy"><strong>{item.title}</strong><small>{item.note}</small><em>{isArabic ? "استكشف المجموعة" : "Explore collection"} <ArrowLeft size={15} /></em></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
               <div className="madar-promo-copy">
                 <span className="madar-promo-kicker">MADAR / EMPIRE OF STONES</span>
@@ -905,6 +933,12 @@ export default function App() {
                 <span className="madar-promo-caption">STONE · TRADE · INDUSTRY</span>
               </div>
             </section>
+
+            <MarketHighlights
+              language={language}
+              onBrowse={openMarket}
+              onRegister={() => openAuth("register")}
+            />
 
             <section className="suppliers-section" id="suppliers">
               <div className="section">
