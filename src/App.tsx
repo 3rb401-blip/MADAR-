@@ -141,7 +141,6 @@ const translations = {
     whatLookingFor: "ماذا تبحث عنه؟",
     searchPlaceholder: "ابحث عن رخام، جرانيت، كوارتز...",
     search: "بحث",
-      "مجموعة متنوعة من الخامات لتناسب مختلف المشروعات والتصميمات.",
     network: "OUR NETWORK",
     networkTitle: "شبكة MADAR التجارية",
     networkDescription:
@@ -194,7 +193,6 @@ const translations = {
     whatLookingFor: "What are you looking for?",
     searchPlaceholder: "Search marble, granite, quartz...",
     search: "Search",
-      "A diverse collection of materials for different projects and designs.",
     network: "OUR NETWORK",
     networkTitle: "MADAR Business Network",
     networkDescription:
