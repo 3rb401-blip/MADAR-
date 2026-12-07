@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -33,6 +34,11 @@ type Theme = "dark" | "light";
 
 const LOGO_URL =
   "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png";
+
+const MADAR_WHATSAPP_NUMBER = "201106132401";
+const MADAR_WHATSAPP_URL = `https://wa.me/${MADAR_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "مرحبًا، أتواصل مع فريق خدمة عملاء MADAR وأحتاج إلى المساعدة."
+)}`;
 
 const heroSlides = [
   {
@@ -850,7 +856,6 @@ export default function App() {
               )}
             </section>
 
-            {/* MARBLE JOURNEY — FROM EARTH TO ARCHITECTURE */}
             <MarbleJourney />
 
             <section className="suppliers-section" id="suppliers">
@@ -969,68 +974,124 @@ export default function App() {
         )}
       </main>
 
-      {page === "home" && (
-        <footer className="footer">
-          <div className="footer-main">
-            <div className="footer-brand">
-              <a
-                className="brand"
-                href="/"
-                aria-label="MADAR Home"
-                onClick={(event) => {
-                  event.preventDefault();
-                  navigateTo("/");
-                }}
-              >
-                <BrandLogo language={language} />
-              </a>
+      <footer className="footer">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <a
+              className="brand"
+              href="/"
+              aria-label="MADAR Home"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateTo("/");
+              }}
+            >
+              <BrandLogo language={language} />
+            </a>
 
-              <p>{t.footerDescription}</p>
-            </div>
-
-            <div className="footer-column">
-              <h4>{t.discover}</h4>
-
-              <button onClick={openCatalog} type="button">
-                {t.catalog}
-              </button>
-
-              <button
-                onClick={() => scrollTo("suppliers")}
-                type="button"
-              >
-                {t.suppliers}
-              </button>
-            </div>
-
-            <div className="footer-column">
-              <h4>{t.platform}</h4>
-
-              <button
-                onClick={() => scrollTo("about")}
-                type="button"
-              >
-                {t.about}
-              </button>
-
-              <button
-                onClick={() => openAuth("register")}
-                type="button"
-              >
-                {t.contact}
-              </button>
-            </div>
+            <p>{t.footerDescription}</p>
           </div>
 
-          <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} MADAR. {t.rights}
-            </span>
+          <div className="footer-column">
+            <h4>{t.discover}</h4>
 
-            <span>{t.footerTagline}</span>
+            <button onClick={openCatalog} type="button">
+              {t.catalog}
+            </button>
+
+            <button
+              onClick={() => scrollTo("suppliers")}
+              type="button"
+            >
+              {t.suppliers}
+            </button>
           </div>
-        </footer>
-      )}
+
+          <div className="footer-column">
+            <h4>{t.platform}</h4>
+
+            <button
+              onClick={() => scrollTo("about")}
+              type="button"
+            >
+              {t.about}
+            </button>
+          </div>
+
+          <div className="footer-column">
+            <h4>{t.contact}</h4>
+
+            <a
+              href={MADAR_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-whatsapp-link"
+            >
+              <MessageCircle size={17} />
+              <span>WhatsApp</span>
+            </a>
+
+            <a
+              href={MADAR_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-phone-link"
+              dir="ltr"
+            >
+              +20 11 06132401
+            </a>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} MADAR. {t.rights}
+          </span>
+
+          <span>{t.footerTagline}</span>
+        </div>
+      </footer>
+
+      <a
+        href={MADAR_WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="madar-whatsapp-float"
+        aria-label={
+          isArabic
+            ? "تواصل مع خدمة عملاء MADAR عبر واتساب"
+            : "Contact MADAR customer service on WhatsApp"
+        }
+        title={
+          isArabic
+            ? "خدمة عملاء MADAR عبر واتساب"
+            : "MADAR WhatsApp Customer Service"
+        }
+        style={{
+          position: "fixed",
+          right: isArabic ? "auto" : "22px",
+          left: isArabic ? "22px" : "auto",
+          bottom: "22px",
+          zIndex: 9999,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "9px",
+          minHeight: "54px",
+          padding: "0 19px",
+          borderRadius: "999px",
+          background: "#168653",
+          color: "#ffffff",
+          textDecoration: "none",
+          fontWeight: 700,
+          fontSize: "14px",
+          boxShadow: "0 8px 26px rgba(0,0,0,.28)",
+          border: "1px solid rgba(255,255,255,.2)",
+        }}
+      >
+        <MessageCircle size={22} />
+        <span>{isArabic ? "تواصل معنا" : "Contact Us"}</span>
+      </a>
 
       <AuthModal
         open={authOpen}
@@ -1040,4 +1101,4 @@ export default function App() {
       />
     </div>
   );
-                  }
+}
