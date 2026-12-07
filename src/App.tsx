@@ -24,7 +24,6 @@ import {
 
 import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
-import MarbleJourney from "./components/MarbleJourney";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import ServicesDirectory from "./components/ServicesDirectory";
@@ -1024,7 +1023,38 @@ export default function App() {
               )}
             </section>
 
-            <MarbleJourney />
+            <section className="madar-promo-section" aria-labelledby="madar-promo-title">
+              <div className="madar-promo-copy">
+                <span className="madar-promo-kicker">MADAR / EMPIRE OF STONES</span>
+                <h2 id="madar-promo-title">
+                  {isArabic ? "كل عالم الأحجار... في مكان واحد" : "The world of stone. All in one place."}
+                </h2>
+                <p>
+                  {isArabic
+                    ? "اكتشف الخامات، قارن عروض الشراء، ووصل إلى المصانع ومقدمي الخدمات المتخصصين — من خلال منصة واحدة صُممت لصناعة الأحجار."
+                    : "Discover materials, explore purchase offers, and connect with factories and specialist service providers — all through one platform built for the stone industry."}
+                </p>
+                <div className="madar-promo-actions">
+                  <button className="primary-button" onClick={openCatalog} type="button">
+                    {isArabic ? "ابدأ اكتشاف الخامات" : "Explore materials"}
+                    <ArrowLeft size={18} />
+                  </button>
+                  <button className="secondary-button" onClick={openMarket} type="button">
+                    {isArabic ? "شاهد عروض الشراء" : "Browse offers"}
+                  </button>
+                  <button className="madar-promo-text-button" onClick={openServices} type="button">
+                    {isArabic ? "دليل الخدمات والصناعة" : "Services directory"}
+                    <ArrowLeft size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="madar-promo-visual" aria-hidden="true">
+                <span className="madar-promo-orbit madar-promo-orbit-one" />
+                <span className="madar-promo-orbit madar-promo-orbit-two" />
+                <span className="madar-promo-monogram">M</span>
+                <span className="madar-promo-caption">STONE · TRADE · INDUSTRY</span>
+              </div>
+            </section>
 
             <section className="suppliers-section" id="suppliers">
               <div className="section">
