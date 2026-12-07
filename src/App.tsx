@@ -1,12 +1,11 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   Menu,
   X,
   Gem,
   ArrowLeft,
-  ArrowUpLeft,
   Building2,
   Store,
   Hammer,
@@ -64,51 +63,6 @@ const heroSlides = [
     labelAR: "جمال الألواح النهائية",
     labelEN: "THE FINISHED STONE",
     alt: "ألواح رخام طبيعية مصقولة",
-  },
-];
-
-const categories = [
-  {
-    name: "الرخام",
-    english: "Marble",
-    icon: "◆",
-    count: "خامات طبيعية",
-    englishCount: "Natural materials",
-  },
-  {
-    name: "الجرانيت",
-    english: "Granite",
-    icon: "◈",
-    count: "قوة ومتانة",
-    englishCount: "Strength & durability",
-  },
-  {
-    name: "الكوارتز",
-    english: "Quartz",
-    icon: "◇",
-    count: "تصميم عصري",
-    englishCount: "Modern design",
-  },
-  {
-    name: "الكوارتزيت",
-    english: "Quartzite",
-    icon: "✧",
-    count: "جمال طبيعي",
-    englishCount: "Natural beauty",
-  },
-  {
-    name: "الترافرتين",
-    english: "Travertine",
-    icon: "▧",
-    count: "طابع مميز",
-    englishCount: "Distinctive character",
-  },
-  {
-    name: "الأونيكس",
-    english: "Onyx",
-    icon: "◉",
-    count: "فخامة استثنائية",
-    englishCount: "Exceptional luxury",
   },
 ];
 
@@ -431,17 +385,7 @@ export default function App() {
     navigateTo("/");
   }
 
-  const filteredCategories = useMemo(() => {
-    const query = search.trim().toLowerCase();
 
-    if (!query) return categories;
-
-    return categories.filter(
-      (item) =>
-        item.name.toLowerCase().includes(query) ||
-        item.english.toLowerCase().includes(query)
-    );
-  }, [search]);
 
   /* Automatic hero slideshow */
   useEffect(() => {
@@ -554,10 +498,7 @@ export default function App() {
     openCatalog();
   }
 
-  function selectCategory(categoryName: string) {
-    setSearch(categoryName);
-    openCatalog();
-  }
+
 
   return (
     <div
@@ -781,6 +722,46 @@ export default function App() {
           </section>
         ) : (
           <>
+            <section className="search-section">
+              <div className="search-heading">
+                <span>{t.startJourney}</span>
+                <h2>{t.whatLookingFor}</h2>
+              </div>
+
+              <div className="search-box">
+                <Search size={21} />
+
+                <input
+                  type="search"
+                  placeholder={t.searchPlaceholder}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") handleSearch();
+                  }}
+                />
+
+                {search && (
+                  <button
+                    className="clear-search"
+                    onClick={() => setSearch("")}
+                    aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                    type="button"
+                  >
+                    <X size={17} />
+                  </button>
+                )}
+
+                <button
+                  className="search-button"
+                  onClick={handleSearch}
+                  type="button"
+                >
+                  {t.search}
+                </button>
+              </div>
+          
+
             <section className="hero" id="home">
               <div className="hero-background" aria-hidden="true">
                 {heroSlides.map((slide, index) => (
@@ -915,113 +896,9 @@ export default function App() {
               </div>
             </section>
 
-            <section className="search-section">
-              <div className="search-heading">
-                <span>{t.startJourney}</span>
-                <h2>{t.whatLookingFor}</h2>
-              </div>
+  </section>
 
-              <div className="search-box">
-                <Search size={21} />
-
-                <input
-                  type="search"
-                  placeholder={t.searchPlaceholder}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") handleSearch();
-                  }}
-                />
-
-                {search && (
-                  <button
-                    className="clear-search"
-                    onClick={() => setSearch("")}
-                    aria-label={isArabic ? "مسح البحث" : "Clear search"}
-                    type="button"
-                  >
-                    <X size={17} />
-                  </button>
-                )}
-
-                <button
-                  className="search-button"
-                  onClick={handleSearch}
-                  type="button"
-                >
-                  {t.search}
-                </button>
-              </div>
-            </section>
-
-            <section className="section catalog-section">
-              <div className="section-heading">
-                <div>
-                  <span className="eyebrow">{t.collection}</span>
-                  <h2>{t.discoverStones}</h2>
-                  <p>{t.collectionDescription}</p>
-                </div>
-
-                <button
-                  className="text-link"
-                  onClick={openCatalog}
-                  type="button"
-                >
-                  {t.showAll}
-                  <ArrowLeft size={17} />
-                </button>
-              </div>
-
-              <div className="category-grid">
-                {filteredCategories.map((category) => (
-                  <button
-                    className="category-card"
-                    key={category.english}
-                    onClick={() =>
-                      selectCategory(
-                        isArabic ? category.name : category.english
-                      )
-                    }
-                    type="button"
-                  >
-                    <div className="category-visual">
-                      <span>{category.icon}</span>
-                      <small>{category.english}</small>
-                    </div>
-
-                    <div className="category-info">
-                      <div>
-                        <h3>
-                          {isArabic ? category.name : category.english}
-                        </h3>
-
-                        <p>
-                          {isArabic
-                            ? category.count
-                            : category.englishCount}
-                        </p>
-                      </div>
-
-                      <ArrowUpLeft size={20} />
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {filteredCategories.length === 0 && (
-                <div className="empty-search">
-                  {t.noResults}
-
-                  <button
-                    onClick={() => setSearch("")}
-                    type="button"
-                  >
-                    {t.showAllTypes}
-                  </button>
-                </div>
-              )}
-            </section>
+  </section>
 
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
               <div className="madar-promo-copy">
