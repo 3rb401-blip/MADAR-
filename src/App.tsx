@@ -26,12 +26,14 @@ import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
 import MarbleJourney from "./components/MarbleJourney";
 import TraderDashboard from "./components/TraderDashboard";
+import ServicesDirectory from "./components/ServicesDirectory";
+import AdminDashboard from "./components/AdminDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog" | "dashboard" | "suppliers";
+type Page = "home" | "catalog" | "dashboard" | "suppliers" | "admin";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -287,6 +289,7 @@ function getCurrentPage(): Page {
   if (path === "/catalog") return "catalog";
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
+  if (path === "/admin") return "admin";
   return "home";
 }
 
@@ -342,6 +345,8 @@ export default function App() {
   const [activeSlide, setActiveSlide] = useState(0);
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
   const t = translations[language];
@@ -351,6 +356,8 @@ export default function App() {
   useEffect(() => {
     if (!supabase) {
       setUserEmail(null);
+      setUserId(null);
+      setIsAdmin(false);
       setAuthReady(true);
       return;
     }
@@ -366,6 +373,7 @@ export default function App() {
       if (!mounted) return;
 
       setUserEmail(session?.user?.email ?? null);
+      setUserId(session?.user?.id ?? null);
       setAuthReady(true);
     });
 
@@ -379,6 +387,7 @@ export default function App() {
         }
 
         setUserEmail(data.session?.user?.email ?? null);
+        setUserId(data.session?.user?.id ?? null);
         setAuthReady(true);
       })
       .catch((error) => {
@@ -386,6 +395,8 @@ export default function App() {
 
         console.error("Session initialization failed:", error);
         setUserEmail(null);
+        setUserId(null);
+        setIsAdmin(false);
         setAuthReady(true);
       });
 
@@ -413,6 +424,8 @@ export default function App() {
     }
 
     setUserEmail(null);
+    setUserId(null);
+    setIsAdmin(false);
     setAuthOpen(false);
     navigateTo("/");
   }
@@ -490,12 +503,12 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog" | "/dashboard" | "/suppliers") {
+  function navigateTo(path: "/" | "/catalog" | "/dashboard" | "/suppliers" | "/admin") {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
 
-    setPage(path === "/catalog" ? "catalog" : "home");
+    setPage(path === "/catalog" ? "catalog" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : "home");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -503,6 +516,15 @@ export default function App() {
   function openCatalog() {
     navigateTo("/catalog");
   }
+
+  useEffect(() => {
+    if (!supabase || !userId) { setIsAdmin(false); return; }
+    let active = true;
+    supabase.rpc("hf_is_admin").then(({ data, error }) => {
+      if (active) setIsAdmin(!error && data === true);
+    }, () => { if (active) setIsAdmin(false); });
+    return () => { active = false; };
+  }, [userId]);
 
   function scrollTo(id: string) {
     if (id === "catalog") {
@@ -642,9 +664,10 @@ export default function App() {
                   {t.account}
                 </button>
 
+                {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
                 <button
                   className="register-button"
-                  onClick={handleSignOut}
+                  onClick={handleSignOut
                   type="button"
                 >
                   {t.logout}
@@ -708,6 +731,11 @@ export default function App() {
               <span className="catalog-page-brand">MADAR / {isArabic ? "دليل القطاع" : "INDUSTRY DIRECTORY"}</span>
             </div>
             <BusinessDirectory language={language} />
+          </section>
+        ) : page === "admin" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top"><button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17}/>{t.backHome}</button><span className="catalog-page-brand">MADAR / ADMIN</span></div>
+            <AdminDashboard language={language}/>
           </section>
         ) : page === "dashboard" ? (
           <section className="catalog-page">
@@ -1008,6 +1036,8 @@ export default function App() {
             </section>
 
             <section
+            <div id="services-directory"><ServicesDirectory language={language} onSignIn={() => openAuth("login")} /></div>
+
               className="section features-section"
               id="about"
             >
