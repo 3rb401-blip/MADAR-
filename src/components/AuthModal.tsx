@@ -256,8 +256,9 @@ export default function AuthModal({
 
         if (authError) throw authError;
 
+        // App.tsx already listens to Supabase auth state changes.
+        // Closing the modal is enough; a full reload would discard UI state.
         onClose();
-        window.location.reload();
         return;
       }
 
@@ -294,8 +295,8 @@ export default function AuthModal({
 
       if (data.session) {
         setMessage(t.registerSuccess);
+        // The app-level auth listener receives the new session.
         onClose();
-        window.location.reload();
         return;
       }
 
