@@ -41,7 +41,7 @@ const translations = {
     fullName: "الاسم بالكامل",
     fullNamePlaceholder: "اكتب اسمك",
     phone: "رقم الهاتف",
-    accountType: "نوع الحساب (يمكن اختيار أكثر من نوع)",
+    accountType: "نوع الحساب",
     activities: "أنشطة",
     activitiesPlaceholder: "اكتب الأنشطة وافصل بينها بفاصلة",
     email: "البريد الإلكتروني",
@@ -85,7 +85,7 @@ const translations = {
     fullName: "Full Name",
     fullNamePlaceholder: "Enter your full name",
     phone: "Phone Number",
-    accountType: "Account Type (you can select more than one)",
+    accountType: "Account type",
     activities: "Activities",
     activitiesPlaceholder: "Enter activities separated by commas",
     email: "Email Address",
@@ -167,14 +167,7 @@ export default function AuthModal({
   }
 
   function toggleAccount(type: AccountType) {
-    setAccountTypes((current) => {
-      if (current.includes(type)) {
-        if (current.length === 1) return current;
-        return current.filter((item) => item !== type);
-      }
-
-      return [...current, type];
-    });
+    setAccountTypes([type]);
   }
 
   function updateActivity(type: AccountType, value: string) {
