@@ -26,11 +26,12 @@ import StoneCatalog from "./components/StoneCatalog";
 import AuthModal from "./components/AuthModal";
 import MarbleJourney from "./components/MarbleJourney";
 import TraderDashboard from "./components/TraderDashboard";
+import BusinessDirectory from "./components/BusinessDirectory";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog" | "dashboard";
+type Page = "home" | "catalog" | "dashboard" | "suppliers";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -285,6 +286,7 @@ function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/$/, "");
   if (path === "/catalog") return "catalog";
   if (path === "/dashboard") return "dashboard";
+  if (path === "/suppliers") return "suppliers";
   return "home";
 }
 
@@ -488,7 +490,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog" | "/dashboard") {
+  function navigateTo(path: "/" | "/catalog" | "/dashboard" | "/suppliers") {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
@@ -579,7 +581,7 @@ export default function App() {
               {t.catalog}
             </button>
 
-            <button onClick={() => scrollTo("suppliers")} type="button">
+            <button onClick={() => navigateTo("/suppliers")} type="button">
               {t.suppliers}
             </button>
 
@@ -697,6 +699,16 @@ export default function App() {
               initialSearch={search}
             />
           </section>
+        ) : page === "suppliers" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                <ArrowLeft size={17} /> {t.backHome}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "دليل القطاع" : "INDUSTRY DIRECTORY"}</span>
+            </div>
+            <BusinessDirectory language={language} />
+          </section>
         ) : page === "dashboard" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -755,7 +767,7 @@ export default function App() {
 
                   <button
                     className="secondary-button"
-                    onClick={() => scrollTo("suppliers")}
+                    onClick={() => navigateTo("/suppliers")}
                     type="button"
                   >
                     {t.exploreSuppliers}
@@ -982,7 +994,7 @@ export default function App() {
 
                         <button
                           className="supplier-link"
-                          onClick={() => scrollTo(supplier.target)}
+                          onClick={() => navigateTo("/suppliers")}
                           type="button"
                         >
                           {t.discoverMore}
@@ -1087,7 +1099,7 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => scrollTo("suppliers")}
+              onClick={() => navigateTo("/suppliers")}
               type="button"
             >
               {t.suppliers}
