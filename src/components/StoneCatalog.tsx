@@ -862,7 +862,7 @@ export default function StoneCatalog({
                                       <strong>{sellerContacts[offer.seller_id].business_name || t.offerName}</strong>
                                       <span>{[sellerContacts[offer.seller_id].city, sellerContacts[offer.seller_id].governorate].filter(Boolean).join("، ")}</span>
                                       {sellerContacts[offer.seller_id].whatsapp && (
-                                        <a href={"https://wa.me/" + sellerContacts[offer.seller_id].whatsapp!.replace(/\\D/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
+                                        <a href={"https://wa.me/" + sellerContacts[offer.seller_id].whatsapp!.replace(/[^0-9]/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
                                       )}
                                     </div>
                                   )}
