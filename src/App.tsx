@@ -33,7 +33,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog" | "dashboard" | "suppliers" | "admin";
+type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -287,6 +287,8 @@ const translations = {
 function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/$/, "");
   if (path === "/catalog") return "catalog";
+  if (path === "/market") return "market";
+  if (path === "/services") return "services";
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
   if (path === "/admin") return "admin";
@@ -503,18 +505,26 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigateTo(path: "/" | "/catalog" | "/dashboard" | "/suppliers" | "/admin") {
+  function navigateTo(path: "/" | "/catalog" | "/market" | "/services" | "/dashboard" | "/suppliers" | "/admin") {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
 
-    setPage(path === "/catalog" ? "catalog" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : "home");
+    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : "home");
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openCatalog() {
     navigateTo("/catalog");
+  }
+
+  function openMarket() {
+    navigateTo("/market");
+  }
+
+  function openServices() {
+    navigateTo("/services");
   }
 
   function scrollTo(id: string) {
@@ -594,12 +604,16 @@ export default function App() {
               {t.catalog}
             </button>
 
+            <button onClick={openMarket} type="button">
+              {isArabic ? "سوق العروض" : "Marketplace"}
+            </button>
+
             <button onClick={() => navigateTo("/suppliers")} type="button">
               {t.suppliers}
             </button>
 
-            <button onClick={() => scrollTo("services-directory")} type="button">
-              {isArabic ? "الخدمات" : "Services"}
+            <button onClick={openServices} type="button">
+              {isArabic ? "الخدمات والصناعة" : "Services & Industry"}
             </button>
 
             <button onClick={() => scrollTo("about")} type="button">
@@ -718,6 +732,26 @@ export default function App() {
               initialSearch={search}
             />
           </section>
+        ) : page === "market" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                <ArrowLeft size={17} /> {t.backHome}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "سوق العروض" : "MARKETPLACE"}</span>
+            </div>
+            <StoneCatalog language={language} mode="buy" />
+          </section>
+        ) : page === "services" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                <ArrowLeft size={17} /> {t.backHome}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "الخدمات والصناعة" : "SERVICES & INDUSTRY"}</span>
+            </div>
+            <ServicesDirectory language={language} onSignIn={() => openAuth("login")} />
+          </section>
         ) : page === "suppliers" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -798,6 +832,14 @@ export default function App() {
                     type="button"
                   >
                     {t.exploreSuppliers}
+                  </button>
+
+                  <button
+                    className="secondary-button"
+                    onClick={openMarket}
+                    type="button"
+                  >
+                    {isArabic ? "تصفح عروض الشراء" : "Browse purchase offers"}
                   </button>
                 </div>
 
@@ -1034,7 +1076,19 @@ export default function App() {
               </div>
             </section>
 
-            <div id="services-directory"><ServicesDirectory language={language} onSignIn={() => openAuth("login")} /></div>
+            <section className="section services-entry-section">
+              <div className="section-heading centered-heading">
+                <div>
+                  <span className="eyebrow">MADAR / {isArabic ? "الخدمات والصناعة" : "SERVICES & INDUSTRY"}</span>
+                  <h2>{isArabic ? "كل خدمات صناعة الأحجار في مكان واحد" : "Every stone-industry service in one place"}</h2>
+                  <p>{isArabic ? "اكتشف مصانع القص والجلي والورش والتركيب والنقل ومقدمي الخدمات المتخصصين." : "Find cutting and polishing factories, workshops, installation, transport, and specialist providers."}</p>
+                  <button className="primary-button" onClick={openServices} type="button">
+                    {isArabic ? "استكشف دليل الخدمات" : "Explore service directory"}
+                    <ArrowLeft size={18} />
+                  </button>
+                </div>
+              </div>
+            </section>
 
             <section
               className="section features-section"
