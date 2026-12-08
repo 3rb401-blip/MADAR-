@@ -61,7 +61,8 @@ const translations = {
     title: "اكتشف عالم الخامات",
     exploreDescription: "اكتشف أنواع الرخام والجرانيت والكوارتز والأحجار الطبيعية ومواصفاتها.",
     classificationNote: "التصنيف في الكتالوج تجاري حسب المتداول في سوق الحجر؛ وقد يختلف عن التصنيف الجيولوجي. ستجد التوضيح والمراجع داخل تفاصيل الخامة عند توفرها.",
-    reference: "مرجع التصنيف",
+    reference: "مرجع التصنيف الجيولوجي",
+    tradeReference: "مرجع الاسم التجاري",
     buyDescription: "تصفح الخامات المتاحة لدى التجار والموردين والعروض المنشورة.",
     search: "ابحث باسم الخامة أو بالإنجليزية...",
     allCategories: "كل التصنيفات",
@@ -123,7 +124,8 @@ const translations = {
     title: "Explore the World of Stone",
     exploreDescription: "Discover marble, granite, quartz, and natural stones with their specifications.",
     classificationNote: "Catalog categories follow commercial stone-market usage and may differ from geological classification. Where available, details include the distinction and a reference.",
-    reference: "Classification reference",
+    reference: "Geological classification reference",
+    tradeReference: "Commercial trade-name reference",
     buyDescription: "Browse materials available from suppliers and published offers.",
     search: "Search by stone name or origin...",
     allCategories: "All Categories",
@@ -953,10 +955,19 @@ export default function StoneCatalog({
                         </div>
                       ))}
                     </div>
-                    {typeof selectedStone.specs?.classification_reference_url === "string" && (
-                      <a className="stone-source-link" href={selectedStone.specs.classification_reference_url} target="_blank" rel="noreferrer">
-                        {t.reference}
-                      </a>
+                    {(typeof selectedStone.specs?.classification_reference_url === "string" || typeof selectedStone.specs?.trade_reference_url === "string") && (
+                      <div className="stone-source-links">
+                        {typeof selectedStone.specs?.classification_reference_url === "string" && (
+                          <a className="stone-source-link" href={selectedStone.specs.classification_reference_url} target="_blank" rel="noreferrer">
+                            {t.reference}
+                          </a>
+                        )}
+                        {typeof selectedStone.specs?.trade_reference_url === "string" && (
+                          <a className="stone-source-link" href={selectedStone.specs.trade_reference_url} target="_blank" rel="noreferrer">
+                            {t.tradeReference}
+                          </a>
+                        )}
+                      </div>
                     )}
 
                     <h3>{t.availableOffers}</h3>
