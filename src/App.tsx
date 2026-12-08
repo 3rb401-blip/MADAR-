@@ -657,25 +657,17 @@ export default function App() {
             </button>
 
             <button
-              className="profile-icon-button"
+              className={`profile-icon-button ${userId ? "is-authenticated" : ""}`}
               title={t.account}
               aria-label={t.account}
               onClick={openMyProfile}
               type="button"
+              disabled={!authReady}
             >
-              <UserRound size={19} />
+              <UserRound size={18} strokeWidth={2.2} />
+              <span>{isArabic ? "حسابي" : "My account"}</span>
+              {userId && <i className="profile-account-status" aria-hidden="true" />}
             </button>
-
-            {!userEmail && (
-              <button
-                className="register-button"
-                onClick={() => openAuth("register")}
-                type="button"
-                disabled={!authReady}
-              >
-                {t.register}
-              </button>
-            )}
           </div>
         </div>
       </header>
