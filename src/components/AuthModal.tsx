@@ -65,7 +65,8 @@ const translations = {
     nameRequired: "اكتب الاسم بالكامل.",
     accountRequired: "اختر نوع حساب واحدًا على الأقل.",
     registerSuccess: "تم إنشاء الحساب بنجاح.",
-    confirmEmail: "تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط على رابط التأكيد لتفعيل الحساب.",
+    confirmEmail: "أرسلنا رمز تأكيد من 6 أرقام إلى بريدك الإلكتروني. أدخله هنا لتفعيل حسابك.",
+    otpCode: "رمز التأكيد المكوّن من 6 أرقام", verifyButton: "تأكيد البريد وفتح حسابي", resendCode: "إعادة إرسال الرمز", codeRequired: "أدخل رمز التأكيد المكوّن من 6 أرقام.", codeSent: "تم إرسال رمز جديد إلى بريدك الإلكتروني.", invalidCode: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا وحاول مرة أخرى.",
     invalidLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     alreadyRegistered: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
     invalidPassword: "كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل.",
@@ -111,7 +112,8 @@ const translations = {
     nameRequired: "Please enter your full name.",
     accountRequired: "Please select at least one account type.",
     registerSuccess: "Your account has been created successfully.",
-    confirmEmail: "Your account has been created. Check your email and click the confirmation link to activate it.",
+    confirmEmail: "We sent a 6-digit verification code to your email. Enter it here to activate your account.",
+    otpCode: "6-digit verification code", verifyButton: "Verify email and open my account", resendCode: "Resend code", codeRequired: "Enter the 6-digit verification code.", codeSent: "A new verification code has been sent to your email.", invalidCode: "The code is invalid or expired. Request a new code and try again.",
     invalidLogin: "Incorrect email address or password.",
     alreadyRegistered: "This email is already registered. Try signing in.",
     invalidPassword: "Password is not accepted. Use at least 8 characters.",
@@ -140,6 +142,8 @@ export default function AuthModal({
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
 
   const [accountTypes, setAccountTypes] = useState<AccountType[]>(["buyer"]);
 
@@ -161,6 +165,8 @@ export default function AuthModal({
       setError("");
       setMessage("");
       setConfirmPassword("");
+      setVerificationCode("");
+      setIsVerifying(false);
     }
   }, [open, initialMode]);
 
@@ -172,6 +178,8 @@ export default function AuthModal({
     setMessage("");
     setPassword("");
     setConfirmPassword("");
+    setVerificationCode("");
+    setIsVerifying(false);
   }
 
   function toggleAccount(type: AccountType) {
@@ -297,6 +305,8 @@ export default function AuthModal({
         return;
       }
 
+      setIsVerifying(true);
+      setVerificationCode("");
       setMessage(t.confirmEmail);
     } catch (err) {
       const authError = err as { message?: string };
@@ -323,6 +333,38 @@ export default function AuthModal({
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleVerifyCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    const normalizedEmail = email.trim().toLowerCase();
+    const token = verificationCode.replace(/\s/g, "");
+    if (token.length !== 6) { setError(t.codeRequired); return; }
+    if (!supabase) { setError(t.databaseError); return; }
+    setLoading(true);
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "signup" });
+      if (verifyError) throw verifyError;
+      onClose();
+    } catch {
+      setError(t.invalidCode);
+    } finally { setLoading(false); }
+  }
+
+  async function handleResendCode() {
+    setError("");
+    setMessage("");
+    if (!supabase) { setError(t.databaseError); return; }
+    setLoading(true);
+    try {
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim().toLowerCase() });
+      if (resendError) throw resendError;
+      setMessage(t.codeSent);
+    } catch (err) {
+      setError((err as { message?: string }).message || t.unexpected);
+    } finally { setLoading(false); }
   }
 
   async function handlePasswordReset() {
@@ -420,7 +462,15 @@ export default function AuthModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="madar-auth-form">
+        <form onSubmit={isVerifying ? handleVerifyCode : handleSubmit} className="madar-auth-form">
+          {isVerifying ? (
+            <>
+              <label>{t.email}<input type="email" value={email} readOnly /></label>
+              <label>{t.otpCode}<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" required autoFocus /></label>
+              <button type="button" className="madar-forgot-password" onClick={handleResendCode} disabled={loading}>{t.resendCode}</button>
+            </>
+          ) : (
+            <>
           {mode === "register" && (
             <>
               <label>
@@ -578,6 +628,9 @@ export default function AuthModal({
             </button>
           )}
 
+            </>
+          )}
+
           {error && (
             <div className="madar-auth-error" role="alert">
               {error}
@@ -605,6 +658,8 @@ export default function AuthModal({
               </>
             ) : mode === "login" ? (
               t.loginButton
+            ) : isVerifying ? (
+              t.verifyButton
             ) : (
               t.registerButton
             )}
