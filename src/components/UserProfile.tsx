@@ -187,11 +187,12 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     }
 
     if (row?.account_type === "trader") {
-      const [contactResult, listingsResult] = await Promise.all([
+      const [contactResult, legacyContactResult, listingsResult] = await Promise.all([
         supabase.from("hf_seller_contacts").select("whatsapp").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_profiles").select("whatsapp").eq("user_id", profileId).maybeSingle(),
         supabase.from("hf_listings").select("id,title,image_url,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
       ]);
-      setWhatsapp(contactResult.data?.whatsapp || "");
+      setWhatsapp(contactResult.data?.whatsapp || legacyContactResult.data?.whatsapp || "");
       setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>);
     } else { setWhatsapp(""); setGallery([]); }
     setProfile(row);
