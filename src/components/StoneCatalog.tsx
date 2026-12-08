@@ -9,7 +9,7 @@ import MerchantReviews from "./MerchantReviews";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
-type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
+type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz" | "natural-stone" | "onyx" | "quartzite" | "travertine" | "other-stones" | "engineered-surfaces";
 
 type StoneCatalogProps = {
   language: Language;
@@ -246,7 +246,13 @@ function matchesCatalogFamily(stone: Stone, family: CatalogFamily): boolean {
   if (family === "egyptian-marble") return stone.category_id === 1 && isEgyptianStone(stone);
   if (family === "imported-marble") return stone.category_id === 1 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
   if (family === "egyptian-granite") return stone.category_id === 2 && isEgyptianStone(stone);
-  return stone.category_id === 2 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+  if (family === "imported-granite") return stone.category_id === 2 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+  if (family === "natural-stone") return stone.category_id === 4;
+  if (family === "onyx") return stone.category_id === 5;
+  if (family === "quartzite") return stone.category_id === 6;
+  if (family === "travertine") return stone.category_id === 7;
+  if (family === "other-stones") return stone.category_id === 8;
+  return stone.category_id === 9;
 }
 
 function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
