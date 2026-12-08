@@ -663,7 +663,7 @@ export default function App() {
             </button>
 
             {userId && <div className="madar-header-tools" role="group" aria-label={isArabic ? "مركز التواصل" : "Communication center"}>
-              <button className="madar-header-tool" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
+              <button className="madar-header-tool" onClick={() => openMessages()} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
               <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
             </div>}
 
