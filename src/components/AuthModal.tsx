@@ -65,7 +65,7 @@ const translations = {
     nameRequired: "اكتب الاسم بالكامل.",
     accountRequired: "اختر نوع حساب واحدًا على الأقل.",
     registerSuccess: "تم إنشاء الحساب بنجاح.",
-    confirmEmail: "أرسلنا رمز تأكيد من 6 أرقام إلى بريدك الإلكتروني. أدخله هنا لتفعيل حسابك.",
+    confirmEmail: "أرسلنا رسالة تأكيد إلى بريدك. لو فيها رابط اضغط عليه، ولو فيها رمز من 6 أرقام اكتبه هنا لتفعيل حسابك.",
     otpCode: "رمز التأكيد المكوّن من 6 أرقام", verifyButton: "تأكيد البريد وفتح حسابي", resendCode: "إعادة إرسال الرمز", codeRequired: "أدخل رمز التأكيد المكوّن من 6 أرقام.", codeSent: "تم إرسال رمز جديد إلى بريدك الإلكتروني.", invalidCode: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا وحاول مرة أخرى.",
     invalidLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     alreadyRegistered: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
@@ -112,7 +112,7 @@ const translations = {
     nameRequired: "Please enter your full name.",
     accountRequired: "Please select at least one account type.",
     registerSuccess: "Your account has been created successfully.",
-    confirmEmail: "We sent a 6-digit verification code to your email. Enter it here to activate your account.",
+    confirmEmail: "We sent a confirmation email. Open its link to activate your account, or enter the 6-digit code here if the email contains one.",
     otpCode: "6-digit verification code", verifyButton: "Verify email and open my account", resendCode: "Resend code", codeRequired: "Enter the 6-digit verification code.", codeSent: "A new verification code has been sent to your email.", invalidCode: "The code is invalid or expired. Request a new code and try again.",
     invalidLogin: "Incorrect email address or password.",
     alreadyRegistered: "This email is already registered. Try signing in.",
@@ -169,6 +169,16 @@ export default function AuthModal({
       setIsVerifying(false);
     }
   }, [open, initialMode]);
+
+  // A standard Supabase confirmation link returns a session to the app.
+  // Close the modal when that link completes, even if the user never enters an OTP.
+  useEffect(() => {
+    if (!open || !supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") onClose();
+    });
+    return () => subscription.unsubscribe();
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -355,7 +365,7 @@ export default function AuthModal({
     if (!supabase) { setError(t.databaseError); return; }
     setLoading(true);
     try {
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "signup" });
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "email" });
       if (verifyError) throw verifyError;
       onClose();
     } catch {
