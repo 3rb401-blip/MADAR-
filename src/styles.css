@@ -3641,3 +3641,13 @@ html[data-theme="light"] .stone-image-expand {
   .profile-icon-button { min-width: 42px; width: 42px; min-height: 42px; padding: 0; gap: 0; }
   .profile-icon-button > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .profile-account-status { top: 3px; inset-inline-start: 3px; }.madar-support{inset-inline-end:12px;bottom:12px}.madar-support-launcher{min-height:48px;padding:0 15px}.madar-support-panel{bottom:60px}}
+
+/* Vendor showroom media controls */
+.workspace-media-upload{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.workspace-camera-upload{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:130px;padding:12px;border:1px solid var(--gold);border-radius:9px;color:var(--gold-light);background:rgba(197,164,109,.08);cursor:pointer}
+.workspace-camera-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.workspace-video-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:4px 0 12px}
+.workspace-video-previews>div{position:relative;min-width:0;overflow:hidden;border:1px solid var(--border-strong);background:var(--surface);border-radius:8px}
+.workspace-video-previews video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.workspace-video-previews button{position:absolute;top:5px;inset-inline-end:5px;width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
+@media(max-width:560px){.workspace-media-upload{grid-template-columns:1fr}.workspace-camera-upload{min-height:46px}}

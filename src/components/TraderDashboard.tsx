@@ -4,53 +4,59 @@ import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, Map
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
 type Language = "AR" | "EN";
-type StoneType = { id:number; name_ar:string; name_en:string|null; category_id:number; specs?:Record<string,unknown>|null };
-type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; stone_type_id?:number; finish?:string|null; dimensions?:string|null; availability?:string|null };
+type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; video_urls?:string[]|null; stone_type_id?:number|null; material_name?:string|null; material_type?:string|null; color?:string|null; pattern?:string|null; origin?:string|null; grade?:string|null; description?:string|null; finish?:string|null; dimensions?:string|null; availability?:string|null };
 type Service = { id:number; title:string; service_type:string; governorate:string|null; status:string; created_at:string };
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string };
-function getListingStoragePath(url:string,userId:string):string|null{
+function getListingStoragePath(url:string,userId:string,bucket="listing-images"):string|null{
  try{
   const parsed=new URL(url);
-  const marker="/storage/v1/object/public/listing-images/";
+  const marker=`/storage/v1/object/public/${bucket}/`;
   const markerIndex=parsed.pathname.indexOf(marker);
   if(markerIndex<0)return null;
   const path=decodeURIComponent(parsed.pathname.slice(markerIndex+marker.length));
   return path.split("/")[0]===userId?path:null;
  }catch{return null;}
 }
-async function removeListingImages(urls:string[],userId:string){
+async function removeListingMedia(urls:string[],userId:string,bucket:"listing-images"|"listing-videos"){
  if(!supabase)return;
- const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId)).filter((path):path is string=>Boolean(path)))];
+ const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId,bucket)).filter((path):path is string=>Boolean(path)))];
  if(!paths.length)return;
- const {error}=await supabase.storage.from("listing-images").remove(paths);
+ const {error}=await supabase.storage.from(bucket).remove(paths);
  if(error)throw error;
+}
+async function compressListingImage(file:File):Promise<File>{
+ if(!file.type.startsWith("image/"))throw new Error("Unsupported image file.");
+ if(typeof createImageBitmap!=="function")return file;
+ const bitmap=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("Image compression is unavailable.");
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image compression failed.")),"image/webp",0.78));
+  if(blob.size>=file.size&&file.size<=4*1024*1024)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+ }finally{bitmap.close();}
 }
 
 const copy = {
  AR:{title:"مساحة التاجر",subtitle:"أدر معرضك وإعلاناتك وخدماتك من مكان واحد.",loading:"جارٍ تحميل بيانات حسابك…",setup:"تعذر الاتصال بقاعدة البيانات.",noTrader:"هذه المساحة مخصصة لحسابات التجار.",profile:"بيانات المعرض",businessName:"اسم المعرض / النشاط",description:"نبذة عن نشاطك",governorate:"المحافظة",city:"المدينة",logo:"رابط الشعار",phone:"رقم الهاتف",whatsapp:"رقم واتساب",saveProfile:"حفظ بيانات المعرض",saved:"تم حفظ البيانات.",failed:"تعذر الحفظ. راجع البيانات وحاول مرة أخرى.",listings:"إعلانات الخامات",addListing:"إضافة إعلان",titleField:"عنوان الإعلان",stone:"نوع الخامة",chooseStone:"اختر الخامة",price:"السعر للوحدة (اختياري)",currency:"العملة",unit:"وحدة البيع",quantity:"الكمية المتاحة",finish:"التشطيب",dimensions:"المقاسات",thickness:"التخانة (سم)",chooseThickness:"اختر التخانة",thicknessHelp:"اختار الخامة أولًا؛ التخانات المعروضة مرتبطة بمواصفات كل خامة. التخانة الخاصة يمكن إدخالها يدويًا.",customThickness:"تخانة أخرى (سم)",image:"صور الإعلان",availability:"التوفر",inStock:"متاح",limited:"كمية محدودة",onOrder:"حسب الطلب",publish:"إرسال للمراجعة",pending:"قيد المراجعة",active:"نشط",paused:"متوقف",rejected:"مرفوض",sold:"تم البيع",noListings:"لم تنشر إعلانات بعد.",created:"تم إرسال الإعلان للمراجعة. سيظهر بعد اعتماده.",delete:"حذف",edit:"تعديل",cancelEdit:"إلغاء التعديل",removeImage:"إزالة الصورة",uploadHelp:"ارفع حتى 8 صور بصيغ JPG أو PNG أو WebP (10 ميجابايت للصورة).",saveEdit:"حفظ التعديلات",pause:"إيقاف",resume:"إعادة تفعيل",services:"الخدمات والصناعة",serviceTitle:"اسم الخدمة",serviceType:"نوع الخدمة",serviceDescription:"وصف الخدمة",addService:"إضافة خدمة",serviceCreated:"تم نشر الخدمة.",noServices:"لا توجد خدمات منشورة.",fabrication:"تصنيع",cutting:"قص وتقطيع",installation:"تركيب",finishing:"تشطيب",polishing:"جلي وتلميع",restoration:"ترميم",other:"أخرى",block:"بلوك",slab:"لوح",table:"طاولة",sqm:"متر مربع",linear:"متر طولي",piece:"قطعة",ton:"طن",cubic:"متر مكعب",otherUnit:"وحدة أخرى",note:"لا يتم تحويل أو مقارنة الأسعار بين وحدات البيع المختلفة. الإعلانات الجديدة تُرسل للمراجعة قبل ظهورها.",errorLoad:"تعذر تحميل البيانات.",retry:"إعادة المحاولة",trader:"تاجر",missing:"أكمل اسم المعرض وبيانات التواصل ليظهر ملفك بصورة أفضل."},
  EN:{title:"Trader workspace",subtitle:"Manage your storefront, listings and services in one place.",loading:"Loading your account…",setup:"Database connection is unavailable.",noTrader:"This workspace is for trader accounts.",profile:"Storefront profile",businessName:"Store / business name",description:"About your business",governorate:"Governorate",city:"City",logo:"Logo URL",phone:"Phone number",whatsapp:"WhatsApp number",saveProfile:"Save storefront",saved:"Your details have been saved.",failed:"Unable to save. Check the details and try again.",listings:"Stone listings",addListing:"Add listing",titleField:"Listing title",stone:"Stone type",chooseStone:"Choose a stone",price:"Price per unit (optional)",currency:"Currency",unit:"Sale unit",quantity:"Available quantity",finish:"Finish",dimensions:"Dimensions",thickness:"Thickness (cm)",chooseThickness:"Choose thickness",thicknessHelp:"Choose the stone first; thickness choices are based on that material’s specifications. Custom thickness can be entered manually.",customThickness:"Other thickness (cm)",image:"Listing images",availability:"Availability",inStock:"In stock",limited:"Limited quantity",onOrder:"Made to order",publish:"Submit for review",pending:"Pending review",active:"Active",paused:"Paused",rejected:"Rejected",sold:"Sold",noListings:"You have not published any listings yet.",created:"Listing submitted for review. It will appear after approval.",delete:"Delete",edit:"Edit",cancelEdit:"Cancel edit",removeImage:"Remove image",uploadHelp:"Upload up to 8 JPG, PNG or WebP images (10 MB each).",saveEdit:"Save changes",pause:"Pause",resume:"Resume",services:"Services & fabrication",serviceTitle:"Service title",serviceType:"Service type",serviceDescription:"Service description",addService:"Add service",serviceCreated:"Service published.",noServices:"No services published yet.",fabrication:"Fabrication",cutting:"Cutting",installation:"Installation",finishing:"Finishing",polishing:"Polishing",restoration:"Restoration",other:"Other",block:"Block",slab:"Slab",table:"Table",sqm:"m²",linear:"Linear meter",piece:"Piece",ton:"Ton",cubic:"m³",otherUnit:"Other unit",note:"Prices are never converted or compared across different sale units. New listings are reviewed before appearing publicly.",errorLoad:"Unable to load your data.",retry:"Try again",trader:"Trader",missing:"Complete your storefront name and contact details to improve your public profile."}
 };
-function getStoneThicknessOptions(stone?:StoneType,unit?:string):number[]{
- const key=unit==="لوح"?"slab_thickness_mm":unit==="متر مربع"?"tile_thickness_mm":"thickness_mm";
- const raw=stone?.specs?.[key]??stone?.specs?.thickness_mm;
- if(Array.isArray(raw)){
-  const values=raw.map(Number).filter(value=>Number.isFinite(value)&&value>0);
-  if(values.length)return [...new Set(values)].sort((a,b)=>a-b);
- }
- return stone?.category_id===3?[12,20,30]:[20,30];
-}
 const governorates=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الغربية","المنوفية","الدقهلية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 export default function TraderDashboard({language,onOpenProfile,initialTab="profile"}:{language:Language;onOpenProfile:()=>void;initialTab?:"profile"|"listings"}){
  const t=copy[language],ar=language==="AR";
  const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
- const [stones,setStones]=useState<StoneType[]>([]); const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
+ const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
  const [business,setBusiness]=useState<Business>({business_name:"",description:"",governorate:"",city:"",logo_url:""}); const [contact,setContact]=useState<Contact>({phone:"",whatsapp:""});
- const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]);
+ const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]); const [listingVideoFiles,setListingVideoFiles]=useState<File[]>([]); const [existingListingVideos,setExistingListingVideos]=useState<string[]>([]);
  const filePreviewUrls=useMemo(()=>listingFiles.map(file=>URL.createObjectURL(file)),[listingFiles]);
- useEffect(()=>()=>filePreviewUrls.forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls]);
- const [listing,setListing]=useState({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",customThickness:"",dimensions:"",image_url:"",availability:"in_stock"});
+ const videoPreviewUrls=useMemo(()=>listingVideoFiles.map(file=>URL.createObjectURL(file)),[listingVideoFiles]);
+ useEffect(()=>()=>[...filePreviewUrls,...videoPreviewUrls].forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls,videoPreviewUrls]);
+ const [listing,setListing]=useState({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  const [service,setService]=useState({title:"",service_type:"fabrication",description:"",governorate:""});
  const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries"|"reviews">(initialTab);
  const load=useCallback(async()=>{
@@ -59,19 +65,18 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError||!user){setError(t.noTrader);setLoading(false);return;}
   setUserId(user.id);
-  const [roles,bp,sc,st,li,se,profile,sellerInquiries,ownInquiries]=await Promise.all([
+  const [roles,bp,sc,li,se,profile,sellerInquiries,ownInquiries]=await Promise.all([
    supabase.from("hf_account_roles").select("account_type").eq("user_id",user.id),
    supabase.from("hf_business_profiles").select("id,business_name,description,governorate,city,logo_url").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_seller_contacts").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
-   supabase.from("hf_stone_types").select("id,name_ar,name_en,category_id,specs").eq("is_active",true).order("name_ar"),
-   supabase.from("hf_listings").select("id,title,status,price,currency,unit,quantity,thickness_cm,created_at,image_url,image_urls,stone_type_id,finish,dimensions,availability").eq("seller_id",user.id).order("created_at",{ascending:false}),
+   supabase.from("hf_listings").select("id,title,status,price,currency,unit,quantity,thickness_cm,created_at,image_url,image_urls,video_urls,stone_type_id,material_name,material_type,color,pattern,origin,grade,description,finish,dimensions,availability").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_services").select("id,title,service_type,governorate,status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("buyer_id",user.id).order("created_at",{ascending:false})
   ]);
-  if(roles.error||st.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,st.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
-  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setStones(st.data??[]);setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
+  if(roles.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
+  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
   setBusiness({business_name:bp.data?.business_name??"",description:bp.data?.description??"",governorate:bp.data?.governorate??"",city:bp.data?.city??"",logo_url:bp.data?.logo_url??""});
   setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??""});setLoading(false);
  },[t.setup,t.noTrader,t.errorLoad]);
@@ -93,11 +98,12 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   if(!supabase||!userId)return [];
   const uploaded:string[]=[];
   try{
-   for(const file of files){
-    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو AVIF.":"Unsupported image format. Use JPG, PNG, WebP or AVIF.");
-    if(file.size>10*1024*1024)throw new Error(ar?"حجم كل صورة يجب ألا يتجاوز 10 ميجابايت.":"Each image must be 10 MB or smaller.");
-    const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").replace(/-+/g,"-").slice(-90)||"image";
-    const path=`${userId}/${listingId}/${crypto.randomUUID()}-${safeName}`;
+   for(const original of files){
+    const file=await compressListingImage(original);
+    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة.":"Unsupported image format.");
+    if(file.size>4*1024*1024)throw new Error(ar?"حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت.":"Each optimized image must be 4 MB or smaller.");
+    const extension=file.type==="image/png"?"png":file.type==="image/jpeg"?"jpg":file.type==="image/avif"?"avif":"webp";
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
     const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
     if(uploadError)throw uploadError;
     const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
@@ -106,51 +112,72 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
    }
    return uploaded;
   }catch(error){
-   try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   throw error;
+  }
+ }
+ async function uploadListingVideos(files:File[],listingId:number){
+  if(!supabase||!userId)return [];
+  const uploaded:string[]=[];
+  try{
+   for(const file of files){
+    if(!["video/mp4","video/webm","video/quicktime"].includes(file.type))throw new Error(ar?"صيغة الفيديو المدعومة MP4 أو WebM أو MOV.":"Use MP4, WebM or MOV video.");
+    if(file.size>25*1024*1024)throw new Error(ar?"حجم الفيديو الواحد لا يتجاوز 25 ميجابايت.":"Each video must be 25 MB or smaller.");
+    const extension=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
+    const {error:uploadError}=await supabase.storage.from("listing-videos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {data}=supabase.storage.from("listing-videos").getPublicUrl(path);
+    if(!data.publicUrl)throw new Error("Could not create a public video URL.");
+    uploaded.push(data.publicUrl);
+   }
+   return uploaded;
+  }catch(error){
+   try{await removeListingMedia(uploaded,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR partial video upload cleanup",cleanupError);}
    throw error;
   }
  }
  function resetListingForm(){
-  setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);
-  setListing({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",customThickness:"",dimensions:"",image_url:"",availability:"in_stock"});
+  setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);setListingVideoFiles([]);setExistingListingVideos([]);
+  setListing({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  }
  function editListing(item:Listing){
   const images=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[]);
-  setExistingListingImages(images);
-  setListingFiles([]);
+  setExistingListingImages(images);setExistingListingVideos(item.video_urls??[]);
+  setListingFiles([]);setListingVideoFiles([]);
   setEditingListingId(item.id);
-  setListing({title:item.title,stone_type_id:item.stone_type_id?String(item.stone_type_id):"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),customThickness:"",dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
+  setListing({title:item.title,material_name:item.material_name||"",material_type:item.material_type||"",color:item.color||"",pattern:item.pattern||"",origin:item.origin||"",grade:item.grade||"",description:item.description||"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
   setActiveTab("listings");
   window.scrollTo({top:0,behavior:"smooth"});
  }
  async function createListing(e:FormEvent){
-  e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.stone_type_id)return;
-  if(listingFiles.length+existingListingImages.length>8){setError(ar?"الحد الأقصى 8 صور للإعلان.":"A listing can have up to 8 images.");return;}
+  e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.material_name.trim())return;
+  if(listingFiles.length+existingListingImages.length>12){setError(ar?"الحد الأقصى 12 صورة للمنتج.":"A product can have up to 12 images.");return;}
+  if(listingVideoFiles.length+existingListingVideos.length>3){setError(ar?"الحد الأقصى 3 فيديوهات للمنتج.":"A product can have up to 3 videos.");return;}
   setSaving(true);setNotice("");setError("");
-  const payload={seller_id:userId,stone_type_id:Number(listing.stone_type_id),title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:listing.thickness_cm==="custom"?(listing.customThickness.trim()?Number(listing.customThickness):null):Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
+  const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim(),material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin.trim()||null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
   try{
    if(editingListingId!==null){
     const previousItem=listings.find(item=>item.id===editingListingId);
-    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]);
-    const newImages=await uploadListingImages(listingFiles,editingListingId);
-    const imageUrls=[...existingListingImages,...newImages];
-    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null}).eq("id",editingListingId).eq("seller_id",userId);
-    if(updateError){try{await removeListingImages(newImages,userId);}catch(cleanupError){console.warn("MADAR edit upload cleanup",cleanupError);}throw updateError;}
-    const removedImages=previousImages.filter(url=>!imageUrls.includes(url));
-    if(removedImages.length){try{await removeListingImages(removedImages,userId);}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
+    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]),previousVideos=previousItem?.video_urls??[];
+    const newImages=await uploadListingImages(listingFiles,editingListingId),newVideos=await uploadListingVideos(listingVideoFiles,editingListingId);
+    const imageUrls=[...existingListingImages,...newImages],videoUrls=[...existingListingVideos,...newVideos];
+    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null,video_urls:videoUrls}).eq("id",editingListingId).eq("seller_id",userId);
+    if(updateError){try{await removeListingMedia(newImages,userId,"listing-images");await removeListingMedia(newVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR edit media cleanup",cleanupError);}throw updateError;}
+    const removedImages=previousImages.filter(url=>!imageUrls.includes(url)),removedVideos=previousVideos.filter(url=>!videoUrls.includes(url));
+    if(removedImages.length){try{await removeListingMedia(removedImages,userId,"listing-images");}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
+    if(removedVideos.length){try{await removeListingMedia(removedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR removed video cleanup",cleanupError);}}
     setNotice(ar?"تم حفظ تعديلات الإعلان بنجاح.":"Listing changes saved successfully.");
    }else{
-    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],status:"pending"}).select("id").single();
+    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],video_urls:[],status:"pending"}).select("id").single();
     if(insertError)throw insertError;
-    let uploaded:string[]=[];
+    let uploaded:string[]=[],uploadedVideos:string[]=[];
     try{
-     uploaded=await uploadListingImages(listingFiles,newListing.id);
-     if(uploaded.length){
-      const {error:imageSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]}).eq("id",newListing.id).eq("seller_id",userId);
-      if(imageSaveError)throw imageSaveError;
-     }
+     uploaded=await uploadListingImages(listingFiles,newListing.id);uploadedVideos=await uploadListingVideos(listingVideoFiles,newListing.id);
+     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null,video_urls:uploadedVideos}).eq("id",newListing.id).eq("seller_id",userId);
+     if(mediaSaveError)throw mediaSaveError;
     }catch(imageError){
-     try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR listing image rollback cleanup",cleanupError);}
+     try{await removeListingMedia(uploaded,userId,"listing-images");await removeListingMedia(uploadedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
      await supabase.from("hf_listings").delete().eq("id",newListing.id).eq("seller_id",userId);
      throw imageError;
     }
@@ -167,11 +194,11 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  async function removeListing(id:number){
   if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
   const item=listings.find(row=>row.id===id);
-  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]);
+  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]),videos=item?.video_urls??[];
   const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
   if(deleteError){setError(t.failed);return;}
   let cleanupFailed=false;
-  try{await removeListingImages(images,userId);}catch(cleanupError){console.warn("MADAR listing image cleanup",cleanupError);cleanupFailed=true;}
+  try{await removeListingMedia(images,userId,"listing-images");await removeListingMedia(videos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
   await load();
   if(cleanupFailed)setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");
  }
@@ -186,8 +213,6 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
  const serviceTypes=["fabrication","cutting","installation","finishing","polishing","restoration","other"];
  const statusLabel=(s:string)=>t[s as keyof typeof t]??s;
- const selectedStone=stones.find(stone=>stone.id===Number(listing.stone_type_id));
- const thicknessOptions=getStoneThicknessOptions(selectedStone,listing.unit);
  return <section className="trader-workspace" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"}>
   <div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"لوحة التاجر":"TRADER DASHBOARD"}</span><h1>{t.title}</h1><p>{t.subtitle}</p></div><div className="workspace-account"><button type="button" className="workspace-primary" onClick={()=>setActiveTab("listings")}><PackagePlus size={16}/>{ar?"إضافة إعلان":"Add listing"}</button><button type="button" className="secondary-button" onClick={onOpenProfile}><UserRound size={16}/>{ar?"ملفي الشخصي":"My profile"}</button><Building2/><span>{t.trader}</span></div></div>
   <div className="workspace-tabs"><button className={activeTab==="profile"?"active":""} onClick={()=>setActiveTab("profile")}><Building2 size={17}/>{t.profile}</button><button className={activeTab==="listings"?"active":""} onClick={()=>setActiveTab("listings")}><PackagePlus size={17}/>{t.listings}<span>{listings.length}</span></button><button className={activeTab==="services"?"active":""} onClick={()=>setActiveTab("services")}><BriefcaseBusiness size={17}/>{t.services}<span>{services.length}</span></button><button className={activeTab==="inquiries"?"active":""} onClick={()=>setActiveTab("inquiries")}><MessageCircle size={17}/>{ar?"استفسارات العملاء":"Customer inquiries"}<span>{inquiries.length}</span></button><button className={activeTab==="reviews"?"active":""} onClick={()=>setActiveTab("reviews")}><Star size={17}/>{ar?"التقييمات":"Reviews"}</button></div>
@@ -201,15 +226,17 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   </div><button className="workspace-primary" disabled={saving}><Save size={17}/>{saving?t.loading:t.saveProfile}</button></form>}
   {activeTab==="listings"&&<div className="workspace-columns"><form className="workspace-panel workspace-create-form" onSubmit={createListing}><h2>{editingListingId!==null?t.edit:t.addListing}</h2>{editingListingId!==null&&<button type="button" className="workspace-edit-cancel" onClick={resetListingForm}>{t.cancelEdit}</button>}
    <label>{t.titleField}<input required maxLength={180} value={listing.title} onChange={e=>setListing(v=>({...v,title:e.target.value}))}/></label>
-   <label>{t.stone}<select required value={listing.stone_type_id} onChange={e=>{const selected=stones.find(stone=>stone.id===Number(e.target.value));const options=getStoneThicknessOptions(selected,listing.unit);setListing(v=>({...v,stone_type_id:e.target.value,thickness_cm:options.length?String((options.includes(20)?20:options[0])/10):"",customThickness:""}));}}><option value="">{t.chooseStone}</option>{stones.map(s=><option key={s.id} value={s.id}>{ar?s.name_ar:s.name_en||s.name_ar}</option>)}</select></label>
+   <label>{ar?"اسم الخامة / الصنف":"Material name / variety"}<input required maxLength={140} value={listing.material_name} onChange={e=>setListing(v=>({...v,material_name:e.target.value}))} placeholder={ar?"مثال: جلالة فص أو جولدن سينا":"e.g. Galala, Golden Sinai"}/></label>
+   <div className="workspace-form-grid workspace-form-grid-two"><label>{ar?"نوع المنتج":"Product type"}<input value={listing.material_type} onChange={e=>setListing(v=>({...v,material_type:e.target.value}))} placeholder={ar?"رخام، جرانيت، كوارتز...":"Marble, granite, quartz..."}/></label><label>{ar?"اللون":"Color"}<input value={listing.color} onChange={e=>setListing(v=>({...v,color:e.target.value}))}/></label><label>{ar?"النقشة / العروق":"Pattern / veining"}<input value={listing.pattern} onChange={e=>setListing(v=>({...v,pattern:e.target.value}))}/></label><label>{ar?"بلد المنشأ":"Origin"}<input value={listing.origin} onChange={e=>setListing(v=>({...v,origin:e.target.value}))}/></label><label>{ar?"الدرجة":"Grade"}<input value={listing.grade} onChange={e=>setListing(v=>({...v,grade:e.target.value}))}/></label></div>
+   <label>{ar?"وصف المنتج":"Product description"}<textarea rows={3} maxLength={2500} value={listing.description} onChange={e=>setListing(v=>({...v,description:e.target.value}))}/></label>
    <div className="workspace-form-grid workspace-form-grid-two"><label>{t.price}<input type="number" min="0" step="0.01" value={listing.price} onChange={e=>setListing(v=>({...v,price:e.target.value}))}/></label><label>{t.currency}<select value={listing.currency} onChange={e=>setListing(v=>({...v,currency:e.target.value}))}><option>EGP</option><option>USD</option><option>EUR</option></select></label>
-    <label>{t.unit}<select value={listing.unit} onChange={e=>{const options=getStoneThicknessOptions(selectedStone,e.target.value);setListing(v=>({...v,unit:e.target.value,thickness_cm:options.length?String((options.includes(20)?20:options[0])/10):""}));}}>{units.map(([v])=><option key={v}>{v}</option>)}</select></label><label>{t.quantity}<input type="number" min="0" step="0.01" value={listing.quantity} onChange={e=>setListing(v=>({...v,quantity:e.target.value}))}/></label>
-    <label>{t.finish}<input value={listing.finish} onChange={e=>setListing(v=>({...v,finish:e.target.value}))}/></label><label>{t.thickness}<select value={listing.thickness_cm} onChange={e=>setListing(v=>({...v,thickness_cm:e.target.value}))}><option value="">{t.chooseThickness}</option>{thicknessOptions.map(mm=><option key={mm} value={String(mm/10)}>{(mm/10).toLocaleString(ar?"ar-EG":"en-US")} سم ({mm} مم)</option>)}<option value="custom">{ar?"أخرى":"Custom"}</option></select></label>{listing.thickness_cm==="custom"&&<label>{t.customThickness}<input type="number" min="0.4" max="20" step="0.1" value={listing.customThickness} onChange={e=>setListing(v=>({...v,customThickness:e.target.value}))}/></label>}<label>{t.dimensions}<input value={listing.dimensions} onChange={e=>setListing(v=>({...v,dimensions:e.target.value}))} placeholder={ar?"مثال: 60×60 سم أو لوح 280×160 سم":"e.g. 60×60 cm or 280×160 cm slab"}/></label></div>
-   <label className="workspace-image-upload"><span>{t.image}</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={e=>{const picked=Array.from(e.target.files??[]);setListingFiles(v=>[...v,...picked].slice(0,8-existingListingImages.length));e.currentTarget.value="";}}/><small>{t.uploadHelp}</small></label>{(existingListingImages.length>0||listingFiles.length>0)&&<div className="workspace-image-previews">{existingListingImages.map((url,index)=><div key={url}><img src={url} alt="" /><button type="button" onClick={()=>setExistingListingImages(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><img src={filePreviewUrls[index]} alt="" /><button type="button" onClick={()=>setListingFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}
+    <label>{t.unit}<select value={listing.unit} onChange={e=>setListing(v=>({...v,unit:e.target.value}))}>{units.map(([v])=><option key={v}>{v}</option>)}</select></label><label>{t.quantity}<input type="number" min="0" step="0.01" value={listing.quantity} onChange={e=>setListing(v=>({...v,quantity:e.target.value}))}/></label>
+    <label>{t.finish}<input value={listing.finish} onChange={e=>setListing(v=>({...v,finish:e.target.value}))}/></label><label>{t.thickness}<input type="number" min="0.4" max="100" step="0.1" value={listing.thickness_cm} onChange={e=>setListing(v=>({...v,thickness_cm:e.target.value}))}/></label><label>{t.dimensions}<input value={listing.dimensions} onChange={e=>setListing(v=>({...v,dimensions:e.target.value}))} placeholder={ar?"مثال: 60×60 سم أو لوح 280×160 سم":"e.g. 60×60 cm or 280×160 cm slab"}/></label></div>
+   <div className="workspace-media-upload"><label className="workspace-image-upload"><span>{ar?"صور المنتج (حتى 12 صورة)":"Product photos (up to 12)"}</span><input type="file" accept="image/*" multiple onChange={e=>{const picked=Array.from(e.target.files??[]);setListingFiles(v=>[...v,...picked].slice(0,12-existingListingImages.length));e.currentTarget.value="";}}/><small>{ar?"يتم ضغط الصور تلقائيًا قبل الرفع لتقليل الحجم.":"Images are automatically compressed before upload."}</small></label><label className="workspace-camera-upload"><span><ImagePlus size={17}/>{ar?"التصوير بالكاميرا":"Take a photo"}</span><input type="file" accept="image/*" capture="environment" onChange={e=>{const picked=Array.from(e.target.files??[]);setListingFiles(v=>[...v,...picked].slice(0,12-existingListingImages.length));e.currentTarget.value="";}}/></label></div>{(existingListingImages.length>0||listingFiles.length>0)&&<div className="workspace-image-previews">{existingListingImages.map((url,index)=><div key={url}><img src={url} alt="" /><button type="button" onClick={()=>setExistingListingImages(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><img src={filePreviewUrls[index]} alt="" /><button type="button" onClick={()=>setListingFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}<label className="workspace-image-upload"><span>{ar?"فيديوهات المنتج (حتى 3)":"Product videos (up to 3)"}</span><input type="file" accept="video/mp4,video/webm,video/quicktime" multiple onChange={e=>{const picked=Array.from(e.target.files??[]);setListingVideoFiles(v=>[...v,...picked].slice(0,3-existingListingVideos.length));e.currentTarget.value="";}}/><small>{ar?"MP4 أو WebM أو MOV، بحد أقصى 25 ميجابايت للفيديو.":"MP4, WebM or MOV, maximum 25 MB per video."}</small></label>{(existingListingVideos.length>0||listingVideoFiles.length>0)&&<div className="workspace-video-previews">{existingListingVideos.map((url,index)=><div key={url}><video src={url} controls preload="metadata"/><button type="button" onClick={()=>setExistingListingVideos(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingVideoFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><video src={videoPreviewUrls[index]} controls preload="metadata"/><button type="button" onClick={()=>setListingVideoFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}
    <label>{t.availability}<select value={listing.availability} onChange={e=>setListing(v=>({...v,availability:e.target.value}))}><option value="in_stock">{t.inStock}</option><option value="limited">{t.limited}</option><option value="on_order">{t.onOrder}</option></select></label>
-   <button className="workspace-primary" disabled={saving||!stones.length}><PackagePlus size={17}/>{saving?t.loading:editingListingId!==null?t.saveEdit:t.publish}</button><p className="workspace-hint">{t.thicknessHelp} {t.note}</p></form>
+   <button className="workspace-primary" disabled={saving}><PackagePlus size={17}/>{saving?t.loading:editingListingId!==null?t.saveEdit:t.publish}</button><p className="workspace-hint">{t.thicknessHelp} {t.note}</p></form>
    <div className="workspace-panel workspace-list-panel"><h2>{t.listings} ({listings.length})</h2>{listings.length===0?<div className="workspace-empty">{t.noListings}</div>:<div className="workspace-records">{listings.map(item=><article className="workspace-record" key={item.id}>{(item.image_urls?.[0]||item.image_url)?<img src={item.image_urls?.[0]||item.image_url||""} alt="" loading="lazy"/>:<div className="workspace-record-placeholder"><PackagePlus/></div>}
-    <div className="workspace-record-main"><strong>{item.title}</strong><span>{item.price===null?"—":Number(item.price).toLocaleString()+" "+item.currency+" / "+(item.unit||"—")}</span><small>{t.quantity}: {item.quantity??"—"}</small>{(item.image_urls?.length||item.image_url)&&<small>{item.image_urls?.length||1} {ar?"صور":"images"}</small>}<small>{t.thickness}: {item.thickness_cm!==null&&item.thickness_cm!==undefined?`${Number(item.thickness_cm).toLocaleString(ar?"ar-EG":"en-US")} سم`:"—"}</small><small className="workspace-status"><Clock3 size={13}/>{statusLabel(item.status)}</small></div>
+    <div className="workspace-record-main"><strong>{item.title}</strong><span>{item.price===null?"—":Number(item.price).toLocaleString()+" "+item.currency+" / "+(item.unit||"—")}</span><small>{t.quantity}: {item.quantity??"—"}</small>{(item.image_urls?.length||item.image_url)&&<small>{item.image_urls?.length||1} {ar?"صور":"images"}</small>}{item.video_urls?.length?<small>{item.video_urls.length} {ar?"فيديو":"videos"}</small>:null}<small>{t.thickness}: {item.thickness_cm!==null&&item.thickness_cm!==undefined?`${Number(item.thickness_cm).toLocaleString(ar?"ar-EG":"en-US")} سم`:"—"}</small><small className="workspace-status"><Clock3 size={13}/>{statusLabel(item.status)}</small></div>
     <div className="workspace-record-actions"><button type="button" onClick={()=>editListing(item)}><Pencil size={15}/>{t.edit}</button>{["active","paused"].includes(item.status)&&<button type="button" onClick={()=>void changeListingStatus(item)}>{item.status==="active"?t.pause:t.resume}</button>}<button type="button" className="workspace-delete" onClick={()=>void removeListing(item.id)} aria-label={t.delete}><Trash2 size={15}/></button></div></article>)}</div>}</div></div>}
   {activeTab==="reviews"&&userId&&<TraderReviews traderId={userId} viewerId={userId} language={language} />}
   {activeTab==="inquiries"&&<div className="workspace-panel workspace-list-panel"><h2>{ar?"استفسارات العملاء":"Customer inquiries"} ({inquiries.length})</h2>{inquiries.length===0?<div className="workspace-empty">{ar?"لا توجد استفسارات واردة حتى الآن.":"No customer inquiries yet."}</div>:<div className="workspace-records">{inquiries.map(item=><article className="workspace-inquiry" key={item.id}><strong>{item.listing?.title||("Listing #"+item.listing_id)}</strong><p>{item.message}</p>{item.quantity!==null&&<small>{ar?"الكمية المطلوبة:":"Requested quantity:"} {item.quantity} {item.listing?.unit||""}</small>}<small>{new Date(item.created_at).toLocaleString(ar?"ar-EG":"en-US")}</small><textarea rows={3} maxLength={2000} placeholder={ar?"اكتب ردك على العميل":"Write your response to the buyer"} value={replyDrafts[item.id]??item.response??""} onChange={e=>setReplyDrafts(v=>({...v,[item.id]:e.target.value}))}/><button type="button" className="workspace-primary" onClick={()=>void saveInquiryReply(item.id)}><MessageCircle size={16}/>{ar?"إرسال الرد":"Send response"}</button><small className="workspace-status">{item.status==="answered"?(ar?"تم الرد":"Answered"):(ar?"جديد":"New")}</small></article>)}</div>}</div>}
