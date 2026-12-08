@@ -383,7 +383,9 @@ export default function AuthModal({
       if (resendError) throw resendError;
       setMessage(t.codeSent);
     } catch (err) {
-      setError((err as { message?: string }).message || t.unexpected);
+      const authError = err as { message?: string; code?: string; status?: number };
+      const reason = (authError.message || authError.code || "").toLowerCase();
+      setError(authError.status === 429 || reason.includes("rate limit") || reason.includes("over_email_send_rate_limit") ? t.emailRateLimit : authError.message || t.unexpected);
     } finally { setLoading(false); }
   }
 
