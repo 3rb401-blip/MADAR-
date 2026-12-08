@@ -108,7 +108,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   }, [profile?.account_type, profileUrl, galleryUrl]);
 
   function whatsappHref() {
-    const digits = whatsapp.replace(/\\D/g, "");
+    const digits = whatsapp.replace(/\D/g, "");
     const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
     return international ? `https://wa.me/${international}` : "";
   }
