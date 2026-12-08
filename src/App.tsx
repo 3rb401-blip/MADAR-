@@ -539,6 +539,11 @@ export default function App() {
   }
 
   function openTraderListings() {
+    // Opening the listing flow always places a trader in trader mode.
+    if (userId) {
+      setAccountMode("trader");
+      try { localStorage.setItem(`madar-account-mode:${userId}`, "trader"); } catch { /* Keep the current session usable. */ }
+    }
     setDashboardInitialTab("listings");
     setDashboardFocusListingForm(true);
     setDashboardMountKey((current) => current + 1);
@@ -700,7 +705,7 @@ export default function App() {
             </button>
 
             {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
-            {isTrader && accountMode === "trader" && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة جديدة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة جديدة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
             {isTrader && <button className={`account-mode-switch ${accountMode === "trader" ? "is-trader-mode" : "is-buyer-mode"}`} onClick={toggleAccountMode} type="button" aria-label={isArabic ? (accountMode === "trader" ? "التبديل إلى وضع المشتري" : "التبديل إلى وضع التاجر") : (accountMode === "trader" ? "Switch to buyer mode" : "Switch to trader mode")}><ArrowLeftRight size={16}/><span>{isArabic ? (accountMode === "trader" ? "وضع التاجر" : "وضع المشتري") : (accountMode === "trader" ? "Trader mode" : "Buyer mode")}</span></button>}
 
             <button
