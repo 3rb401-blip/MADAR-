@@ -42,7 +42,8 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
     const mine = (mineResult.data?.[0] ?? null) as MyReview | null;
     setMyReview(mine);
     setReviewHidden(mine?.status === "hidden");
-    if (mine) { setRating(mine.rating); setComment(mine.comment ?? ""); }
+    setRating(mine?.rating ?? 5);
+    setComment(mine?.comment ?? "");
 
     if (viewerId) {
       const [{ data: roles }, { data: inquiries }] = await Promise.all([
