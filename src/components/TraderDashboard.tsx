@@ -8,7 +8,7 @@ type Listing = { id:number; title:string; status:string; price:number|string|nul
 type Service = { id:number; title:string; service_type:string; governorate:string|null; status:string; created_at:string };
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
-type Contact = { phone:string; whatsapp:string };
+type Contact = { phone:string; whatsapp:string; facebook_url:string };
 function getListingStoragePath(url:string,userId:string,bucket="listing-images"):string|null{
  try{
   const parsed=new URL(url);
