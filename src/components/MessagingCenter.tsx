@@ -78,17 +78,28 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
       const { error: messageReadError } = await client.from("hf_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
       if (messageReadError) console.error("MADAR message read receipt failed:", messageReadError);
     }
-    const { data: clearedNotifications, error: notificationReadError } = await client
+    const { data: clearedByConversation, error: conversationNotificationError } = await client
       .from("hf_notifications").update({ is_read: true }).eq("user_id", userId)
       .eq("type", "message").eq("conversation_id", conversationId).eq("is_read", false)
       .select("id");
+    let clearedByMessage: { id: number }[] = [];
+    let messageNotificationError: typeof conversationNotificationError = null;
+    if (unreadIds.length) {
+      const result = await client.from("hf_notifications").update({ is_read: true }).eq("user_id", userId)
+        .eq("type", "message").in("message_id", unreadIds).eq("is_read", false).select("id");
+      clearedByMessage = result.data ?? [];
+      messageNotificationError = result.error;
+    }
+    const clearedNotifications = [...(clearedByConversation ?? []), ...clearedByMessage];
+    const notificationReadError = conversationNotificationError || messageNotificationError;
     if (notificationReadError) {
       console.error("MADAR conversation notification read failed:", notificationReadError);
       setError(ar ? "تعذر تحديث حالة الإشعار. حاول مرة أخرى." : "Could not update notification status. Please try again.");
-    } else if ((clearedNotifications ?? []).length) {
-      setNotifications((current) => current.map((item) => item.conversation_id === conversationId ? { ...item, is_read: true } : item));
+    } else if (clearedNotifications.length) {
+      const clearedIds = new Set(clearedNotifications.map((item) => item.id));
+      setNotifications((current) => current.map((item) => clearedIds.has(item.id) ? { ...item, is_read: true } : item));
     }
-    if (unreadIds.length || (clearedNotifications ?? []).length) {
+    if (unreadIds.length || clearedNotifications.length) {
       const [{ count, error: countError }] = await Promise.all([
         client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false),
         loadConversations(),
