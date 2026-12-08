@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
+import { optimizeImage } from "../lib/optimizeImage";
 import TraderReviews from "./TraderReviews";
 
 type Language = "AR" | "EN";
@@ -236,13 +237,16 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
     if (!file || !supabase || !viewerId) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      setError(ar ? "ارفع صورة JPG أو PNG أو WEBP أقل من 5 ميجابايت." : "Use a JPG, PNG or WEBP image under 5 MB."); return;
-    }
     setBusy(true); setError("");
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = viewerId + "/" + crypto.randomUUID() + "." + ext;
-    const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
+    let optimizedFile: File;
+    try {
+      optimizedFile = await optimizeImage(file, { maxDimension: 900, maxBytes: 1_200_000 });
+    } catch {
+      setError(ar ? "تعذر تجهيز الصورة. جرّب صورة JPG أو PNG أو WEBP أصغر." : "Could not optimize this photo. Try a smaller JPG, PNG or WebP image.");
+      return;
+    }
+    const path = viewerId + "/" + crypto.randomUUID() + ".webp";
+    const { error: uploadError } = await supabase.storage.from("avatars").upload(path, optimizedFile, { contentType: optimizedFile.type });
     if (uploadError) { setError(ar ? "تعذر رفع الصورة." : "Image upload failed."); setBusy(false); return; }
     const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     // Update an existing profile first. Some legacy accounts have a profile row
