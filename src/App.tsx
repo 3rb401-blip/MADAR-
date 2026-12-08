@@ -26,14 +26,13 @@ import MarketHighlights from "./components/MarketHighlights";
 import AuthModal from "./components/AuthModal";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
-import ServicesDirectory from "./components/ServicesDirectory";
 import AdminDashboard from "./components/AdminDashboard";
 import UserProfile from "./components/UserProfile";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "services" | "dashboard" | "suppliers" | "traders" | "admin" | "profile";
+type Page = "home" | "market" | "dashboard" | "traders" | "admin" | "profile";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -190,7 +189,7 @@ function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/+$/, "");
   if (path === "/catalog") return "market";
   if (path === "/market") return "market";
-  if (path === "/services") return "services";
+  if (path === "/services" || path === "/suppliers") return "traders";
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
   if (path === "/traders") return "traders";
@@ -430,7 +429,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/traders" ? "traders" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -451,9 +450,6 @@ export default function App() {
     navigateTo("/market");
   }
 
-  function openServices() {
-    navigateTo("/services");
-  }
 
   function scrollTo(id: string) {
     if (page !== "home") navigateTo("/");
@@ -529,9 +525,6 @@ export default function App() {
               {isArabic ? "ابحث عن تاجر" : "Find a Trader"}
             </button>
 
-            <button onClick={openServices} type="button">
-              {isArabic ? "الخدمات والصناعة" : "Services & Industry"}
-            </button>
 
             <button onClick={() => scrollTo("about")} type="button">
               {t.about}
@@ -679,16 +672,6 @@ export default function App() {
             </div>
             <StoneCatalog language={language} mode="buy" />
           </section>
-        ) : page === "services" ? (
-          <section className="catalog-page">
-            <div className="catalog-page-top">
-              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
-                <ArrowLeft size={17} /> {t.backHome}
-              </button>
-              <span className="catalog-page-brand">MADAR / {isArabic ? "الخدمات والصناعة" : "SERVICES & INDUSTRY"}</span>
-            </div>
-            <ServicesDirectory language={language} onSignIn={() => openAuth("login")} />
-          </section>
         ) : page === "traders" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -696,16 +679,6 @@ export default function App() {
               <span className="catalog-page-brand">MADAR / {isArabic ? "دليل التجار" : "TRADER DIRECTORY"}</span>
             </div>
             <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} />
-          </section>
-        ) : page === "suppliers" ? (
-          <section className="catalog-page">
-            <div className="catalog-page-top">
-              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
-                <ArrowLeft size={17} /> {t.backHome}
-              </button>
-              <span className="catalog-page-brand">MADAR / {isArabic ? "دليل القطاع" : "INDUSTRY DIRECTORY"}</span>
-            </div>
-            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} />
           </section>
         ) : page === "admin" ? (
           <section className="catalog-page">
@@ -873,10 +846,6 @@ export default function App() {
                   <button className="secondary-button" onClick={openMarket} type="button">
                     {isArabic ? "شاهد عروض الشراء" : "Browse offers"}
                   </button>
-                  <button className="madar-promo-text-button" onClick={openServices} type="button">
-                    {isArabic ? "دليل الخدمات والصناعة" : "Services directory"}
-                    <ArrowLeft size={16} />
-                  </button>
                 </div>
               </div>
               <div className="madar-promo-visual" aria-hidden="true">
@@ -895,20 +864,6 @@ export default function App() {
               onTraderListings={openTraderListings}
               onProfile={(id) => navigateTo("/profile/" + id)}
             />
-
-            <section className="section services-entry-section">
-              <div className="section-heading centered-heading">
-                <div>
-                  <span className="eyebrow">MADAR / {isArabic ? "الخدمات والصناعة" : "SERVICES & INDUSTRY"}</span>
-                  <h2>{isArabic ? "كل خدمات صناعة الأحجار في مكان واحد" : "Every stone-industry service in one place"}</h2>
-                  <p>{isArabic ? "اكتشف مصانع القص والجلي والورش والتركيب والنقل ومقدمي الخدمات المتخصصين." : "Find cutting and polishing factories, workshops, installation, transport, and specialist providers."}</p>
-                  <button className="primary-button" onClick={openServices} type="button">
-                    {isArabic ? "استكشف دليل الخدمات" : "Explore service directory"}
-                    <ArrowLeft size={18} />
-                  </button>
-                </div>
-              </div>
-            </section>
 
             <section
               className="section features-section"
