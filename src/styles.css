@@ -4452,3 +4452,39 @@ html[data-theme="light"] .stone-image-expand {
     border-radius: 50% !important;
   }
 }
+
+
+/* Final override: force a 50px by 50px circular account control and image. */
+@media (max-width: 760px) {
+  .header .header-actions > .profile-icon-button {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    flex: 0 0 50px !important;
+    aspect-ratio: 1 / 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    line-height: 0 !important;
+  }
+  .header .header-actions > .profile-icon-button > .header-profile-avatar {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+}
