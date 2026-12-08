@@ -719,7 +719,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "دليل التجار" : "TRADER DIRECTORY"}</span>
             </div>
-            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} />
+            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} onMessage={(id) => openMessages(id)} />
           </section>
         ) : page === "admin" ? (
           <section className="catalog-page">
