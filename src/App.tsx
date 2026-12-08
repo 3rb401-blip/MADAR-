@@ -239,7 +239,7 @@ function getCurrentPage(): Page {
 }
 
 function getProfileTargetId(): string | null {
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\\/+$/, "");
   return path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null;
 }
 
@@ -788,7 +788,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} />
+            <TraderDashboard language={language} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
           </section>
         ) : (
           <>
