@@ -3,8 +3,20 @@ import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, Qr
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
+import DeviceNotifications from "./DeviceNotifications";
 
 type Language = "AR" | "EN";
+const governorates = [
+  { ar: "القاهرة", en: "Cairo" }, { ar: "الجيزة", en: "Giza" }, { ar: "الإسكندرية", en: "Alexandria" },
+  { ar: "القليوبية", en: "Qalyubia" }, { ar: "الشرقية", en: "Sharqia" }, { ar: "الغربية", en: "Gharbia" },
+  { ar: "المنوفية", en: "Monufia" }, { ar: "الدقهلية", en: "Dakahlia" }, { ar: "البحيرة", en: "Beheira" },
+  { ar: "كفر الشيخ", en: "Kafr El Sheikh" }, { ar: "دمياط", en: "Damietta" }, { ar: "بورسعيد", en: "Port Said" },
+  { ar: "الإسماعيلية", en: "Ismailia" }, { ar: "السويس", en: "Suez" }, { ar: "شمال سيناء", en: "North Sinai" },
+  { ar: "جنوب سيناء", en: "South Sinai" }, { ar: "الفيوم", en: "Fayoum" }, { ar: "بني سويف", en: "Beni Suef" },
+  { ar: "المنيا", en: "Minya" }, { ar: "أسيوط", en: "Assiut" }, { ar: "سوهاج", en: "Sohag" },
+  { ar: "قنا", en: "Qena" }, { ar: "الأقصر", en: "Luxor" }, { ar: "أسوان", en: "Aswan" },
+  { ar: "البحر الأحمر", en: "Red Sea" }, { ar: "الوادي الجديد", en: "New Valley" }, { ar: "مطروح", en: "Matrouh" },
+];
 type Profile = {
   user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
   city: string | null; governorate: string | null; account_type: string | null;
@@ -323,6 +335,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <div className="madar-account-completion-copy"><strong>{ar ? "قوة الملف الشخصي" : "Profile strength"}</strong><span>{ar ? "كل معلومة مكتملة تساعد العملاء على الثقة في حسابك." : "A complete profile helps customers trust your business."}</span><small>{completionDone} / {completionItems.length} {ar ? "بيانات مكتملة" : "details completed"}</small><div className="madar-account-progress"><i style={{ width: `${completionPercent}%` }} /></div></div>
       </div>
     </header>}
+    {own && viewerId && <DeviceNotifications userId={viewerId} language={language} />}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
         {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
@@ -353,13 +366,15 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
             <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
             <div className="madar-profile-fields">
-              <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
-              <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
-              <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
-              <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
+              <div className="madar-profile-section-heading madar-profile-full"><span>{ar ? "بياناتك الأساسية" : "YOUR DETAILS"}</span><small>{ar ? "معلومات بسيطة تساعد الناس على التعرف عليك." : "A few details help people recognize you."}</small></div>
+              <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder={ar ? "اكتب اسمك" : "Your name"} /></label>
+              <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder={ar ? "اختياري" : "Optional"} /></label>
+              <label>{ar ? "المحافظة (اختياري)" : "Governorate (optional)"}<select className="madar-profile-select" value={governorate} onChange={(e) => setGovernorate(e.target.value)}><option value="">{ar ? "اختر المحافظة" : "Select governorate"}</option>{governorates.map((item) => <option key={item.ar} value={item.ar}>{ar ? item.ar : item.en}</option>)}</select></label>
+              <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} maxLength={1200} placeholder={ar ? "اكتب نبذة قصيرة (اختياري)" : "A short introduction (optional)"} /></label>
               {profile?.account_type === "trader" && <>
-                <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} /></label>
-                <label className="madar-profile-full">{ar ? "نبذة عن النشاط التجاري" : "Business description"}<textarea value={businessDescription} onChange={(e) => setBusinessDescription(e.target.value)} rows={4} maxLength={1200} /></label>
+                <div className="madar-profile-section-heading madar-profile-full"><span>{ar ? "هوية نشاطك التجاري" : "YOUR BUSINESS"}</span><small>{ar ? "عرّف العملاء بمعرضك ونوع نشاطك." : "Introduce customers to your showroom and business."}</small></div>
+                <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} placeholder={ar ? "اسم المعرض أو النشاط" : "Showroom or business name"} /></label>
+                <label className="madar-profile-full">{ar ? "نبذة عن النشاط التجاري" : "Business description"}<textarea value={businessDescription} onChange={(e) => setBusinessDescription(e.target.value)} rows={4} maxLength={1200} placeholder={ar ? "اكتب ما يميز نشاطك (اختياري)" : "What makes your business stand out? (optional)"} /></label>
               </>}
             </div>
             {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
