@@ -4406,3 +4406,18 @@ html[data-theme="light"] .stone-image-expand {
 @media (max-width: 390px) {
   .header .header-actions .profile-icon-button { top: 10px; left: 10px; }
 }
+
+
+/* Slightly enlarge the top-row account avatar */
+@media (max-width: 760px) {
+  .header .header-actions .profile-icon-button {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  .header .profile-icon-button .header-profile-avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
