@@ -669,27 +669,24 @@ export default function App() {
               {language}
             </button>
 
-            {authReady && userEmail ? (
-              <>
-                <button
-                  className="login-button"
-                  title={userEmail}
-                  aria-label={t.account}
-                  onClick={openMyProfile}
-                  type="button"
-                >
-                  <UserRound size={17} />
-                  {t.account}
-                </button>
+            <button
+              className="profile-icon-button"
+              title={t.account}
+              aria-label={t.account}
+              onClick={openMyProfile}
+              type="button"
+            >
+              <UserRound size={19} />
+            </button>
 
-                <button
-                  className="register-button"
-                  onClick={handleSignOut}
-                  type="button"
-                >
-                  {t.logout}
-                </button>
-              </>
+            {authReady && userEmail ? (
+              <button
+                className="register-button"
+                onClick={handleSignOut}
+                type="button"
+              >
+                {t.logout}
+              </button>
             ) : (
               <>
                 <button
