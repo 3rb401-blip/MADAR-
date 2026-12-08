@@ -3998,3 +3998,16 @@ html[data-theme="light"] .stone-image-expand {
 .madar-device-notifications-success{color:#46a878}.madar-device-notifications-error{color:#d77f70}
 @media(max-width:760px){.madar-account-welcome{align-items:stretch;flex-direction:column;gap:18px;padding:23px 19px}.madar-account-completion{align-self:stretch;max-width:none;min-width:0}.madar-profile-card{grid-template-columns:1fr;gap:16px;padding:14px}.madar-profile-aside{min-height:auto;padding:20px 14px}.madar-profile-main{padding:4px 3px 8px}.madar-profile-fields{grid-template-columns:1fr;gap:13px}.madar-profile-fields .madar-profile-full{grid-column:auto}.madar-profile-section-heading{align-items:flex-start;flex-direction:column;gap:3px}.madar-profile-section-heading small{text-align:start}.madar-device-notifications{grid-template-columns:42px minmax(0,1fr);gap:12px;padding:16px 14px;border-radius:15px}.madar-device-notifications-icon{width:42px;height:42px;border-radius:12px}.madar-device-notifications-copy h3{font-size:14px}.madar-device-notifications-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.madar-profile-fields input,.madar-profile-fields textarea,.madar-profile-select,.madar-device-notifications-button{transition:none}}
+
+
+/* MADAR notifications: separate device controls from the notification feed. */
+.madar-messaging-page{padding-top:22px}
+.madar-notifications-view{display:grid;gap:22px}
+.madar-notification-settings,.madar-notifications-feed{min-width:0;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.madar-notification-section-heading{display:grid;gap:5px;margin-bottom:14px}
+.madar-notification-section-heading>span{color:var(--gold-light);font-size:9px;font-weight:900;letter-spacing:.13em}
+.madar-notification-section-heading h2{margin:0;color:var(--text);font-size:18px;font-weight:900}
+.madar-notification-section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.madar-notification-settings .madar-device-notifications{margin:0;padding:18px;background:color-mix(in srgb,var(--gold) 5%,var(--surface));box-shadow:none}
+.madar-notifications-feed .madar-notifications-list{gap:10px}
+@media(max-width:760px){.madar-messaging-page{padding:16px 12px 44px}.madar-notifications-view{gap:14px}.madar-notification-settings,.madar-notifications-feed{padding:14px;border-radius:15px}.madar-notification-settings .madar-device-notifications{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:13px}.madar-notification-settings .madar-device-notifications-icon{width:42px;height:42px}}

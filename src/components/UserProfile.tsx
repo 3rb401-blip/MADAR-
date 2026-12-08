@@ -3,7 +3,6 @@ import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, Qr
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
-import DeviceNotifications from "./DeviceNotifications";
 
 type Language = "AR" | "EN";
 const governorates = [
@@ -335,7 +334,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <div className="madar-account-completion-copy"><strong>{ar ? "قوة الملف الشخصي" : "Profile strength"}</strong><span>{ar ? "كل معلومة مكتملة تساعد العملاء على الثقة في حسابك." : "A complete profile helps customers trust your business."}</span><small>{completionDone} / {completionItems.length} {ar ? "بيانات مكتملة" : "details completed"}</small><div className="madar-account-progress"><i style={{ width: `${completionPercent}%` }} /></div></div>
       </div>
     </header>}
-    {own && viewerId && <DeviceNotifications userId={viewerId} language={language} />}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
         {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
