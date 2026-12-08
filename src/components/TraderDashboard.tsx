@@ -4,7 +4,7 @@ import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, Map
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
 type Language = "AR" | "EN";
-type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; video_urls?:string[]|null; stone_type_id?:number|null; material_name?:string|null; material_type?:string|null; color?:string|null; pattern?:string|null; origin?:string|null; origin_country?:string|null; grade?:string|null; description?:string|null; finish?:string|null; dimensions?:string|null; availability?:string|null };
+type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; stone_type_id?:number|null; material_name?:string|null; material_type?:string|null; color?:string|null; pattern?:string|null; origin?:string|null; origin_country?:string|null; grade?:string|null; description?:string|null; finish?:string|null; dimensions?:string|null; availability?:string|null };
 type Service = { id:number; title:string; service_type:string; governorate:string|null; status:string; created_at:string };
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; factory_name:string; description:string; governorate:string; city:string; logo_url:string };
@@ -75,10 +75,9 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
  const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
  const [traderName,setTraderName]=useState(""); const [business,setBusiness]=useState<Business>({business_name:"",factory_name:"",description:"",governorate:"",city:"",logo_url:""}); const [contact,setContact]=useState<Contact>({phone:"",whatsapp:"",facebook_url:""});
- const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingStep,setListingStep]=useState(0); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]); const [listingVideoFiles,setListingVideoFiles]=useState<File[]>([]); const [existingListingVideos,setExistingListingVideos]=useState<string[]>([]);
+ const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingStep,setListingStep]=useState(0); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]);
  const filePreviewUrls=useMemo(()=>listingFiles.map(file=>URL.createObjectURL(file)),[listingFiles]);
- const videoPreviewUrls=useMemo(()=>listingVideoFiles.map(file=>URL.createObjectURL(file)),[listingVideoFiles]);
- useEffect(()=>()=>[...filePreviewUrls,...videoPreviewUrls].forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls,videoPreviewUrls]);
+ useEffect(()=>()=>filePreviewUrls.forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls]);
  const [listing,setListing]=useState({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",origin_country:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  const [service,setService]=useState({title:"",service_type:"fabrication",description:"",governorate:""});
  const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries"|"reviews">(initialTab);
@@ -153,41 +152,14 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
    throw error;
   }
  }
- async function uploadListingVideos(files:File[],listingId:number){
-  if(!supabase||!userId)return [];
-  const uploaded:string[]=[];
-  try{
-   for(const file of files){
-    if(!["video/mp4","video/webm","video/quicktime"].includes(file.type))throw new Error(ar?"صيغة الفيديو المدعومة MP4 أو WebM أو MOV.":"Use MP4, WebM or MOV video.");
-    if(file.size>25*1024*1024)throw new Error(ar?"حجم الفيديو الواحد لا يتجاوز 25 ميجابايت.":"Each video must be 25 MB or smaller.");
-    const {data:signature,error:signError}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"sign",listing_id:listingId,resource_type:"video"}});
-    if(signError||!signature)throw signError||new Error("Cloudinary signing is unavailable. Configure the secure Cloudinary secrets first.");
-    const form=new FormData();
-    form.append("file",file);
-    form.append("api_key",signature.api_key);
-    form.append("timestamp",String(signature.timestamp));
-    form.append("folder",signature.folder);
-    form.append("public_id",signature.public_id);
-    form.append("signature",signature.signature);
-    const response=await fetch(`https://api.cloudinary.com/v1_1/${signature.cloud_name}/video/upload`,{method:"POST",body:form});
-    const result=await response.json();
-    if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"Cloudinary video upload failed.");
-    uploaded.push(result.secure_url);
-   }
-   return uploaded;
-  }catch(error){
-   try{await removeListingMedia(uploaded,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR partial Cloudinary video cleanup",cleanupError);}
-   throw error;
-  }
- }
  function resetListingForm(){
-  setEditingListingId(null);setListingStep(0);setListingFiles([]);setExistingListingImages([]);setListingVideoFiles([]);setExistingListingVideos([]);
+  setEditingListingId(null);setListingStep(0);setListingFiles([]);setExistingListingImages([]);
   setListing({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",origin_country:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  }
  function editListing(item:Listing){
   const images=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[]);
-  setExistingListingImages(images);setExistingListingVideos(item.video_urls??[]);
-  setListingFiles([]);setListingVideoFiles([]);
+  setExistingListingImages(images);
+  setListingFiles([]);
   setEditingListingId(item.id);setListingStep(0);
   setListing({title:item.title,material_name:item.material_name||"",material_type:item.material_type||"",color:item.color||"",pattern:item.pattern||"",origin:item.origin||"",origin_country:item.origin_country||"",grade:item.grade||"",description:item.description||"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
   setActiveTab("listings");
@@ -196,31 +168,29 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  async function createListing(e:FormEvent){
   e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.material_name.trim())return;
   if(listingFiles.length+existingListingImages.length>12){setError(ar?"الحد الأقصى 12 صورة لكل منتج.":"A product can have up to twelve images.");return;}
-  if(listingVideoFiles.length+existingListingVideos.length>3){setError(ar?"الحد الأقصى 3 فيديوهات للمنتج.":"A product can have up to 3 videos.");return;}
   setSaving(true);setNotice("");setError("");
   const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim(),material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin||null,origin_country:listing.origin==="imported"?(listing.origin_country.trim()||null):null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
   try{
    if(editingListingId!==null){
     const previousItem=listings.find(item=>item.id===editingListingId);
-    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]),previousVideos=previousItem?.video_urls??[];
-    const newImages=await uploadListingImages(listingFiles,editingListingId),newVideos=await uploadListingVideos(listingVideoFiles,editingListingId);
-    const imageUrls=[...existingListingImages,...newImages],videoUrls=[...existingListingVideos,...newVideos];
-    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null,video_urls:videoUrls}).eq("id",editingListingId).eq("seller_id",userId);
-    if(updateError){try{await removeListingMedia(newImages,userId,"listing-images");await removeListingMedia(newVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR edit media cleanup",cleanupError);}throw updateError;}
-    const removedImages=previousImages.filter(url=>!imageUrls.includes(url)),removedVideos=previousVideos.filter(url=>!videoUrls.includes(url));
+    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]);
+    const newImages=await uploadListingImages(listingFiles,editingListingId);
+    const imageUrls=[...existingListingImages,...newImages];
+    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null}).eq("id",editingListingId).eq("seller_id",userId);
+    if(updateError){try{await removeListingMedia(newImages,userId,"listing-images");}catch(cleanupError){console.warn("MADAR edit media cleanup",cleanupError);}throw updateError;}
+    const removedImages=previousImages.filter(url=>!imageUrls.includes(url));
     if(removedImages.length){try{await removeListingMedia(removedImages,userId,"listing-images");}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
-    if(removedVideos.length){try{await removeListingMedia(removedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR removed video cleanup",cleanupError);}}
     setNotice(ar?"تم حفظ تعديلات الإعلان بنجاح.":"Listing changes saved successfully.");
    }else{
     const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],video_urls:[],status:"pending"}).select("id").single();
     if(insertError)throw insertError;
-    let uploaded:string[]=[],uploadedVideos:string[]=[];
+    let uploaded:string[]=[];
     try{
-     uploaded=await uploadListingImages(listingFiles,newListing.id);uploadedVideos=await uploadListingVideos(listingVideoFiles,newListing.id);
-     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null,video_urls:uploadedVideos}).eq("id",newListing.id).eq("seller_id",userId);
+     uploaded=await uploadListingImages(listingFiles,newListing.id);
+     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null}).eq("id",newListing.id).eq("seller_id",userId);
      if(mediaSaveError)throw mediaSaveError;
     }catch(imageError){
-     try{await removeListingMedia(uploaded,userId,"listing-images");await removeListingMedia(uploadedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
+     try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
      await supabase.from("hf_listings").delete().eq("id",newListing.id).eq("seller_id",userId);
      throw imageError;
     }
@@ -237,9 +207,9 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  async function removeListing(id:number){
   if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
   const item=listings.find(row=>row.id===id);
-  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]),videos=item?.video_urls??[];
+  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]);
   let cleanupFailed=false;
-  try{await removeListingMedia(images,userId,"listing-images");await removeListingMedia(videos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
+  try{await removeListingMedia(images,userId,"listing-images");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
   const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
   if(deleteError){setError(t.failed);return;}
   await load();
@@ -280,8 +250,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
     <label>{t.unit}<select value={listing.unit} onChange={e=>setListing(v=>({...v,unit:e.target.value}))}>{units.map(([v])=><option key={v}>{v}</option>)}</select></label><label>{t.quantity}<input type="number" min="0" step="0.01" value={listing.quantity} onChange={e=>setListing(v=>({...v,quantity:e.target.value}))}/></label>
     <label>{t.finish}<input value={listing.finish} onChange={e=>setListing(v=>({...v,finish:e.target.value}))}/></label><label>{t.thickness}<input type="number" min="0.4" max="100" step="0.1" value={listing.thickness_cm} onChange={e=>setListing(v=>({...v,thickness_cm:e.target.value}))}/></label><label>{ar?"المقاسات المتوفرة (افصل بينها بفاصلة)":"Available sizes (separate with commas)"}<textarea rows={2} value={listing.dimensions} onChange={e=>setListing(v=>({...v,dimensions:e.target.value}))} placeholder={ar?"مثال: 60×60، 120×60، لوح 280×160 سم":"e.g. 60×60, 120×60, slab 280×160 cm"}/></label></div>
    </div>}
-   {listingStep===2&&<div className="workspace-listing-step"><div className="workspace-media-upload"><label className="workspace-image-upload"><span>{ar?"صور المنتج (حتى 12 صورة)":"Product images (up to 12)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{const picked=Array.from(e.target.files??[]).slice(0,Math.max(0,12-existingListingImages.length));setListingFiles(picked);e.currentTarget.value="";}}/><small>{ar?"يمكنك اختيار حتى 12 صورة مرة واحدة، ويتم ضغطها تلقائيًا قبل الرفع.":"Select up to twelve images; they are compressed automatically before upload."}</small></label><label className="workspace-image-upload"><span>{ar?"فيديوهات المنتج (حتى 3 فيديوهات)":"Product videos (up to 3)"}</span><input type="file" accept="video/mp4,video/webm,video/quicktime" multiple onChange={e=>{const picked=Array.from(e.target.files??[]).slice(0,Math.max(0,3-existingListingVideos.length));setListingVideoFiles(picked);e.currentTarget.value="";}}/><small>{ar?"الصيغ المدعومة MP4 أو WebM أو MOV، بحد أقصى 25 ميجابايت للفيديو الواحد.":"MP4, WebM or MOV; max 25 MB per video."}</small></label><label className="workspace-camera-upload"><span><ImagePlus size={17}/>{ar?"التصوير بالكاميرا":"Take a photo"}</span><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>{const picked=Array.from(e.target.files??[]).slice(0,1);setListingFiles(v=>[...v,...picked].slice(0,Math.max(0,12-existingListingImages.length)));e.currentTarget.value="";}}/></label></div>{(existingListingImages.length>0||listingFiles.length>0)&&<div className="workspace-image-previews">{existingListingImages.map((url,index)=><div key={url}><img src={url} alt="" /><button type="button" onClick={()=>setExistingListingImages(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><img src={filePreviewUrls[index]} alt="" /><button type="button" onClick={()=>setListingFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}{(existingListingVideos.length>0||listingVideoFiles.length>0)&&<div className="workspace-video-previews">{existingListingVideos.map((url,index)=><div key={url}><video src={url} controls preload="metadata"/><button type="button" onClick={()=>setExistingListingVideos(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingVideoFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><video src={videoPreviewUrls[index]} controls preload="metadata"/><button type="button" onClick={()=>setListingVideoFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}
-   <label>{t.availability}<select value={listing.availability} onChange={e=>setListing(v=>({...v,availability:e.target.value}))}><option value="in_stock">{t.inStock}</option><option value="limited">{t.limited}</option><option value="on_order">{t.onOrder}</option></select></label><p className="workspace-hint">{ar?"استخدم صورًا واضحة من زوايا مختلفة، وأظهر اللون والعروق والتشطيب الحقيقي للخامة.":"Use clear photos from multiple angles to show the true color, veining and finish."}</p></div>}
+   {listingStep===2&&<div className="workspace-listing-step"><div className="workspace-media-upload"><label className="workspace-image-upload"><span>{ar?"صور المنتج (حتى 12 صورة)":"Product images (up to 12)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{const picked=Array.from(e.target.files??[]).slice(0,Math.max(0,12-existingListingImages.length));setListingFiles(picked);e.currentTarget.value="";}}/><small>{ar?"يمكنك اختيار حتى 12 صورة مرة واحدة، ويتم ضغطها تلقائيًا قبل الرفع.":"Select up to twelve images; they are compressed automatically before upload."}</small></label><label className="workspace-camera-upload"><span><ImagePlus size={17}/>{ar?"التصوير بالكاميرا":"Take a photo"}</span><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>{const picked=Array.from(e.target.files??[]).slice(0,1);setListingFiles(v=>[...v,...picked].slice(0,Math.max(0,12-existingListingImages.length)));e.currentTarget.value="";}}/></label></div>{(existingListingImages.length>0||listingFiles.length>0)&&<div className="workspace-image-previews">{existingListingImages.map((url,index)=><div key={url}><img src={url} alt="" /><button type="button" onClick={()=>setExistingListingImages(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}{listingFiles.map((file,index)=><div key={`${file.name}-${file.lastModified}-${index}`}><img src={filePreviewUrls[index]} alt="" /><button type="button" onClick={()=>setListingFiles(v=>v.filter((_,i)=>i!==index))} aria-label={t.removeImage}><X size={14}/></button></div>)}</div>}<label>{t.availability}<select value={listing.availability} onChange={e=>setListing(v=>({...v,availability:e.target.value}))}><option value="in_stock">{t.inStock}</option><option value="limited">{t.limited}</option><option value="on_order">{t.onOrder}</option></select></label><p className="workspace-hint">{ar?"استخدم صورًا واضحة من زوايا مختلفة، وأظهر اللون والعروق والتشطيب الحقيقي للخامة.":"Use clear photos from multiple angles to show the true color, veining and finish."}</p></div>}
    <div className="workspace-listing-step-actions">{listingStep>0&&<button type="button" className="secondary-button" onClick={()=>setListingStep(v=>Math.max(0,v-1))}>{ar?"السابق":"Back"}</button>}{listingStep<2?<button type="button" className="workspace-primary" onClick={()=>{if(listingStep===0&&(!listing.title.trim()||!listing.material_name.trim())){setError(ar?"اكتب عنوان الإعلان واسم الخامة أولًا.":"Enter a listing title and material name first.");return;}setError("");setListingStep(v=>Math.min(2,v+1));}}>{ar?"الخطوة التالية":"Continue"}</button>:<button className="workspace-primary" disabled={saving}><PackagePlus size={17}/>{saving?t.loading:editingListingId!==null?t.saveEdit:t.publish}</button>}</div><p className="workspace-hint">{t.thicknessHelp} {t.note}</p></form>
    {!focusListingForm&&<div className="workspace-panel workspace-list-panel"><div className="workspace-panel-heading"><div><h2>{ar?"إدارة منتجاتي وإعلاناتي":"Manage my products & listings"} ({listings.length})</h2><p>{ar?"عدّل بيانات أي منتج، أوقف نشره مؤقتًا، أو احذفه من معرضك.":"Edit a product, pause its listing, or remove it from your storefront."}</p></div><button type="button" className="workspace-primary" onClick={()=>{resetListingForm();setActiveTab("listings");}}><PackagePlus size={16}/>{ar?"إضافة منتج":"Add product"}</button></div>{listings.length===0?<div className="workspace-empty">{t.noListings}</div>:<div className="workspace-records">{listings.map(item=><article className="workspace-record" key={item.id}>{(item.image_urls?.[0]||item.image_url)?<img src={item.image_urls?.[0]||item.image_url||""} alt="" loading="lazy"/>:<div className="workspace-record-placeholder"><PackagePlus/></div>}
     <div className="workspace-record-main"><strong>{item.title}</strong><span>{item.price===null?"—":Number(item.price).toLocaleString()+" "+item.currency+" / "+(item.unit||"—")}</span><small>{t.quantity}: {item.quantity??"—"}</small>{(item.image_urls?.length||item.image_url)&&<small>{item.image_urls?.length||1} {ar?"صور":"images"}</small>}{item.video_urls?.length?<small>{item.video_urls.length} {ar?"فيديو":"videos"}</small>:null}<small>{t.thickness}: {item.thickness_cm!==null&&item.thickness_cm!==undefined?`${Number(item.thickness_cm).toLocaleString(ar?"ar-EG":"en-US")} سم`:"—"}</small><small className="workspace-status"><Clock3 size={13}/>{statusLabel(item.status)}</small></div>
