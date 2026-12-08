@@ -355,8 +355,18 @@ export default function App() {
       if (active && !error) setUnreadNotifications(count ?? 0);
     };
     void loadUnread();
+    // Do not filter UPDATE events by user_id: Postgres' default replica identity
+    // may omit unchanged columns such as user_id from UPDATE payloads.
     const channel = client.channel("madar-header-notifications-" + userId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { void loadUnread(); if (payload.eventType === "INSERT") { const incoming = payload.new as { type?: string; message_id?: string }; if (incoming.type === "message" && "Notification" in window && Notification.permission === "granted") new Notification("MADAR", { body: language === "AR" ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message", tag: incoming.message_id || "madar-message" }); } })
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications" }, (payload) => {
+        void loadUnread();
+        if (payload.eventType === "INSERT") {
+          const incoming = payload.new as { user_id?: string; type?: string; message_id?: string };
+          if (incoming.user_id === userId && incoming.type === "message" && "Notification" in window && Notification.permission === "granted") {
+            new Notification("MADAR", { body: language === "AR" ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message", tag: incoming.message_id || "madar-message" });
+          }
+        }
+      })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, language]);
@@ -668,7 +678,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
             </div>
-            <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab={page === "notifications" ? "notifications" : "messages"} onSignIn={() => openAuth("login")} />
+            <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab={page === "notifications" ? "notifications" : "messages"} onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} />
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
