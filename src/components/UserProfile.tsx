@@ -5,6 +5,23 @@ import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
 
 type Language = "AR" | "EN";
+
+const governorates: { AR: string; EN: string }[] = [
+  { AR: "القاهرة", EN: "Cairo" }, { AR: "الجيزة", EN: "Giza" },
+  { AR: "الإسكندرية", EN: "Alexandria" }, { AR: "القليوبية", EN: "Qalyubia" },
+  { AR: "الشرقية", EN: "Sharqia" }, { AR: "الغربية", EN: "Gharbia" },
+  { AR: "المنوفية", EN: "Monufia" }, { AR: "الدقهلية", EN: "Dakahlia" },
+  { AR: "البحيرة", EN: "Beheira" }, { AR: "كفر الشيخ", EN: "Kafr El Sheikh" },
+  { AR: "دمياط", EN: "Damietta" }, { AR: "بورسعيد", EN: "Port Said" },
+  { AR: "الإسماعيلية", EN: "Ismailia" }, { AR: "السويس", EN: "Suez" },
+  { AR: "شمال سيناء", EN: "North Sinai" }, { AR: "جنوب سيناء", EN: "South Sinai" },
+  { AR: "الفيوم", EN: "Fayoum" }, { AR: "بني سويف", EN: "Beni Suef" },
+  { AR: "المنيا", EN: "Minya" }, { AR: "أسيوط", EN: "Assiut" },
+  { AR: "سوهاج", EN: "Sohag" }, { AR: "قنا", EN: "Qena" },
+  { AR: "الأقصر", EN: "Luxor" }, { AR: "أسوان", EN: "Aswan" },
+  { AR: "البحر الأحمر", EN: "Red Sea" }, { AR: "الوادي الجديد", EN: "New Valley" },
+  { AR: "مطروح", EN: "Matrouh" },
+];
 type Profile = {
   user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
   city: string | null; governorate: string | null; account_type: string | null;
@@ -123,7 +140,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
   const completion = [name.trim(), avatar, bio.trim(), city.trim(), governorate.trim(), profile?.account_type === "trader" ? businessName.trim() : "member"].filter(Boolean).length;
-  const completionPercent = Math.round((completion / (profile?.account_type === "trader" ? 6 : 5)) * 100);
+  const completionPercent = Math.min(100, Math.max(0, Math.round((completion / (profile?.account_type === "trader" ? 6 : 5)) * 100)));
 
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
@@ -343,7 +360,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             <div className="madar-profile-fields">
               <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
               <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
-              <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
+              <label>{ar ? "المحافظة (اختياري)" : "Governorate (optional)"}<select value={governorate} onChange={(e) => setGovernorate(e.target.value)}><option value="">{ar ? "اختر المحافظة — أو اتركها فارغة" : "Choose a governorate — or leave blank"}</option>{governorates.map((item) => <option key={item.AR} value={item.AR}>{item[language]}</option>)}</select></label>
               <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
               {profile?.account_type === "trader" && <>
                 <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} /></label>
