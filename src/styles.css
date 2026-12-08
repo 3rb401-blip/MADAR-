@@ -4421,3 +4421,34 @@ html[data-theme="light"] .stone-image-expand {
     height: 34px !important;
   }
 }
+
+
+/* Account avatar: larger true circle, never oval */
+@media (max-width: 760px) {
+  .header .header-actions .profile-icon-button {
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 48px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: visible;
+  }
+  .header .profile-icon-button .header-profile-avatar {
+    display: block;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 40px !important;
+    object-fit: cover;
+    border-radius: 50% !important;
+  }
+}
