@@ -243,6 +243,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       optimizedFile = await optimizeImage(file, { maxDimension: 900, maxBytes: 1_200_000 });
     } catch {
       setError(ar ? "تعذر تجهيز الصورة. جرّب صورة JPG أو PNG أو WEBP أصغر." : "Could not optimize this photo. Try a smaller JPG, PNG or WebP image.");
+      setBusy(false);
       return;
     }
     const path = viewerId + "/" + crypto.randomUUID() + ".webp";
