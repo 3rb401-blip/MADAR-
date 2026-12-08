@@ -5,7 +5,7 @@ type Language="AR"|"EN";
 type Trader={id:number;user_id:string;business_name:string;business_type:string;description:string|null;city:string|null;governorate:string|null;logo_url:string|null;is_verified:boolean};
 type Service={id:number;owner_id:string;title:string;service_type:string;description:string|null;governorate:string|null};
 type Contact={phone:string|null;whatsapp:string|null};
-export default function BusinessDirectory({language}:{language:Language}){
+export default function BusinessDirectory({language,onSignIn}:{language:Language;onSignIn:()=>void}){
  const ar=language==="AR";
  const [tab,setTab]=useState<"traders"|"services">("traders");
  const [traders,setTraders]=useState<Trader[]>([]);
@@ -35,7 +35,7 @@ export default function BusinessDirectory({language}:{language:Language}){
  useEffect(()=>{void load();},[load]);
  const visibleTraders=useMemo(()=>traders.filter(x=>(governorate==="all"||x.governorate===governorate)&&[x.business_name,x.description??"",x.city??"",x.governorate??""].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())),[traders,governorate,query]);
  const visibleServices=useMemo(()=>services.filter(x=>(governorate==="all"||x.governorate===governorate)&&[x.title,x.description??"",x.service_type,x.governorate??""].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())),[services,governorate,query]);
- async function revealContact(userId:string){if(!supabase)return;setContactBusy(v=>({...v,[userId]:true}));const {data,error:e}=await supabase.rpc("hf_get_seller_contact",{p_seller:userId});setContactBusy(v=>({...v,[userId]:false}));if(e||!data?.length){console.error("MADAR directory contact",e);setError(t.contactError);return;}setContacts(v=>({...v,[userId]:data[0] as Contact}));}
+ async function revealContact(userId:string){if(!supabase)return;const {data:{session},error:sessionError}=await supabase.auth.getSession();if(sessionError){console.error("MADAR directory session",sessionError);setError(t.contactError);return;}if(!session){onSignIn();return;}setContactBusy(v=>({...v,[userId]:true}));const {data,error:e}=await supabase.rpc("hf_get_seller_contact",{p_seller:userId});setContactBusy(v=>({...v,[userId]:false}));if(e||!data?.length){console.error("MADAR directory contact",e);setError(t.contactError);return;}setContacts(v=>({...v,[userId]:data[0] as Contact}));}
  const wa=(number:string)=>"https://wa.me/"+number.replace(/[^0-9]/g,"");
  if(loading)return <section className="business-directory" dir={ar?"rtl":"ltr"}><div className="directory-state"><RefreshCw className="workspace-spin"/> {ar?"جارٍ تحميل الدليل…":"Loading directory…"}</div></section>;
  return <section className="business-directory" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"}>
