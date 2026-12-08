@@ -7,7 +7,7 @@ import TraderReviews from "./TraderReviews";
 type Language = "AR" | "EN";
 type Profile = {
   user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
-  website: string | null; city: string | null; governorate: string | null; account_type: string | null;
+  city: string | null; governorate: string | null; account_type: string | null;
   business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null;
 };
 
@@ -109,7 +109,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("");
   const [bio, setBio] = useState("");
-  const [website, setWebsite] = useState("");
   const [city, setCity] = useState("");
   const [governorate, setGovernorate] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -122,8 +121,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
-  const completion = [name.trim(), avatar, bio.trim(), city.trim(), governorate.trim(), website.trim(), profile?.account_type === "trader" ? businessName.trim() : "member"].filter(Boolean).length;
-  const completionPercent = Math.round((completion / (profile?.account_type === "trader" ? 7 : 6)) * 100);
+  const completion = [name.trim(), avatar, bio.trim(), city.trim(), governorate.trim(), profile?.account_type === "trader" ? businessName.trim() : "member"].filter(Boolean).length;
+  const completionPercent = Math.round((completion / (profile?.account_type === "trader" ? 6 : 5)) * 100);
 
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
@@ -153,7 +152,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         full_name: row?.full_name ?? base?.full_name ?? null,
         avatar_url: row?.avatar_url ?? base?.avatar_url ?? null,
         bio: row?.bio ?? base?.bio ?? null,
-        website: row?.website ?? base?.website ?? null,
         city: row?.city ?? business?.city ?? base?.city ?? null,
         governorate: row?.governorate ?? business?.governorate ?? base?.governorate ?? null,
         account_type: role,
@@ -176,7 +174,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     setName(row?.full_name || "");
     setAvatar(row?.avatar_url || "");
     setBio(row?.bio || "");
-    setWebsite(row?.website || "");
     setCity(row?.city || "");
     setGovernorate(row?.governorate || "");
     setBusinessName(row?.business_name || "");
@@ -236,7 +233,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     setBusy(true); setError(""); setNotice("");
     const { error: profileError } = await supabase.from("hf_profiles").upsert({
       user_id: viewerId, full_name: name.trim() || null, avatar_url: avatar || null,
-      bio: bio.trim() || null, website: website.trim() || null, city: city.trim() || null,
+      bio: bio.trim() || null, city: city.trim() || null,
       governorate: governorate.trim() || null, updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (profileError) { setError(ar ? "تعذر حفظ الملف الشخصي." : "Could not save profile."); setBusy(false); return; }
@@ -301,14 +298,12 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
-          {website && <a className="madar-profile-links" href={website.startsWith("http") ? website : "https://" + website} target="_blank" rel="noreferrer">{website}</a>}
         </> : <>
           <p className="madar-profile-bio">{ar ? "أضف صورتك ونبذة عنك وبيانات نشاطك. بريدك الإلكتروني ورقم هاتفك لا يظهران للعامة." : "Add your photo, bio and business details. Your email and phone are never shown publicly."}</p>
           <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
           <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
           <div className="madar-profile-fields">
             <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
-            <label>{ar ? "الموقع الإلكتروني" : "Website"}<input value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={240} /></label>
             <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
             <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
             <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
