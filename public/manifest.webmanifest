@@ -11,6 +11,7 @@
   "background_color": "#101c19",
   "theme_color": "#102f2b",
   "icons": [
-    { "src": "/madar-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
