@@ -900,7 +900,7 @@ export default function StoneCatalog({
               const image = selectedStone.image_url || offers.find((offer) => offer.image_url)?.image_url;
               const specs = Object.entries(selectedStone.specs ?? {})
                 .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-                .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
+                .filter((item) => item.value && !item.key.endsWith("_url") && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
               const stoneDimensions = getDimensionValues(selectedStone, offers);
               const stoneThicknesses = getThicknessValues(selectedStone, offers);
 
