@@ -255,6 +255,7 @@ export default function App() {
   });
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [authOpen, setAuthOpen] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -289,7 +290,7 @@ export default function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       authEventReceived = true;
 
       if (!mounted) return;
@@ -297,6 +298,11 @@ export default function App() {
       setUserEmail(session?.user?.email ?? null);
       setUserId(session?.user?.id ?? null);
       setAuthReady(true);
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecovery(true);
+        setAuthMode("login");
+        setAuthOpen(true);
+      }
     });
 
     supabase.auth
@@ -567,6 +573,7 @@ export default function App() {
   }
 
   function openAuth(mode: AuthMode) {
+    setPasswordRecovery(false);
     setAuthMode(mode);
     setAuthOpen(true);
     setMenuOpen(false);
@@ -1112,7 +1119,8 @@ export default function App() {
         open={authOpen}
         initialMode={authMode}
         language={language}
-        onClose={() => setAuthOpen(false)}
+        passwordRecovery={passwordRecovery}
+        onClose={() => { setAuthOpen(false); setPasswordRecovery(false); }}
       />
     </div>
   );
