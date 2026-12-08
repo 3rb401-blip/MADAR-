@@ -266,7 +266,6 @@ export default function App() {
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
-  const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const t = translations[language];
@@ -371,8 +370,7 @@ export default function App() {
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, language]);
 
-  function openMessages(traderId: string | null = null) {
-    setMessageTraderId(traderId);
+  function openMessages() {
     navigateTo("/messages");
   }
 
