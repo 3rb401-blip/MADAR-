@@ -394,7 +394,6 @@ export default function AuthModal({
         const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim().toLowerCase() });
         if (resendError) throw resendError;
       }
-      if (resendError) throw resendError;
       setMessage(t.codeSent);
     } catch (err) {
       const authError = err as { message?: string; code?: string; status?: number };
