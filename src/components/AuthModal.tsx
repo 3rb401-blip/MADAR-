@@ -34,7 +34,7 @@ const translations = {
     subtitle: "إمبراطورية الأحجار",
     welcome: "مرحبًا بعودتك",
     createTitle: "أنشئ حسابك في MADAR",
-    loginDescription: "سجّل الدخول لمتابعة استخدام المنصة.",
+    loginDescription: "اكتب بريدك الإلكتروني وسنرسل لك رمز دخول تستخدمه مرة واحدة.",
     registerDescription: "أنشئ حضورك في سوق الأحجار بخطوات بسيطة وواضحة.",
     registerStepOne: "بياناتك الأساسية",
     registerStepTwo: "بيانات الدخول",
@@ -61,7 +61,7 @@ const translations = {
     hidePassword: "إخفاء كلمة المرور",
     close: "إغلاق",
     loading: "جارٍ التنفيذ...",
-    loginButton: "دخول إلى حسابي",
+    loginButton: "إرسال رمز الدخول",
     registerButton: "إنشاء الحساب",
     terms: "بإنشاء الحساب، أنت توافق على شروط استخدام المنصة.",
     configuredError: "الاتصال بقاعدة البيانات غير مضبوط. راجع إعدادات Supabase.",
@@ -72,7 +72,7 @@ const translations = {
     accountRequired: "اختر نوع حساب واحدًا على الأقل.",
     registerSuccess: "تم إنشاء الحساب بنجاح.",
     confirmEmail: "أرسلنا رمز تأكيد من 6 أرقام إلى بريدك الإلكتروني. أدخل الرمز هنا لتفعيل حسابك.",
-    otpCode: "رمز التأكيد المكوّن من 6 أرقام", verifyButton: "تأكيد البريد وفتح حسابي", resendCode: "إعادة إرسال رسالة التأكيد", codeRequired: "أدخل رمز التأكيد المكوّن من 6 أرقام.", codeSent: "تم إرسال رسالة تأكيد جديدة إلى بريدك الإلكتروني.", invalidCode: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا وحاول مرة أخرى.",
+    otpCode: "رمز التأكيد المكوّن من 6 أرقام", verifyButton: "تأكيد البريد وفتح حسابي", resendCode: "إعادة إرسال الرمز", codeRequired: "أدخل رمز التأكيد المكوّن من 6 أرقام.", codeSent: "تم إرسال رسالة تأكيد جديدة إلى بريدك الإلكتروني.", invalidCode: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا وحاول مرة أخرى.",
     invalidLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     alreadyRegistered: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
     invalidPassword: "كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل.",
@@ -88,7 +88,7 @@ const translations = {
     subtitle: "EMPIRE OF STONES",
     welcome: "Welcome Back",
     createTitle: "Create Your MADAR Account",
-    loginDescription: "Sign in to continue using the platform.",
+    loginDescription: "Enter your email and we’ll send you a one-time sign-in code.",
     registerDescription: "Create your place in the stone marketplace in a few clear steps.",
     registerStepOne: "Your details",
     registerStepTwo: "Login details",
@@ -115,7 +115,7 @@ const translations = {
     hidePassword: "Hide password",
     close: "Close",
     loading: "Processing...",
-    loginButton: "Sign In to My Account",
+    loginButton: "Send Sign-in Code",
     registerButton: "Create Account",
     terms: "By creating an account, you agree to the platform's terms of use.",
     configuredError: "Database connection is not configured. Check your Supabase settings.",
@@ -126,7 +126,7 @@ const translations = {
     accountRequired: "Please select at least one account type.",
     registerSuccess: "Your account has been created successfully.",
     confirmEmail: "We sent a 6-digit verification code to your email address. Enter the code here to activate your account.",
-    otpCode: "6-digit verification code", verifyButton: "Verify email and open my account", resendCode: "Resend confirmation email", codeRequired: "Enter the 6-digit verification code.", codeSent: "A new confirmation email has been sent to your email.", invalidCode: "The code is invalid or expired. Request a new code and try again.",
+    otpCode: "6-digit verification code", verifyButton: "Verify email and open my account", resendCode: "Resend code", codeRequired: "Enter the 6-digit verification code.", codeSent: "A new confirmation email has been sent to your email.", invalidCode: "The code is invalid or expired. Request a new code and try again.",
     invalidLogin: "Incorrect email address or password.",
     alreadyRegistered: "This email is already registered. Try signing in.",
     invalidPassword: "Password is not accepted. Use at least 8 characters.",
@@ -159,6 +159,7 @@ export default function AuthModal({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
+  const [verificationPurpose, setVerificationPurpose] = useState<"login" | "signup">("login");
 
   const [accountTypes, setAccountTypes] = useState<AccountType[]>(["buyer"]);
 
@@ -182,19 +183,10 @@ export default function AuthModal({
       setMessage("");
       setConfirmPassword("");
       setVerificationCode("");
+      setVerificationPurpose("login");
       setIsVerifying(false);
     }
   }, [open, initialMode]);
-
-  // A standard Supabase confirmation link returns a session to the app.
-  // Close the modal when that link completes, even if the user never enters an OTP.
-  useEffect(() => {
-    if (!open || !supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") onClose();
-    });
-    return () => subscription.unsubscribe();
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -206,6 +198,7 @@ export default function AuthModal({
     setPassword("");
     setConfirmPassword("");
     setVerificationCode("");
+    setVerificationPurpose("login");
     setIsVerifying(false);
   }
 
@@ -249,7 +242,7 @@ export default function AuthModal({
       return;
     }
 
-    if (!password) {
+    if (mode === "register" && !password) {
       setError(t.passwordRequired);
       return;
     }
@@ -282,17 +275,15 @@ export default function AuthModal({
       const normalizedEmail = email.trim().toLowerCase();
 
       if (mode === "login") {
-        const { error: authError } =
-          await supabase.auth.signInWithPassword({
-            email: normalizedEmail,
-            password,
-          });
-
+        const { error: authError } = await supabase.auth.signInWithOtp({
+          email: normalizedEmail,
+          options: { shouldCreateUser: false },
+        });
         if (authError) throw authError;
-
-        // App.tsx already listens to Supabase auth state changes.
-        // Closing the modal is enough; a full reload would discard UI state.
-        onClose();
+        setVerificationPurpose("login");
+        setIsVerifying(true);
+        setVerificationCode("");
+        setMessage(t.confirmEmail);
         return;
       }
 
@@ -308,7 +299,6 @@ export default function AuthModal({
           email: normalizedEmail,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
             data: {
               full_name: fullName.trim(),
               phone: phone.trim(),
@@ -342,6 +332,7 @@ export default function AuthModal({
         return;
       }
 
+      setVerificationPurpose("signup");
       setIsVerifying(true);
       setVerificationCode("");
       setMessage(t.confirmEmail);
@@ -382,7 +373,7 @@ export default function AuthModal({
     if (!supabase) { setError(t.databaseError); return; }
     setLoading(true);
     try {
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "email" });
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: verificationPurpose === "signup" ? "signup" : "email" });
       if (verifyError) throw verifyError;
       onClose();
     } catch {
@@ -396,8 +387,13 @@ export default function AuthModal({
     if (!supabase) { setError(t.databaseError); return; }
     setLoading(true);
     try {
-      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim().toLowerCase() });
-      if (resendError) throw resendError;
+      if (verificationPurpose === "login") {
+        const { error: resendError } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } });
+        if (resendError) throw resendError;
+      } else {
+        const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim().toLowerCase() });
+        if (resendError) throw resendError;
+      }
       setMessage(t.codeSent);
     } catch (err) {
       const authError = err as { message?: string; code?: string; status?: number };
@@ -406,42 +402,6 @@ export default function AuthModal({
     } finally { setLoading(false); }
   }
 
-  async function handlePasswordReset() {
-    setError("");
-    setMessage("");
-
-    if (!isSupabaseConfigured || !supabase) {
-      setError(t.databaseError);
-      return;
-    }
-
-    if (!email.trim()) {
-      setError(t.resetEmail);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { error: resetError } =
-        await supabase.auth.resetPasswordForEmail(
-          email.trim().toLowerCase(),
-          {
-            redirectTo: window.location.origin,
-          }
-        );
-
-      if (resetError) throw resetError;
-
-      setMessage(t.resetSent);
-    } catch (err) {
-      const authError = err as { message?: string; code?: string; status?: number };
-      const reason = (authError.message || authError.code || "").toLowerCase();
-      setError(authError.status === 429 || reason.includes("rate limit") || reason.includes("over_email_send_rate_limit") ? t.emailRateLimit : t.resetFailed);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div
@@ -597,24 +557,16 @@ export default function AuthModal({
             />
           </label>
 
-          <label>
+          {mode === "register" && <label>
             {t.password}
             <div className="madar-password-wrap">
               <input
                 type={showPassword ? "text" : "password"}
-                autoComplete={
-                  mode === "login"
-                    ? "current-password"
-                    : "new-password"
-                }
+                autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={
-                  mode === "login"
-                    ? t.passwordPlaceholder
-                    : t.newPasswordPlaceholder
-                }
-                minLength={mode === "register" ? 8 : undefined}
+                placeholder={t.newPasswordPlaceholder}
+                minLength={8}
                 required
               />
 
@@ -632,7 +584,7 @@ export default function AuthModal({
                 )}
               </button>
             </div>
-          </label>
+          </label>}
 
           {mode === "register" && (
             <label>
@@ -660,17 +612,6 @@ export default function AuthModal({
 
           </>}
 
-          {mode === "login" && (
-            <button
-              type="button"
-              className="madar-forgot-password"
-              onClick={handlePasswordReset}
-              disabled={loading}
-            >
-              {t.forgotPassword}
-            </button>
-          )}
-
             </>
           )}
 
@@ -686,7 +627,7 @@ export default function AuthModal({
             </div>
           )}
 
-          {mode === "register" && !isVerifying && registerStep === 0 ? <button type="button" className="madar-auth-submit" disabled={loading} onClick={() => { if (!fullName.trim()) { setError(t.nameRequired); return; } if (accountTypes.length === 0) { setError(t.accountRequired); return; } setError(""); setRegisterStep(1); }}>{t.continue}</button> : <div className="madar-auth-submit-row">{mode === "register" && !isVerifying && <button type="button" className="madar-auth-back" onClick={() => { setError(""); setRegisterStep(0); }} disabled={loading}>{t.back}</button>}<button type="submit" className="madar-auth-submit" disabled={loading}>{loading ? <><Loader2 className="madar-auth-spinner" size={19}/>{t.loading}</> : mode === "login" ? t.loginButton : isVerifying ? t.verifyButton : t.registerButton}</button></div>}
+          {mode === "register" && !isVerifying && registerStep === 0 ? <button type="button" className="madar-auth-submit" disabled={loading} onClick={() => { if (!fullName.trim()) { setError(t.nameRequired); return; } if (accountTypes.length === 0) { setError(t.accountRequired); return; } setError(""); setRegisterStep(1); }}>{t.continue}</button> : <div className="madar-auth-submit-row">{mode === "register" && !isVerifying && <button type="button" className="madar-auth-back" onClick={() => { setError(""); setRegisterStep(0); }} disabled={loading}>{t.back}</button>}<button type="submit" className="madar-auth-submit" disabled={loading}>{loading ? <><Loader2 className="madar-auth-spinner" size={19}/>{t.loading}</> : isVerifying ? t.verifyButton : mode === "login" ? t.loginButton : t.registerButton}</button></div>}
         </form>
 
         <p className="madar-auth-terms">
