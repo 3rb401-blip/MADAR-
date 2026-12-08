@@ -3569,3 +3569,28 @@ html[data-theme="light"] .stone-image-expand {
  .workspace-record-actions { flex-wrap:wrap; }
  .workspace-record-actions button { min-height:36px; padding:0 9px; }
 }
+
+/* Direct trader listing shortcut */
+.dashboard-quick-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: var(--gold);
+  color: #17130c;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter .2s ease, transform .2s ease;
+}
+.dashboard-quick-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.dashboard-quick-button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .dashboard-quick-button { width: 36px; min-width: 36px; min-height: 36px; height: 36px; padding: 0; border-radius: 50%; }
+  .dashboard-quick-button span { display: none; }
+}
