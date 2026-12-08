@@ -2,7 +2,7 @@ import { useCallback,useEffect,useMemo,useState } from "react";
 import { Search,Store,MessageCircle,RefreshCw,ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 type Language="AR"|"EN";
-type Trader={id:number;user_id:string;business_name:string;business_type:string;description:string|null;city:string|null;governorate:string|null;logo_url:string|null;is_verified:boolean};
+type Trader={id:string;user_id:string;business_name:string;business_type:"trader";description:string|null;city:string|null;governorate:string|null;logo_url:string|null;is_verified:boolean};
 type Contact={phone:string|null;whatsapp:string|null};
 export default function BusinessDirectory({language,onSignIn,tradersOnly=false,initialQuery="",onProfile}:{language:Language;onSignIn:()=>void;tradersOnly?:boolean;initialQuery?:string;onProfile?:(id:string)=>void}){
  const ar=language==="AR";
@@ -22,16 +22,19 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
  const load=useCallback(async()=>{
   if(!supabase){setError("Database connection unavailable");setLoading(false);return;}
   setLoading(true);setError("");
-  const [b,l]=await Promise.all([
-   supabase.from("hf_business_profiles").select("id,user_id,business_name,business_type,description,city,governorate,logo_url,is_verified").eq("business_type","trader").order("business_name"),
+  // The public profile is created as soon as a trader role is registered.
+  // A business/showroom profile is optional and may be completed later.
+  const [p,l]=await Promise.all([
+   supabase.from("hf_public_profiles").select("user_id,full_name,avatar_url,bio,city,governorate,account_type,business_name,business_description,business_logo_url,is_verified").eq("account_type","trader"),
    supabase.from("hf_listings").select("seller_id").eq("status","active")
   ]);
-  if(b.error||l.error){console.error("MADAR trader directory",b.error,l.error);setError("Unable to load the trader directory");setLoading(false);return;}
-  setTraders(b.data??[]);
+  if(p.error||l.error){console.error("MADAR trader directory",p.error,l.error);setError("Unable to load the trader directory");setLoading(false);return;}
+  const traderRows:Trader[]=(p.data??[]).map(row=>({id:row.user_id,user_id:row.user_id,business_name:row.business_name?.trim()||row.full_name?.trim()||(ar?"تاجر MADAR":"MADAR Trader"),business_type:"trader",description:row.business_description||row.bio,city:row.city,governorate:row.governorate,logo_url:row.business_logo_url||row.avatar_url,is_verified:Boolean(row.is_verified)}));
+  setTraders(traderRows);
   const counts:Record<string,number>={};for(const row of l.data??[]){if(row.seller_id)counts[row.seller_id]=(counts[row.seller_id]??0)+1;}
   setListingCounts(counts);
   const client=supabase;
-  const ratingResults=await Promise.all((b.data??[]).map(async trader=>{const {data,error}=await client.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
+  const ratingResults=await Promise.all(traderRows.map(async trader=>{const {data,error}=await client.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
   const ratingMap:Record<string,{average:number;count:number}>={};for(const [id,value] of ratingResults)ratingMap[id]=value;setRatings(ratingMap);setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
