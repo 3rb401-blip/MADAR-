@@ -60,17 +60,18 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
 
   const loadMessages = useCallback(async (conversationId: string) => {
     if (!supabase || !userId) return;
+    const client = supabase;
     const { data, error: queryError } = await supabase.from("hf_messages").select("id,conversation_id,sender_id,body,attachment_path,attachment_name,attachment_type,created_at,read_at").eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(150);
     if (queryError) { setError(ar ? "تعذر تحميل الرسائل." : "Could not load messages."); return; }
     const hydrated = await Promise.all((data ?? []).map(async (msg) => {
       if (!msg.attachment_path) return { ...msg, attachmentUrl: null };
-      const { data: signed } = await supabase.storage.from("madar-chat-media").createSignedUrl(msg.attachment_path, 3600);
+      const { data: signed } = await client.storage.from("madar-chat-media").createSignedUrl(msg.attachment_path, 3600);
       return { ...msg, attachmentUrl: signed?.signedUrl ?? null };
     }));
     setMessages(hydrated as Message[]);
     const unreadIds = (data ?? []).filter((msg) => msg.sender_id !== userId && !msg.read_at).map((msg) => msg.id);
     if (unreadIds.length) {
-      await supabase.from("hf_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
+      await client.from("hf_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
       await loadConversations();
     }
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
@@ -78,14 +79,15 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
 
   useEffect(() => {
     if (!userId || !supabase) { setLoading(false); return; }
+    const client = supabase;
     let active = true;
     setLoading(true);
     Promise.all([loadConversations(), loadNotifications()]).finally(() => { if (active) setLoading(false); });
-    const channel = supabase.channel("madar-inbox-" + userId)
+    const channel = client.channel("madar-inbox-" + userId)
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_messages" }, () => { void loadConversations(); if (selectedId) void loadMessages(selectedId); })
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, () => { void loadNotifications(); })
       .subscribe();
-    return () => { active = false; void supabase.removeChannel(channel); };
+    return () => { active = false; void client.removeChannel(channel); };
   }, [userId, loadConversations, loadNotifications, loadMessages, selectedId]);
 
   useEffect(() => { if (selectedId) void loadMessages(selectedId); }, [selectedId, loadMessages]);
