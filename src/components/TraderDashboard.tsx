@@ -194,7 +194,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  }
  async function createListing(e:FormEvent){
   e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.material_name.trim())return;
-  if(listingFiles.length+existingListingImages.length>5){setError(ar?"الحد الأقصى 5 صور لكل منتج.":"A product can have up to five images.");return;}
+  if(listingFiles.length+existingListingImages.length>12){setError(ar?"الحد الأقصى 12 صورة لكل منتج.":"A product can have up to twelve images.");return;}
   if(listingVideoFiles.length+existingListingVideos.length>3){setError(ar?"الحد الأقصى 3 فيديوهات للمنتج.":"A product can have up to 3 videos.");return;}
   setSaving(true);setNotice("");setError("");
   const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim(),material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin.trim()||null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
