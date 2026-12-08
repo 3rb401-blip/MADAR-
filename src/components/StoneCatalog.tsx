@@ -40,7 +40,7 @@ type Stone = {
 type SellerContact = { business_name:string|null; business_type:string|null; description:string|null; city:string|null; governorate:string|null; phone:string|null; whatsapp:string|null };
 function sellerWhatsAppUrl(value:string):string {
   const raw=value.trim();
-  let digits=raw.replace(/\\D/g,"");
+  let digits=raw.replace(/\D/g,"");
   if(digits.startsWith("00")) digits=digits.slice(2);
   else if(digits.startsWith("0")) digits="20"+digits.slice(1);
   return digits ? "https://wa.me/"+digits : "";
