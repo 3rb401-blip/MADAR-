@@ -87,7 +87,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillStyle = "#d7b77c";
   ctx.font = "bold 24px Arial, sans-serif";
   ctx.direction = "ltr";
-  ctx.fillText("madar-stones.com", 450, 1032);
+  ctx.fillText(window.location.host, 450, 1032);
 
   return canvas.toDataURL("image/png");
 }
