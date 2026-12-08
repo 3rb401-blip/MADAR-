@@ -108,13 +108,35 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       governorate: governorate.trim() || null, updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (profileError) { setError(ar ? "تعذر حفظ الملف الشخصي." : "Could not save profile."); setBusy(false); return; }
-    if (profile?.account_type === "trader" && businessName.trim()) {
-      const payload = { business_name: businessName.trim(), business_type: "trader", description: businessDescription.trim() || null, city: city.trim() || null, governorate: governorate.trim() || null, country: "Egypt", updated_at: new Date().toISOString() };
-      const { data: existing } = await supabase.from("hf_business_profiles").select("id").eq("user_id", viewerId).maybeSingle();
-      const result = existing ? await supabase.from("hf_business_profiles").update(payload).eq("id", existing.id) : await supabase.from("hf_business_profiles").insert({ ...payload, user_id: viewerId });
-      if (result.error) setError(ar ? "حُفظ الملف الشخصي وتعذر حفظ بيانات النشاط." : "Personal profile saved, business details failed.");
+    if (profile?.account_type === "trader") {
+      if (!businessName.trim()) {
+        setError(ar ? "اكتب اسم النشاط التجاري قبل الحفظ." : "Enter your business name before saving.");
+        setBusy(false);
+        return;
+      }
+      const payload = {
+        user_id: viewerId,
+        business_name: businessName.trim(),
+        business_type: "trader",
+        description: businessDescription.trim() || null,
+        city: city.trim() || null,
+        governorate: governorate.trim() || null,
+        country: "Egypt",
+        updated_at: new Date().toISOString(),
+      };
+      const { error: businessError } = await supabase
+        .from("hf_business_profiles")
+        .upsert(payload, { onConflict: "user_id,business_type" });
+      if (businessError) {
+        console.error("Business profile save error:", businessError);
+        setError(ar ? "تم حفظ بياناتك الشخصية، لكن تعذر حفظ بيانات النشاط التجاري." : "Personal details were saved, but business details could not be saved.");
+        setBusy(false);
+        return;
+      }
     }
-    setBusy(false); setNotice(ar ? "تم حفظ التغييرات." : "Changes saved."); await load();
+    setBusy(false);
+    setNotice(ar ? "تم حفظ التغييرات." : "Changes saved.");
+    await load();
   }
 
   if (loading) return <div className="catalog-status">{ar ? "جارٍ تحميل الملف الشخصي..." : "Loading profile..."}</div>;
