@@ -32,6 +32,20 @@ export default function DeviceNotifications({ userId, language }: { userId: stri
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
         const subscription = await registration.pushManager.getSubscription();
+        if (subscription && supabase) {
+          const json = subscription.toJSON();
+          if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+            const { error: syncError } = await supabase.from("hf_push_subscriptions").upsert({
+              user_id: userId,
+              endpoint: json.endpoint,
+              p256dh: json.keys.p256dh,
+              auth: json.keys.auth,
+              user_agent: navigator.userAgent,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: "endpoint" });
+            if (syncError) throw syncError;
+          }
+        }
         if (active) setEnabled(Boolean(subscription));
       } catch (reason) {
         console.error("MADAR push setup check failed:", reason);
