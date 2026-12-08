@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PackagePlus,
+  LogOut,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -639,8 +640,10 @@ export default function App() {
                 <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
-                    <button className="secondary-button" onClick={handleSignOut} type="button">
-                      {t.logout}
+                    <button className="profile-signout-button" onClick={handleSignOut} type="button">
+                      <LogOut size={18} aria-hidden="true" />
+                      <span>{t.logout}</span>
+                      <span className="profile-signout-hint">{isArabic ? "إنهاء الجلسة بأمان" : "Securely end your session"}</span>
                     </button>
                   </div>
                 )}

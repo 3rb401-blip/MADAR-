@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images } from "lucide-react";
+import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
@@ -122,6 +122,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
+  const completion = [name.trim(), avatar, bio.trim(), city.trim(), governorate.trim(), website.trim(), profile?.account_type === "trader" ? businessName.trim() : "member"].filter(Boolean).length;
+  const completionPercent = Math.round((completion / (profile?.account_type === "trader" ? 7 : 6)) * 100);
 
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
@@ -272,6 +274,17 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   if (loading) return <div className="catalog-status">{ar ? "جارٍ تحميل الملف الشخصي..." : "Loading profile..."}</div>;
   if (!profileId) return <div className="catalog-status">{ar ? "سجّل الدخول لفتح ملفك الشخصي." : "Sign in to open your profile."}</div>;
   return <section className="madar-profile-page" dir={ar ? "rtl" : "ltr"}>
+    {own && <header className="madar-account-welcome">
+      <div className="madar-account-welcome-copy">
+        <span className="madar-account-kicker"><span /> MADAR PRIVATE SPACE</span>
+        <h1>{ar ? "مساحتك الخاصة في مدار" : "Your MADAR space"}</h1>
+        <p>{ar ? "تحكّم في هويتك، وبياناتك، وحضورك داخل إمبراطورية الأحجار." : "Manage your identity, details and presence across the Empire of Stones."}</p>
+      </div>
+      <div className="madar-account-completion" aria-label={ar ? "اكتمال الملف الشخصي" : "Profile completion"}>
+        <div className="madar-account-completion-ring"><strong>{completionPercent}%</strong><span>{ar ? "اكتمال الملف" : "PROFILE"}</span></div>
+        <div className="madar-account-completion-copy"><strong>{ar ? "ملفك الشخصي" : "Profile strength"}</strong><span>{ar ? "أكمل بياناتك لتظهر بصورة احترافية." : "Complete your details for a stronger presence."}</span><div className="madar-account-progress"><i style={{ width: completionPercent + "%" }} /></div></div>
+      </div>
+    </header>}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
         {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
@@ -282,7 +295,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         {own && profile?.account_type === "trader" && <button className="secondary-button" onClick={onDashboard} type="button">{ar ? "لوحة التاجر" : "Trader workspace"}</button>}
       </aside>
       <div className="madar-profile-main">
-        <span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span>
+        <div className="madar-profile-main-heading"><div><span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span><h2>{own ? (ar ? "إدارة حسابك" : "Account settings") : (ar ? "الملف العام" : "Public profile")}</h2></div>{profile?.is_verified && <span className="madar-profile-verified"><BadgeCheck size={16}/>{ar ? "حساب موثّق" : "Verified account"}</span>}</div>
         {error && <p className="madar-profile-notice madar-profile-error" role="alert">{error}</p>}
         {!own ? <>
           <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
@@ -290,8 +303,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
           {website && <a className="madar-profile-links" href={website.startsWith("http") ? website : "https://" + website} target="_blank" rel="noreferrer">{website}</a>}
         </> : <>
-          <h2>{ar ? "بياناتك ومساحتك الشخصية" : "Your public profile"}</h2>
           <p className="madar-profile-bio">{ar ? "أضف صورتك ونبذة عنك وبيانات نشاطك. بريدك الإلكتروني ورقم هاتفك لا يظهران للعامة." : "Add your photo, bio and business details. Your email and phone are never shown publicly."}</p>
+          <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
           <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
           <div className="madar-profile-fields">
             <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
