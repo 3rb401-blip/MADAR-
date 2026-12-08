@@ -269,6 +269,7 @@ export default function App() {
   const [accountMode, setAccountMode] = useState<"buyer" | "trader">("buyer");
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardFocusListingForm, setDashboardFocusListingForm] = useState(false);
+  const [dashboardListingRequest, setDashboardListingRequest] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
@@ -551,6 +552,7 @@ export default function App() {
     }
     setDashboardInitialTab("listings");
     setDashboardFocusListingForm(true);
+    setDashboardListingRequest((current) => current + 1);
     navigateTo("/dashboard");
   }
 
@@ -839,7 +841,7 @@ export default function App() {
               </div>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
+            <TraderDashboard language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} listingRequestId={dashboardListingRequest} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
           </section>
         ) : (
           <>
