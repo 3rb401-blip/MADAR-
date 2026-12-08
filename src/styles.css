@@ -4051,3 +4051,44 @@ html[data-theme="light"] .stone-image-expand {
 .madar-notification-item.type-updates .madar-notification-icon{background:var(--surface-2);color:var(--muted)}
 .madar-notification-item>span:nth-child(2) small{line-height:1.65}
 @media(max-width:760px){.madar-notification-filters{margin-inline:-2px;padding-bottom:10px}.madar-notification-filters button{min-height:36px;padding-inline:11px}.madar-notification-item{gap:10px;padding:13px}.madar-notification-icon{width:38px;height:38px}}
+
+
+/* Account mode switcher */
+.account-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.account-mode-switch:hover { transform: translateY(-1px); border-color: var(--gold); }
+.account-mode-switch.is-trader-mode { background: var(--gold); color: #17130c; border-color: var(--gold); }
+.account-mode-switch svg { flex: 0 0 auto; }
+.madar-header-tool:disabled { opacity: .72; cursor: not-allowed; }
+.madar-coming-soon-panel {
+  max-width: 720px;
+  margin: 55px auto;
+  padding: 48px 28px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+}
+.madar-coming-soon-panel > svg { color: var(--gold); }
+.madar-coming-soon-panel h2 { margin: 16px 0 8px; color: var(--gold-light); }
+.madar-coming-soon-panel p { margin: 0; color: var(--muted); line-height: 1.9; }
+@media (max-width: 760px) {
+  .account-mode-switch { min-height: 36px; padding: 0 10px; font-size: 10px; }
+  .account-mode-switch span { max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
+}

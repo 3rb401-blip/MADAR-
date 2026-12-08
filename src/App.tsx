@@ -20,6 +20,7 @@ import {
   ChevronRight,
   PackagePlus,
   LogOut,
+  ArrowLeftRight,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -264,6 +265,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
+  const [accountMode, setAccountMode] = useState<"buyer" | "trader">("buyer");
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
@@ -324,6 +326,22 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!userId) { setAccountMode("buyer"); return; }
+    try {
+      const saved = localStorage.getItem(`madar-account-mode:${userId}`);
+      setAccountMode(saved === "trader" ? "trader" : "buyer");
+    } catch { setAccountMode("buyer"); }
+  }, [userId]);
+
+  function toggleAccountMode() {
+    if (!userId || !isTrader) return;
+    const next = accountMode === "trader" ? "buyer" : "trader";
+    setAccountMode(next);
+    try { localStorage.setItem(`madar-account-mode:${userId}`, next); } catch { /* Keep current session mode. */ }
+    if (next === "buyer" && page === "dashboard") navigateTo("/market");
+  }
 
   useEffect(() => {
     if (!supabase || !userId) {
@@ -400,9 +418,8 @@ export default function App() {
     return () => { active = false; window.removeEventListener("madar:profile-avatar-updated", handleAvatarUpdate); void client.removeChannel(channel); };
   }, [userId]);
 
-  function openMessages(traderId: string | null = null) {
-    setMessageTraderId(traderId);
-    navigateTo("/messages");
+  function openMessages(_traderId: string | null = null) {
+    window.alert(isArabic ? "خدمة المحادثات هتتفعل قريبًا. تقدر تتواصل مع التاجر عبر واتساب حاليًا." : "Messaging is coming soon. You can contact the trader through WhatsApp for now.");
   }
 
   async function handleSignOut() {
@@ -680,7 +697,8 @@ export default function App() {
             </button>
 
             {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
-            {isTrader && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && accountMode === "trader" && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && <button className={`account-mode-switch ${accountMode === "trader" ? "is-trader-mode" : "is-buyer-mode"}`} onClick={toggleAccountMode} type="button" aria-label={isArabic ? (accountMode === "trader" ? "التبديل إلى وضع المشتري" : "التبديل إلى وضع التاجر") : (accountMode === "trader" ? "Switch to buyer mode" : "Switch to trader mode")}><ArrowLeftRight size={16}/><span>{isArabic ? (accountMode === "trader" ? "وضع التاجر" : "وضع المشتري") : (accountMode === "trader" ? "Trader mode" : "Buyer mode")}</span></button>}
 
             <button
               className="language-button"
@@ -695,7 +713,7 @@ export default function App() {
             </button>
 
             {userId && <div className="madar-header-tools" role="group" aria-label={isArabic ? "مركز التواصل" : "Communication center"}>
-              <button className="madar-header-tool" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
+              <button className="madar-header-tool is-coming-soon" type="button" disabled aria-label={isArabic ? "المحادثات قريبًا" : "Messaging coming soon"} title={isArabic ? "قريبًا" : "Coming soon"}><MessageCircle size={18}/><span>{isArabic ? "قريبًا" : "Soon"}</span></button>
               <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
             </div>}
 
@@ -722,7 +740,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
             </div>
-            <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab={page === "notifications" ? "notifications" : "messages"} onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} />
+            {page === "messages" ? <div className="madar-coming-soon-panel"><MessageCircle size={30}/><h2>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h2><p>{isArabic ? "نعمل على تجهيز المحادثات. تواصل مع التجار عبر واتساب في الوقت الحالي." : "We are preparing messaging. Contact traders through WhatsApp in the meantime."}</p></div> : <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} />}
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
@@ -955,7 +973,7 @@ export default function App() {
 
             <MarketHighlights
               language={language}
-              isTrader={isTrader}
+              isTrader={isTrader && accountMode === "trader"}
               isAuthenticated={Boolean(userId)}
               authReady={authReady}
               onBrowse={openMarket}
