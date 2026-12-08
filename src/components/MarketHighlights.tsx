@@ -110,9 +110,9 @@ export default function MarketHighlights({ language, isTrader, isAuthenticated, 
           <span className="market-highlights-empty-icon"><ShoppingBag size={27} /></span>
           <h3>{isTrader ? (isArabic ? "لسه ما نشرتش عروضك" : "You have not published any offers yet") : isAuthenticated ? (isArabic ? "حسابك جاهز على MADAR" : "Your MADAR account is ready") : (isArabic ? "لسه مفيش عروض منشورة" : "No published offers yet")}</h3>
           <p>{isTrader ? (isArabic ? "حسابك مسجل كتاجر بالفعل. أضف أول عرض لخاماتك من لوحة التاجر وسيظهر هنا بعد اعتماده." : "Your trader account is already active. Add your first material offer from the trader dashboard; it will appear here after approval.") : isAuthenticated ? (isArabic ? "أنت مسجل بالفعل. يمكنك إدارة حسابك ومتابعة نشاطك من هنا." : "You are already signed in. Manage your account and continue from here.") : (isArabic ? "سوق العروض جاهز لاستقبال عروض التجار. كن أول من يعرض خاماته على MADAR." : "The marketplace is ready for trader listings. Be the first to publish your materials on MADAR.")}</p>
-          <button className="primary-button" type="button" onClick={isTrader ? onTraderListings : onRegister}>
-            {isTrader ? (isArabic ? "أضف عرضك الآن" : "Add your offer") : (isArabic ? "سجّل كتاجر وانشر عرضك" : "Join as a trader")} <ArrowLeft size={17} />
-          </button>
+          {authReady && <button className="primary-button" type="button" onClick={isTrader ? onTraderListings : isAuthenticated ? onAccount : onRegister}>
+            {isTrader ? (isArabic ? "أضف عرضك الآن" : "Add your offer") : isAuthenticated ? (isArabic ? "إدارة حسابي" : "Manage my account") : (isArabic ? "سجّل كتاجر وانشر عرضك" : "Join as a trader")} <ArrowLeft size={17} />
+          </button>}
         </div>
       )}
     </section>
