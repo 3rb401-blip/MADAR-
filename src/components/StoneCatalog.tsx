@@ -52,6 +52,7 @@ type Listing = {
   currency: "EGP" | "USD" | "EUR" | string | null;
   unit: string | null;
   quantity: number | string | null;
+  thickness_cm?: number | string | null;
 };
 
 const translations = {
@@ -249,17 +250,33 @@ function matchesCatalogFamily(stone: Stone, family: CatalogFamily): boolean {
 }
 
 function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
-  const specValues = getSpecificationValues(stone.specs, [
-    "thickness", "thick", "gauge", "سُمك", "سمك", "تخانة", "السماكة",
-  ]);
+  const specValues = Object.entries(stone.specs ?? {})
+    .filter(([key]) => /thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(key))
+    .flatMap(([key, value]) => {
+      const values = Array.isArray(value) ? value : [value];
+      return values.map((item) => {
+        const numeric = Number(item);
+        if (Number.isFinite(numeric) && /thickness_mm/i.test(key)) {
+          return `${(numeric / 10).toLocaleString("en-US")} سم (${numeric} مم)`;
+        }
+        if (Number.isFinite(numeric) && /thickness_cm/i.test(key)) {
+          return `${numeric.toLocaleString("en-US")} سم`;
+        }
+        return getDisplayValue(item);
+      }).filter(Boolean);
+    });
 
-  const offerValues = offers
-    .filter((offer) =>
-      /mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(
-        `${offer.title} ${offer.dimensions ?? ""}`
-      )
-    )
-    .map((offer) => offer.dimensions || offer.title);
+  const offerValues = offers.flatMap((offer) => {
+    const savedThickness = Number(offer.thickness_cm);
+    const explicitText = `${offer.title} ${offer.dimensions ?? ""}`;
+    const values = Number.isFinite(savedThickness) && savedThickness > 0
+      ? [`${savedThickness.toLocaleString("en-US")} سم (${(savedThickness * 10).toLocaleString("en-US")} مم)`]
+      : [];
+    if (/mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(explicitText)) {
+      values.push(offer.dimensions || offer.title);
+    }
+    return values;
+  });
 
   return uniqueValues([...specValues, ...offerValues]);
 }
@@ -359,7 +376,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,seller_id,title,finish,dimensions,image_url,availability,price,currency,unit,quantity")
+          .select("id,stone_type_id,seller_id,title,finish,dimensions,thickness_cm,image_url,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
