@@ -767,7 +767,7 @@ export default function App() {
             </div>
             {userId || profileTargetId ? (
               <>
-                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onAddProduct={openTraderListings} onMessage={(traderId) => openMessages(traderId)} />
+                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onAddProduct={openTraderListings} /* opens trader listing form */ onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
                     <button
