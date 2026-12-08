@@ -384,7 +384,7 @@ export default function App() {
         client.from("hf_profiles").select("avatar_url").eq("user_id", userId).maybeSingle(),
       ]);
       if (!active) return;
-      const url = publicResult.data?.avatar_url || privateResult.data?.avatar_url || null;
+      const url = privateResult.data?.avatar_url || publicResult.data?.avatar_url || null;
       setHeaderAvatar(url);
     };
     void refreshAvatar();
