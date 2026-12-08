@@ -327,6 +327,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
+  const [dashboardMountKey, setDashboardMountKey] = useState(0);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -506,6 +507,7 @@ export default function App() {
 
   function openTraderListings() {
     setDashboardInitialTab("listings");
+    setDashboardMountKey((current) => current + 1);
     navigateTo("/dashboard");
   }
 
@@ -828,7 +830,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} initialTab={dashboardInitialTab} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
+            <TraderDashboard key={dashboardMountKey} language={language} initialTab={dashboardInitialTab} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
           </section>
         ) : (
           <>
