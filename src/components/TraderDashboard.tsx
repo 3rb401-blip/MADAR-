@@ -169,8 +169,10 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
   const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]);
   const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
   if(deleteError){setError(t.failed);return;}
-  try{await removeListingImages(images,userId);}catch(cleanupError){console.warn("MADAR listing image cleanup",cleanupError);setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");}
+  let cleanupFailed=false;
+  try{await removeListingImages(images,userId);}catch(cleanupError){console.warn("MADAR listing image cleanup",cleanupError);cleanupFailed=true;}
   await load();
+  if(cleanupFailed)setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");
  }
  async function changeListingStatus(item:Listing){if(!supabase||!["active","paused"].includes(item.status))return;const {error:e}=await supabase.from("hf_listings").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
  async function changeServiceStatus(item:Service){if(!supabase)return;const {error:e}=await supabase.from("hf_services").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
