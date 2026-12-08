@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   Menu,
@@ -7,14 +8,10 @@ import {
   Gem,
   ArrowLeft,
   Building2,
-  Store,
-  Hammer,
-  Factory,
   Globe,
   UserRound,
   Layers3,
   ShieldCheck,
-  MessageCircle,
   Sun,
   Moon,
   ChevronLeft,
@@ -41,11 +38,6 @@ type Theme = "dark" | "light";
 const LOGO_URL =
   "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png";
 
-const MADAR_WHATSAPP_NUMBER = "201106132401";
-const MADAR_WHATSAPP_URL = `https://wa.me/${MADAR_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "مرحبًا، أتواصل مع فريق خدمة عملاء MADAR وأحتاج إلى المساعدة."
-)}`;
-
 const heroSlides = [
   {
     image:
@@ -67,33 +59,6 @@ const heroSlides = [
     labelAR: "جمال الألواح النهائية",
     labelEN: "THE FINISHED STONE",
     alt: "ألواح رخام طبيعية مصقولة",
-  },
-];
-
-const suppliers = [
-  {
-    name: "موردو الأحجار",
-    english: "Stone Suppliers",
-    description: "اكتشف التجار وموردي الخامات",
-    englishDescription: "Discover stone traders and suppliers",
-    icon: Store,
-    target: "catalog",
-  },
-  {
-    name: "المصانع والشركات",
-    english: "Factories & Companies",
-    description: "تعرّف على المصانع والمستوردين",
-    englishDescription: "Explore factories and importers",
-    icon: Factory,
-    target: "catalog",
-  },
-  {
-    name: "الورش والحرفيون",
-    english: "Workshops & Craftsmen",
-    description: "ابحث عن خدمات التصنيع والتركيب",
-    englishDescription: "Find fabrication and installation services",
-    icon: Hammer,
-    target: "catalog",
   },
 ];
 
@@ -1010,56 +975,6 @@ export default function App() {
               onProfile={(id) => navigateTo("/profile/" + id)}
             />
 
-            <section className="suppliers-section" id="suppliers">
-              <div className="section">
-                <div className="section-heading">
-                  <div>
-                    <span className="eyebrow">{t.network}</span>
-                    <h2>{t.networkTitle}</h2>
-                    <p>{t.networkDescription}</p>
-                  </div>
-                </div>
-
-                <div className="supplier-grid">
-                  {suppliers.map((supplier) => {
-                    const Icon = supplier.icon;
-
-                    return (
-                      <div
-                        className="supplier-card"
-                        key={supplier.name}
-                      >
-                        <div className="supplier-icon">
-                          <Icon size={29} />
-                        </div>
-
-                        <h3>
-                          {isArabic
-                            ? supplier.name
-                            : supplier.english}
-                        </h3>
-
-                        <p>
-                          {isArabic
-                            ? supplier.description
-                            : supplier.englishDescription}
-                        </p>
-
-                        <button
-                          className="supplier-link"
-                          onClick={() => navigateTo("/suppliers")}
-                          type="button"
-                        >
-                          {t.discoverMore}
-                          <ArrowLeft size={16} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-
             <section className="section services-entry-section">
               <div className="section-heading centered-heading">
                 <div>
@@ -1184,29 +1099,7 @@ export default function App() {
             </button>
           </div>
 
-          <div className="footer-column">
-            <h4>{t.contact}</h4>
 
-            <a
-              href={MADAR_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-whatsapp-link"
-            >
-              <MessageCircle size={17} />
-              <span>WhatsApp</span>
-            </a>
-
-            <a
-              href={MADAR_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-phone-link"
-              dir="ltr"
-            >
-              +20 11 06132401
-            </a>
-          </div>
         </div>
 
         <div className="footer-bottom">
@@ -1218,46 +1111,7 @@ export default function App() {
         </div>
       </footer>
 
-      <a
-        href={MADAR_WHATSAPP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="madar-whatsapp-float"
-        aria-label={
-          isArabic
-            ? "تواصل مع خدمة عملاء MADAR عبر واتساب"
-            : "Contact MADAR customer service on WhatsApp"
-        }
-        title={
-          isArabic
-            ? "خدمة عملاء MADAR عبر واتساب"
-            : "MADAR WhatsApp Customer Service"
-        }
-        style={{
-          position: "fixed",
-          right: isArabic ? "auto" : "22px",
-          left: isArabic ? "22px" : "auto",
-          bottom: "22px",
-          zIndex: 9999,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "9px",
-          minHeight: "54px",
-          padding: "0 19px",
-          borderRadius: "999px",
-          background: "#168653",
-          color: "#ffffff",
-          textDecoration: "none",
-          fontWeight: 700,
-          fontSize: "14px",
-          boxShadow: "0 8px 26px rgba(0,0,0,.28)",
-          border: "1px solid rgba(255,255,255,.2)",
-        }}
-      >
-        <MessageCircle size={22} />
-        <span>{isArabic ? "تواصل معنا" : "Contact Us"}</span>
-      </a>
+      <CustomerSupportChat language={language} />
 
       <AuthModal
         open={authOpen}
