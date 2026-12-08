@@ -11,6 +11,87 @@ type Profile = {
   business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null;
 };
 
+
+async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean): Promise<string> {
+  const qrCanvas = document.createElement("canvas");
+  await QRCode.toCanvas(qrCanvas, value, {
+    width: 500, margin: 1, errorCorrectionLevel: "H",
+    color: { dark: "#102f2b", light: "#ffffff" },
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 1120;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is unavailable");
+
+  const bg = ctx.createLinearGradient(0, 0, 900, 1120);
+  bg.addColorStop(0, "#0b2925");
+  bg.addColorStop(1, "#173f38");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 900, 1120);
+
+  ctx.strokeStyle = "#c9a96e";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(24, 24, 852, 1072);
+  ctx.strokeStyle = "rgba(201,169,110,.35)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 40, 820, 1040);
+
+  // A simple faceted-stone mark that remains crisp in the downloaded PNG.
+  ctx.save();
+  ctx.translate(450, 112);
+  ctx.strokeStyle = "#d7b77c";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, -42); ctx.lineTo(42, 0); ctx.lineTo(0, 42); ctx.lineTo(-42, 0);
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -42); ctx.lineTo(0, 42); ctx.moveTo(-42, 0); ctx.lineTo(42, 0);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = "center";
+  ctx.direction = "ltr";
+  ctx.fillStyle = "#f7f2e8";
+  ctx.font = "bold 58px Arial, sans-serif";
+  ctx.fillText("MADAR", 450, 218);
+  ctx.fillStyle = "#d7b77c";
+  ctx.font = "24px Arial, sans-serif";
+  ctx.fillText("EMPIRE OF STONES", 450, 256);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px Arial, sans-serif";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillText(
+    ar ? (kind === "profile" ? "امسح الكود لزيارة حساب التاجر" : "امسح الكود لاستكشاف معرض الخامات")
+       : (kind === "profile" ? "SCAN TO VISIT THIS TRADER" : "SCAN TO EXPLORE THE GALLERY"),
+    450, 322, 790
+  );
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(175, 365, 550, 550, 28);
+  ctx.fill();
+
+  ctx.drawImage(qrCanvas, 200, 390, 500, 500);
+
+  ctx.fillStyle = "#f2dfbd";
+  ctx.font = "26px Arial, sans-serif";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillText(
+    ar ? "منصة متخصصة لعرض الأحجار والخامات وربط المشترين بالتجار"
+       : "A dedicated platform connecting stone buyers and traders",
+    450, 982, 790
+  );
+  ctx.fillStyle = "#d7b77c";
+  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.direction = "ltr";
+  ctx.fillText("madar-stones.com", 450, 1032);
+
+  return canvas.toDataURL("image/png");
+}
+
 export default function UserProfile({ language, profileId, viewerId, onDashboard }: {
   language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void;
 }) {
@@ -101,11 +182,16 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      QRCode.toDataURL(profileUrl, { width: 220, margin: 1 }),
-      QRCode.toDataURL(galleryUrl, { width: 220, margin: 1 }),
-    ]).then(([accountCode, galleryCode]) => { if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); } });
+      createBrandedQr(profileUrl, "profile", ar),
+      createBrandedQr(galleryUrl, "gallery", ar),
+    ]).then(([accountCode, galleryCode]) => {
+      if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
+    }).catch((qrError) => {
+      console.error("Branded QR generation failed:", qrError);
+      if (!cancelled) setError(ar ? "تعذر إنشاء صورة QR؛ حاول تحديث الصفحة." : "Could not generate QR images. Please refresh.");
+    });
     return () => { cancelled = true; };
-  }, [profile?.account_type, profileUrl, galleryUrl]);
+  }, [profile?.account_type, profileUrl, galleryUrl, ar]);
 
   function whatsappHref() {
     const digits = whatsapp.replace(/\D/g, "");
@@ -220,8 +306,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             <div><strong>{ar ? "رابط المعرض" : "Gallery link"}</strong><code>{galleryUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(galleryUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
           </div>
           <div className="madar-trader-qr-grid">
-            {profileQr && <div><img src={profileQr} alt={ar ? "QR رابط الحساب" : "Profile QR code"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><a href={profileQr} download="madar-profile-qr.png">{ar ? "حفظ QR" : "Save QR"}</a></div>}
-            {galleryQr && <div><img src={galleryQr} alt={ar ? "QR رابط المعرض" : "Gallery QR code"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><a href={galleryQr} download="madar-gallery-qr.png">{ar ? "حفظ QR" : "Save QR"}</a></div>}
+            {profileQr && <div><img src={profileQr} alt={ar ? "QR رابط الحساب" : "Profile QR code"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><a href={profileQr} download="madar-profile-branded-qr.png">{ar ? "حفظ صورة QR بتصميم MADAR" : "Save MADAR QR image"}</a></div>}
+            {galleryQr && <div><img src={galleryQr} alt={ar ? "QR رابط المعرض" : "Gallery QR code"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR بتصميم MADAR" : "Save MADAR QR image"}</a></div>}
           </div>
           {whatsappHref() && <a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "تواصل مع التاجر عبر واتساب" : "Chat with trader on WhatsApp"}</a>}
         </section>}
