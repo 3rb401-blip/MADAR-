@@ -191,7 +191,6 @@ function getCurrentPage(): Page {
   if (path === "/market") return "market";
   if (path === "/services" || path === "/suppliers") return "traders";
   if (path === "/dashboard") return "dashboard";
-  if (path === "/suppliers") return "suppliers";
   if (path === "/traders") return "traders";
   if (path === "/admin") return "admin";
   if (path === "/profile" || path.startsWith("/profile/")) return "profile";
