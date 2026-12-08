@@ -107,11 +107,11 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   if(!supabase||!userId)return [];
   const uploaded:string[]=[];
   try{
-   for(const file of files){
-    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو AVIF.":"Unsupported image format. Use JPG, PNG, WebP or AVIF.");
-    if(file.size>10*1024*1024)throw new Error(ar?"حجم كل صورة يجب ألا يتجاوز 10 ميجابايت.":"Each image must be 10 MB or smaller.");
-    const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").replace(/-+/g,"-").slice(-90)||"image";
-    const path=`${userId}/${listingId}/${crypto.randomUUID()}-${safeName}`;
+   for(const original of files){
+    const file=await compressListingImage(original);
+    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة.":"Unsupported image format.");
+    if(file.size>4*1024*1024)throw new Error(ar?"حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت.":"Each optimized image must be 4 MB or smaller.");
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}.webp`;
     const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
     if(uploadError)throw uploadError;
     const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
@@ -120,51 +120,72 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
    }
    return uploaded;
   }catch(error){
-   try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   throw error;
+  }
+ }
+ async function uploadListingVideos(files:File[],listingId:number){
+  if(!supabase||!userId)return [];
+  const uploaded:string[]=[];
+  try{
+   for(const file of files){
+    if(!["video/mp4","video/webm","video/quicktime"].includes(file.type))throw new Error(ar?"صيغة الفيديو المدعومة MP4 أو WebM أو MOV.":"Use MP4, WebM or MOV video.");
+    if(file.size>25*1024*1024)throw new Error(ar?"حجم الفيديو الواحد لا يتجاوز 25 ميجابايت.":"Each video must be 25 MB or smaller.");
+    const extension=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
+    const {error:uploadError}=await supabase.storage.from("listing-videos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {data}=supabase.storage.from("listing-videos").getPublicUrl(path);
+    if(!data.publicUrl)throw new Error("Could not create a public video URL.");
+    uploaded.push(data.publicUrl);
+   }
+   return uploaded;
+  }catch(error){
+   try{await removeListingMedia(uploaded,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR partial video upload cleanup",cleanupError);}
    throw error;
   }
  }
  function resetListingForm(){
-  setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);
-  setListing({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",customThickness:"",dimensions:"",image_url:"",availability:"in_stock"});
+  setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);setListingVideoFiles([]);setExistingListingVideos([]);
+  setListing({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  }
  function editListing(item:Listing){
   const images=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[]);
-  setExistingListingImages(images);
-  setListingFiles([]);
+  setExistingListingImages(images);setExistingListingVideos(item.video_urls??[]);
+  setListingFiles([]);setListingVideoFiles([]);
   setEditingListingId(item.id);
-  setListing({title:item.title,stone_type_id:item.stone_type_id?String(item.stone_type_id):"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),customThickness:"",dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
+  setListing({title:item.title,material_name:item.material_name||"",material_type:item.material_type||"",color:item.color||"",pattern:item.pattern||"",origin:"",grade:"",description:"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
   setActiveTab("listings");
   window.scrollTo({top:0,behavior:"smooth"});
  }
  async function createListing(e:FormEvent){
-  e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.stone_type_id)return;
-  if(listingFiles.length+existingListingImages.length>8){setError(ar?"الحد الأقصى 8 صور للإعلان.":"A listing can have up to 8 images.");return;}
+  e.preventDefault();if(!supabase||!userId||!listing.title.trim()||!listing.material_name.trim())return;
+  if(listingFiles.length+existingListingImages.length>12){setError(ar?"الحد الأقصى 12 صورة للمنتج.":"A product can have up to 12 images.");return;}
+  if(listingVideoFiles.length+existingListingVideos.length>3){setError(ar?"الحد الأقصى 3 فيديوهات للمنتج.":"A product can have up to 3 videos.");return;}
   setSaving(true);setNotice("");setError("");
-  const payload={seller_id:userId,stone_type_id:Number(listing.stone_type_id),title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:listing.thickness_cm==="custom"?(listing.customThickness.trim()?Number(listing.customThickness):null):Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
+  const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim(),material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin.trim()||null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
   try{
    if(editingListingId!==null){
     const previousItem=listings.find(item=>item.id===editingListingId);
-    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]);
-    const newImages=await uploadListingImages(listingFiles,editingListingId);
-    const imageUrls=[...existingListingImages,...newImages];
-    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null}).eq("id",editingListingId).eq("seller_id",userId);
-    if(updateError){try{await removeListingImages(newImages,userId);}catch(cleanupError){console.warn("MADAR edit upload cleanup",cleanupError);}throw updateError;}
-    const removedImages=previousImages.filter(url=>!imageUrls.includes(url));
-    if(removedImages.length){try{await removeListingImages(removedImages,userId);}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
+    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]),previousVideos=previousItem?.video_urls??[];
+    const newImages=await uploadListingImages(listingFiles,editingListingId),newVideos=await uploadListingVideos(listingVideoFiles,editingListingId);
+    const imageUrls=[...existingListingImages,...newImages],videoUrls=[...existingListingVideos,...newVideos];
+    const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null,video_urls:videoUrls}).eq("id",editingListingId).eq("seller_id",userId);
+    if(updateError){try{await removeListingMedia(newImages,userId,"listing-images");await removeListingMedia(newVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR edit media cleanup",cleanupError);}throw updateError;}
+    const removedImages=previousImages.filter(url=>!imageUrls.includes(url)),removedVideos=previousVideos.filter(url=>!videoUrls.includes(url));
+    if(removedImages.length){try{await removeListingMedia(removedImages,userId,"listing-images");}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
+    if(removedVideos.length){try{await removeListingMedia(removedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR removed video cleanup",cleanupError);}}
     setNotice(ar?"تم حفظ تعديلات الإعلان بنجاح.":"Listing changes saved successfully.");
    }else{
-    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],status:"pending"}).select("id").single();
+    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],video_urls:[],status:"pending"}).select("id").single();
     if(insertError)throw insertError;
-    let uploaded:string[]=[];
+    let uploaded:string[]=[],uploadedVideos:string[]=[];
     try{
-     uploaded=await uploadListingImages(listingFiles,newListing.id);
-     if(uploaded.length){
-      const {error:imageSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]}).eq("id",newListing.id).eq("seller_id",userId);
-      if(imageSaveError)throw imageSaveError;
-     }
+     uploaded=await uploadListingImages(listingFiles,newListing.id);uploadedVideos=await uploadListingVideos(listingVideoFiles,newListing.id);
+     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null,video_urls:uploadedVideos}).eq("id",newListing.id).eq("seller_id",userId);
+     if(mediaSaveError)throw mediaSaveError;
     }catch(imageError){
-     try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR listing image rollback cleanup",cleanupError);}
+     try{await removeListingMedia(uploaded,userId,"listing-images");await removeListingMedia(uploadedVideos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
      await supabase.from("hf_listings").delete().eq("id",newListing.id).eq("seller_id",userId);
      throw imageError;
     }
@@ -181,11 +202,11 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  async function removeListing(id:number){
   if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
   const item=listings.find(row=>row.id===id);
-  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]);
+  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]),videos=item?.video_urls??[];
   const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
   if(deleteError){setError(t.failed);return;}
   let cleanupFailed=false;
-  try{await removeListingImages(images,userId);}catch(cleanupError){console.warn("MADAR listing image cleanup",cleanupError);cleanupFailed=true;}
+  try{await removeListingMedia(images,userId,"listing-images");await removeListingMedia(videos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
   await load();
   if(cleanupFailed)setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");
  }
@@ -200,8 +221,6 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
  const serviceTypes=["fabrication","cutting","installation","finishing","polishing","restoration","other"];
  const statusLabel=(s:string)=>t[s as keyof typeof t]??s;
- const selectedStone=stones.find(stone=>stone.id===Number(listing.stone_type_id));
- const thicknessOptions=getStoneThicknessOptions(selectedStone,listing.unit);
  return <section className="trader-workspace" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"}>
   <div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"لوحة التاجر":"TRADER DASHBOARD"}</span><h1>{t.title}</h1><p>{t.subtitle}</p></div><div className="workspace-account"><button type="button" className="workspace-primary" onClick={()=>setActiveTab("listings")}><PackagePlus size={16}/>{ar?"إضافة إعلان":"Add listing"}</button><button type="button" className="secondary-button" onClick={onOpenProfile}><UserRound size={16}/>{ar?"ملفي الشخصي":"My profile"}</button><Building2/><span>{t.trader}</span></div></div>
   <div className="workspace-tabs"><button className={activeTab==="profile"?"active":""} onClick={()=>setActiveTab("profile")}><Building2 size={17}/>{t.profile}</button><button className={activeTab==="listings"?"active":""} onClick={()=>setActiveTab("listings")}><PackagePlus size={17}/>{t.listings}<span>{listings.length}</span></button><button className={activeTab==="services"?"active":""} onClick={()=>setActiveTab("services")}><BriefcaseBusiness size={17}/>{t.services}<span>{services.length}</span></button><button className={activeTab==="inquiries"?"active":""} onClick={()=>setActiveTab("inquiries")}><MessageCircle size={17}/>{ar?"استفسارات العملاء":"Customer inquiries"}<span>{inquiries.length}</span></button><button className={activeTab==="reviews"?"active":""} onClick={()=>setActiveTab("reviews")}><Star size={17}/>{ar?"التقييمات":"Reviews"}</button></div>
