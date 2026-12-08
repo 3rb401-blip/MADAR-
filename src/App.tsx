@@ -486,7 +486,7 @@ export default function App() {
   }
 
   function openMyProfile() {
-    if (!userId) { navigateTo("/profile"); return; }
+    if (!userId) { openAuth("register"); return; }
     navigateTo("/profile/" + userId);
   }
 
@@ -584,12 +584,6 @@ export default function App() {
               {t.about}
             </button>
 
-            {!userId && (
-              <button className="primary-button" onClick={() => openAuth("register")} type="button">
-                {t.joinButton}
-                <ArrowLeft size={18} />
-              </button>
-            )}
 
 
           </nav>
@@ -936,7 +930,6 @@ export default function App() {
               isAuthenticated={Boolean(userId)}
               authReady={authReady}
               onBrowse={openMarket}
-              onRegister={() => openAuth("register")}
               onTraderListings={openTraderListings}
               onAccount={openMyProfile}
               onProfile={(id) => navigateTo("/profile/" + id)}
@@ -984,19 +977,6 @@ export default function App() {
               </div>
             </section>
 
-            <section className="join-section">
-              <div className="join-content">
-                <span className="eyebrow">{t.join}</span>
-                <h2>{t.joinTitle}</h2>
-                <p>{t.joinDescription}</p>
-
-
-              </div>
-
-              <div className="join-decoration">
-                <Building2 size={110} strokeWidth={0.7} />
-              </div>
-            </section>
           </>
         )}
       </main>
