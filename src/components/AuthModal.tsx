@@ -562,19 +562,11 @@ export default function AuthModal({
             <div className="madar-password-wrap">
               <input
                 type={showPassword ? "text" : "password"}
-                autoComplete={
-                  mode === "login"
-                    ? "current-password"
-                    : "new-password"
-                }
+                autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={
-                  mode === "login"
-                    ? t.passwordPlaceholder
-                    : t.newPasswordPlaceholder
-                }
-                minLength={mode === "register" ? 8 : undefined}
+                placeholder={t.newPasswordPlaceholder}
+                minLength={8}
                 required
               />
 
