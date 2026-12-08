@@ -62,6 +62,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  const load=useCallback(async()=>{
   if(!supabase){setError(t.setup);setLoading(false);return;}
   setLoading(true);setError("");
+  try {
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError||!user){setError(t.noTrader);setLoading(false);return;}
   setUserId(user.id);
@@ -78,8 +79,14 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   if(roles.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
   setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
   setBusiness({business_name:bp.data?.business_name??"",description:bp.data?.description??"",governorate:bp.data?.governorate??"",city:bp.data?.city??"",logo_url:bp.data?.logo_url??""});
-  setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??"",facebook_url:sc.data?.facebook_url??""});setLoading(false);
- },[t.setup,t.noTrader,t.errorLoad]);
+  setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??"",facebook_url:sc.data?.facebook_url??""});
+  } catch (loadError) {
+   console.error("MADAR workspace loading failed",loadError);
+   setError(ar?"تعذر تحميل بيانات الحساب. تحقق من الاتصال وأعد المحاولة.":"Could not load account data. Check your connection and retry.");
+  } finally {
+   setLoading(false);
+  }
+ },[t.setup,t.noTrader,t.errorLoad,ar]);
  useEffect(()=>{void load();},[load]);
  useEffect(()=>{setActiveTab(initialTab);},[initialTab]);
  async function saveProfile(e:FormEvent){e.preventDefault();if(!supabase||!userId)return;setSaving(true);setNotice("");setError("");
