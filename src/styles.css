@@ -4011,3 +4011,31 @@ html[data-theme="light"] .stone-image-expand {
 .madar-notification-settings .madar-device-notifications{margin:0;padding:18px;background:color-mix(in srgb,var(--gold) 5%,var(--surface));box-shadow:none}
 .madar-notifications-feed .madar-notifications-list{gap:10px}
 @media(max-width:760px){.madar-messaging-page{padding:16px 12px 44px}.madar-notifications-view{gap:14px}.madar-notification-settings,.madar-notifications-feed{padding:14px;border-radius:15px}.madar-notification-settings .madar-device-notifications{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:13px}.madar-notification-settings .madar-device-notifications-icon{width:42px;height:42px}}
+
+
+/* MADAR communication destinations: inbox and alerts are separate destinations, not tabs. */
+.madar-messaging-heading.is-inbox-page{border-inline-start:3px solid var(--gold)}
+.madar-messaging-heading.is-notifications-page{border-inline-start:3px solid color-mix(in srgb,var(--gold) 55%,var(--border));background:linear-gradient(120deg,color-mix(in srgb,var(--surface-2) 90%,var(--gold) 10%),var(--surface))}
+.madar-messaging-heading.is-inbox-page .madar-message-heading-actions{color:var(--gold-light)}
+.madar-messaging-heading.is-notifications-page .madar-message-heading-actions{color:var(--muted)}
+.madar-messaging-heading.is-notifications-page .madar-message-heading-actions svg{stroke-width:1.7}
+.madar-inbox-layout{margin-top:18px}
+.madar-notifications-view{margin-top:18px}
+@media(max-width:760px){.madar-messaging-heading.is-inbox-page,.madar-messaging-heading.is-notifications-page{border-inline-start-width:2px}.madar-inbox-layout,.madar-notifications-view{margin-top:12px}}
+
+
+/* MADAR activity center: categorized marketplace updates with a WhatsApp-like inbox kept separate. */
+.madar-notification-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin}
+.madar-notification-filters button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.madar-notification-filters button.active{border-color:color-mix(in srgb,var(--gold) 55%,var(--border));background:color-mix(in srgb,var(--gold) 13%,var(--surface));color:var(--gold-light)}
+.madar-notification-filters button small{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--surface);color:var(--muted);font-size:9px}
+.madar-notification-item{min-height:78px;transition:border-color .18s,background .18s,transform .18s}
+.madar-notification-item:hover{border-color:color-mix(in srgb,var(--gold) 38%,var(--border));transform:translateY(-1px)}
+.madar-notification-icon{width:42px;height:42px;border-radius:13px}
+.madar-notification-item.type-market .madar-notification-icon{background:rgba(66,145,116,.13);color:#55b58a}
+.madar-notification-item.type-offers .madar-notification-icon{background:rgba(201,164,92,.15);color:var(--gold-light)}
+.madar-notification-item.type-reviews .madar-notification-icon{background:rgba(119,133,195,.15);color:#9aa9ed}
+.madar-notification-item.type-messages .madar-notification-icon{background:rgba(65,151,135,.14);color:#66c5ad}
+.madar-notification-item.type-updates .madar-notification-icon{background:var(--surface-2);color:var(--muted)}
+.madar-notification-item>span:nth-child(2) small{line-height:1.65}
+@media(max-width:760px){.madar-notification-filters{margin-inline:-2px;padding-bottom:10px}.madar-notification-filters button{min-height:36px;padding-inline:11px}.madar-notification-item{gap:10px;padding:13px}.madar-notification-icon{width:38px;height:38px}}
