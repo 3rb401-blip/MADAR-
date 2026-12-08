@@ -1,0 +1,89 @@
+import { FormEvent, useMemo, useState } from "react";
+import { Bot, ChevronDown, MessageCircle, Send, X } from "lucide-react";
+
+type Language = "AR" | "EN";
+type Message = { role: "bot" | "user"; text: string; link?: { label: string; href: string } };
+
+const topics = {
+  AR: [
+    { label: "مشكلة تسجيل الدخول", key: "login" },
+    { label: "حساب التاجر وإضافة إعلان", key: "trader" },
+    { label: "رفع صور الخامات", key: "upload" },
+    { label: "الكتالوج والعروض", key: "catalog" },
+    { label: "التواصل مع البائع", key: "contact" },
+  ],
+  EN: [
+    { label: "Login problem", key: "login" },
+    { label: "Trader account & listings", key: "trader" },
+    { label: "Uploading material photos", key: "upload" },
+    { label: "Catalog & offers", key: "catalog" },
+    { label: "Contact a seller", key: "contact" },
+  ],
+};
+
+function getAnswer(key: string, ar: boolean): Message {
+  const answers: Record<string, Message> = ar ? {
+    login: { role: "bot", text: "لو مش قادر تسجل الدخول، تأكد من البريد الإلكتروني وكلمة المرور، واستخدم خيار استعادة كلمة المرور. لو المشكلة مستمرة، اكتب تفاصيل الخطأ هنا." },
+    trader: { role: "bot", text: "لو حسابك تاجر، افتح لوحة التاجر من أيقونة الحساب، ثم اختر «إعلانات الخامات» واضغط «إضافة إعلان». لو لوحة التاجر مش ظاهرة، سجّل خروج وادخل بنفس الحساب الذي أنشأت به حساب التاجر." , link: { label: "فتح لوحة التاجر", href: "/dashboard" } },
+    upload: { role: "bot", text: "ارفع صور JPG أو PNG أو WebP أو AVIF، بحد أقصى 10 ميجابايت للصورة. لو الرفع فشل، جرّب صورة أصغر وتأكد من اتصال الإنترنت، ثم أرسل رسالة الخطأ هنا." },
+    catalog: { role: "bot", text: "تقدر تتصفح كتالوج الخامات من صفحة الكتالوج، وتشوف عروض التجار المنشورة في سوق العروض. العروض الجديدة قد تحتاج مراجعة قبل ظهورها." , link: { label: "فتح الكتالوج", href: "/catalog" } },
+    contact: { role: "bot", text: "افتح العرض المطلوب واضغط زر التواصل الموجود في صفحة التاجر أو العرض. لو زر التواصل غير ظاهر، اكتب اسم العرض أو المشكلة هنا." , link: { label: "تصفح العروض", href: "/market" } },
+    default: { role: "bot", text: "أنا مساعد MADAR. أقدر أساعدك في تسجيل الدخول، حساب التاجر، إضافة الإعلانات، رفع الصور، والكتالوج. اختار موضوع من الأزرار أو اكتب مشكلتك بالتفصيل." },
+  } : {
+    login: { role: "bot", text: "Check your email and password, then use the password recovery option if needed. If the issue continues, describe the error here." },
+    trader: { role: "bot", text: "Open your account dashboard, choose Material Listings, then Add Listing. If the trader dashboard is missing, sign out and sign back in with the account registered as a trader.", link: { label: "Open trader dashboard", href: "/dashboard" } },
+    upload: { role: "bot", text: "Upload JPG, PNG, WebP, or AVIF images up to 10 MB each. If an upload fails, try a smaller image and check your connection, then share the error message here." },
+    catalog: { role: "bot", text: "Browse material types in the catalog and published trader offers in the marketplace. New offers may require review before appearing.", link: { label: "Open catalog", href: "/catalog" } },
+    contact: { role: "bot", text: "Open the listing or trader profile and use its contact option. If it is missing, tell me which listing you are viewing.", link: { label: "Browse offers", href: "/market" } },
+    default: { role: "bot", text: "I'm MADAR's support assistant. I can help with login, trader accounts, listings, image uploads, and the catalog. Choose a topic or describe your problem." },
+  };
+  return answers[key] || answers.default;
+}
+
+export default function CustomerSupportChat({ language }: { language: Language }) {
+  const ar = language === "AR";
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const suggestions = useMemo(() => topics[language], [language]);
+
+  function choose(key: string) {
+    setMessages((current) => [...current, getAnswer(key, ar)]);
+  }
+
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = draft.trim();
+    if (!value) return;
+    setMessages((current) => [...current, { role: "user", text: value }, getAnswer("default", ar)]);
+    setDraft("");
+  }
+
+  return (
+    <div className={`madar-support ${ar ? "is-ar" : "is-en"}`} dir={ar ? "rtl" : "ltr"}>
+      {open && <section className="madar-support-panel" aria-label={ar ? "مساعد MADAR" : "MADAR support"}>
+        <header className="madar-support-header">
+          <span className="madar-support-avatar"><Bot size={22} /></span>
+          <span><strong>{ar ? "مساعد MADAR" : "MADAR Assistant"}</strong><small>{ar ? "مساعدة فورية للعملاء" : "Customer help desk"}</small></span>
+          <button type="button" onClick={() => setOpen(false)} aria-label={ar ? "إغلاق" : "Close"}><ChevronDown size={20} /></button>
+        </header>
+        <div className="madar-support-messages" aria-live="polite">
+          <div className="madar-support-bubble bot">{ar ? "أهلًا بك! أنا مساعد MADAR. اختار المشكلة اللي محتاج مساعدة فيها." : "Welcome! I'm MADAR's support assistant. Choose what you need help with."}</div>
+          {messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
+            <div className={`madar-support-bubble ${message.role}`}>{message.text}</div>
+            {message.link && <a className="madar-support-link" href={message.link.href}>{message.link.label}</a>}
+          </div>)}
+          {messages.length === 0 && <div className="madar-support-topics">{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)}>{topic.label}</button>)}</div>}
+        </div>
+        <form className="madar-support-form" onSubmit={send}>
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={ar ? "اكتب مشكلتك هنا..." : "Describe your problem..."} aria-label={ar ? "رسالتك" : "Your message"} />
+          <button type="submit" disabled={!draft.trim()} aria-label={ar ? "إرسال" : "Send"}><Send size={18} /></button>
+        </form>
+        <small className="madar-support-note">{ar ? "مساعد إرشادي؛ لا يرسل بياناتك لأي جهة." : "Guided help; your message is not sent to a third party."}</small>
+      </section>}
+      <button type="button" className="madar-support-launcher" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={ar ? "افتح مساعد MADAR" : "Open MADAR assistant"}>
+        {open ? <X size={22} /> : <><MessageCircle size={21} /><span>{ar ? "محتاج مساعدة؟" : "Need help?"}</span></>}
+      </button>
+    </div>
+  );
+}
