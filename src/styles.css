@@ -3651,3 +3651,41 @@ html[data-theme="light"] .stone-image-expand {
 .workspace-video-previews video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .workspace-video-previews button{position:absolute;top:5px;inset-inline-end:5px;width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
 @media(max-width:560px){.workspace-media-upload{grid-template-columns:1fr}.workspace-camera-upload{min-height:46px}}
+
+
+/* MADAR premium account experience */
+.madar-account-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;overflow:hidden;margin:0 0 22px;padding:clamp(24px,4vw,42px);border:1px solid rgba(201,169,110,.32);border-radius:22px;background:radial-gradient(ellipse at 8% 0%,rgba(201,169,110,.17),transparent 42%),linear-gradient(125deg,#0b2925 0%,#123a34 58%,#1b453d 100%);box-shadow:0 18px 50px rgba(0,0,0,.16);color:#f8f4eb}
+.madar-account-welcome:after{content:"";position:absolute;width:260px;height:260px;inset-inline-end:-90px;top:-135px;border:1px solid rgba(215,183,124,.18);border-radius:50%;box-shadow:0 0 0 24px rgba(215,183,124,.035),0 0 0 50px rgba(215,183,124,.025);pointer-events:none}
+.madar-account-welcome-copy,.madar-account-completion{position:relative;z-index:1}
+.madar-account-kicker{display:inline-flex;align-items:center;gap:9px;color:#d7b77c;font-size:10px;font-weight:900;letter-spacing:.16em}
+.madar-account-kicker span{width:7px;height:7px;border-radius:50%;background:#d7b77c;box-shadow:0 0 12px rgba(215,183,124,.8)}
+.madar-account-welcome h1{margin:13px 0 8px;color:#fff;font-size:clamp(25px,4vw,38px);font-weight:900;letter-spacing:-.035em}
+.madar-account-welcome p{max-width:580px;margin:0;color:rgba(248,244,235,.72);font-size:14px;line-height:1.9}
+.madar-account-completion{display:flex;align-items:center;gap:15px;min-width:250px;max-width:330px;padding:15px;border:1px solid rgba(215,183,124,.25);border-radius:16px;background:rgba(255,255,255,.055);backdrop-filter:blur(10px)}
+.madar-account-completion-ring{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 76px;width:76px;height:76px;border:3px solid rgba(215,183,124,.72);border-left-color:rgba(255,255,255,.16);border-radius:50%;transform:rotate(-25deg)}
+.madar-account-completion-ring strong,.madar-account-completion-ring span{transform:rotate(25deg)}
+.madar-account-completion-ring strong{font-size:21px;color:#f6dfb5}.madar-account-completion-ring span{font-size:8px;letter-spacing:.1em;color:rgba(255,255,255,.65)}
+.madar-account-completion-copy{display:grid;gap:6px;min-width:0}.madar-account-completion-copy strong{font-size:13px;color:#fff}.madar-account-completion-copy>span{font-size:11px;line-height:1.6;color:rgba(255,255,255,.65)}
+.madar-account-progress{height:5px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.14)}.madar-account-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b68d4e,#f0d49b);transition:width .35s ease}
+.madar-profile-card{border-radius:20px;overflow:hidden}
+.madar-profile-aside{align-self:stretch;padding:24px 18px;border-radius:15px;background:linear-gradient(180deg,rgba(201,169,110,.09),rgba(201,169,110,.025));border:1px solid var(--border)}
+.madar-profile-avatar{box-shadow:0 10px 30px rgba(0,0,0,.16);border:4px solid rgba(201,164,92,.75)}
+.madar-profile-role{border-radius:999px;background:rgba(201,164,92,.08);font-weight:800}
+.madar-profile-main-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px}
+.madar-profile-main-heading h2{margin:8px 0 0;color:var(--text);font-size:clamp(22px,2.8vw,30px);font-weight:900}
+.madar-profile-verified{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid rgba(43,145,98,.3);border-radius:999px;color:#42a879;background:rgba(43,145,98,.08);font-size:11px;font-weight:800;white-space:nowrap}
+.madar-profile-editor-note{display:flex;align-items:flex-start;gap:10px;margin-top:20px;padding:13px 15px;border:1px solid rgba(201,169,110,.2);border-radius:12px;background:rgba(201,169,110,.055);color:var(--muted);font-size:12px;line-height:1.8}
+.madar-profile-editor-note svg{flex:0 0 auto;color:var(--gold-light);margin-top:2px}
+.madar-profile-fields{gap:16px;margin-top:22px}
+.madar-profile-fields label{font-size:12px;letter-spacing:.01em}
+.madar-profile-fields input,.madar-profile-fields textarea{border-radius:10px;min-height:48px;transition:border-color .2s,box-shadow .2s}
+.madar-profile-fields input:focus,.madar-profile-fields textarea:focus{border-color:var(--gold-light);box-shadow:0 0 0 3px rgba(201,164,92,.12)}
+.madar-profile-upload,.madar-profile-actions .primary-button{min-height:46px;border-radius:10px;font-weight:800;transition:transform .2s,box-shadow .2s}
+.madar-profile-upload:hover,.madar-profile-actions .primary-button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(201,164,92,.16)}
+.profile-account-actions{max-width:1120px;margin:-48px auto 44px;padding:0 24px;display:flex;justify-content:flex-start}
+.profile-signout-button{display:grid;grid-template-columns:22px auto;align-items:center;column-gap:10px;row-gap:2px;min-width:220px;padding:13px 17px;border:1px solid rgba(203,105,91,.38);border-radius:13px;background:linear-gradient(135deg,rgba(155,53,45,.12),rgba(110,35,32,.055));color:#d98b80;text-align:start;font:inherit;cursor:pointer;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.profile-signout-button svg{grid-row:span 2}.profile-signout-button span:first-of-type{font-size:13px;font-weight:900}.profile-signout-hint{font-size:10px;color:var(--muted)}
+.profile-signout-button:hover{transform:translateY(-2px);border-color:rgba(203,105,91,.7);background:rgba(155,53,45,.13);box-shadow:0 9px 24px rgba(120,40,35,.1)}
+.profile-signout-button:focus-visible{outline:2px solid #d98b80;outline-offset:4px}
+@media(max-width:700px){.madar-account-welcome{align-items:stretch;flex-direction:column;gap:18px;padding:23px 18px;border-radius:16px}.madar-account-completion{min-width:0;max-width:none}.madar-profile-main-heading{align-items:flex-start;flex-direction:column}.profile-account-actions{margin:-26px auto 36px;padding:0 14px}.profile-signout-button{width:100%;min-width:0}.madar-profile-aside{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){.madar-profile-fields input,.madar-profile-fields textarea,.madar-profile-upload,.madar-profile-actions .primary-button,.profile-signout-button{transition:none}}
