@@ -244,6 +244,19 @@ a {
   cursor: pointer;
   transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
+.header-avatar-placeholder {
+  display: inline-flex;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #17130c;
+  background: linear-gradient(145deg, #f7e2a8 0%, #d4a84f 58%, #b98732 100%);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: 0 0 0 2px rgba(23,19,12,.16), inset 0 1px 0 rgba(255,255,255,.48);
+}
 .header-profile-avatar {
   display: block;
   width: 27px;
