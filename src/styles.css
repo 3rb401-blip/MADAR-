@@ -3873,3 +3873,15 @@ html[data-theme="light"] .stone-image-expand {
 .directory-message{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:rgba(201,169,110,.12);color:var(--gold-light);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s}
 .directory-message:hover{background:rgba(201,169,110,.22);border-color:var(--gold-light)}
 @media(max-width:480px){.directory-card-actions{grid-template-columns:1fr}}
+
+.directory-contact-details{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.directory-contact-details>a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:11px;font-weight:750;text-decoration:none;overflow-wrap:anywhere}
+.directory-contact-details>a:hover{border-color:var(--gold);color:var(--gold-light)}
+.madar-message-heading-actions{display:flex;align-items:center;gap:12px}
+.madar-enable-notifications{padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.madar-enable-notifications:disabled{opacity:.65;cursor:default}
+.madar-notification-toast{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:13px 15px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--text);font-size:13px;font-weight:750}
+.madar-notification-toast>svg{color:var(--gold-light);flex:none}
+.madar-notification-toast>span{flex:1}
+.madar-notification-toast>button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+@media(max-width:480px){.madar-message-heading-actions{align-items:flex-end;flex-direction:column;gap:8px}.madar-enable-notifications{max-width:100%;font-size:10px}}
