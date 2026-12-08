@@ -733,7 +733,7 @@ export default function App() {
             </div>}
 
             <button
-              className={`profile-icon-button ${userId ? "is-authenticated" : ""}`}
+              className={`profile-icon-button ${userId ? "is-authenticated" : ""} ${!headerAvatar ? "has-no-avatar" : ""}`}
               title={t.account}
               aria-label={t.account}
               onClick={openMyProfile}
