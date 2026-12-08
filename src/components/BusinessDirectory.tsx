@@ -7,6 +7,7 @@ type Contact={phone:string|null;whatsapp:string|null};
 export default function BusinessDirectory({language,onSignIn,tradersOnly=false,initialQuery="",onProfile}:{language:Language;onSignIn:()=>void;tradersOnly?:boolean;initialQuery?:string;onProfile?:(id:string)=>void}){
  const ar=language==="AR";
  const [sort,setSort]=useState<"name"|"listings">("name");
+ const [directoryFilter,setDirectoryFilter]=useState<"all"|"verified"|"active">("all");
  const [traders,setTraders]=useState<Trader[]>([]);
  const [listingCounts,setListingCounts]=useState<Record<string,number>>({});
  const [contacts,setContacts]=useState<Record<string,Contact>>({});
@@ -30,7 +31,7 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   setListingCounts(counts);setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
- const visibleTraders=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=traders.filter(x=>(governorate==="all"||x.governorate===governorate)&&(!q||[x.business_name,x.city??"",x.governorate??""].join(" ").toLocaleLowerCase().includes(q)));return rows.sort((a,b)=>sort==="listings"?(listingCounts[b.user_id]??0)-(listingCounts[a.user_id]??0):a.business_name.localeCompare(b.business_name,"ar"));},[traders,governorate,query,sort,listingCounts]);
+ const visibleTraders=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=traders.filter(x=>(governorate==="all"||x.governorate===governorate)&&(directoryFilter!=="verified"||x.is_verified)&&(directoryFilter!=="active"||(listingCounts[x.user_id]??0)>0)&&(!q||[x.business_name,x.city??"",x.governorate??""].join(" ").toLocaleLowerCase().includes(q)));return rows.sort((a,b)=>sort==="listings"?(listingCounts[b.user_id]??0)-(listingCounts[a.user_id]??0):a.business_name.localeCompare(b.business_name,"ar"));},[traders,governorate,query,sort,listingCounts,directoryFilter]);
  async function revealContact(userId:string){if(!supabase)return;const {data:{session},error:sessionError}=await supabase.auth.getSession();if(sessionError){console.error("MADAR directory session",sessionError);setError(t.contactError);return;}if(!session){onSignIn();return;}setContactBusy(v=>({...v,[userId]:true}));const {data,error:e}=await supabase.rpc("hf_get_seller_contact",{p_seller:userId});setContactBusy(v=>({...v,[userId]:false}));if(e||!data?.length){console.error("MADAR directory contact",e);setError(t.contactError);return;}setContacts(v=>({...v,[userId]:data[0] as Contact}));}
  const wa=(number:string)=>"https://wa.me/"+number.replace(/[^0-9]/g,"");
  if(loading)return <section className="business-directory" dir={ar?"rtl":"ltr"}><div className="directory-state"><RefreshCw className="workspace-spin"/> {ar?"جارٍ تحميل الدليل…":"Loading directory…"}</div></section>;
@@ -38,10 +39,15 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   <header className="directory-heading"><span>MADAR / {ar?"شبكة القطاع":"INDUSTRY NETWORK"}</span><h1>{t.title}</h1><p>{t.sub}</p></header>
   <div className="trader-directory-intro"><div><strong>{ar?"دليل التجار المعتمد على ملفات الأعمال":"Business-profile trader directory"}</strong><span>{ar?"نتائج من حسابات التجار المنشورة فقط — لا تظهر حسابات المشترين هنا.":"Only published trader business profiles appear here — buyer accounts are excluded."}</span></div><b>{visibleTraders.length} / {traders.length}</b></div>
   
+  <div className="directory-quick-filters" role="group" aria-label={ar?"تصفية التجار":"Trader filters"}>
+   <button type="button" className={directoryFilter==="all"?"active":""} aria-pressed={directoryFilter==="all"} onClick={()=>setDirectoryFilter("all")}>{ar?"كل التجار":"All traders"} <span>{traders.length}</span></button>
+   <button type="button" className={directoryFilter==="verified"?"active":""} aria-pressed={directoryFilter==="verified"} onClick={()=>setDirectoryFilter("verified")}><ShieldCheck size={14}/>{ar?"موثقون":"Verified"} <span>{traders.filter(x=>x.is_verified).length}</span></button>
+   <button type="button" className={directoryFilter==="active"?"active":""} aria-pressed={directoryFilter==="active"} onClick={()=>{setDirectoryFilter("active");setSort("listings");}}>{ar?"لديهم إعلانات نشطة":"With active listings"}</button>
+  </div>
   <div className="directory-filters"><div><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/></div><select value={governorate} onChange={e=>setGovernorate(e.target.value)}><option value="all">{t.all}</option>{govs.map(g=><option key={g}>{g}</option>)}</select>
    <select value={sort} onChange={e=>setSort(e.target.value as "name"|"listings")} aria-label={ar?"ترتيب النتائج":"Sort results"}><option value="name">{ar?"الاسم: أ إلى ي":"Name: A to Z"}</option><option value="listings">{ar?"الأكثر إعلانات":"Most active listings"}</option></select></div>
   {error&&<div className="workspace-error-banner" role="alert">{error}<button onClick={()=>void load()}>{t.retry}</button></div>}
-  <div className="directory-grid">{visibleTraders.length===0?<div className="directory-state">{t.emptyTraders}{tradersOnly&&<button className="directory-profile" type="button" onClick={()=>{setQuery("");setGovernorate("all");setSort("name");}}>{t.clearFilters}</button>}</div>:visibleTraders.map(item=><article className="directory-card" key={item.id}>
+  <div className="directory-grid">{visibleTraders.length===0?<div className="directory-state">{t.emptyTraders}{tradersOnly&&<button className="directory-profile" type="button" onClick={()=>{setQuery("");setGovernorate("all");setSort("name");setDirectoryFilter("all");}}>{t.clearFilters}</button>}</div>:visibleTraders.map(item=><article className="directory-card" key={item.id}>
    <div className="directory-card-top">{item.logo_url?<img src={item.logo_url} alt="" loading="lazy"/>:<div className="directory-logo"><Store size={27}/></div>}<div><h3>{item.business_name}</h3><span>{[item.city,item.governorate].filter(Boolean).join("، ")||"—"}</span></div>{item.is_verified&&<ShieldCheck size={18} className="directory-verified" aria-label={t.verified}/>}</div>
    {item.description&&<p>{item.description}</p>}<div className="directory-card-meta"><span>{listingCounts[item.user_id]??0} {t.listings}</span></div>
    {tradersOnly&&<button className="directory-profile" type="button" onClick={()=>onProfile?.(item.user_id)}>{ar?"عرض ملف التاجر والمعرض":"View trader profile & showroom"}</button> }

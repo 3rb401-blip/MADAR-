@@ -240,7 +240,7 @@ function BrandLogo({ language }: { language: Language }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [searchTarget, setSearchTarget] = useState<"market" | "traders">("market");
+  const [searchTarget, setSearchTarget] = useState<"market" | "traders">(() => getCurrentPage() === "traders" ? "traders" : "market");
   const [language, setLanguage] = useState<Language>(() => {
     try {
       return localStorage.getItem("madar-language") === "EN" ? "EN" : "AR";
@@ -469,9 +469,13 @@ export default function App() {
     setMenuOpen(false);
   }
 
+  function changeSearchTarget(target: "market" | "traders") {
+    setSearchTarget(target);
+    navigateTo(target === "traders" ? "/traders" : "/market");
+  }
+
   function handleSearch() {
-    if (searchTarget === "traders") navigateTo("/traders");
-    else openMarket();
+    navigateTo(searchTarget === "traders" ? "/traders" : "/market");
   }
 
 
@@ -540,15 +544,15 @@ export default function App() {
               handleSearch();
             }}
           >
-            <select className="header-search-target" value={searchTarget} onChange={(event) => setSearchTarget(event.target.value as "market" | "traders")} aria-label={isArabic ? "نوع البحث" : "Search type"}>
-              <option value="market">{isArabic ? "المنتجات" : "Products"}</option>
-              <option value="traders">{isArabic ? "التجار" : "Traders"}</option>
-            </select>
-            <Search size={18} aria-hidden="true" />
+            <div className="header-search-modes" role="group" aria-label={isArabic ? "ابحث في" : "Search in"}>
+              <button type="button" className={searchTarget === "market" ? "active" : ""} aria-pressed={searchTarget === "market"} onClick={() => changeSearchTarget("market")}>{isArabic ? "المنتجات" : "Products"}</button>
+              <button type="button" className={searchTarget === "traders" ? "active" : ""} aria-pressed={searchTarget === "traders"} onClick={() => changeSearchTarget("traders")}>{isArabic ? "التجار" : "Traders"}</button>
+            </div>
+            <Search className="header-search-icon" size={19} aria-hidden="true" />
             <input
               type="search"
-              placeholder={t.searchPlaceholder}
-              aria-label={t.searchPlaceholder}
+              placeholder={searchTarget === "traders" ? (isArabic ? "ابحث باسم التاجر أو المعرض أو المدينة" : "Search trader, showroom or city") : (isArabic ? "ابحث عن الرخام والجرانيت والكوارتز..." : "Search marble, granite, quartz...")}
+              aria-label={searchTarget === "traders" ? (isArabic ? "البحث عن التجار" : "Search traders") : (isArabic ? "البحث عن المنتجات" : "Search products")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -669,7 +673,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "سوق العروض" : "MARKETPLACE"}</span>
             </div>
-            <StoneCatalog language={language} mode="buy" />
+            <StoneCatalog language={language} mode="buy" initialSearch={search} />
           </section>
         ) : page === "traders" ? (
           <section className="catalog-page">
