@@ -348,16 +348,17 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || !userId) { setUnreadNotifications(0); return; }
+    const client = supabase;
     let active = true;
     const loadUnread = async () => {
-      const { count, error } = await supabase.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
+      const { count, error } = await client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
       if (active && !error) setUnreadNotifications(count ?? 0);
     };
     void loadUnread();
-    const channel = supabase.channel("madar-header-notifications-" + userId)
+    const channel = client.channel("madar-header-notifications-" + userId)
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, () => { void loadUnread(); })
       .subscribe();
-    return () => { active = false; void supabase.removeChannel(channel); };
+    return () => { active = false; void client.removeChannel(channel); };
   }, [userId]);
 
   function openMessages(traderId: string | null = null) {
