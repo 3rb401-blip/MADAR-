@@ -751,7 +751,7 @@ export default function StoneCatalog({
           const image = stone.image_url || offers.find((offer) => offer.image_url)?.image_url;
           const specifications = Object.entries(stone.specs ?? {})
             .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-            .filter((item) => item.value)
+            .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key))
             .slice(0, 4);
 
           return (
@@ -890,7 +890,7 @@ export default function StoneCatalog({
               const image = selectedStone.image_url || offers.find((offer) => offer.image_url)?.image_url;
               const specs = Object.entries(selectedStone.specs ?? {})
                 .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-                .filter((item) => item.value);
+                .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
               const stoneDimensions = getDimensionValues(selectedStone, offers);
               const stoneThicknesses = getThicknessValues(selectedStone, offers);
 
@@ -957,7 +957,7 @@ export default function StoneCatalog({
                               <span>{t.offerFinish}: {offer.finish || t.notSpecified}</span>
                               <span>{t.price}: {formatListingPrice(offer.price, offer.currency, offer.unit, language)}</span>
                               {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
-                              <span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
+                              <span>{t.thickness}: {offer.thickness_cm ? `${Number(offer.thickness_cm).toLocaleString(isArabic ? "ar-EG" : "en-US")} سم` : t.notSpecified}</span><span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
                               <span>{t.availability}: {offer.availability || t.notSpecified}</span>
                               {offer.seller_id && (
                                 <div className="stone-seller-contact">
