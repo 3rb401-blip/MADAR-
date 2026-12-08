@@ -823,10 +823,15 @@ export default function App() {
           </section>
         ) : page === "dashboard" ? (
           <section className="catalog-page">
-            <div className="catalog-page-top">
-              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
-                <ArrowLeft size={17} /> {t.backHome}
-              </button>
+            <div className="catalog-page-top trader-page-top">
+              <div className="trader-page-actions">
+                <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
+                  <ArrowLeft size={17} /> {t.backHome}
+                </button>
+                <button className="trader-add-here-button" onClick={openTraderListings} type="button">
+                  <PackagePlus size={17} /> {isArabic ? "إضافة خام هنا" : "Add stone here"}
+                </button>
+              </div>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
             <TraderDashboard key={dashboardMountKey} language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
