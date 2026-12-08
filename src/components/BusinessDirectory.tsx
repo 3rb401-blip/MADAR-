@@ -22,6 +22,7 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
  const load=useCallback(async()=>{
   if(!supabase){setError("Database connection unavailable");setLoading(false);return;}
   setLoading(true);setError("");
+  try {
   // The public profile is created as soon as a trader role is registered.
   // A business/showroom profile is optional and may be completed later.
   const [p,l]=await Promise.all([
@@ -35,7 +36,13 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   setListingCounts(counts);
   const client=supabase;
   const ratingResults=await Promise.all(traderRows.map(async trader=>{const {data,error}=await client.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
-  const ratingMap:Record<string,{average:number;count:number}>={};for(const [id,value] of ratingResults)ratingMap[id]=value;setRatings(ratingMap);setLoading(false);
+  const ratingMap:Record<string,{average:number;count:number}>={};for(const [id,value] of ratingResults)ratingMap[id]=value;setRatings(ratingMap);
+  } catch (loadError) {
+   console.error("MADAR trader directory loading failed",loadError);
+   setError(ar?"تعذر تحميل دليل التجار. تحقق من الاتصال ثم أعد المحاولة.":"Could not load the trader directory. Check your connection and retry.");
+  } finally {
+   setLoading(false);
+  }
  },[ar]);
  useEffect(()=>{void load();},[load]);
  const visibleTraders=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=traders.filter(x=>(governorate==="all"||x.governorate===governorate)&&(directoryFilter!=="verified"||x.is_verified)&&(directoryFilter!=="active"||(listingCounts[x.user_id]??0)>0)&&(!q||[x.business_name,x.city??"",x.governorate??""].join(" ").toLocaleLowerCase().includes(q)));return rows.sort((a,b)=>{if(sort==="listings")return (listingCounts[b.user_id]??0)-(listingCounts[a.user_id]??0);if(sort==="rating_high"||sort==="rating_low"){const ar=ratings[a.user_id]??{average:0,count:0};const br=ratings[b.user_id]??{average:0,count:0};if(!ar.count&&!br.count)return a.business_name.localeCompare(b.business_name,"ar");if(!ar.count)return 1;if(!br.count)return -1;return sort==="rating_high"?br.average-ar.average:ar.average-br.average;}return a.business_name.localeCompare(b.business_name,"ar");});},[traders,governorate,query,sort,listingCounts,ratings,directoryFilter]);
