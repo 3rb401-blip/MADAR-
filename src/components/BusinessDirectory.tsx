@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 type Language="AR"|"EN";
 type Trader={id:string;user_id:string;business_name:string;business_type:"trader";description:string|null;city:string|null;governorate:string|null;logo_url:string|null;is_verified:boolean};
 type Contact={phone:string|null;whatsapp:string|null;facebook_url:string|null};
-export default function BusinessDirectory({language,onSignIn,tradersOnly=false,initialQuery="",onProfile,onMessage}:{language:Language;onSignIn:()=>void;tradersOnly?:boolean;initialQuery?:string;onProfile?:(id:string)=>void}){
+export default function BusinessDirectory({language,onSignIn,tradersOnly=false,initialQuery="",onProfile}:{language:Language;onSignIn:()=>void;tradersOnly?:boolean;initialQuery?:string;onProfile?:(id:string)=>void}){
  const ar=language==="AR";
  const [sort,setSort]=useState<"name"|"listings"|"rating_high"|"rating_low">("name");
  const [directoryFilter,setDirectoryFilter]=useState<"all"|"verified"|"active">("all");
