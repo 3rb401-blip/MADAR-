@@ -379,6 +379,20 @@ export default function App() {
   async function handleSignOut() {
     if (!supabase) return;
 
+    // Detach this account's private push endpoint before signing out on a shared device.
+    if (userId && "serviceWorker" in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration("/");
+        const pushSubscription = await registration?.pushManager.getSubscription();
+        if (pushSubscription) {
+          await supabase.from("hf_push_subscriptions").delete()
+            .eq("user_id", userId).eq("endpoint", pushSubscription.endpoint);
+        }
+      } catch (pushCleanupError) {
+        console.warn("Could not detach MADAR push subscription on sign out:", pushCleanupError);
+      }
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
