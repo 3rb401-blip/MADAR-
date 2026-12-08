@@ -732,17 +732,18 @@ export default function App() {
               <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
             </div>}
 
-            <button
-              className={`profile-icon-button ${userId ? "is-authenticated" : ""} ${!headerAvatar ? "has-no-avatar" : ""}`}
-              title={t.account}
-              aria-label={t.account}
-              onClick={openMyProfile}
-              type="button"
-            >
-              {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
-              <span>{isArabic ? "حسابي" : "My account"}</span>
-              {userId && <i className="profile-account-status" aria-hidden="true" />}
-            </button>
+            {userId ? (
+              <button className={`profile-icon-button ${headerAvatar ? "has-profile-photo" : "has-no-avatar"}`} title={t.account} aria-label={t.account} onClick={openMyProfile} type="button">
+                {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
+                <span>{isArabic ? "حسابي" : "My account"}</span>
+                <i className="profile-account-status" aria-hidden="true" />
+              </button>
+            ) : (
+              <button className="header-join-button" onClick={() => openAuth("register")} type="button">
+                <UserRound size={16} />
+                <span>{isArabic ? "انضم إلى المنصة · افتح حسابك" : "Join MADAR · Create account"}</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -766,7 +767,7 @@ export default function App() {
             </div>
             {userId || profileTargetId ? (
               <>
-                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onMessage={(traderId) => openMessages(traderId)} />
+                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onAddProduct={openTraderListings} onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
                     <button
