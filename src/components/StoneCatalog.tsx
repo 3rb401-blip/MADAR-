@@ -665,7 +665,7 @@ export default function StoneCatalog({
         </div>
       </div>
 
-      {!isBuyMode && <div className="catalog-family-tabs" role="group" aria-label={isArabic ? "أقسام الخامات" : "Material collections"}>}
+      {!isBuyMode && <div className="catalog-family-tabs" role="group" aria-label={isArabic ? "أقسام الخامات" : "Material collections"}>
         {([
           ["all", t.familyAll],
           ["egyptian-marble", t.familyEgyptianMarble],
