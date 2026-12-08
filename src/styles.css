@@ -3490,3 +3490,34 @@ html[data-theme="light"] .stone-image-expand {
   .madar-profile-avatar { width: 136px; height: 136px; }
   .madar-profile-fields { grid-template-columns: 1fr; }
 }
+
+
+/* MADAR trader ratings */
+.madar-reviews { margin-top: 24px; padding: clamp(20px, 3vw, 34px); border: 1px solid var(--border-strong); background: var(--surface-2); box-shadow: var(--shadow); }
+.madar-reviews-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.madar-reviews-heading h2 { margin:8px 0 0; color:var(--text); font-size:clamp(20px,2.5vw,27px); }
+.madar-reviews-summary { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:7px; color:var(--gold-light); }
+.madar-reviews-summary>strong { font-size:26px; color:var(--text); }
+.madar-reviews-summary small { width:100%; text-align:end; color:var(--muted); font-size:11px; }
+.madar-review-stars { display:inline-flex; gap:3px; color:#d6a84f; }
+.madar-review-form { display:grid; gap:13px; padding:18px; margin-bottom:22px; border:1px solid var(--border-strong); background:var(--surface); }
+.madar-review-form h3 { margin:0; color:var(--text); font-size:16px; }
+.madar-review-picker { display:flex; gap:5px; }
+.madar-review-picker button { display:grid; place-items:center; padding:5px; border:0; background:transparent; color:#d6a84f; cursor:pointer; }
+.madar-review-picker button:focus-visible { outline:2px solid var(--gold-light); outline-offset:2px; }
+.madar-review-form label { display:grid; gap:7px; color:var(--muted); font-size:12px; font-weight:700; }
+.madar-review-form textarea { width:100%; padding:11px 13px; border:1px solid var(--border-strong); border-radius:3px; background:var(--input); color:var(--text); font:inherit; resize:vertical; }
+.madar-review-form textarea:focus { outline:1px solid var(--gold-light); border-color:var(--gold-light); }
+.madar-review-form .primary-button { justify-self:start; display:inline-flex; align-items:center; gap:8px; }
+.madar-reviews-hint,.madar-reviews-empty { color:var(--muted); font-size:13px; line-height:1.8; }
+.madar-reviews-empty { display:flex; align-items:center; gap:9px; padding:16px 0; }
+.madar-review-list { display:grid; gap:0; }
+.madar-review-item { display:flex; gap:13px; padding:17px 0; border-top:1px solid var(--border-strong); }
+.madar-review-avatar { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:var(--surface); color:var(--gold-light); font-weight:800; }
+.madar-review-avatar img { width:100%; height:100%; object-fit:cover; }
+.madar-review-content { min-width:0; flex:1; }
+.madar-review-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:7px; }
+.madar-review-meta strong { color:var(--text); font-size:13px; }
+.madar-review-meta time { color:var(--muted); font-size:11px; }
+.madar-review-content p { margin:8px 0 0; color:var(--muted); line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:600px){.madar-reviews{padding:18px 14px}.madar-reviews-heading{align-items:flex-start;flex-direction:column}.madar-reviews-summary{justify-content:flex-start}.madar-reviews-summary small{text-align:start}}
