@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck } from "lucide-react";
+import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck, PackagePlus } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
@@ -349,7 +349,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر معتمد على MADAR" : "MADAR Trader") : (ar ? "عضو مجتمع MADAR" : "MADAR Community Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
         {profile?.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
         {profile?.business_name && <strong>{profile.business_name}</strong>}
-        {own && profile?.account_type === "trader" && <button className="secondary-button madar-profile-workspace-link" onClick={onDashboard} type="button"><Building2 size={16}/>{ar ? "إدارة المعرض" : "Manage storefront"}</button>}
+        {own && profile?.account_type === "trader" && <div className="madar-profile-workspace-actions"><button className="secondary-button madar-profile-workspace-link" onClick={onDashboard} type="button"><Building2 size={16}/>{ar ? "إدارة المعرض" : "Manage storefront"}</button><button className="primary-button madar-profile-add-product" onClick={onAddProduct} type="button"><PackagePlus size={16}/>{ar ? "إضافة منتج جديد" : "Add new product"}</button></div>}
       </aside>
       <div className="madar-profile-main">
         <div className="madar-profile-main-heading"><div><span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span><h2>{own ? (ar ? "إدارة حسابك" : "Account settings") : (ar ? "الملف العام" : "Public profile")}</h2></div>{profile?.is_verified && <span className="madar-profile-verified"><BadgeCheck size={16}/>{ar ? "حساب موثّق" : "Verified account"}</span>}</div>
