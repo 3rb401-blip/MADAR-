@@ -38,6 +38,13 @@ type Stone = {
 };
 
 type SellerContact = { business_name:string|null; business_type:string|null; description:string|null; city:string|null; governorate:string|null; phone:string|null; whatsapp:string|null };
+function sellerWhatsAppUrl(value:string):string {
+  const raw=value.trim();
+  let digits=raw.replace(/\\D/g,"");
+  if(digits.startsWith("00")) digits=digits.slice(2);
+  else if(digits.startsWith("0")) digits="20"+digits.slice(1);
+  return digits ? "https://wa.me/"+digits : "";
+}
 
 type Listing = {
   id: number;
@@ -1016,7 +1023,7 @@ export default function StoneCatalog({
                                       <strong>{sellerContacts[offer.seller_id].business_name || t.offerName}</strong>
                                       <span>{[sellerContacts[offer.seller_id].city, sellerContacts[offer.seller_id].governorate].filter(Boolean).join("، ")}</span>
                                       {sellerContacts[offer.seller_id].whatsapp && (
-                                        <a href={"https://wa.me/" + sellerContacts[offer.seller_id].whatsapp!.replace(/[^0-9]/g, "")} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
+                                        <a href={sellerWhatsAppUrl(sellerContacts[offer.seller_id].whatsapp!)} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
                                       )}
                                     </div>
                                   )}
