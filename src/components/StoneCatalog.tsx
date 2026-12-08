@@ -41,7 +41,14 @@ type SellerContact = { business_name:string|null; business_type:string|null; des
 
 type Listing = {
   id: number;
-  stone_type_id: number;
+  stone_type_id: number | null;
+  material_name?: string | null;
+  material_type?: string | null;
+  color?: string | null;
+  pattern?: string | null;
+  origin?: string | null;
+  grade?: string | null;
+  description?: string | null;
   seller_id: string | null;
   title: string;
   finish: string | null;
@@ -393,7 +400,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,seller_id,title,finish,dimensions,thickness_cm,image_url,availability,price,currency,unit,quantity")
+          .select("id,stone_type_id,seller_id,title,material_name,material_type,color,pattern,origin,grade,description,finish,dimensions,thickness_cm,image_url,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
@@ -414,8 +421,15 @@ export default function StoneCatalog({
 
       if (!isCurrent()) return;
 
+      const referenceStones:Stone[] = stoneResult.data ?? [];
+      const sellerProducts:Stone[] = allListings.filter((listing)=>!listing.stone_type_id).map((listing)=>({
+        id:-listing.id,category_id:0,name_ar:listing.material_name||listing.title,name_en:listing.material_name||listing.title,
+        slug:`seller-product-${listing.id}`,origin_country:listing.origin||null,description_ar:listing.description||null,
+        image_url:listing.image_url||null,finishes:listing.finish?[listing.finish]:[],
+        specs:{color:listing.color||"",pattern:listing.pattern||"",format:listing.material_type||"",grade:listing.grade||""}
+      }));
       setCategories(categoryResult.data ?? []);
-      setStones(stoneResult.data ?? []);
+      setStones([...referenceStones,...sellerProducts]);
       setListings(allListings);
     } catch (err) {
       if (!isCurrent()) return;
@@ -439,9 +453,10 @@ export default function StoneCatalog({
     const map = new Map<number, Listing[]>();
 
     for (const listing of listings) {
-      const current = map.get(listing.stone_type_id);
+      const key=listing.stone_type_id ?? -listing.id;
+      const current = map.get(key);
       if (current) current.push(listing);
-      else map.set(listing.stone_type_id, [listing]);
+      else map.set(key, [listing]);
     }
 
     return map;
@@ -535,6 +550,11 @@ export default function StoneCatalog({
         ]),
         ...offers.flatMap((offer) => [
           offer.title,
+          offer.material_name ?? "",
+          offer.material_type ?? "",
+          offer.color ?? "",
+          offer.pattern ?? "",
+          offer.origin ?? "",
           offer.finish ?? "",
           offer.dimensions ?? "",
         ]),
@@ -636,16 +656,16 @@ export default function StoneCatalog({
   return (
     <section className="stone-catalog" dir={isArabic ? "rtl" : "ltr"} lang={isArabic ? "ar" : "en"}>
       <div className="catalog-heading">
-        <span className="catalog-eyebrow">{t.eyebrow}</span>
-        <h2>{t.title}</h2>
+        <span className="catalog-eyebrow">{isBuyMode ? (isArabic ? "MADAR / سوق المنتجات" : "MADAR / PRODUCT MARKETPLACE") : t.eyebrow}</span>
+        <h2>{isBuyMode ? (isArabic ? "منتجات ومعارض التجار" : "Trader Products & Showrooms") : t.title}</h2>
         <p>{isBuyMode ? t.buyDescription : t.exploreDescription}</p>
-        <p className="catalog-classification-note">{t.classificationNote}</p>
+        {!isBuyMode && <p className="catalog-classification-note">{t.classificationNote}</p>}
         <div className="catalog-mode-indicator">
           {isBuyMode ? <><ShoppingBag size={16} /><span>{t.buyMode}</span></> : <><Compass size={16} /><span>{t.exploreMode}</span></>}
         </div>
       </div>
 
-      <div className="catalog-family-tabs" role="group" aria-label={isArabic ? "أقسام الكتالوج" : "Catalog collections"}>
+      {!isBuyMode && <div className="catalog-family-tabs" role="group" aria-label={isArabic ? "أقسام الخامات" : "Material collections"}>}
         {([
           ["all", t.familyAll],
           ["egyptian-marble", t.familyEgyptianMarble],
@@ -658,7 +678,7 @@ export default function StoneCatalog({
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="catalog-filter-panel">
         <div className="catalog-filter-heading">
@@ -704,14 +724,14 @@ export default function StoneCatalog({
 
         {filtersOpen && (
           <div className="catalog-filters">
-            <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t.category}>
+            {!isBuyMode && <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t.category}>
               <option value="all">{t.allCategories}</option>
               {categories.map((item) => (
                 <option key={item.id} value={String(item.id)}>
                   {isArabic ? item.name_ar : item.name_en || item.name_ar}
                 </option>
               ))}
-            </select>
+            </select>}
 
             <select value={color} onChange={(event) => setColor(event.target.value)} aria-label={t.color}>
               <option value="all">{t.allColors}</option>
