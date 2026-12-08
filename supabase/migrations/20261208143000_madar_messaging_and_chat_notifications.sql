@@ -39,15 +39,13 @@ drop policy if exists hf_conversations_participant_read on public.hf_conversatio
 create policy hf_conversations_participant_read on public.hf_conversations for select to authenticated using ((select auth.uid()) = buyer_id or (select auth.uid()) = trader_id);
 drop policy if exists hf_conversations_buyer_create on public.hf_conversations;
 create policy hf_conversations_buyer_create on public.hf_conversations for insert to authenticated with check (buyer_id = (select auth.uid()) and buyer_id <> trader_id and public.hf_has_role('buyer') and exists (select 1 from public.hf_public_profiles p where p.user_id = trader_id and p.account_type = 'trader') and (listing_id is null or exists (select 1 from public.hf_listings l where l.id = listing_id and l.seller_id = trader_id and l.status = 'active')));
-drop policy if exists hf_conversations_participant_update on public.hf_conversations;
-create policy hf_conversations_participant_update on public.hf_conversations for update to authenticated using ((select auth.uid()) = buyer_id or (select auth.uid()) = trader_id) with check ((select auth.uid()) = buyer_id or (select auth.uid()) = trader_id);
 drop policy if exists hf_messages_participant_read on public.hf_messages;
 create policy hf_messages_participant_read on public.hf_messages for select to authenticated using (exists (select 1 from public.hf_conversations c where c.id = conversation_id and ((select auth.uid()) = c.buyer_id or (select auth.uid()) = c.trader_id)));
 drop policy if exists hf_messages_participant_send on public.hf_messages;
 create policy hf_messages_participant_send on public.hf_messages for insert to authenticated with check (sender_id = (select auth.uid()) and exists (select 1 from public.hf_conversations c where c.id = conversation_id and ((select auth.uid()) = c.buyer_id or (select auth.uid()) = c.trader_id)));
 drop policy if exists hf_messages_recipient_mark_read on public.hf_messages;
 create policy hf_messages_recipient_mark_read on public.hf_messages for update to authenticated using (sender_id <> (select auth.uid()) and exists (select 1 from public.hf_conversations c where c.id = conversation_id and ((select auth.uid()) = c.buyer_id or (select auth.uid()) = c.trader_id))) with check (sender_id <> (select auth.uid()) and exists (select 1 from public.hf_conversations c where c.id = conversation_id and ((select auth.uid()) = c.buyer_id or (select auth.uid()) = c.trader_id)));
-grant select, insert, update on public.hf_conversations to authenticated;
+grant select, insert on public.hf_conversations to authenticated;
 grant select, insert on public.hf_messages to authenticated;
 grant update (read_at) on public.hf_messages to authenticated;
 grant select, update on public.hf_notifications to authenticated;
