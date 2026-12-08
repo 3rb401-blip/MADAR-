@@ -42,7 +42,7 @@ function getStoneThicknessOptions(stone?:StoneType,unit?:string):number[]{
  return stone?.category_id===3?[12,20,30]:[20,30];
 }
 const governorates=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الغربية","المنوفية","الدقهلية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
-export default function TraderDashboard({language,onOpenProfile}:{language:Language;onOpenProfile:()=>void}){
+export default function TraderDashboard({language,onOpenProfile,initialTab="profile"}:{language:Language;onOpenProfile:()=>void;initialTab?:"profile"|"listings"}){
  const t=copy[language],ar=language==="AR";
  const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
  const [stones,setStones]=useState<StoneType[]>([]); const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
@@ -52,7 +52,7 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
  useEffect(()=>()=>filePreviewUrls.forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls]);
  const [listing,setListing]=useState({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",customThickness:"",dimensions:"",image_url:"",availability:"in_stock"});
  const [service,setService]=useState({title:"",service_type:"fabrication",description:"",governorate:""});
- const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries"|"reviews">("profile");
+ const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries"|"reviews">(initialTab);
  const load=useCallback(async()=>{
   if(!supabase){setError(t.setup);setLoading(false);return;}
   setLoading(true);setError("");
@@ -76,6 +76,7 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
   setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??""});setLoading(false);
  },[t.setup,t.noTrader,t.errorLoad]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{setActiveTab(initialTab);},[initialTab]);
  async function saveProfile(e:FormEvent){e.preventDefault();if(!supabase||!userId)return;setSaving(true);setNotice("");setError("");
   const {data:existing,error:readError}=await supabase.from("hf_business_profiles").select("id").eq("user_id",userId).maybeSingle();
   let businessError=readError;
