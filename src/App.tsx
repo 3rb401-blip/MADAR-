@@ -4,6 +4,7 @@ import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   MessageCircle,
+  Bell,
   Menu,
   X,
   Gem,
@@ -28,11 +29,12 @@ import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
 import UserProfile from "./components/UserProfile";
+import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "dashboard" | "traders" | "admin" | "profile";
+type Page = "home" | "market" | "dashboard" | "traders" | "admin" | "profile" | "messages" | "notifications";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -193,6 +195,8 @@ function getCurrentPage(): Page {
   if (path === "/dashboard") return "dashboard";
   if (path === "/traders") return "traders";
   if (path === "/admin") return "admin";
+  if (path === "/messages") return "messages";
+  if (path === "/notifications") return "notifications";
   if (path === "/profile" || path.startsWith("/profile/")) return "profile";
   return "home";
 }
@@ -262,6 +266,8 @@ export default function App() {
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
+  const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -338,6 +344,27 @@ export default function App() {
     });
     return () => { active = false; };
   }, [userId]);
+
+
+  useEffect(() => {
+    if (!supabase || !userId) { setUnreadNotifications(0); return; }
+    const client = supabase;
+    let active = true;
+    const loadUnread = async () => {
+      const { count, error } = await client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
+      if (active && !error) setUnreadNotifications(count ?? 0);
+    };
+    void loadUnread();
+    const channel = client.channel("madar-header-notifications-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, () => { void loadUnread(); })
+      .subscribe();
+    return () => { active = false; void client.removeChannel(channel); };
+  }, [userId]);
+
+  function openMessages(traderId: string | null = null) {
+    setMessageTraderId(traderId);
+    navigateTo("/messages");
+  }
 
   async function handleSignOut() {
     if (!supabase) return;
@@ -428,7 +455,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -613,6 +640,9 @@ export default function App() {
               {language}
             </button>
 
+            {userId && <button className="madar-header-communication" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>}
+            {userId && <button className="madar-header-communication" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>}
+
             <button
               className={`profile-icon-button ${userId ? "is-authenticated" : ""}`}
               title={t.account}
@@ -630,7 +660,15 @@ export default function App() {
       </header>
 
       <main>
-        {page === "profile" ? (
+        {page === "messages" || page === "notifications" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
+            </div>
+            <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab={page === "notifications" ? "notifications" : "messages"} onSignIn={() => openAuth("login")} />
+          </section>
+        ) : page === "profile" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
@@ -640,7 +678,7 @@ export default function App() {
             </div>
             {userId || profileTargetId ? (
               <>
-                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
+                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
                     <button className="profile-signout-button" onClick={handleSignOut} type="button">
