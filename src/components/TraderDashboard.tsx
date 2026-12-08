@@ -102,7 +102,8 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
     const file=await compressListingImage(original);
     if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة.":"Unsupported image format.");
     if(file.size>4*1024*1024)throw new Error(ar?"حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت.":"Each optimized image must be 4 MB or smaller.");
-    const path=`${userId}/${listingId}/${crypto.randomUUID()}.webp`;
+    const extension=file.type==="image/png"?"png":file.type==="image/jpeg"?"jpg":file.type==="image/avif"?"avif":"webp";
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
     const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
     if(uploadError)throw uploadError;
     const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
