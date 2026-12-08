@@ -1003,8 +1003,10 @@ export default function App() {
 
             <MarketHighlights
               language={language}
+              isTrader={isTrader}
               onBrowse={openMarket}
               onRegister={() => openAuth("register")}
+              onTraderListings={openTraderListings}
               onProfile={(id) => navigateTo("/profile/" + id)}
             />
 
