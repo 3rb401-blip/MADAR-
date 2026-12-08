@@ -592,9 +592,7 @@ export default function App() {
               {t.about}
             </button>
 
-            <button onClick={openMyProfile} type="button">
-              <UserRound size={16} /> {t.account}
-            </button>
+
           </nav>
 
           <form
