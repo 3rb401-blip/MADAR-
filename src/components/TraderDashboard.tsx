@@ -9,16 +9,6 @@ type Service = { id:number; title:string; service_type:string; governorate:strin
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string; facebook_url:string };
-function getListingStoragePath(url:string,userId:string,bucket="listing-images"):string|null{
- try{
-  const parsed=new URL(url);
-  const marker=`/storage/v1/object/public/${bucket}/`;
-  const markerIndex=parsed.pathname.indexOf(marker);
-  if(markerIndex<0)return null;
-  const path=decodeURIComponent(parsed.pathname.slice(markerIndex+marker.length));
-  return path.split("/")[0]===userId?path:null;
- }catch{return null;}
-}
 async function removeListingMedia(urls:string[],userId:string,bucket:"listing-images"|"listing-videos"){
  if(!supabase||!urls.length)return;
  const resourceType=bucket==="listing-videos"?"video":"image";
@@ -232,10 +222,10 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
   const item=listings.find(row=>row.id===id);
   const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]),videos=item?.video_urls??[];
-  const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
-  if(deleteError){setError(t.failed);return;}
   let cleanupFailed=false;
   try{await removeListingMedia(images,userId,"listing-images");await removeListingMedia(videos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
+  const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
+  if(deleteError){setError(t.failed);return;}
   await load();
   if(cleanupFailed)setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");
  }
