@@ -33,7 +33,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "services" | "dashboard" | "suppliers" | "admin" | "profile";
+type Page = "home" | "market" | "services" | "dashboard" | "suppliers" | "traders" | "admin" | "profile";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -193,6 +193,7 @@ function getCurrentPage(): Page {
   if (path === "/services") return "services";
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
+  if (path === "/traders") return "traders";
   if (path === "/admin") return "admin";
   if (path === "/profile" || path.startsWith("/profile/")) return "profile";
   return "home";
@@ -241,6 +242,7 @@ function BrandLogo({ language }: { language: Language }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [searchTarget, setSearchTarget] = useState<"market" | "traders">("market");
   const [language, setLanguage] = useState<Language>(() => {
     try {
       return localStorage.getItem("madar-language") === "EN" ? "EN" : "AR";
@@ -428,7 +430,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/traders" ? "traders" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -473,7 +475,8 @@ export default function App() {
   }
 
   function handleSearch() {
-    openMarket();
+    if (searchTarget === "traders") navigateTo("/traders");
+    else openMarket();
   }
 
 
@@ -522,8 +525,8 @@ export default function App() {
               {isArabic ? "سوق العروض" : "Marketplace"}
             </button>
 
-            <button onClick={() => navigateTo("/suppliers")} type="button">
-              {t.suppliers}
+            <button onClick={() => navigateTo("/traders")} type="button">
+              {isArabic ? "ابحث عن تاجر" : "Find a Trader"}
             </button>
 
             <button onClick={openServices} type="button">
@@ -545,6 +548,10 @@ export default function App() {
               handleSearch();
             }}
           >
+            <select className="header-search-target" value={searchTarget} onChange={(event) => setSearchTarget(event.target.value as "market" | "traders")} aria-label={isArabic ? "نوع البحث" : "Search type"}>
+              <option value="market">{isArabic ? "المنتجات" : "Products"}</option>
+              <option value="traders">{isArabic ? "التجار" : "Traders"}</option>
+            </select>
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
@@ -681,6 +688,14 @@ export default function App() {
               <span className="catalog-page-brand">MADAR / {isArabic ? "الخدمات والصناعة" : "SERVICES & INDUSTRY"}</span>
             </div>
             <ServicesDirectory language={language} onSignIn={() => openAuth("login")} />
+          </section>
+        ) : page === "traders" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "دليل التجار" : "TRADER DIRECTORY"}</span>
+            </div>
+            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} />
           </section>
         ) : page === "suppliers" ? (
           <section className="catalog-page">
