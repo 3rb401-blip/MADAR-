@@ -7,9 +7,9 @@ type Conversation = { id: string; buyer_id: string; trader_id: string; listing_i
 type Message = { id: string; conversation_id: string; sender_id: string; body: string; attachment_path: string | null; attachment_name: string | null; attachment_type: string | null; created_at: string; read_at: string | null; attachmentUrl?: string | null };
 type Notification = { id: number; type: string; title: string; ref_id: number | null; is_read: boolean; created_at: string; conversation_id: string | null; message_id: string | null };
 
-export default function MessagingCenter({ language, userId, initialTraderId, onSignIn }: { language: Language; userId: string | null; initialTraderId?: string | null; onSignIn: () => void }) {
+export default function MessagingCenter({ language, userId, initialTraderId, initialTab = "messages", onSignIn }: { language: Language; userId: string | null; initialTraderId?: string | null; initialTab?: "messages" | "notifications"; onSignIn: () => void }) {
   const ar = language === "AR";
-  const [tab, setTab] = useState<"messages" | "notifications">("messages");
+  const [tab, setTab] = useState<"messages" | "notifications">(initialTab);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -20,6 +20,7 @@ export default function MessagingCenter({ language, userId, initialTraderId, onS
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setTab(initialTab); }, [initialTab]);
   const selected = conversations.find((item) => item.id === selectedId) ?? null;
 
   const loadConversations = useCallback(async () => {
@@ -32,12 +33,12 @@ export default function MessagingCenter({ language, userId, initialTraderId, onS
     const listingIds = [...new Set(rows.map((row) => row.listing_id).filter((id): id is number => id !== null))];
     const [profiles, listings, messageRows] = await Promise.all([
       supabase.from("hf_public_profiles").select("user_id,full_name,business_name,avatar_url").in("user_id", otherIds),
-      listingIds.length ? supabase.from("hf_listings").select("id,title").in("id", listingIds) : Promise.resolve({ data: [], error: null }),
+      listingIds.length ? supabase.from("hf_listings").select("id,title").in("id", listingIds) : Promise.resolve({ data: [] as { id: number; title: string }[], error: null }),
       supabase.from("hf_messages").select("id,conversation_id,sender_id,body,read_at,created_at").in("conversation_id", rows.map((row) => row.id)).order("created_at", { ascending: false }),
     ]);
     const profileMap = new Map((profiles.data ?? []).map((p) => [p.user_id, p]));
     const listingMap = new Map((listings.data ?? []).map((p) => [p.id, p.title]));
-    const latest = new Map<string, typeof messageRows.data extends (infer T)[] | null ? T : never>();
+    const latest = new Map<string, { body: string; sender_id: string; read_at: string | null }>();
     const unread = new Map<string, number>();
     for (const msg of messageRows.data ?? []) {
       if (!latest.has(msg.conversation_id)) latest.set(msg.conversation_id, msg);
