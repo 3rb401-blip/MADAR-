@@ -83,7 +83,7 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
       await Promise.all([loadConversations(), loadNotifications()]);
     }
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
-  }, [userId, ar, loadConversations]);
+  }, [userId, ar, loadConversations, loadNotifications]);
 
   useEffect(() => {
     if (!userId || !supabase) { setLoading(false); return; }
