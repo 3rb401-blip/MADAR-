@@ -32,8 +32,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin" | "profile";
-type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz" | "natural-stone" | "onyx" | "quartzite" | "travertine" | "other-stones" | "engineered-surfaces";
+type Page = "home" | "market" | "services" | "dashboard" | "suppliers" | "admin" | "profile";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -90,7 +89,7 @@ const features = [
 const translations = {
   AR: {
     home: "الرئيسية",
-    catalog: "كتالوج الأحجار",
+    catalog: "سوق المنتجات",
     suppliers: "الموردون",
     about: "عن MADAR",
     login: "دخول",
@@ -104,7 +103,7 @@ const translations = {
     hero3: "بلا حدود",
     heroDescription:
       "وجهتك لاكتشاف الرخام والجرانيت والكوارتز والأحجار الطبيعية، والتواصل مع الموردين والمصانع والمتخصصين.",
-    exploreCatalog: "اكتشف الكتالوج",
+    exploreCatalog: "تصفح المنتجات",
     exploreSuppliers: "استكشف الموردين",
     heroNote: "منصة تجمع أطراف صناعة الأحجار في مكان واحد",
     startJourney: "ابدأ رحلتك",
@@ -133,7 +132,7 @@ const translations = {
     footerTagline: "إمبراطورية تجمع عالم الأحجار",
     rights: "جميع الحقوق محفوظة.",
     backHome: "العودة للرئيسية",
-    catalogLabel: "الكتالوج",
+    catalogLabel: "السوق",
     lightMode: "الوضع الفاتح",
     darkMode: "الوضع الداكن",
     previousSlide: "الصورة السابقة",
@@ -142,7 +141,7 @@ const translations = {
 
   EN: {
     home: "Home",
-    catalog: "Stone Catalog",
+    catalog: "Products",
     suppliers: "Suppliers",
     about: "About MADAR",
     login: "Login",
@@ -156,7 +155,7 @@ const translations = {
     hero3: "without limits",
     heroDescription:
       "Your destination to explore marble, granite, quartz, and natural stones, and connect with suppliers, factories, and specialists.",
-    exploreCatalog: "Explore Catalog",
+    exploreCatalog: "Browse products",
     exploreSuppliers: "Explore Suppliers",
     heroNote: "One platform connecting the stone industry",
     startJourney: "START YOUR JOURNEY",
@@ -185,7 +184,7 @@ const translations = {
     footerTagline: "An Empire Connecting the World of Stones",
     rights: "All rights reserved.",
     backHome: "Back to Home",
-    catalogLabel: "CATALOG",
+    catalogLabel: "MARKETPLACE",
     lightMode: "Light mode",
     darkMode: "Dark mode",
     previousSlide: "Previous image",
@@ -195,7 +194,7 @@ const translations = {
 
 function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/+$/, "");
-  if (path === "/catalog") return "catalog";
+  if (path === "/catalog") return "market";
   if (path === "/market") return "market";
   if (path === "/services") return "services";
   if (path === "/dashboard") return "dashboard";
@@ -245,30 +244,6 @@ function BrandLogo({ language }: { language: Language }) {
   );
 }
 
-function CatalogCollections({ isArabic, onSelect }: { isArabic: boolean; onSelect: (family: CatalogFamily) => void }) {
-  const collections: { id: CatalogFamily; title: string; note: string; image: string }[] = [
-    { id: "egyptian-marble", title: isArabic ? "رخام مصري" : "Egyptian Marble", note: isArabic ? "الجلالة، الصني، السيلفيا والتريستا" : "Galala, Sunny, Silvia and Triesta", image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" },
-    { id: "imported-marble", title: isArabic ? "رخام مستورد" : "Imported Marble", note: isArabic ? "كرارة، كالاكاتا وأصناف عالمية" : "Carrara, Calacatta and global selections", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg" },
-    { id: "egyptian-granite", title: isArabic ? "جرانيت مصري" : "Egyptian Granite", note: isArabic ? "أسوان، حلايب، جاندولا وروزا النصر" : "Aswan, Halayeb, Gandola and Rosa El Nasr", image: "https://marbex.net/images/stones/red-aswan/red-aswan.webp" },
-    { id: "imported-granite", title: isArabic ? "جرانيت مستورد" : "Imported Granite", note: isArabic ? "بلاك جالاكسي، بلو بيرل وبالتك براون" : "Black Galaxy, Blue Pearl and Baltic Brown", image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg" },
-    { id: "quartz", title: isArabic ? "الكوارتز الصناعي" : "Engineered Quartz", note: isArabic ? "ألواح وألوان سادة وعروق رخامية" : "Engineered slabs, solid colours and marble-look patterns", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top.jpg" },
-    { id: "natural-stone", title: isArabic ? "الأحجار الطبيعية" : "Natural Stone", note: isArabic ? "حجر جيري ورملي وهاشمي" : "Limestone, sandstone and Hashemi", image: "https://www.naturstein-risse.de/images/material-images/3129/_2ZU1AFG8J_64A0K30J4.JPG" },
-    { id: "onyx", title: isArabic ? "الأونيكس" : "Onyx", note: isArabic ? "ألواح شفافة وزخرفية" : "Decorative and translucent slabs", image: "https://www.stoneadd.com/photo/upload/2022/54202241194229.jpg" },
-    { id: "quartzite", title: isArabic ? "الكوارتزيت الطبيعي" : "Natural Quartzite", note: isArabic ? "أحجار طبيعية صلبة بعروق مميزة" : "Hard natural stone with distinctive veining", image: "https://www.toneofstone.cz/media/thumbs/gallery/thumb_440x440_cr__16831233485843.jpg?v=1683123349" },
-    { id: "travertine", title: isArabic ? "الترافرتين" : "Travertine", note: isArabic ? "درجات بيج وكريمي وتشطيبات متعددة" : "Beige and cream tones in multiple finishes", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6916adc63f0d1939579a5910_691177f45749ac6091b2bff3_EB103-TRAVERTINE-CLASIC.jpeg" },
-    { id: "other-stones", title: isArabic ? "أحجار أخرى" : "Other Stones", note: isArabic ? "بازلت وأردواز وأحجار متخصصة" : "Basalt, slate and specialty stones", image: "https://expotrust-trade.com/images/products/basalt-stone/Basalt_Stone_2.webp" },
-    { id: "engineered-surfaces", title: isArabic ? "الأسطح الصناعية" : "Engineered Surfaces", note: isArabic ? "بورسلين وحجر متكلس وسطح صلب" : "Porcelain, sintered stone and solid surface", image: "https://optimumsurfaces.com/kubacmee/2023/12/optimum_fior-di-bosco_polished-1-1024x668.jpg" },
-  ];
-  return <section className="catalog-collections-section" aria-labelledby="catalog-collections-title">
-    <div className="catalog-collections-heading"><span className="eyebrow">MADAR / STONE COLLECTIONS</span>
-      <h2 id="catalog-collections-title">{isArabic ? "كل عائلات الأحجار... وكل صنف بصورته" : "Every stone family, every variety with its own image."}</h2>
-      <p>{isArabic ? "اختار عائلة الحجر، ثم افتح كل صنف لمشاهدة صورته وألوانه ومقاساته وتشطيباته وتخاناته." : "Choose a stone family, then explore each variety, image, colours, formats, finishes and thicknesses."}</p></div>
-    <div className="catalog-collections-grid">{collections.map((item) => <button className="catalog-collection-card" key={item.id} type="button" onClick={() => onSelect(item.id)}>
-      <img src={item.image} alt={item.title} loading="lazy" /><span className="catalog-collection-shade" />
-      <span className="catalog-collection-copy"><strong>{item.title}</strong><small>{item.note}</small><em>{isArabic ? "شاهد الخامات والصور" : "Browse stones and images"} <ArrowLeft size={15} /></em></span></button>)}</div>
-  </section>;
-}
-
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -284,7 +259,6 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [catalogFamily, setCatalogFamily] = useState<CatalogFamily>("all");
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -477,11 +451,6 @@ export default function App() {
     navigateTo("/dashboard");
   }
 
-  function openCatalog(family: CatalogFamily = "all") {
-    setCatalogFamily(family);
-    navigateTo("/catalog");
-  }
-
   function openMarket() {
     navigateTo("/market");
   }
@@ -491,11 +460,6 @@ export default function App() {
   }
 
   function scrollTo(id: string) {
-    if (id === "catalog") {
-      openCatalog();
-      return;
-    }
-
     if (page !== "home") navigateTo("/");
 
     setMenuOpen(false);
@@ -515,7 +479,7 @@ export default function App() {
   }
 
   function handleSearch() {
-    openCatalog();
+    openMarket();
   }
 
 
@@ -558,10 +522,6 @@ export default function App() {
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
             <button onClick={() => scrollTo("home")} type="button">
               {t.home}
-            </button>
-
-            <button onClick={() => openCatalog()} type="button">
-              {t.catalog}
             </button>
 
             <button onClick={openMarket} type="button">
@@ -673,32 +633,7 @@ export default function App() {
       </header>
 
       <main>
-        {page === "catalog" ? (
-          <section className="catalog-page">
-            <div className="catalog-page-top">
-              <button
-                className="catalog-back-button"
-                onClick={() => navigateTo("/")}
-                type="button"
-              >
-                <ArrowLeft size={17} />
-                {t.backHome}
-              </button>
-
-              <span className="catalog-page-brand">
-                MADAR / {t.catalogLabel}
-              </span>
-            </div>
-
-            <CatalogCollections isArabic={isArabic} onSelect={openCatalog} />
-
-            <StoneCatalog
-              language={language}
-              initialSearch={search}
-              initialFamily={catalogFamily}
-            />
-          </section>
-        ) : page === "profile" ? (
+        {page === "profile" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
@@ -818,10 +753,10 @@ export default function App() {
                 <div className="hero-buttons">
                   <button
                     className="primary-button"
-                    onClick={() => openCatalog()}
+                    onClick={openMarket}
                     type="button"
                   >
-                    {t.exploreCatalog}
+                    {isArabic ? "تصفح المنتجات" : "Browse products"}
                     <ArrowLeft size={18} />
                   </button>
 
@@ -927,7 +862,7 @@ export default function App() {
                     : "Discover materials, explore purchase offers, and connect with factories and specialist service providers — all through one platform built for the stone industry."}
                 </p>
                 <div className="madar-promo-actions">
-                  <button className="primary-button" onClick={() => openCatalog()} type="button">
+                  <button className="primary-button" onClick={() => openMarket()} type="button">
                     {isArabic ? "ابدأ اكتشاف الخامات" : "Explore materials"}
                     <ArrowLeft size={18} />
                   </button>
@@ -1058,8 +993,8 @@ export default function App() {
           <div className="footer-column">
             <h4>{t.discover}</h4>
 
-            <button onClick={() => openCatalog()} type="button">
-              {t.catalog}
+            <button onClick={() => openMarket()} type="button">
+              {isArabic ? "سوق المنتجات" : "Products"}
             </button>
 
             <button
