@@ -4353,3 +4353,9 @@ html[data-theme="light"] .stone-image-expand {
  .header .madar-header-tool{min-width:34px;height:32px;min-height:32px;padding-inline:6px}
  .header .brand-text strong{font-size:17px}
 }
+
+
+/* MADAR header profile photo: square corners */
+.header .header-profile-avatar {
+  border-radius: 0 !important;
+}
