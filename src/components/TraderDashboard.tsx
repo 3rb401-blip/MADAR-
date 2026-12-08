@@ -20,11 +20,34 @@ function getListingStoragePath(url:string,userId:string,bucket="listing-images")
  }catch{return null;}
 }
 async function removeListingMedia(urls:string[],userId:string,bucket:"listing-images"|"listing-videos"){
- if(!supabase)return;
- const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId,bucket)).filter((path):path is string=>Boolean(path)))];
- if(!paths.length)return;
- const {error}=await supabase.storage.from(bucket).remove(paths);
- if(error)throw error;
+ if(!supabase||!urls.length)return;
+ const resourceType=bucket==="listing-videos"?"video":"image";
+ const groups=new Map<number,string[]>();
+ const legacyPaths=[...new Set(urls.map(url=>getListingStoragePath(url,userId,bucket)).filter((path):path is string=>Boolean(path)))];
+ for(const url of urls){
+  try{
+   const parsed=new URL(url);
+   const marker="/upload/";
+   const index=parsed.pathname.indexOf(marker);
+   if(index<0||!parsed.hostname.endsWith("res.cloudinary.com"))continue;
+   const parts=parsed.pathname.slice(index+marker.length).split("/");
+   if(parts[0]?.match(/^v\d+$/))parts.shift();
+   const folder=parts.slice(0,-1).join("/");
+   const match=folder.match(new RegExp("^madar/traders/"+userId+"/listings/(\\d+)$"));
+   if(!match)continue;
+   const listingId=Number(match[1]);
+   const list=groups.get(listingId)||[];
+   list.push(url);groups.set(listingId,list);
+  }catch{/* Ignore URLs not owned by this Cloudinary integration. */}
+ }
+ for(const [listingId,assets] of groups){
+  const {error}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"delete",listing_id:listingId,resource_type:resourceType,urls:assets}});
+  if(error)throw error;
+ }
+ if(legacyPaths.length){
+  const {error}=await supabase.storage.from(bucket).remove(legacyPaths);
+  if(error)throw error;
+ }
 }
 async function compressListingImage(file:File):Promise<File>{
  if(!file.type.startsWith("image/"))throw new Error("Unsupported image file.");
@@ -109,17 +132,23 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
     const file=await compressListingImage(original);
     if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة.":"Unsupported image format.");
     if(file.size>4*1024*1024)throw new Error(ar?"حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت.":"Each optimized image must be 4 MB or smaller.");
-    const extension=file.type==="image/png"?"png":file.type==="image/jpeg"?"jpg":file.type==="image/avif"?"avif":"webp";
-    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
-    const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
-    if(uploadError)throw uploadError;
-    const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
-    if(!data.publicUrl)throw new Error("Could not create a public image URL.");
-    uploaded.push(data.publicUrl);
+    const {data:signature,error:signError}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"sign",listing_id:listingId,resource_type:"image"}});
+    if(signError||!signature)throw signError||new Error("Cloudinary signing is unavailable. Configure the secure Cloudinary secrets first.");
+    const form=new FormData();
+    form.append("file",file);
+    form.append("api_key",signature.api_key);
+    form.append("timestamp",String(signature.timestamp));
+    form.append("folder",signature.folder);
+    form.append("public_id",signature.public_id);
+    form.append("signature",signature.signature);
+    const response=await fetch(`https://api.cloudinary.com/v1_1/${signature.cloud_name}/image/upload`,{method:"POST",body:form});
+    const result=await response.json();
+    if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"Cloudinary image upload failed.");
+    uploaded.push(result.secure_url);
    }
    return uploaded;
   }catch(error){
-   try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR partial Cloudinary image cleanup",cleanupError);}
    throw error;
   }
  }
@@ -130,17 +159,23 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
    for(const file of files){
     if(!["video/mp4","video/webm","video/quicktime"].includes(file.type))throw new Error(ar?"صيغة الفيديو المدعومة MP4 أو WebM أو MOV.":"Use MP4, WebM or MOV video.");
     if(file.size>25*1024*1024)throw new Error(ar?"حجم الفيديو الواحد لا يتجاوز 25 ميجابايت.":"Each video must be 25 MB or smaller.");
-    const extension=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";
-    const path=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
-    const {error:uploadError}=await supabase.storage.from("listing-videos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
-    if(uploadError)throw uploadError;
-    const {data}=supabase.storage.from("listing-videos").getPublicUrl(path);
-    if(!data.publicUrl)throw new Error("Could not create a public video URL.");
-    uploaded.push(data.publicUrl);
+    const {data:signature,error:signError}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"sign",listing_id:listingId,resource_type:"video"}});
+    if(signError||!signature)throw signError||new Error("Cloudinary signing is unavailable. Configure the secure Cloudinary secrets first.");
+    const form=new FormData();
+    form.append("file",file);
+    form.append("api_key",signature.api_key);
+    form.append("timestamp",String(signature.timestamp));
+    form.append("folder",signature.folder);
+    form.append("public_id",signature.public_id);
+    form.append("signature",signature.signature);
+    const response=await fetch(`https://api.cloudinary.com/v1_1/${signature.cloud_name}/video/upload`,{method:"POST",body:form});
+    const result=await response.json();
+    if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"Cloudinary video upload failed.");
+    uploaded.push(result.secure_url);
    }
    return uploaded;
   }catch(error){
-   try{await removeListingMedia(uploaded,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR partial video upload cleanup",cleanupError);}
+   try{await removeListingMedia(uploaded,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR partial Cloudinary video cleanup",cleanupError);}
    throw error;
   }
  }
@@ -202,10 +237,10 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
   const item=listings.find(row=>row.id===id);
   const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]),videos=item?.video_urls??[];
-  const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
-  if(deleteError){setError(t.failed);return;}
   let cleanupFailed=false;
   try{await removeListingMedia(images,userId,"listing-images");await removeListingMedia(videos,userId,"listing-videos");}catch(cleanupError){console.warn("MADAR listing media cleanup",cleanupError);cleanupFailed=true;}
+  const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
+  if(deleteError){setError(t.failed);return;}
   await load();
   if(cleanupFailed)setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");
  }
