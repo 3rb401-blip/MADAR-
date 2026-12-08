@@ -12,7 +12,7 @@ type Profile = {
 };
 
 
-async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean): Promise<string> {
+async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
     width: 500, margin: 1, errorCorrectionLevel: "H",
@@ -60,21 +60,29 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.font = "24px Arial, sans-serif";
   ctx.fillText("EMPIRE OF STONES", 450, 256);
 
+  ctx.fillStyle = "#d7b77c";
+  ctx.font = "bold 30px Arial, sans-serif";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillText(
+    ar ? `التاجر: ${traderName}` : `TRADER: ${traderName}`,
+    450, 304, 790
+  );
+
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 34px Arial, sans-serif";
+  ctx.font = "bold 32px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الكود لزيارة حساب التاجر" : "امسح الكود لاستكشاف معرض الخامات")
        : (kind === "profile" ? "SCAN TO VISIT THIS TRADER" : "SCAN TO EXPLORE THE GALLERY"),
-    450, 322, 790
+    450, 354, 790
   );
 
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(175, 365, 550, 550, 28);
+  ctx.roundRect(175, 390, 550, 550, 28);
   ctx.fill();
 
-  ctx.drawImage(qrCanvas, 200, 390, 500, 500);
+  ctx.drawImage(qrCanvas, 200, 415, 500, 500);
 
   ctx.fillStyle = "#f2dfbd";
   ctx.font = "26px Arial, sans-serif";
@@ -182,8 +190,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      createBrandedQr(profileUrl, "profile", ar),
-      createBrandedQr(galleryUrl, "gallery", ar),
+      createBrandedQr(profileUrl, "profile", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader")),
+      createBrandedQr(galleryUrl, "gallery", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader")),
     ]).then(([accountCode, galleryCode]) => {
       if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
     }).catch((qrError) => {
