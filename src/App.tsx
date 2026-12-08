@@ -19,6 +19,7 @@ import {
   Moon,
   ChevronLeft,
   ChevronRight,
+  PackagePlus,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -324,6 +325,8 @@ export default function App() {
   const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isTrader, setIsTrader] = useState(false);
+  const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -381,13 +384,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase || !userEmail) { setIsAdmin(false); return; }
+    if (!supabase || !userId) {
+      setIsAdmin(false);
+      setIsTrader(false);
+      return;
+    }
     let active = true;
-    supabase.rpc("hf_is_admin").then(({ data, error }) => {
-      if (active) setIsAdmin(!error && data === true);
+    Promise.all([
+      supabase.rpc("hf_is_admin"),
+      supabase.from("hf_account_roles").select("account_type").eq("user_id", userId),
+    ]).then(([adminResult, rolesResult]) => {
+      if (!active) return;
+      setIsAdmin(!adminResult.error && adminResult.data === true);
+      setIsTrader(!rolesResult.error && (rolesResult.data ?? []).some((row) => row.account_type === "trader"));
+    }).catch((error) => {
+      console.error("MADAR account capabilities", error);
+      if (active) { setIsAdmin(false); setIsTrader(false); }
     });
     return () => { active = false; };
-  }, [userEmail]);
+  }, [userId]);
 
   async function handleSignOut() {
     if (!supabase) return;
@@ -487,6 +502,11 @@ export default function App() {
   function openMyProfile() {
     if (!userId) { openAuth("login"); return; }
     navigateTo("/profile/" + userId);
+  }
+
+  function openTraderListings() {
+    setDashboardInitialTab("listings");
+    navigateTo("/dashboard");
   }
 
   function openCatalog(family: CatalogFamily = "all") {
@@ -654,6 +674,7 @@ export default function App() {
             </button>
 
             {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
+            {isTrader && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
 
             <button
               className="language-button"
@@ -807,7 +828,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
+            <TraderDashboard language={language} initialTab={dashboardInitialTab} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
           </section>
         ) : (
           <>
