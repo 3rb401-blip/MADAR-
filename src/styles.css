@@ -244,6 +244,18 @@ a {
   cursor: pointer;
   transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
+.header-profile-avatar {
+  display: block;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(23, 19, 12, .72);
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.24);
+}
+
 .profile-icon-button:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.06);
