@@ -298,6 +298,16 @@ export default function AuthModal({
 
       if (authError) throw authError;
 
+      // Supabase intentionally returns an empty identities array for an
+      // already-registered email to prevent account enumeration. No new
+      // confirmation email is sent in that case.
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setMode("login");
+        setIsVerifying(false);
+        setError(t.alreadyRegistered);
+        return;
+      }
+
       if (data.session) {
         setMessage(t.registerSuccess);
         // The app-level auth listener receives the new session.
