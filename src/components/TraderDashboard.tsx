@@ -4,28 +4,42 @@ import { Building2, PackagePlus, BriefcaseBusiness, Save, Trash2, RefreshCw, Map
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
 type Language = "AR" | "EN";
-type StoneType = { id:number; name_ar:string; name_en:string|null; category_id:number; specs?:Record<string,unknown>|null };
-type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; stone_type_id?:number; finish?:string|null; dimensions?:string|null; availability?:string|null };
+type Listing = { id:number; title:string; status:string; price:number|string|null; currency:string; unit:string; quantity:number|string|null; thickness_cm:number|string|null; created_at:string; image_url:string|null; image_urls?:string[]|null; video_urls?:string[]|null; stone_type_id?:number|null; material_name?:string|null; material_type?:string|null; color?:string|null; pattern?:string|null; finish?:string|null; dimensions?:string|null; availability?:string|null };
 type Service = { id:number; title:string; service_type:string; governorate:string|null; status:string; created_at:string };
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string };
-function getListingStoragePath(url:string,userId:string):string|null{
+function getListingStoragePath(url:string,userId:string,bucket="listing-images"):string|null{
  try{
   const parsed=new URL(url);
-  const marker="/storage/v1/object/public/listing-images/";
+  const marker=`/storage/v1/object/public/${bucket}/`;
   const markerIndex=parsed.pathname.indexOf(marker);
   if(markerIndex<0)return null;
   const path=decodeURIComponent(parsed.pathname.slice(markerIndex+marker.length));
   return path.split("/")[0]===userId?path:null;
  }catch{return null;}
 }
-async function removeListingImages(urls:string[],userId:string){
+async function removeListingMedia(urls:string[],userId:string,bucket:"listing-images"|"listing-videos"){
  if(!supabase)return;
- const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId)).filter((path):path is string=>Boolean(path)))];
+ const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId,bucket)).filter((path):path is string=>Boolean(path)))];
  if(!paths.length)return;
- const {error}=await supabase.storage.from("listing-images").remove(paths);
+ const {error}=await supabase.storage.from(bucket).remove(paths);
  if(error)throw error;
+}
+async function compressListingImage(file:File):Promise<File>{
+ if(!file.type.startsWith("image/"))throw new Error("Unsupported image file.");
+ if(typeof createImageBitmap!=="function")return file;
+ const bitmap=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("Image compression is unavailable.");
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image compression failed.")),"image/webp",0.78));
+  if(blob.size>=file.size&&file.size<=4*1024*1024)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+ }finally{bitmap.close();}
 }
 
 const copy = {
@@ -45,12 +59,13 @@ const governorates=["القاهرة","الجيزة","الإسكندرية","ال
 export default function TraderDashboard({language,onOpenProfile,initialTab="profile"}:{language:Language;onOpenProfile:()=>void;initialTab?:"profile"|"listings"}){
  const t=copy[language],ar=language==="AR";
  const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
- const [stones,setStones]=useState<StoneType[]>([]); const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
+ const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
  const [business,setBusiness]=useState<Business>({business_name:"",description:"",governorate:"",city:"",logo_url:""}); const [contact,setContact]=useState<Contact>({phone:"",whatsapp:""});
- const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]);
+ const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]); const [listingVideoFiles,setListingVideoFiles]=useState<File[]>([]); const [existingListingVideos,setExistingListingVideos]=useState<string[]>([]);
  const filePreviewUrls=useMemo(()=>listingFiles.map(file=>URL.createObjectURL(file)),[listingFiles]);
- useEffect(()=>()=>filePreviewUrls.forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls]);
- const [listing,setListing]=useState({title:"",stone_type_id:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",customThickness:"",dimensions:"",image_url:"",availability:"in_stock"});
+ const videoPreviewUrls=useMemo(()=>listingVideoFiles.map(file=>URL.createObjectURL(file)),[listingVideoFiles]);
+ useEffect(()=>()=>[...filePreviewUrls,...videoPreviewUrls].forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls,videoPreviewUrls]);
+ const [listing,setListing]=useState({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  const [service,setService]=useState({title:"",service_type:"fabrication",description:"",governorate:""});
  const [activeTab,setActiveTab]=useState<"profile"|"listings"|"services"|"inquiries"|"reviews">(initialTab);
  const load=useCallback(async()=>{
@@ -59,19 +74,18 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError||!user){setError(t.noTrader);setLoading(false);return;}
   setUserId(user.id);
-  const [roles,bp,sc,st,li,se,profile,sellerInquiries,ownInquiries]=await Promise.all([
+  const [roles,bp,sc,li,se,profile,sellerInquiries,ownInquiries]=await Promise.all([
    supabase.from("hf_account_roles").select("account_type").eq("user_id",user.id),
    supabase.from("hf_business_profiles").select("id,business_name,description,governorate,city,logo_url").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_seller_contacts").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
-   supabase.from("hf_stone_types").select("id,name_ar,name_en,category_id,specs").eq("is_active",true).order("name_ar"),
-   supabase.from("hf_listings").select("id,title,status,price,currency,unit,quantity,thickness_cm,created_at,image_url,image_urls,stone_type_id,finish,dimensions,availability").eq("seller_id",user.id).order("created_at",{ascending:false}),
+   supabase.from("hf_listings").select("id,title,status,price,currency,unit,quantity,thickness_cm,created_at,image_url,image_urls,video_urls,stone_type_id,material_name,material_type,color,pattern,finish,dimensions,availability").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_services").select("id,title,service_type,governorate,status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id",user.id).maybeSingle(),
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("buyer_id",user.id).order("created_at",{ascending:false})
   ]);
-  if(roles.error||st.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,st.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
-  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setStones(st.data??[]);setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
+  if(roles.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
+  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
   setBusiness({business_name:bp.data?.business_name??"",description:bp.data?.description??"",governorate:bp.data?.governorate??"",city:bp.data?.city??"",logo_url:bp.data?.logo_url??""});
   setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??""});setLoading(false);
  },[t.setup,t.noTrader,t.errorLoad]);
