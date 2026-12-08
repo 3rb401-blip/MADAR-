@@ -4192,3 +4192,104 @@ html[data-theme="light"] .stone-image-expand {
   .madar-coming-soon-card p { font-size: 14px; }
   .madar-coming-soon-kicker { font-size: 9px; letter-spacing: 1.5px; }
 }
+
+
+/* MADAR header refinement: calm, aligned controls with a compact mobile toolbar */
+.header .header-actions {
+  gap: 6px;
+  min-width: 0;
+}
+.header .header-actions > button,
+.header .madar-header-tools {
+  flex: 0 0 auto;
+}
+.header .dashboard-quick-button {
+  border-radius: 999px;
+  box-shadow: 0 5px 16px rgba(201,164,92,.14);
+}
+.header .account-mode-switch {
+  border-radius: 999px;
+}
+@media (max-width: 760px) {
+  .header .header-inner {
+    align-items: center;
+    row-gap: 9px;
+  }
+  .header .header-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: calc(100% - 105px);
+  }
+  .header .theme-button,
+  .header .language-button,
+  .header .account-mode-switch,
+  .header .dashboard-quick-button,
+  .header .profile-icon-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .header .theme-button span,
+  .header .account-mode-switch span,
+  .header .dashboard-quick-button span,
+  .header .profile-icon-button > span {
+    display: none;
+  }
+  .header .profile-icon-button {
+    gap: 0;
+  }
+  .header .profile-account-status {
+    top: 1px;
+    inset-inline-start: 1px;
+  }
+  .header .madar-header-tools {
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+  }
+  .header .madar-header-tool {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .header .mobile-menu-button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+}
+@media (max-width: 380px) {
+  .header .header-actions {
+    max-width: calc(100% - 88px);
+    gap: 4px;
+  }
+  .header .theme-button,
+  .header .language-button,
+  .header .account-mode-switch,
+  .header .dashboard-quick-button,
+  .header .profile-icon-button {
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+    min-height: 33px;
+  }
+  .header .madar-header-tool {
+    width: 29px;
+    min-width: 29px;
+    height: 29px;
+    min-height: 29px;
+  }
+}
