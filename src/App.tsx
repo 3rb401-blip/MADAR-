@@ -761,13 +761,6 @@ export default function App() {
                     {t.exploreSuppliers}
                   </button>
 
-                  <button
-                    className="secondary-button"
-                    onClick={openMarket}
-                    type="button"
-                  >
-                    {isArabic ? "تصفح عروض الشراء" : "Browse purchase offers"}
-                  </button>
                 </div>
 
                 <div className="hero-note">
