@@ -4293,3 +4293,63 @@ html[data-theme="light"] .stone-image-expand {
     min-height: 29px;
   }
 }
+
+
+/* MADAR header v2 — restore a deliberate, readable hierarchy */
+.header-inner{min-height:82px;gap:clamp(12px,1.5vw,22px);padding:12px clamp(14px,2.6vw,35px)}
+.header-search{flex:1 1 300px;min-width:180px;max-width:430px}
+.header-actions{gap:8px;flex-wrap:nowrap}
+.header-actions>button,.header-actions .madar-header-tools{min-height:40px}
+.header .theme-button,.header .language-button,.header .login-button,
+.header .dashboard-quick-button,.header .account-mode-switch,.header .profile-icon-button{
+  width:auto;min-width:0;height:40px;min-height:40px;padding:0 12px;border-radius:11px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11px
+}
+.header .dashboard-quick-button{background:var(--gold);border:1px solid var(--gold);color:#17130c;font-weight:900}
+.header .account-mode-switch{background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text)}
+.header .account-mode-switch.is-trader-mode{background:var(--gold);border-color:var(--gold);color:#17130c}
+.header .profile-icon-button{min-width:94px;border-radius:11px}
+.header .profile-icon-button>span,.header .dashboard-quick-button span,.header .account-mode-switch span,.header .theme-button span{display:inline}
+.header .madar-header-tools{gap:4px;padding:3px;border-radius:12px}
+.header .madar-header-tool{width:auto;min-width:40px;min-height:34px;padding:0 9px;border-radius:9px}
+.header .madar-header-tool span{display:inline}
+.header .mobile-menu-button{flex:0 0 38px;width:38px;height:38px;border-radius:10px}
+@media(max-width:1050px){
+ .header-inner{gap:10px;padding-inline:16px}
+ .header-search{max-width:none;flex-basis:220px}
+ .header-actions{gap:5px}
+ .header .theme-button,.header .language-button,.header .login-button,
+ .header .dashboard-quick-button,.header .account-mode-switch,.header .profile-icon-button{padding-inline:9px}
+}
+@media(max-width:760px){
+ .header-inner{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"menu brand" "search search" "actions actions";gap:10px;padding:12px 14px}
+ .header .mobile-menu-button{grid-area:menu;display:inline-flex;align-items:center;justify-content:center}
+ .header .brand{grid-area:brand;justify-self:start}
+ .header .brand-symbol{width:37px;height:37px}
+ .header .brand-text strong{font-size:19px}
+ .header .brand-text small{font-size:8px}
+ .header .navigation{display:none}
+ .header .navigation.open{display:flex;grid-column:1/-1;grid-row:4;flex-direction:column;align-items:stretch;gap:0;padding:7px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+ .header .navigation.open button{text-align:start;padding:12px 10px;border-bottom:1px solid var(--border)}
+ .header .navigation.open button:last-child{border-bottom:0}
+ .header .header-search{grid-area:search;width:100%;max-width:none;min-width:0;min-height:46px;margin:0}
+ .header .header-actions{grid-area:actions;max-width:none;width:100%;display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:7px}
+ .header .header-actions>button,.header .header-actions .madar-header-tools{flex:0 0 auto}
+ .header .theme-button,.header .language-button,.header .login-button,
+ .header .dashboard-quick-button,.header .account-mode-switch,.header .profile-icon-button{
+   width:auto;min-width:38px;height:38px;min-height:38px;padding:0 10px;border-radius:10px
+ }
+ .header .theme-button span,.header .account-mode-switch span,.header .dashboard-quick-button span,.header .profile-icon-button>span{display:inline}
+ .header .madar-header-tools{gap:3px;padding:2px;border-radius:11px}
+ .header .madar-header-tool{width:auto;min-width:38px;height:34px;min-height:34px;padding:0 8px;border-radius:9px}
+ .header .madar-header-tool span{display:inline}
+ .header .profile-icon-button{min-width:84px}
+}
+@media(max-width:390px){
+ .header-inner{padding-inline:10px;gap:8px}
+ .header .header-actions{gap:5px}
+ .header .theme-button,.header .language-button,.header .login-button,
+ .header .dashboard-quick-button,.header .account-mode-switch,.header .profile-icon-button{height:35px;min-height:35px;padding-inline:8px;font-size:10px}
+ .header .madar-header-tool{min-width:34px;height:32px;min-height:32px;padding-inline:6px}
+ .header .brand-text strong{font-size:17px}
+}
