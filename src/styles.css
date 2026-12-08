@@ -3682,11 +3682,11 @@ html[data-theme="light"] .stone-image-expand {
 .madar-trader-gallery>p{color:var(--muted)}
 .madar-trader-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .madar-trader-gallery-grid article{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--border-strong);background:var(--surface)}
-.madar-trader-gallery-grid article>img,.madar-trader-gallery-placeholder{width:100%;height:190px;object-fit:cover;background:var(--surface-2)}
+.madar-trader-gallery-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.madar-trader-gallery-media img,.madar-trader-gallery-media video,.madar-trader-gallery-placeholder{width:100%;height:150px;object-fit:cover;background:var(--surface-2)}.madar-trader-gallery-media video{background:#080808}.madar-trader-gallery-placeholder{display:grid;place-items:center;color:var(--gold-light)}
 .madar-trader-gallery-placeholder{display:grid;place-items:center;color:var(--gold-light)}
 .madar-trader-gallery-grid strong{color:var(--text);overflow-wrap:anywhere}
 .madar-trader-gallery-grid small{color:var(--muted)}
-@media(max-width:650px){.madar-trader-share-links{grid-template-columns:1fr}.madar-trader-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.madar-trader-gallery-grid article>img,.madar-trader-gallery-placeholder{height:135px}}
+@media(max-width:650px){.madar-trader-share-links{grid-template-columns:1fr}.madar-trader-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.madar-trader-gallery-media img,.madar-trader-gallery-media video,.madar-trader-gallery-placeholder{height:110px}}
 
 
 /* MADAR listing image upload and editor controls */
