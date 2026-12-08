@@ -25,14 +25,14 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   setLoading(true);setError("");
   const [b,s,l]=await Promise.all([
    supabase.from("hf_business_profiles").select("id,user_id,business_name,business_type,description,city,governorate,logo_url,is_verified").eq("business_type","trader").order("business_name"),
-   supabase.from("hf_services").select("id,owner_id,title,service_type,description,governorate").eq("status","active").order("created_at",{ascending:false}),
+   tradersOnly?Promise.resolve({data:[],error:null}):supabase.from("hf_services").select("id,owner_id,title,service_type,description,governorate").eq("status","active").order("created_at",{ascending:false}),
    supabase.from("hf_listings").select("seller_id").eq("status","active")
   ]);
   if(b.error||s.error||l.error){console.error("MADAR directory",b.error,s.error,l.error);setError("Unable to load the directory");setLoading(false);return;}
   setTraders(b.data??[]);setServices(s.data??[]);
   const counts:Record<string,number>={};for(const row of l.data??[]){if(row.seller_id)counts[row.seller_id]=(counts[row.seller_id]??0)+1;}
   setListingCounts(counts);setLoading(false);
- },[]);
+ },[tradersOnly]);
  useEffect(()=>{void load();},[load]);
  const visibleTraders=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=traders.filter(x=>(governorate==="all"||x.governorate===governorate)&&(!q||[x.business_name,x.city??"",x.governorate??""].join(" ").toLocaleLowerCase().includes(q)));return rows.sort((a,b)=>sort==="listings"?(listingCounts[b.user_id]??0)-(listingCounts[a.user_id]??0):a.business_name.localeCompare(b.business_name,"ar"));},[traders,governorate,query,sort,listingCounts]);
  const visibleServices=useMemo(()=>services.filter(x=>(governorate==="all"||x.governorate===governorate)&&[x.title,x.description??"",x.service_type,x.governorate??""].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())),[services,governorate,query]);
