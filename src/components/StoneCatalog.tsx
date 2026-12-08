@@ -61,6 +61,8 @@ type Listing = {
   finish: string | null;
   dimensions: string | null;
   image_url: string | null;
+  image_urls?: string[] | null;
+  video_urls?: string[] | null;
   availability: string | null;
   price: number | string | null;
   currency: "EGP" | "USD" | "EUR" | string | null;
@@ -407,7 +409,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,seller_id,title,material_name,material_type,color,pattern,origin,grade,description,finish,dimensions,thickness_cm,image_url,availability,price,currency,unit,quantity")
+          .select("id,stone_type_id,seller_id,title,material_name,material_type,color,pattern,origin,grade,description,finish,dimensions,thickness_cm,image_url,image_urls,video_urls,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
@@ -1002,8 +1004,11 @@ export default function StoneCatalog({
                       <div className="stone-modal-offers">
                         {offers.map((offer) => (
                           <div className="stone-modal-offer" key={offer.id}>
-                            {offer.image_url && (
-                              <img src={offer.image_url} alt={offer.title} loading="lazy" />
+                            {((offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).length > 0 || offer.video_urls?.length) && (
+                              <div className="stone-modal-offer-media">
+                                {(offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).map((url,index)=><img key={`${offer.id}-image-${index}`} src={url} alt={`${offer.title} ${index+1}`} loading="lazy" />)}
+                                {(offer.video_urls??[]).map((url,index)=><video key={`${offer.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${offer.title} video ${index+1}`} />)}
+                              </div>
                             )}
                             <div className="stone-modal-offer-info">
                               <strong>{offer.title}</strong>
