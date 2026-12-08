@@ -1003,6 +1003,86 @@ a {
   font-size: 12px;
 }
 
+/* Refined trader workspace top bar */
+.trader-page-top {
+  max-width: none;
+  padding: 16px max(5%, calc((100% - 1320px) / 2)) 16px;
+  background: linear-gradient(110deg, #111a20 0%, #1b282d 58%, #172126 100%);
+  border-bottom: 1px solid rgba(190, 157, 91, .32);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+}
+.trader-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trader-page-top .catalog-back-button {
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 8px;
+  color: #f2eee5;
+  background: rgba(255,255,255,.06);
+  font-weight: 600;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.trader-page-top .catalog-back-button:hover {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.32);
+  transform: translateY(-1px);
+}
+.trader-add-here-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 1px solid #d8bd83;
+  border-radius: 8px;
+  color: #182126;
+  background: linear-gradient(135deg, #e6d2a5, #c4a466);
+  font-weight: 800;
+  box-shadow: 0 5px 16px rgba(196,164,102,.2);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.trader-add-here-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(196,164,102,.3);
+  filter: brightness(1.04);
+}
+.trader-page-top .catalog-page-brand {
+  color: #d8bd83;
+  font-size: 11px;
+  letter-spacing: 2.2px;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .trader-page-top {
+    padding: 12px 14px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .trader-page-actions {
+    gap: 7px;
+  }
+  .trader-page-top .catalog-back-button,
+  .trader-add-here-button {
+    min-height: 40px;
+    padding: 9px 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .trader-page-top .catalog-page-brand {
+    align-self: center;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
+
+
 /* Stone catalog */
 
 .stone-catalog {
