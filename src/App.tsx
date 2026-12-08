@@ -467,7 +467,7 @@ export default function App() {
   }
 
   function openMyProfile() {
-    if (!userId) { openAuth("login"); return; }
+    if (!userId) { navigateTo("/profile"); return; }
     navigateTo("/profile/" + userId);
   }
 
@@ -677,16 +677,6 @@ export default function App() {
             ) : (
               <>
                 <button
-                  className="login-button"
-                  onClick={() => openAuth("login")}
-                  type="button"
-                  disabled={!authReady}
-                >
-                  <UserRound size={17} />
-                  {t.login}
-                </button>
-
-                <button
                   className="register-button"
                   onClick={() => openAuth("register")}
                   type="button"
@@ -746,6 +736,9 @@ export default function App() {
                 </button>
                 <button className="secondary-button" onClick={() => openAuth("register")} type="button">
                   {isArabic ? "إنشاء حساب جديد" : "Create an account"}
+                </button>
+                <button className="primary-button" onClick={() => openAuth("login")} type="button" disabled={!authReady}>
+                  <UserRound size={17} /> {isArabic ? "تسجيل الدخول" : "Sign in"}
                 </button>
               </div>
             )}
