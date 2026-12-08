@@ -74,7 +74,7 @@ const translations = {
     unexpected: "حدث خطأ غير متوقع. حاول مرة أخرى.",
     resetEmail: "اكتب بريدك الإلكتروني أولًا.",
     resetSent: "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور.",
-    resetFailed: "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.",
+    resetFailed: "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.",\n    emailRateLimit: "تم تجاوز حد رسائل البريد مؤقتًا. انتظر قليلًا قبل طلب رسالة جديدة؛ لا تكرر الطلب الآن.",
     databaseError: "الاتصال بقاعدة البيانات غير مضبوط.",
   },
   EN: {
@@ -121,7 +121,7 @@ const translations = {
     unexpected: "An unexpected error occurred. Please try again.",
     resetEmail: "Please enter your email address first.",
     resetSent: "If this email is registered, you will receive a password recovery message.",
-    resetFailed: "Unable to send the recovery email. Please try again.",
+    resetFailed: "Unable to send the recovery email. Please try again.",\n    emailRateLimit: "Email sending is temporarily rate-limited. Wait before requesting another message; repeated requests will not help.",
     databaseError: "Database connection is not configured.",
   },
 };
