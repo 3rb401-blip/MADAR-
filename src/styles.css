@@ -223,27 +223,47 @@ a {
 }
 
 .profile-icon-button {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  color: var(--gold-light);
-  background: var(--surface-2);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 112px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(230, 201, 137, .72);
+  border-radius: 999px;
+  color: #17130c;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  box-shadow: 0 5px 18px rgba(201, 164, 92, .16), inset 0 1px 0 rgba(255,255,255,.34);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .01em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
-.profile-icon-button:hover {
-  border-color: var(--gold-light);
-  background: var(--surface);
-  transform: translateY(-1px);
+.profile-icon-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 9px 24px rgba(201, 164, 92, .25), inset 0 1px 0 rgba(255,255,255,.4);
 }
+.profile-icon-button:active:not(:disabled) { transform: translateY(0); }
 .profile-icon-button:focus-visible {
   outline: 2px solid var(--gold-light);
-  outline-offset: 3px;
+  outline-offset: 4px;
+}
+.profile-icon-button:disabled { opacity: .62; cursor: wait; }
+.profile-account-status {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 8px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #17130c;
+  border-radius: 50%;
+  background: #287a4b;
 }
 
 .language-button,
@@ -3617,4 +3637,7 @@ html[data-theme="light"] .stone-image-expand {
 .madar-support-form button{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:8px;background:var(--gold);color:#17130c;cursor:pointer}
 .madar-support-form button:disabled{opacity:.45;cursor:not-allowed}
 .madar-support-note{padding:0 12px 10px;text-align:center}
-@media(max-width:480px){.madar-support{inset-inline-end:12px;bottom:12px}.madar-support-launcher{min-height:48px;padding:0 15px}.madar-support-panel{bottom:60px}}
+@media(max-width:480px){
+  .profile-icon-button { min-width: 42px; width: 42px; min-height: 42px; padding: 0; gap: 0; }
+  .profile-icon-button > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .profile-account-status { top: 3px; inset-inline-start: 3px; }.madar-support{inset-inline-end:12px;bottom:12px}.madar-support-launcher{min-height:48px;padding:0 15px}.madar-support-panel{bottom:60px}}
