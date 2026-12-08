@@ -306,8 +306,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             <div><strong>{ar ? "رابط المعرض" : "Gallery link"}</strong><code>{galleryUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(galleryUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
           </div>
           <div className="madar-trader-qr-grid">
-            {profileQr && <div><img src={profileQr} alt={ar ? "QR رابط الحساب" : "Profile QR code"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><a href={profileQr} download="madar-profile-branded-qr.png">{ar ? "حفظ صورة QR بتصميم MADAR" : "Save MADAR QR image"}</a></div>}
-            {galleryQr && <div><img src={galleryQr} alt={ar ? "QR رابط المعرض" : "Gallery QR code"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR بتصميم MADAR" : "Save MADAR QR image"}</a></div>}
+            {profileQr && <div className="madar-qr-card"><img src={profileQr} alt={ar ? "رمز QR لفتح حساب التاجر" : "QR code to open trader profile"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><small>{ar ? "امسح الرمز لعرض بيانات التاجر والتواصل معه." : "Scan to view trader details and contact options."}</small><a href={profileQr} download="madar-profile-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
+            {galleryQr && <div className="madar-qr-card"><img src={galleryQr} alt={ar ? "رمز QR لفتح معرض الخامات" : "QR code to open stone gallery"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><small>{ar ? "امسح الرمز لاستكشاف الخامات والإعلانات المعتمدة." : "Scan to explore approved stones and listings."}</small><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
           </div>
           {whatsappHref() && <a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "تواصل مع التاجر عبر واتساب" : "Chat with trader on WhatsApp"}</a>}
         </section>}
