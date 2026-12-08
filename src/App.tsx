@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
+  MessageCircle,
   Menu,
   X,
   Gem,
