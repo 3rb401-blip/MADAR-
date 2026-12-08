@@ -862,9 +862,12 @@ export default function App() {
             <MarketHighlights
               language={language}
               isTrader={isTrader}
+              isAuthenticated={Boolean(userId)}
+              authReady={authReady}
               onBrowse={openMarket}
               onRegister={() => openAuth("register")}
               onTraderListings={openTraderListings}
+              onAccount={openMyProfile}
               onProfile={(id) => navigateTo("/profile/" + id)}
             />
 
