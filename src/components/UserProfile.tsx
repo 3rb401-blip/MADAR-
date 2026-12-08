@@ -31,9 +31,42 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
     setLoading(true);
-    const { data, error: loadError } = await supabase.from("hf_public_profiles").select("*").eq("user_id", profileId).maybeSingle();
-    if (loadError) { setError(ar ? "تعذر تحميل الملف الشخصي." : "Unable to load profile."); setLoading(false); return; }
-    const row = data as Profile | null;
+    setError("");
+    const publicResult = await supabase.from("hf_public_profiles").select("*").eq("user_id", profileId).maybeSingle();
+    if (publicResult.error && !own) {
+      setError(ar ? "تعذر تحميل الملف الشخصي." : "Unable to load profile.");
+      setLoading(false);
+      return;
+    }
+
+    let row = publicResult.data as Profile | null;
+    // Own-profile fallback: keep a user's page usable even if a legacy account
+    // has not yet been backfilled into the public-profile mirror table.
+    if (own) {
+      const [baseResult, rolesResult, businessResult] = await Promise.all([
+        supabase.from("hf_profiles").select("full_name,avatar_url,bio,website,city,governorate").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_account_roles").select("account_type").eq("user_id", profileId).order("created_at", { ascending: false }),
+        supabase.from("hf_business_profiles").select("business_name,description,logo_url,is_verified,city,governorate").eq("user_id", profileId).maybeSingle(),
+      ]);
+      const base = baseResult.data;
+      const role = rolesResult.data?.[0]?.account_type ?? row?.account_type ?? null;
+      const business = businessResult.data;
+      row = {
+        user_id: profileId,
+        full_name: row?.full_name ?? base?.full_name ?? null,
+        avatar_url: row?.avatar_url ?? base?.avatar_url ?? null,
+        bio: row?.bio ?? base?.bio ?? null,
+        website: row?.website ?? base?.website ?? null,
+        city: row?.city ?? business?.city ?? base?.city ?? null,
+        governorate: row?.governorate ?? business?.governorate ?? base?.governorate ?? null,
+        account_type: role,
+        business_name: row?.business_name ?? business?.business_name ?? null,
+        business_description: row?.business_description ?? business?.description ?? null,
+        business_logo_url: row?.business_logo_url ?? business?.logo_url ?? null,
+        is_verified: row?.is_verified ?? business?.is_verified ?? false,
+      };
+    }
+
     setProfile(row);
     setName(row?.full_name || "");
     setAvatar(row?.avatar_url || "");
@@ -46,7 +79,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (!row && !own) setError(ar ? "الملف الشخصي غير متاح." : "Profile not available.");
     setLoading(false);
   }
-  useEffect(() => { void load(); }, [profileId]);
+  useEffect(() => { void load(); }, [profileId, viewerId]);
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";

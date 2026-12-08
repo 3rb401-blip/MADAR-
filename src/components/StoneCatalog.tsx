@@ -9,7 +9,7 @@ import MerchantReviews from "./MerchantReviews";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
-type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
+type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz" | "natural-stone" | "onyx" | "quartzite" | "travertine" | "other-stones" | "engineered-surfaces";
 
 type StoneCatalogProps = {
   language: Language;
@@ -52,6 +52,7 @@ type Listing = {
   currency: "EGP" | "USD" | "EUR" | string | null;
   unit: string | null;
   quantity: number | string | null;
+  thickness_cm?: number | string | null;
 };
 
 const translations = {
@@ -245,21 +246,43 @@ function matchesCatalogFamily(stone: Stone, family: CatalogFamily): boolean {
   if (family === "egyptian-marble") return stone.category_id === 1 && isEgyptianStone(stone);
   if (family === "imported-marble") return stone.category_id === 1 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
   if (family === "egyptian-granite") return stone.category_id === 2 && isEgyptianStone(stone);
-  return stone.category_id === 2 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+  if (family === "imported-granite") return stone.category_id === 2 && Boolean(stone.origin_country) && !isEgyptianStone(stone);
+  if (family === "natural-stone") return stone.category_id === 4;
+  if (family === "onyx") return stone.category_id === 5;
+  if (family === "quartzite") return stone.category_id === 6;
+  if (family === "travertine") return stone.category_id === 7;
+  if (family === "other-stones") return stone.category_id === 8;
+  return stone.category_id === 9;
 }
 
 function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
-  const specValues = getSpecificationValues(stone.specs, [
-    "thickness", "thick", "gauge", "سُمك", "سمك", "تخانة", "السماكة",
-  ]);
+  const specValues = Object.entries(stone.specs ?? {})
+    .filter(([key]) => /thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(key))
+    .flatMap(([key, value]) => {
+      const values = Array.isArray(value) ? value : [value];
+      return values.map((item) => {
+        const numeric = Number(item);
+        if (Number.isFinite(numeric) && /thickness_mm/i.test(key)) {
+          return `${(numeric / 10).toLocaleString("en-US")} سم (${numeric} مم)`;
+        }
+        if (Number.isFinite(numeric) && /thickness_cm/i.test(key)) {
+          return `${numeric.toLocaleString("en-US")} سم`;
+        }
+        return getDisplayValue(item);
+      }).filter(Boolean);
+    });
 
-  const offerValues = offers
-    .filter((offer) =>
-      /mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(
-        `${offer.title} ${offer.dimensions ?? ""}`
-      )
-    )
-    .map((offer) => offer.dimensions || offer.title);
+  const offerValues = offers.flatMap((offer) => {
+    const savedThickness = Number(offer.thickness_cm);
+    const explicitText = `${offer.title} ${offer.dimensions ?? ""}`;
+    const values = Number.isFinite(savedThickness) && savedThickness > 0
+      ? [`${savedThickness.toLocaleString("en-US")} سم (${(savedThickness * 10).toLocaleString("en-US")} مم)`]
+      : [];
+    if (/mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(explicitText)) {
+      values.push(offer.dimensions || offer.title);
+    }
+    return values;
+  });
 
   return uniqueValues([...specValues, ...offerValues]);
 }
@@ -359,7 +382,7 @@ export default function StoneCatalog({
       while (true) {
         const { data, error: listingError } = await supabase
           .from("hf_listings")
-          .select("id,stone_type_id,seller_id,title,finish,dimensions,image_url,availability,price,currency,unit,quantity")
+          .select("id,stone_type_id,seller_id,title,finish,dimensions,thickness_cm,image_url,availability,price,currency,unit,quantity")
           .eq("status", "active")
           .order("id")
           .range(from, from + pageSize - 1);
@@ -728,7 +751,7 @@ export default function StoneCatalog({
           const image = stone.image_url || offers.find((offer) => offer.image_url)?.image_url;
           const specifications = Object.entries(stone.specs ?? {})
             .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-            .filter((item) => item.value)
+            .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key))
             .slice(0, 4);
 
           return (
@@ -867,7 +890,7 @@ export default function StoneCatalog({
               const image = selectedStone.image_url || offers.find((offer) => offer.image_url)?.image_url;
               const specs = Object.entries(selectedStone.specs ?? {})
                 .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-                .filter((item) => item.value);
+                .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
               const stoneDimensions = getDimensionValues(selectedStone, offers);
               const stoneThicknesses = getThicknessValues(selectedStone, offers);
 
@@ -934,7 +957,7 @@ export default function StoneCatalog({
                               <span>{t.offerFinish}: {offer.finish || t.notSpecified}</span>
                               <span>{t.price}: {formatListingPrice(offer.price, offer.currency, offer.unit, language)}</span>
                               {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
-                              <span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
+                              <span>{t.thickness}: {offer.thickness_cm ? `${Number(offer.thickness_cm).toLocaleString(isArabic ? "ar-EG" : "en-US")} سم` : t.notSpecified}</span><span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
                               <span>{t.availability}: {offer.availability || t.notSpecified}</span>
                               {offer.seller_id && (
                                 <div className="stone-seller-contact">
