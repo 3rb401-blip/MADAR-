@@ -357,10 +357,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             </div>
           </>}
         </>}
-          </div>
-          {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
-          <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => void save()} disabled={busy}><Save size={17} />{busy ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button></div>
-        </>}
+        </div>
         {profile?.account_type === "trader" && <section className="madar-trader-share">
           <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
           <div className="madar-trader-share-links">
