@@ -111,7 +111,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   }
  },[t.setup,t.noTrader,t.errorLoad,ar]);
  useEffect(()=>{void load();},[load]);
- useEffect(()=>{setActiveTab(initialTab);},[initialTab]);
+ useEffect(()=>{setActiveTab(focusListingForm ? "listings" : initialTab);if(focusListingForm)resetListingForm();},[initialTab,focusListingForm]);
  async function saveProfile(e:FormEvent){e.preventDefault();if(!supabase||!userId)return;setSaving(true);setNotice("");setError("");
   const {data:existing,error:readError}=await supabase.from("hf_business_profiles").select("id").eq("user_id",userId).maybeSingle();
   let businessError=readError;
