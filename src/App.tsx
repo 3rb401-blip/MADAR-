@@ -584,6 +584,13 @@ export default function App() {
               {t.about}
             </button>
 
+            {!userId && (
+              <button className="primary-button" onClick={() => openAuth("register")} type="button">
+                {t.joinButton}
+                <ArrowLeft size={18} />
+              </button>
+            )}
+
 
           </nav>
 
@@ -983,14 +990,7 @@ export default function App() {
                 <h2>{t.joinTitle}</h2>
                 <p>{t.joinDescription}</p>
 
-                <button
-                  className="primary-button"
-                  onClick={() => openAuth("register")}
-                  type="button"
-                >
-                  {t.joinButton}
-                  <ArrowLeft size={18} />
-                </button>
+
               </div>
 
               <div className="join-decoration">
