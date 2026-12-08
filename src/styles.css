@@ -3521,3 +3521,7 @@ html[data-theme="light"] .stone-image-expand {
 .madar-review-meta time { color:var(--muted); font-size:11px; }
 .madar-review-content p { margin:8px 0 0; color:var(--muted); line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(max-width:600px){.madar-reviews{padding:18px 14px}.madar-reviews-heading{align-items:flex-start;flex-direction:column}.madar-reviews-summary{justify-content:flex-start}.madar-reviews-summary small{text-align:start}}
+
+.madar-review-reply { margin-top:12px; padding:11px 13px; border-inline-start:2px solid var(--gold-light); background:var(--surface); }
+.madar-review-reply strong { color:var(--gold-light); font-size:12px; }
+.madar-review-reply p { margin:5px 0 0; }
