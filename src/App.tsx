@@ -34,7 +34,7 @@ import { supabase } from "./lib/supabase";
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
 type Page = "home" | "catalog" | "market" | "services" | "dashboard" | "suppliers" | "admin" | "profile";
-type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz";
+type CatalogFamily = "all" | "egyptian-marble" | "imported-marble" | "egyptian-granite" | "imported-granite" | "quartz" | "natural-stone" | "onyx" | "quartzite" | "travertine" | "other-stones" | "engineered-surfaces";
 type Theme = "dark" | "light";
 
 const LOGO_URL =
@@ -284,12 +284,18 @@ function CatalogCollections({ isArabic, onSelect }: { isArabic: boolean; onSelec
     { id: "imported-marble", title: isArabic ? "رخام مستورد" : "Imported Marble", note: isArabic ? "كرارة، كالاكاتا وأصناف عالمية" : "Carrara, Calacatta and global selections", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg" },
     { id: "egyptian-granite", title: isArabic ? "جرانيت مصري" : "Egyptian Granite", note: isArabic ? "أسوان، حلايب، جاندولا وروزا النصر" : "Aswan, Halayeb, Gandola and Rosa El Nasr", image: "https://marbex.net/images/stones/red-aswan/red-aswan.webp" },
     { id: "imported-granite", title: isArabic ? "جرانيت مستورد" : "Imported Granite", note: isArabic ? "بلاك جالاكسي، بلو بيرل وبالتك براون" : "Black Galaxy, Blue Pearl and Baltic Brown", image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg" },
-    { id: "quartz", title: isArabic ? "الكوارتز" : "Quartz", note: isArabic ? "ألوان سادة وعروق رخامية وتصميمات حديثة" : "Solid colours, marble-look veins and modern designs", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top.jpg" },
+    { id: "quartz", title: isArabic ? "الكوارتز الصناعي" : "Engineered Quartz", note: isArabic ? "ألواح وألوان سادة وعروق رخامية" : "Engineered slabs, solid colours and marble-look patterns", image: "https://image.made-in-china.com/2f0j00LgZbvHJyEkzE/High-Quality-Quartz-Stone-for-Countertop-Factory-Price-Bench-Top.jpg" },
+    { id: "natural-stone", title: isArabic ? "الأحجار الطبيعية" : "Natural Stone", note: isArabic ? "حجر جيري ورملي وهاشمي" : "Limestone, sandstone and Hashemi", image: "https://www.naturstein-risse.de/images/material-images/3129/_2ZU1AFG8J_64A0K30J4.JPG" },
+    { id: "onyx", title: isArabic ? "الأونيكس" : "Onyx", note: isArabic ? "ألواح شفافة وزخرفية" : "Decorative and translucent slabs", image: "https://www.stoneadd.com/photo/upload/2022/54202241194229.jpg" },
+    { id: "quartzite", title: isArabic ? "الكوارتزيت الطبيعي" : "Natural Quartzite", note: isArabic ? "أحجار طبيعية صلبة بعروق مميزة" : "Hard natural stone with distinctive veining", image: "https://www.toneofstone.cz/media/thumbs/gallery/thumb_440x440_cr__16831233485843.jpg?v=1683123349" },
+    { id: "travertine", title: isArabic ? "الترافرتين" : "Travertine", note: isArabic ? "درجات بيج وكريمي وتشطيبات متعددة" : "Beige and cream tones in multiple finishes", image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6916adc63f0d1939579a5910_691177f45749ac6091b2bff3_EB103-TRAVERTINE-CLASIC.jpeg" },
+    { id: "other-stones", title: isArabic ? "أحجار أخرى" : "Other Stones", note: isArabic ? "بازلت وأردواز وأحجار متخصصة" : "Basalt, slate and specialty stones", image: "https://expotrust-trade.com/images/products/basalt-stone/Basalt_Stone_2.webp" },
+    { id: "engineered-surfaces", title: isArabic ? "الأسطح الصناعية" : "Engineered Surfaces", note: isArabic ? "بورسلين وحجر متكلس وسطح صلب" : "Porcelain, sintered stone and solid surface", image: "https://optimumsurfaces.com/kubacmee/2023/12/optimum_fior-di-bosco_polished-1-1024x668.jpg" },
   ];
   return <section className="catalog-collections-section" aria-labelledby="catalog-collections-title">
     <div className="catalog-collections-heading"><span className="eyebrow">MADAR / STONE COLLECTIONS</span>
-      <h2 id="catalog-collections-title">{isArabic ? "ثلاث عائلات رئيسية... وكل خاماتها" : "Three stone families. Every material."}</h2>
-      <p>{isArabic ? "اختار الرخام أو الجرانيت أو الكوارتز، وبعدها صفّي حسب بلد المنشأ واللون والشكل والتشطيب." : "Choose marble, granite or quartz, then filter by origin, colour, format and finish."}</p></div>
+      <h2 id="catalog-collections-title">{isArabic ? "كل عائلات الأحجار... وكل صنف بصورته" : "Every stone family, every variety with its own image."}</h2>
+      <p>{isArabic ? "اختار عائلة الحجر، ثم افتح كل صنف لمشاهدة صورته وألوانه ومقاساته وتشطيباته وتخاناته." : "Choose a stone family, then explore each variety, image, colours, formats, finishes and thicknesses."}</p></div>
     <div className="catalog-collections-grid">{collections.map((item) => <button className="catalog-collection-card" key={item.id} type="button" onClick={() => onSelect(item.id)}>
       <img src={item.image} alt={item.title} loading="lazy" /><span className="catalog-collection-shade" />
       <span className="catalog-collection-copy"><strong>{item.title}</strong><small>{item.note}</small><em>{isArabic ? "شاهد الخامات والصور" : "Browse stones and images"} <ArrowLeft size={15} /></em></span></button>)}</div>
