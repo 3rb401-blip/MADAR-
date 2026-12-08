@@ -234,7 +234,7 @@ function getCurrentPage(): Page {
   if (path === "/dashboard") return "dashboard";
   if (path === "/suppliers") return "suppliers";
   if (path === "/admin") return "admin";
-  if (path.startsWith("/profile/")) return "profile";
+  if (path === "/profile" || path.startsWith("/profile/")) return "profile";
   return "home";
 }
 
@@ -478,7 +478,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -590,6 +590,10 @@ export default function App() {
 
             <button onClick={() => scrollTo("about")} type="button">
               {t.about}
+            </button>
+
+            <button onClick={openMyProfile} type="button">
+              <UserRound size={16} /> {t.account}
             </button>
           </nav>
 
@@ -746,7 +750,21 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "الملف الشخصي" : "PUBLIC PROFILE"}</span>
             </div>
-            <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
+            {userId || profileTargetId ? (
+              <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
+            ) : (
+              <div className="catalog-status" role="status">
+                <UserRound size={34} />
+                <h2>{isArabic ? "حسابك على MADAR" : "Your MADAR account"}</h2>
+                <p>{isArabic ? "سجّل الدخول لعرض ملفك الشخصي وإدارة بياناتك." : "Sign in to view your profile and manage your details."}</p>
+                <button className="primary-button" onClick={() => openAuth("login")} type="button">
+                  {isArabic ? "تسجيل الدخول" : "Sign in"}
+                </button>
+                <button className="secondary-button" onClick={() => openAuth("register")} type="button">
+                  {isArabic ? "إنشاء حساب جديد" : "Create an account"}
+                </button>
+              </div>
+            )}
           </section>
         ) : page === "market" ? (
           <section className="catalog-page">
