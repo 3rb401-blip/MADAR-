@@ -14,6 +14,7 @@ type AuthModalProps = {
   onClose: () => void;
   initialMode?: AuthMode;
   language: Language;
+  passwordRecovery?: boolean;
 };
 
 const accountOptions: {
@@ -56,6 +57,9 @@ const translations = {
     newPasswordPlaceholder: "8 أحرف على الأقل",
     forgotPassword: "نسيت كلمة المرور؟",
     confirmPassword: "تأكيد كلمة المرور",
+    recoveryTitle: "تعيين كلمة مرور جديدة",
+    updatePassword: "حفظ كلمة المرور الجديدة",
+    passwordUpdated: "تم تحديث كلمة المرور بنجاح.",
     passwordMismatch: "كلمتا المرور غير متطابقتين.",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",
@@ -110,6 +114,9 @@ const translations = {
     newPasswordPlaceholder: "At least 8 characters",
     forgotPassword: "Forgot password?",
     confirmPassword: "Confirm password",
+    recoveryTitle: "Set a new password",
+    updatePassword: "Save new password",
+    passwordUpdated: "Your password has been updated successfully.",
     passwordMismatch: "The passwords do not match.",
     showPassword: "Show password",
     hidePassword: "Hide password",
@@ -145,6 +152,7 @@ export default function AuthModal({
   onClose,
   initialMode = "login",
   language,
+  passwordRecovery = false,
 }: AuthModalProps) {
   const isEnglish = language === "EN";
   const t = translations[language];
@@ -185,6 +193,18 @@ export default function AuthModal({
       setIsVerifying(false);
     }
   }, [open, initialMode]);
+
+  useEffect(() => {
+    if (open && passwordRecovery) {
+      setMode("login");
+      setRegisterStep(0);
+      setIsVerifying(false);
+      setPassword("");
+      setConfirmPassword("");
+      setError("");
+      setMessage("");
+    }
+  }, [open, passwordRecovery]);
 
   // A standard Supabase confirmation link returns a session to the app.
   // Close the modal when that link completes, even if the user never enters an OTP.
@@ -406,6 +426,29 @@ export default function AuthModal({
     } finally { setLoading(false); }
   }
 
+  async function handleRecoverySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (!supabase) { setError(t.databaseError); return; }
+    if (password.length < 8) { setError(t.passwordLength); return; }
+    if (password !== confirmPassword) { setError(t.passwordMismatch); return; }
+    setLoading(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setMessage(t.passwordUpdated);
+      setPassword("");
+      setConfirmPassword("");
+      onClose();
+    } catch (err) {
+      const reason = (err as { message?: string }).message || t.unexpected;
+      setError(reason);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handlePasswordReset() {
     setError("");
     setMessage("");
@@ -482,7 +525,7 @@ export default function AuthModal({
         </p>
         {mode === "register" && !isVerifying && <div className="madar-auth-register-progress"><div className={registerStep===0?"active":"complete"}><span>1</span><b>{t.registerStepOne}</b></div><i className={registerStep===1?"complete":""}/><div className={registerStep===1?"active":""}><span>2</span><b>{t.registerStepTwo}</b></div><small>{registerStep===0?t.registerStepOneHint:t.registerStepTwoHint}</small></div>}
 
-        <div className="madar-auth-tabs">
+        {!passwordRecovery && <div className="madar-auth-tabs">
           <button
             type="button"
             className={mode === "login" ? "active" : ""}
@@ -500,10 +543,16 @@ export default function AuthModal({
           >
             {t.registerTab}
           </button>
-        </div>
+        </div>}
 
-        <form onSubmit={isVerifying ? handleVerifyCode : handleSubmit} className="madar-auth-form">
-          {isVerifying ? (
+        <form onSubmit={passwordRecovery ? handleRecoverySubmit : isVerifying ? handleVerifyCode : handleSubmit} className="madar-auth-form">
+          {passwordRecovery ? (
+            <>
+              <h3>{t.recoveryTitle}</h3>
+              <label>{t.password}<input type="password" autoComplete="new-password" value={password} onChange={event=>setPassword(event.target.value)} placeholder={t.newPasswordPlaceholder} minLength={8} required /></label>
+              <label>{t.confirmPassword}<input type="password" autoComplete="new-password" value={confirmPassword} onChange={event=>setConfirmPassword(event.target.value)} placeholder={t.confirmPassword} minLength={8} required /></label>
+            </>
+          ) : isVerifying ? (
             <>
               <label>{t.email}<input type="email" value={email} readOnly /></label>
               <label>{t.otpCode}<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" required autoFocus /></label>
@@ -686,7 +735,7 @@ export default function AuthModal({
             </div>
           )}
 
-          {mode === "register" && !isVerifying && registerStep === 0 ? <button type="button" className="madar-auth-submit" disabled={loading} onClick={() => { if (!fullName.trim()) { setError(t.nameRequired); return; } if (accountTypes.length === 0) { setError(t.accountRequired); return; } setError(""); setRegisterStep(1); }}>{t.continue}</button> : <div className="madar-auth-submit-row">{mode === "register" && !isVerifying && <button type="button" className="madar-auth-back" onClick={() => { setError(""); setRegisterStep(0); }} disabled={loading}>{t.back}</button>}<button type="submit" className="madar-auth-submit" disabled={loading}>{loading ? <><Loader2 className="madar-auth-spinner" size={19}/>{t.loading}</> : mode === "login" ? t.loginButton : isVerifying ? t.verifyButton : t.registerButton}</button></div>}
+          {mode === "register" && !isVerifying && registerStep === 0 ? <button type="button" className="madar-auth-submit" disabled={loading} onClick={() => { if (!fullName.trim()) { setError(t.nameRequired); return; } if (accountTypes.length === 0) { setError(t.accountRequired); return; } setError(""); setRegisterStep(1); }}>{t.continue}</button> : <div className="madar-auth-submit-row">{mode === "register" && !isVerifying && <button type="button" className="madar-auth-back" onClick={() => { setError(""); setRegisterStep(0); }} disabled={loading}>{t.back}</button>}<button type="submit" className="madar-auth-submit" disabled={loading}>{loading ? <><Loader2 className="madar-auth-spinner" size={19}/>{t.loading}</> : passwordRecovery ? t.updatePassword : mode === "login" ? t.loginButton : isVerifying ? t.verifyButton : t.registerButton}</button></div>}
         </form>
 
         <p className="madar-auth-terms">
