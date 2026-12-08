@@ -4383,3 +4383,26 @@ html[data-theme="light"] .stone-image-expand {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Keep the account shortcut on the top row, opposite the MADAR logo on mobile. */
+@media (max-width: 760px) {
+  .header-inner { position: relative; }
+  .header .header-actions .profile-icon-button {
+    position: absolute !important;
+    top: 12px;
+    left: 14px;
+    z-index: 5;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .header .profile-icon-button > span,
+  .header .profile-icon-button .profile-account-status { display: none !important; }
+}
+@media (max-width: 390px) {
+  .header .header-actions .profile-icon-button { top: 10px; left: 10px; }
+}
