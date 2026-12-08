@@ -85,7 +85,9 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
  if(!isTrader)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state">{t.noTrader}</div></section>;
  const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
  const serviceTypes=["fabrication","cutting","installation","finishing","polishing","restoration","other"];
- const statusLabel=(s:string)=>t[s as keyof typeof t]??s;\n const selectedStone=stones.find(stone=>stone.id===Number(listing.stone_type_id));\n const thicknessOptions=getStoneThicknessOptions(selectedStone);
+ const statusLabel=(s:string)=>t[s as keyof typeof t]??s;
+ const selectedStone=stones.find(stone=>stone.id===Number(listing.stone_type_id));
+ const thicknessOptions=getStoneThicknessOptions(selectedStone);
  return <section className="trader-workspace" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"}>
   <div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"لوحة التاجر":"TRADER DASHBOARD"}</span><h1>{t.title}</h1><p>{t.subtitle}</p></div><div className="workspace-account"><button type="button" className="secondary-button" onClick={onOpenProfile}><UserRound size={16}/>{ar?"ملفي الشخصي":"My profile"}</button><Building2/><span>{t.trader}</span></div></div>
   <div className="workspace-tabs"><button className={activeTab==="profile"?"active":""} onClick={()=>setActiveTab("profile")}><Building2 size={17}/>{t.profile}</button><button className={activeTab==="listings"?"active":""} onClick={()=>setActiveTab("listings")}><PackagePlus size={17}/>{t.listings}<span>{listings.length}</span></button><button className={activeTab==="services"?"active":""} onClick={()=>setActiveTab("services")}><BriefcaseBusiness size={17}/>{t.services}<span>{services.length}</span></button><button className={activeTab==="inquiries"?"active":""} onClick={()=>setActiveTab("inquiries")}><MessageCircle size={17}/>{ar?"استفسارات العملاء":"Customer inquiries"}<span>{inquiries.length}</span></button></div>
