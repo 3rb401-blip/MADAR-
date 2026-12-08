@@ -268,6 +268,7 @@ export default function App() {
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -370,6 +371,34 @@ export default function App() {
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, language]);
+
+  // Keep the signed-in user's avatar in the global header, including after
+  // profile-photo uploads made from the account page.
+  useEffect(() => {
+    if (!supabase || !userId) { setHeaderAvatar(null); return; }
+    const client = supabase;
+    let active = true;
+    const refreshAvatar = async () => {
+      const [publicResult, privateResult] = await Promise.all([
+        client.from("hf_public_profiles").select("avatar_url").eq("user_id", userId).maybeSingle(),
+        client.from("hf_profiles").select("avatar_url").eq("user_id", userId).maybeSingle(),
+      ]);
+      if (!active) return;
+      const url = privateResult.data?.avatar_url || publicResult.data?.avatar_url || null;
+      setHeaderAvatar(url);
+    };
+    void refreshAvatar();
+    const handleAvatarUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; url?: string }>).detail;
+      if (detail?.userId === userId && detail.url) setHeaderAvatar(detail.url);
+      else void refreshAvatar();
+    };
+    window.addEventListener("madar:profile-avatar-updated", handleAvatarUpdate);
+    const channel = client.channel("madar-header-avatar-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_profiles", filter: "user_id=eq." + userId }, () => { void refreshAvatar(); })
+      .subscribe();
+    return () => { active = false; window.removeEventListener("madar:profile-avatar-updated", handleAvatarUpdate); void client.removeChannel(channel); };
+  }, [userId]);
 
   function openMessages(traderId: string | null = null) {
     setMessageTraderId(traderId);
@@ -678,7 +707,7 @@ export default function App() {
               type="button"
               disabled={!authReady}
             >
-              <UserRound size={18} strokeWidth={2.2} />
+              {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <UserRound size={18} strokeWidth={2.2} />}
               <span>{isArabic ? "حسابي" : "My account"}</span>
               {userId && <i className="profile-account-status" aria-hidden="true" />}
             </button>

@@ -279,6 +279,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         : "The image uploaded, but could not be linked to your profile. Use Save changes to retry.");
     } else {
       setAvatar(url);
+      window.dispatchEvent(new CustomEvent("madar:profile-avatar-updated", { detail: { userId: viewerId, url } }));
       setNotice(ar ? "تم رفع الصورة وحفظها في ملفك." : "Photo uploaded and saved to your profile.");
       await load();
     }
