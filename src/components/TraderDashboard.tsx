@@ -10,6 +10,24 @@ type Service = { id:number; title:string; service_type:string; governorate:strin
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string };
+function getListingStoragePath(url:string,userId:string):string|null{
+ try{
+  const parsed=new URL(url);
+  const marker="/storage/v1/object/public/listing-images/";
+  const markerIndex=parsed.pathname.indexOf(marker);
+  if(markerIndex<0)return null;
+  const path=decodeURIComponent(parsed.pathname.slice(markerIndex+marker.length));
+  return path.split("/")[0]===userId?path:null;
+ }catch{return null;}
+}
+async function removeListingImages(urls:string[],userId:string){
+ if(!supabase)return;
+ const paths=[...new Set(urls.map(url=>getListingStoragePath(url,userId)).filter((path):path is string=>Boolean(path)))];
+ if(!paths.length)return;
+ const {error}=await supabase.storage.from("listing-images").remove(paths);
+ if(error)throw error;
+}
+
 const copy = {
  AR:{title:"مساحة التاجر",subtitle:"أدر معرضك وإعلاناتك وخدماتك من مكان واحد.",loading:"جارٍ تحميل بيانات حسابك…",setup:"تعذر الاتصال بقاعدة البيانات.",noTrader:"هذه المساحة مخصصة لحسابات التجار.",profile:"بيانات المعرض",businessName:"اسم المعرض / النشاط",description:"نبذة عن نشاطك",governorate:"المحافظة",city:"المدينة",logo:"رابط الشعار",phone:"رقم الهاتف",whatsapp:"رقم واتساب",saveProfile:"حفظ بيانات المعرض",saved:"تم حفظ البيانات.",failed:"تعذر الحفظ. راجع البيانات وحاول مرة أخرى.",listings:"إعلانات الخامات",addListing:"إضافة إعلان",titleField:"عنوان الإعلان",stone:"نوع الخامة",chooseStone:"اختر الخامة",price:"السعر للوحدة (اختياري)",currency:"العملة",unit:"وحدة البيع",quantity:"الكمية المتاحة",finish:"التشطيب",dimensions:"المقاسات",thickness:"التخانة (سم)",chooseThickness:"اختر التخانة",thicknessHelp:"اختار الخامة أولًا؛ التخانات المعروضة مرتبطة بمواصفات كل خامة. التخانة الخاصة يمكن إدخالها يدويًا.",customThickness:"تخانة أخرى (سم)",image:"صور الإعلان",availability:"التوفر",inStock:"متاح",limited:"كمية محدودة",onOrder:"حسب الطلب",publish:"إرسال للمراجعة",pending:"قيد المراجعة",active:"نشط",paused:"متوقف",rejected:"مرفوض",sold:"تم البيع",noListings:"لم تنشر إعلانات بعد.",created:"تم إرسال الإعلان للمراجعة. سيظهر بعد اعتماده.",delete:"حذف",edit:"تعديل",cancelEdit:"إلغاء التعديل",removeImage:"إزالة الصورة",uploadHelp:"ارفع حتى 8 صور بصيغ JPG أو PNG أو WebP (10 ميجابايت للصورة).",saveEdit:"حفظ التعديلات",pause:"إيقاف",resume:"إعادة تفعيل",services:"الخدمات والصناعة",serviceTitle:"اسم الخدمة",serviceType:"نوع الخدمة",serviceDescription:"وصف الخدمة",addService:"إضافة خدمة",serviceCreated:"تم نشر الخدمة.",noServices:"لا توجد خدمات منشورة.",fabrication:"تصنيع",cutting:"قص وتقطيع",installation:"تركيب",finishing:"تشطيب",polishing:"جلي وتلميع",restoration:"ترميم",other:"أخرى",block:"بلوك",slab:"لوح",table:"طاولة",sqm:"متر مربع",linear:"متر طولي",piece:"قطعة",ton:"طن",cubic:"متر مكعب",otherUnit:"وحدة أخرى",note:"لا يتم تحويل أو مقارنة الأسعار بين وحدات البيع المختلفة. الإعلانات الجديدة تُرسل للمراجعة قبل ظهورها.",errorLoad:"تعذر تحميل البيانات.",retry:"إعادة المحاولة",trader:"تاجر",missing:"أكمل اسم المعرض وبيانات التواصل ليظهر ملفك بصورة أفضل."},
  EN:{title:"Trader workspace",subtitle:"Manage your storefront, listings and services in one place.",loading:"Loading your account…",setup:"Database connection is unavailable.",noTrader:"This workspace is for trader accounts.",profile:"Storefront profile",businessName:"Store / business name",description:"About your business",governorate:"Governorate",city:"City",logo:"Logo URL",phone:"Phone number",whatsapp:"WhatsApp number",saveProfile:"Save storefront",saved:"Your details have been saved.",failed:"Unable to save. Check the details and try again.",listings:"Stone listings",addListing:"Add listing",titleField:"Listing title",stone:"Stone type",chooseStone:"Choose a stone",price:"Price per unit (optional)",currency:"Currency",unit:"Sale unit",quantity:"Available quantity",finish:"Finish",dimensions:"Dimensions",thickness:"Thickness (cm)",chooseThickness:"Choose thickness",thicknessHelp:"Choose the stone first; thickness choices are based on that material’s specifications. Custom thickness can be entered manually.",customThickness:"Other thickness (cm)",image:"Listing images",availability:"Availability",inStock:"In stock",limited:"Limited quantity",onOrder:"Made to order",publish:"Submit for review",pending:"Pending review",active:"Active",paused:"Paused",rejected:"Rejected",sold:"Sold",noListings:"You have not published any listings yet.",created:"Listing submitted for review. It will appear after approval.",delete:"Delete",edit:"Edit",cancelEdit:"Cancel edit",removeImage:"Remove image",uploadHelp:"Upload up to 8 JPG, PNG or WebP images (10 MB each).",saveEdit:"Save changes",pause:"Pause",resume:"Resume",services:"Services & fabrication",serviceTitle:"Service title",serviceType:"Service type",serviceDescription:"Service description",addService:"Add service",serviceCreated:"Service published.",noServices:"No services published yet.",fabrication:"Fabrication",cutting:"Cutting",installation:"Installation",finishing:"Finishing",polishing:"Polishing",restoration:"Restoration",other:"Other",block:"Block",slab:"Slab",table:"Table",sqm:"m²",linear:"Linear meter",piece:"Piece",ton:"Ton",cubic:"m³",otherUnit:"Other unit",note:"Prices are never converted or compared across different sale units. New listings are reviewed before appearing publicly.",errorLoad:"Unable to load your data.",retry:"Try again",trader:"Trader",missing:"Complete your storefront name and contact details to improve your public profile."}
@@ -73,18 +91,23 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
  async function uploadListingImages(files:File[],listingId:number){
   if(!supabase||!userId)return [];
   const uploaded:string[]=[];
-  for(const file of files){
-   if(!file.type.startsWith("image/"))throw new Error(ar?"الملف المختار ليس صورة صالحة.":"A selected file is not a valid image.");
-   if(file.size>10*1024*1024)throw new Error(ar?"حجم كل صورة يجب ألا يتجاوز 10 ميجابايت.":"Each image must be 10 MB or smaller.");
-   const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").replace(/-+/g,"-").slice(-90)||"image";
-   const path=`${userId}/${listingId}/${crypto.randomUUID()}-${safeName}`;
-   const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
-   if(uploadError)throw uploadError;
-   const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
-   if(!data.publicUrl)throw new Error("Could not create a public image URL.");
-   uploaded.push(data.publicUrl);
+  try{
+   for(const file of files){
+    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو AVIF.":"Unsupported image format. Use JPG, PNG, WebP or AVIF.");
+    if(file.size>10*1024*1024)throw new Error(ar?"حجم كل صورة يجب ألا يتجاوز 10 ميجابايت.":"Each image must be 10 MB or smaller.");
+    const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").replace(/-+/g,"-").slice(-90)||"image";
+    const path=`${userId}/${listingId}/${crypto.randomUUID()}-${safeName}`;
+    const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {data}=supabase.storage.from("listing-images").getPublicUrl(path);
+    if(!data.publicUrl)throw new Error("Could not create a public image URL.");
+    uploaded.push(data.publicUrl);
+   }
+   return uploaded;
+  }catch(error){
+   try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR partial image upload cleanup",cleanupError);}
+   throw error;
   }
-  return uploaded;
  }
  function resetListingForm(){
   setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);
@@ -106,18 +129,29 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
   const payload={seller_id:userId,stone_type_id:Number(listing.stone_type_id),title:listing.title.trim(),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:listing.thickness_cm==="custom"?(listing.customThickness.trim()?Number(listing.customThickness):null):Number(listing.thickness_cm)||null,dimensions:listing.dimensions.trim()||null,availability:listing.availability};
   try{
    if(editingListingId!==null){
+    const previousItem=listings.find(item=>item.id===editingListingId);
+    const previousImages=previousItem?.image_urls?.length?previousItem.image_urls:(previousItem?.image_url?[previousItem.image_url]:[]);
     const newImages=await uploadListingImages(listingFiles,editingListingId);
     const imageUrls=[...existingListingImages,...newImages];
     const {error:updateError}=await supabase.from("hf_listings").update({...payload,image_urls:imageUrls,image_url:imageUrls[0]||null}).eq("id",editingListingId).eq("seller_id",userId);
-    if(updateError)throw updateError;
+    if(updateError){try{await removeListingImages(newImages,userId);}catch(cleanupError){console.warn("MADAR edit upload cleanup",cleanupError);}throw updateError;}
+    const removedImages=previousImages.filter(url=>!imageUrls.includes(url));
+    if(removedImages.length){try{await removeListingImages(removedImages,userId);}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
     setNotice(ar?"تم حفظ تعديلات الإعلان بنجاح.":"Listing changes saved successfully.");
    }else{
     const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],status:"pending"}).select("id").single();
     if(insertError)throw insertError;
-    const uploaded=await uploadListingImages(listingFiles,newListing.id);
-    if(uploaded.length){
-     const {error:imageSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]}).eq("id",newListing.id).eq("seller_id",userId);
-     if(imageSaveError)throw imageSaveError;
+    let uploaded:string[]=[];
+    try{
+     uploaded=await uploadListingImages(listingFiles,newListing.id);
+     if(uploaded.length){
+      const {error:imageSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]}).eq("id",newListing.id).eq("seller_id",userId);
+      if(imageSaveError)throw imageSaveError;
+     }
+    }catch(imageError){
+     try{await removeListingImages(uploaded,userId);}catch(cleanupError){console.warn("MADAR listing image rollback cleanup",cleanupError);}
+     await supabase.from("hf_listings").delete().eq("id",newListing.id).eq("seller_id",userId);
+     throw imageError;
     }
     setNotice(t.created);
    }
@@ -129,7 +163,15 @@ export default function TraderDashboard({language,onOpenProfile}:{language:Langu
   const {error:insertError}=await supabase.from("hf_services").insert({owner_id:userId,title:service.title.trim(),service_type:service.service_type,description:service.description.trim()||null,governorate:service.governorate||business.governorate||null,status:"active"});
   setSaving(false);if(insertError){console.error("MADAR service create",insertError);setError(t.failed);return;}setService({title:"",service_type:"fabrication",description:"",governorate:""});setNotice(t.serviceCreated);await load();
  }
- async function removeListing(id:number){if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;const {error:e}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);if(e){setError(t.failed);return;}await load();}
+ async function removeListing(id:number){
+  if(!supabase||!window.confirm(ar?"هل تريد حذف الإعلان؟":"Delete this listing?"))return;
+  const item=listings.find(row=>row.id===id);
+  const images=item?.image_urls?.length?item.image_urls:(item?.image_url?[item.image_url]:[]);
+  const {error:deleteError}=await supabase.from("hf_listings").delete().eq("id",id).eq("seller_id",userId);
+  if(deleteError){setError(t.failed);return;}
+  try{await removeListingImages(images,userId);}catch(cleanupError){console.warn("MADAR listing image cleanup",cleanupError);setError(ar?"تم حذف الإعلان، لكن تعذر حذف بعض الصور من التخزين.":"Listing deleted, but some stored images could not be removed.");}
+  await load();
+ }
  async function changeListingStatus(item:Listing){if(!supabase||!["active","paused"].includes(item.status))return;const {error:e}=await supabase.from("hf_listings").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
  async function changeServiceStatus(item:Service){if(!supabase)return;const {error:e}=await supabase.from("hf_services").update({status:item.status==="active"?"paused":"active"}).eq("id",item.id);if(e){setError(t.failed);return;}await load();}
  async function saveInquiryReply(id:number){if(!supabase)return;const response=(replyDrafts[id]??"").trim();if(!response)return;const {error:e}=await supabase.from("hf_inquiries").update({response}).eq("id",id);if(e){console.error("MADAR inquiry reply",e);setError(t.failed);return;}setReplyDrafts(v=>({...v,[id]:""}));await load();}
