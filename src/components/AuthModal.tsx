@@ -35,7 +35,13 @@ const translations = {
     welcome: "مرحبًا بعودتك",
     createTitle: "أنشئ حسابك في MADAR",
     loginDescription: "سجّل الدخول لمتابعة استخدام المنصة.",
-    registerDescription: "اختر نوع نشاطك وابدأ رحلتك معنا.",
+    registerDescription: "أنشئ حضورك في سوق الأحجار بخطوات بسيطة وواضحة.",
+    registerStepOne: "بياناتك الأساسية",
+    registerStepTwo: "بيانات الدخول",
+    registerStepOneHint: "عرّفنا بنفسك وحدد كيف ستستخدم MADAR.",
+    registerStepTwoHint: "استخدم بريدًا إلكترونيًا صالحًا وكلمة مرور قوية.",
+    continue: "متابعة",
+    back: "رجوع",
     loginTab: "تسجيل الدخول",
     registerTab: "حساب جديد",
     fullName: "الاسم بالكامل",
@@ -83,7 +89,13 @@ const translations = {
     welcome: "Welcome Back",
     createTitle: "Create Your MADAR Account",
     loginDescription: "Sign in to continue using the platform.",
-    registerDescription: "Choose your account type and start your journey with us.",
+    registerDescription: "Create your place in the stone marketplace in a few clear steps.",
+    registerStepOne: "Your details",
+    registerStepTwo: "Login details",
+    registerStepOneHint: "Tell us who you are and how you will use MADAR.",
+    registerStepTwoHint: "Use a valid email address and a strong password.",
+    continue: "Continue",
+    back: "Back",
     loginTab: "Sign In",
     registerTab: "Create Account",
     fullName: "Full Name",
@@ -138,6 +150,7 @@ export default function AuthModal({
   const t = translations[language];
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [registerStep, setRegisterStep] = useState(0);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -164,6 +177,7 @@ export default function AuthModal({
   useEffect(() => {
     if (open) {
       setMode(initialMode);
+      setRegisterStep(0);
       setError("");
       setMessage("");
       setConfirmPassword("");
@@ -186,6 +200,7 @@ export default function AuthModal({
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
+    setRegisterStep(0);
     setError("");
     setMessage("");
     setPassword("");
@@ -463,10 +478,9 @@ export default function AuthModal({
         </h2>
 
         <p className="madar-auth-description">
-          {mode === "login"
-            ? t.loginDescription
-            : t.registerDescription}
+          {mode === "login" ? t.loginDescription : t.registerDescription}
         </p>
+        {mode === "register" && !isVerifying && <div className="madar-auth-register-progress"><div className={registerStep===0?"active":"complete"}><span>1</span><b>{t.registerStepOne}</b></div><i className={registerStep===1?"complete":""}/><div className={registerStep===1?"active":""}><span>2</span><b>{t.registerStepTwo}</b></div><small>{registerStep===0?t.registerStepOneHint:t.registerStepTwoHint}</small></div>}
 
         <div className="madar-auth-tabs">
           <button
@@ -497,7 +511,7 @@ export default function AuthModal({
             </>
           ) : (
             <>
-          {mode === "register" && (
+          {mode === "register" && registerStep === 0 && (
             <>
               <label>
                 {t.fullName}
@@ -570,6 +584,7 @@ export default function AuthModal({
             </>
           )}
 
+          {(mode === "login" || (mode === "register" && registerStep === 1)) && <>
           <label>
             {t.email}
             <input
@@ -643,6 +658,8 @@ export default function AuthModal({
             </label>
           )}
 
+          </>}
+
           {mode === "login" && (
             <button
               type="button"
@@ -669,27 +686,7 @@ export default function AuthModal({
             </div>
           )}
 
-          <button
-            type="submit"
-            className="madar-auth-submit"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2
-                  className="madar-auth-spinner"
-                  size={19}
-                />
-                {t.loading}
-              </>
-            ) : mode === "login" ? (
-              t.loginButton
-            ) : isVerifying ? (
-              t.verifyButton
-            ) : (
-              t.registerButton
-            )}
-          </button>
+          {mode === "register" && !isVerifying && registerStep === 0 ? <button type="button" className="madar-auth-submit" disabled={loading} onClick={() => { if (!fullName.trim()) { setError(t.nameRequired); return; } if (accountTypes.length === 0) { setError(t.accountRequired); return; } setError(""); setRegisterStep(1); }}>{t.continue}</button> : <div className="madar-auth-submit-row">{mode === "register" && !isVerifying && <button type="button" className="madar-auth-back" onClick={() => { setError(""); setRegisterStep(0); }} disabled={loading}>{t.back}</button>}<button type="submit" className="madar-auth-submit" disabled={loading}>{loading ? <><Loader2 className="madar-auth-spinner" size={19}/>{t.loading}</> : mode === "login" ? t.loginButton : isVerifying ? t.verifyButton : t.registerButton}</button></div>}
         </form>
 
         <p className="madar-auth-terms">

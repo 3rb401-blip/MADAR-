@@ -122,8 +122,19 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
-  const completion = [name.trim(), avatar, bio.trim(), city.trim(), governorate.trim(), profile?.account_type === "trader" ? businessName.trim() : "member"].filter(Boolean).length;
-  const completionPercent = Math.round((completion / (profile?.account_type === "trader" ? 6 : 5)) * 100);
+  const completionItems = [
+    { key: "name", done: Boolean(name.trim()) },
+    { key: "photo", done: Boolean(avatar) },
+    { key: "bio", done: Boolean(bio.trim()) },
+    { key: "location", done: Boolean(city.trim() || governorate.trim()) },
+    ...(profile?.account_type === "trader" ? [
+      { key: "business", done: Boolean(businessName.trim()) },
+      { key: "businessBio", done: Boolean(businessDescription.trim()) },
+      { key: "businessLogo", done: Boolean(profile?.business_logo_url) },
+    ] : []),
+  ];
+  const completionDone = completionItems.filter((item) => item.done).length;
+  const completionPercent = Math.min(100, Math.round((completionDone / completionItems.length) * 100));
 
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
@@ -309,17 +320,17 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       </div>
       <div className="madar-account-completion" aria-label={ar ? "اكتمال الملف الشخصي" : "Profile completion"}>
         <div className="madar-account-completion-ring"><strong>{completionPercent}%</strong><span>{ar ? "اكتمال الملف" : "PROFILE"}</span></div>
-        <div className="madar-account-completion-copy"><strong>{ar ? "ملفك الشخصي" : "Profile strength"}</strong><span>{ar ? "أكمل بياناتك لتظهر بصورة احترافية." : "Complete your details for a stronger presence."}</span><div className="madar-account-progress"><i style={{ width: completionPercent + "%" }} /></div></div>
+        <div className="madar-account-completion-copy"><strong>{ar ? "قوة الملف الشخصي" : "Profile strength"}</strong><span>{ar ? "كل معلومة مكتملة تساعد العملاء على الثقة في حسابك." : "A complete profile helps customers trust your business."}</span><small>{completionDone} / {completionItems.length} {ar ? "بيانات مكتملة" : "details completed"}</small><div className="madar-account-progress"><i style={{ width: `${completionPercent}%` }} /></div></div>
       </div>
     </header>}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
         {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
         <h1 className="madar-profile-name">{name || (ar ? "عضو MADAR" : "MADAR Member")}</h1>
-        <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر" : "Trader") : (ar ? "مشتري / عضو" : "Buyer / Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
+        <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر معتمد على MADAR" : "MADAR Trader") : (ar ? "عضو مجتمع MADAR" : "MADAR Community Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
         {profile?.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
         {profile?.business_name && <strong>{profile.business_name}</strong>}
-        {own && profile?.account_type === "trader" && <button className="secondary-button" onClick={onDashboard} type="button">{ar ? "لوحة التاجر" : "Trader workspace"}</button>}
+        {own && profile?.account_type === "trader" && <button className="secondary-button madar-profile-workspace-link" onClick={onDashboard} type="button"><Building2 size={16}/>{ar ? "إدارة المعرض" : "Manage storefront"}</button>}
       </aside>
       <div className="madar-profile-main">
         <div className="madar-profile-main-heading"><div><span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span><h2>{own ? (ar ? "إدارة حسابك" : "Account settings") : (ar ? "الملف العام" : "Public profile")}</h2></div>{profile?.is_verified && <span className="madar-profile-verified"><BadgeCheck size={16}/>{ar ? "حساب موثّق" : "Verified account"}</span>}</div>
