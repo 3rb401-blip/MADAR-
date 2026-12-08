@@ -864,7 +864,6 @@ export default function App() {
 
               <div className="hero-content">
                 <div className="hero-label">
-                  <span className="gold-dot" />
                   {t.heroLabel}
                 </div>
 
