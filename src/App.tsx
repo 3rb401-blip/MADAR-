@@ -829,7 +829,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard key={dashboardMountKey} language={language} initialTab={dashboardInitialTab} focusListingForm={dashboardFocusListingForm} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
+            <TraderDashboard key={dashboardMountKey} language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
           </section>
         ) : (
           <>
