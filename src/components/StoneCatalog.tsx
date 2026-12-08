@@ -60,6 +60,9 @@ const translations = {
     eyebrow: "MADAR STONE CATALOG",
     title: "اكتشف عالم الخامات",
     exploreDescription: "اكتشف أنواع الرخام والجرانيت والكوارتز والأحجار الطبيعية ومواصفاتها.",
+    classificationNote: "التصنيف في الكتالوج تجاري حسب المتداول في سوق الحجر؛ وقد يختلف عن التصنيف الجيولوجي. ستجد التوضيح والمراجع داخل تفاصيل الخامة عند توفرها.",
+    reference: "مرجع التصنيف الجيولوجي",
+    tradeReference: "مرجع الاسم التجاري",
     buyDescription: "تصفح الخامات المتاحة لدى التجار والموردين والعروض المنشورة.",
     search: "ابحث باسم الخامة أو بالإنجليزية...",
     allCategories: "كل التصنيفات",
@@ -120,6 +123,9 @@ const translations = {
     eyebrow: "MADAR STONE CATALOG",
     title: "Explore the World of Stone",
     exploreDescription: "Discover marble, granite, quartz, and natural stones with their specifications.",
+    classificationNote: "Catalog categories follow commercial stone-market usage and may differ from geological classification. Where available, details include the distinction and a reference.",
+    reference: "Geological classification reference",
+    tradeReference: "Commercial trade-name reference",
     buyDescription: "Browse materials available from suppliers and published offers.",
     search: "Search by stone name or origin...",
     allCategories: "All Categories",
@@ -191,6 +197,11 @@ function formatListingPrice(price: number | string | null, currency: string | nu
   } catch {
     return `${numericPrice.toLocaleString(language === "AR" ? "ar-EG" : "en-US")} ${currency || "EGP"}${unit ? ` / ${unit}` : ""}`;
   }
+}
+
+function getSpecificationLabel(key: string, language: Language): string {
+  if (key === "geological_classification") return language === "AR" ? "التصنيف الجيولوجي" : "Geological classification";
+  return key;
 }
 
 function getDisplayValue(value: unknown): string {
@@ -628,6 +639,7 @@ export default function StoneCatalog({
         <span className="catalog-eyebrow">{t.eyebrow}</span>
         <h2>{t.title}</h2>
         <p>{isBuyMode ? t.buyDescription : t.exploreDescription}</p>
+        <p className="catalog-classification-note">{t.classificationNote}</p>
         <div className="catalog-mode-indicator">
           {isBuyMode ? <><ShoppingBag size={16} /><span>{t.buyMode}</span></> : <><Compass size={16} /><span>{t.exploreMode}</span></>}
         </div>
@@ -751,7 +763,7 @@ export default function StoneCatalog({
           const image = stone.image_url || offers.find((offer) => offer.image_url)?.image_url;
           const specifications = Object.entries(stone.specs ?? {})
             .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-            .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key))
+            .filter((item) => item.value && !item.key.endsWith("_url") && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key))
             .slice(0, 4);
 
           return (
@@ -890,7 +902,7 @@ export default function StoneCatalog({
               const image = selectedStone.image_url || offers.find((offer) => offer.image_url)?.image_url;
               const specs = Object.entries(selectedStone.specs ?? {})
                 .map(([key, value]) => ({ key, value: getDisplayValue(value) }))
-                .filter((item) => item.value && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
+                .filter((item) => item.value && !item.key.endsWith("_url") && !/thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(item.key));
               const stoneDimensions = getDimensionValues(selectedStone, offers);
               const stoneThicknesses = getThicknessValues(selectedStone, offers);
 
@@ -938,11 +950,25 @@ export default function StoneCatalog({
                       )}
                       {specs.map((item) => (
                         <div className="stone-modal-spec-item" key={item.key}>
-                          <span>{item.key}</span>
+                          <span>{getSpecificationLabel(item.key, language)}</span>
                           <strong>{item.value}</strong>
                         </div>
                       ))}
                     </div>
+                    {(typeof selectedStone.specs?.classification_reference_url === "string" || typeof selectedStone.specs?.trade_reference_url === "string") && (
+                      <div className="stone-source-links">
+                        {typeof selectedStone.specs?.classification_reference_url === "string" && (
+                          <a className="stone-source-link" href={selectedStone.specs.classification_reference_url} target="_blank" rel="noreferrer">
+                            {t.reference}
+                          </a>
+                        )}
+                        {typeof selectedStone.specs?.trade_reference_url === "string" && (
+                          <a className="stone-source-link" href={selectedStone.specs.trade_reference_url} target="_blank" rel="noreferrer">
+                            {t.tradeReference}
+                          </a>
+                        )}
+                      </div>
+                    )}
 
                     <h3>{t.availableOffers}</h3>
                     {offers.length > 0 ? (
