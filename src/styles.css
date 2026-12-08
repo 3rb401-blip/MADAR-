@@ -3947,3 +3947,12 @@ html[data-theme="light"] .stone-image-expand {
 .madar-auth-submit{min-height:52px;border-radius:12px;font-size:14px;font-weight:900;box-shadow:0 8px 24px rgba(201,164,92,.14)}
 .madar-auth-terms{margin:18px 0 0;color:var(--muted);font-size:11px;line-height:1.8;text-align:center}
 @media(max-width:560px){.madar-auth-overlay{align-items:flex-start;padding:10px}.madar-auth-modal{width:100%;max-height:calc(100dvh - 20px);padding:28px 17px 20px;border-radius:18px}.madar-auth-register-progress{gap:6px;padding:11px}.madar-auth-register-progress>div{gap:6px;font-size:10px}.madar-auth-register-progress>div span{flex-basis:25px;width:25px;height:25px}.madar-account-grid{grid-template-columns:1fr}.madar-auth-back{min-width:82px}}
+
+
+/* Refined compact communication controls in the main header */
+.madar-header-tools{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border);border-radius:13px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.madar-header-tool{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:var(--text-soft);font:inherit;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s}
+.madar-header-tool:hover{background:color-mix(in srgb,var(--gold) 13%,var(--surface));color:var(--gold-light)}
+.madar-header-tool>svg{color:var(--gold-light)}
+.madar-header-tool>i{position:absolute;top:-5px;inset-inline-end:-3px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border:2px solid var(--surface);border-radius:99px;background:#b94b43;color:#fff;font-size:9px;font-style:normal;font-weight:900}
+@media(max-width:760px){.madar-header-tools{gap:2px;padding:3px;border-radius:12px}.madar-header-tool{width:36px;min-width:36px;min-height:36px;padding:0;border-radius:9px}.madar-header-tool span{display:none}}

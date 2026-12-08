@@ -356,7 +356,7 @@ export default function App() {
     };
     void loadUnread();
     const channel = client.channel("madar-header-notifications-" + userId)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { void loadUnread(); const incoming = payload.new as { type?: string; message_id?: string }; if (incoming.type === "message" && "Notification" in window && Notification.permission === "granted") new Notification("MADAR", { body: language === "AR" ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message", tag: incoming.message_id || "madar-message" }); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { void loadUnread(); if (payload.eventType === "INSERT") { const incoming = payload.new as { type?: string; message_id?: string }; if (incoming.type === "message" && "Notification" in window && Notification.permission === "granted") new Notification("MADAR", { body: language === "AR" ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message", tag: incoming.message_id || "madar-message" }); } })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, language]);
@@ -640,8 +640,10 @@ export default function App() {
               {language}
             </button>
 
-            {userId && <button className="madar-header-communication" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>}
-            {userId && <button className="madar-header-communication" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>}
+            {userId && <div className="madar-header-tools" role="group" aria-label={isArabic ? "مركز التواصل" : "Communication center"}>
+              <button className="madar-header-tool" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
+              <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
+            </div>}
 
             <button
               className={`profile-icon-button ${userId ? "is-authenticated" : ""}`}

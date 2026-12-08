@@ -73,11 +73,17 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
     setMessages(hydrated as Message[]);
     const unreadIds = (data ?? []).filter((msg) => msg.sender_id !== userId && !msg.read_at).map((msg) => msg.id);
     if (unreadIds.length) {
-      await client.from("hf_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
-      await loadConversations();
+      const readAt = new Date().toISOString();
+      await client.from("hf_messages").update({ read_at: readAt }).in("id", unreadIds);
+      // Opening a conversation also clears its related message alerts.
+      await client.from("hf_notifications").update({ is_read: true })
+        .eq("user_id", userId).eq("type", "message").eq("conversation_id", conversationId).eq("is_read", false);
+      await client.from("hf_notifications").update({ is_read: true })
+        .eq("user_id", userId).eq("type", "message").in("message_id", unreadIds).eq("is_read", false);
+      await Promise.all([loadConversations(), loadNotifications()]);
     }
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
-  }, [userId, ar, loadConversations]);
+  }, [userId, ar, loadConversations, loadNotifications]);
 
   useEffect(() => {
     if (!userId || !supabase) { setLoading(false); return; }
@@ -87,7 +93,7 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
     Promise.all([loadConversations(), loadNotifications()]).finally(() => { if (active) setLoading(false); });
     const channel = client.channel("madar-inbox-" + userId)
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_messages" }, () => { void loadConversations(); if (selectedId) void loadMessages(selectedId); })
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { const incoming = payload.new as Notification; void loadNotifications(); if (incoming.type === "message") { const message = ar ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message"; setNotificationToast(message); if ("Notification" in window && Notification.permission === "granted") new Notification("MADAR", { body: message, tag: incoming.message_id || String(incoming.id) }); } })
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { void loadNotifications(); if (payload.eventType === "INSERT") { const incoming = payload.new as Notification; if (incoming.type === "message") { const message = ar ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message"; setNotificationToast(message); } } })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, loadConversations, loadNotifications, loadMessages, selectedId]);
