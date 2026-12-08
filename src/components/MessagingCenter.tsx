@@ -7,7 +7,7 @@ type Conversation = { id: string; buyer_id: string; trader_id: string; listing_i
 type Message = { id: string; conversation_id: string; sender_id: string; body: string; attachment_path: string | null; attachment_name: string | null; attachment_type: string | null; created_at: string; read_at: string | null; attachmentUrl?: string | null };
 type Notification = { id: number; type: string; title: string; ref_id: number | null; is_read: boolean; created_at: string; conversation_id: string | null; message_id: string | null };
 
-export default function MessagingCenter({ language, userId, initialTraderId, initialTab = "messages", onSignIn }: { language: Language; userId: string | null; initialTraderId?: string | null; initialTab?: "messages" | "notifications"; onSignIn: () => void }) {
+export default function MessagingCenter({ language, userId, initialTraderId, initialTab = "messages", onSignIn, onUnreadCountChange }: { language: Language; userId: string | null; initialTraderId?: string | null; initialTab?: "messages" | "notifications"; onSignIn: () => void; onUnreadCountChange?: (count: number) => void }) {
   const ar = language === "AR";
   const [tab, setTab] = useState<"messages" | "notifications">(initialTab);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -72,18 +72,32 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
     }));
     setMessages(hydrated as Message[]);
     const unreadIds = (data ?? []).filter((msg) => msg.sender_id !== userId && !msg.read_at).map((msg) => msg.id);
+    // Mark incoming messages as read, then clear the conversation alert even if
+    // read_at was already populated (a stale notification must not survive).
     if (unreadIds.length) {
-      const readAt = new Date().toISOString();
-      await client.from("hf_messages").update({ read_at: readAt }).in("id", unreadIds);
-      // Opening a conversation also clears its related message alerts.
-      await client.from("hf_notifications").update({ is_read: true })
-        .eq("user_id", userId).eq("type", "message").eq("conversation_id", conversationId).eq("is_read", false);
-      await client.from("hf_notifications").update({ is_read: true })
-        .eq("user_id", userId).eq("type", "message").in("message_id", unreadIds).eq("is_read", false);
-      await Promise.all([loadConversations(), loadNotifications()]);
+      const { error: messageReadError } = await client.from("hf_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
+      if (messageReadError) console.error("MADAR message read receipt failed:", messageReadError);
+    }
+    const { data: clearedNotifications, error: notificationReadError } = await client
+      .from("hf_notifications").update({ is_read: true }).eq("user_id", userId)
+      .eq("type", "message").eq("conversation_id", conversationId).eq("is_read", false)
+      .select("id");
+    if (notificationReadError) {
+      console.error("MADAR conversation notification read failed:", notificationReadError);
+      setError(ar ? "تعذر تحديث حالة الإشعار. حاول مرة أخرى." : "Could not update notification status. Please try again.");
+    } else if ((clearedNotifications ?? []).length) {
+      setNotifications((current) => current.map((item) => item.conversation_id === conversationId ? { ...item, is_read: true } : item));
+    }
+    if (unreadIds.length || (clearedNotifications ?? []).length) {
+      const [{ count, error: countError }] = await Promise.all([
+        client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false),
+        loadConversations(),
+        loadNotifications(),
+      ]);
+      if (!countError) onUnreadCountChange?.(count ?? 0);
     }
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
-  }, [userId, ar, loadConversations, loadNotifications]);
+  }, [userId, ar, loadConversations, loadNotifications, onUnreadCountChange]);
 
   useEffect(() => {
     if (!userId || !supabase) { setLoading(false); return; }
@@ -93,7 +107,16 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
     Promise.all([loadConversations(), loadNotifications()]).finally(() => { if (active) setLoading(false); });
     const channel = client.channel("madar-inbox-" + userId)
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_messages" }, () => { void loadConversations(); if (selectedId) void loadMessages(selectedId); })
-      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications", filter: "user_id=eq." + userId }, (payload) => { void loadNotifications(); if (payload.eventType === "INSERT") { const incoming = payload.new as Notification; if (incoming.type === "message") { const message = ar ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message"; setNotificationToast(message); } } })
+      // UPDATE payloads may omit the unchanged user_id column; avoid a user_id filter here.
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_notifications" }, (payload) => {
+        void loadNotifications();
+        if (payload.eventType === "INSERT") {
+          const incoming = payload.new as Notification & { user_id?: string };
+          if (incoming.user_id === userId && incoming.type === "message") {
+            setNotificationToast(ar ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message");
+          }
+        }
+      })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, loadConversations, loadNotifications, loadMessages, selectedId]);
@@ -141,7 +164,15 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
 
   async function markNotificationRead(item: Notification) {
     if (!supabase || item.is_read) return;
-    await supabase.from("hf_notifications").update({ is_read: true }).eq("id", item.id);
+    const { error: updateError } = await supabase.from("hf_notifications").update({ is_read: true }).eq("id", item.id);
+    if (updateError) {
+      console.error("MADAR notification read failed:", updateError);
+      setError(ar ? "تعذر تعليم الإشعار كمقروء." : "Could not mark notification as read.");
+      return;
+    }
+    setNotifications((current) => current.map((row) => row.id === item.id ? { ...row, is_read: true } : row));
+    const { count, error: countError } = await supabase.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
+    if (!countError) onUnreadCountChange?.(count ?? 0);
     await loadNotifications();
     if (item.conversation_id) { setTab("messages"); setSelectedId(item.conversation_id); }
   }
