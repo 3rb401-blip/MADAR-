@@ -111,8 +111,8 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   return canvas.toDataURL("image/png");
 }
 
-export default function UserProfile({ language, profileId, viewerId, onDashboard, onMessage }: {
-  language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void; onMessage: (traderId: string) => void;
+export default function UserProfile({ language, profileId, viewerId, onDashboard }: {
+  language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void;
 }) {
   const ar = language === "AR";
   const own = Boolean(profileId && viewerId && profileId === viewerId);
@@ -187,10 +187,10 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
 
     if (row?.account_type === "trader") {
       const [contactResult, listingsResult] = await Promise.all([
-        supabase.from("hf_seller_contacts").select("whatsapp").eq("user_id", profileId).maybeSingle(),
+        supabase.rpc("hf_get_seller_contact", { p_seller: profileId }),
         supabase.from("hf_listings").select("id,title,image_url,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
       ]);
-      setWhatsapp(contactResult.data?.whatsapp || "");
+      setWhatsapp(contactResult.data?.[0]?.whatsapp || "");
       setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>);
     } else { setWhatsapp(""); setGallery([]); }
     setProfile(row);
@@ -350,7 +350,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
-          {profile?.account_type === "trader" && !own && <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => onMessage(profileId!)}><MessageCircle size={17}/>{ar ? "راسل التاجر" : "Message trader"}</button></div>}
+          {profile?.account_type === "trader" && !own && <div className="madar-profile-actions">{whatsappHref() ? <a className="primary-button madar-whatsapp-primary" href={whatsappHref()} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{ar ? "تواصل عبر واتساب" : "Contact on WhatsApp"}</a> : <span className="madar-contact-unavailable">{ar ? "لم يضف التاجر رقم واتساب بعد." : "This trader has not added a WhatsApp number yet."}</span>}</div>}
         </> : <>
           {!editing ? <>
             <p className="madar-profile-bio">{bio || (ar ? "لم تضف نبذة تعريفية بعد." : "No biography added yet.")}</p>

@@ -266,7 +266,6 @@ export default function App() {
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
-  const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const t = translations[language];
@@ -371,8 +370,7 @@ export default function App() {
     return () => { active = false; void client.removeChannel(channel); };
   }, [userId, language]);
 
-  function openMessages(traderId: string | null = null) {
-    setMessageTraderId(traderId);
+  function openMessages() {
     navigateTo("/messages");
   }
 
@@ -665,7 +663,7 @@ export default function App() {
             </button>
 
             {userId && <div className="madar-header-tools" role="group" aria-label={isArabic ? "مركز التواصل" : "Communication center"}>
-              <button className="madar-header-tool" onClick={() => openMessages(null)} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
+              <button className="madar-header-tool" onClick={() => openMessages()} type="button" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"}><MessageCircle size={18}/><span>{isArabic ? "الرسائل" : "Messages"}</span></button>
               <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
             </div>}
 
@@ -686,13 +684,26 @@ export default function App() {
       </header>
 
       <main>
-        {page === "messages" || page === "notifications" ? (
+        {page === "messages" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
-              <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "الرسائل" : "MESSAGES"}</span>
             </div>
-            <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab={page === "notifications" ? "notifications" : "messages"} onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} />
+            <div className="madar-coming-soon" dir={isArabic ? "rtl" : "ltr"}>
+              <span className="madar-coming-soon-icon"><MessageCircle size={30}/></span>
+              <span className="eyebrow">MADAR / COMING SOON</span>
+              <h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1>
+              <p>{isArabic ? "نعمل على تطوير تجربة التواصل داخل MADAR. يمكنك حاليًا التواصل مع التاجر مباشرة عبر واتساب من ملفه الشخصي." : "We are preparing the MADAR messaging experience. For now, contact traders directly through WhatsApp on their profiles."}</p>
+            </div>
+          </section>
+        ) : page === "notifications" ? (
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "الإشعارات" : "NOTIFICATIONS"}</span>
+            </div>
+            <MessagingCenter language={language} userId={userId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} />
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
@@ -704,7 +715,7 @@ export default function App() {
             </div>
             {userId || profileTargetId ? (
               <>
-                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onMessage={(traderId) => openMessages(traderId)} />
+                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
                     <button className="profile-signout-button" onClick={handleSignOut} type="button">
@@ -745,7 +756,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "دليل التجار" : "TRADER DIRECTORY"}</span>
             </div>
-            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} onMessage={(id) => openMessages(id)} />
+            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} />
           </section>
         ) : page === "admin" ? (
           <section className="catalog-page">
