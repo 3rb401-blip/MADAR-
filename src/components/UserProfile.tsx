@@ -115,6 +115,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [businessDescription, setBusinessDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -222,9 +223,37 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
     if (uploadError) { setError(ar ? "تعذر رفع الصورة." : "Image upload failed."); setBusy(false); return; }
     const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
-    const { error: saveError } = await supabase.from("hf_profiles").upsert({ user_id: viewerId, avatar_url: url, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    if (saveError) setError(ar ? "تم رفع الصورة لكن تعذر حفظها في الملف." : "Uploaded, but could not update the profile.");
-    else { setAvatar(url); setNotice(ar ? "تم تحديث الصورة." : "Photo updated."); await load(); }
+    // Update an existing profile first. Some legacy accounts have a profile row
+    // but lack the INSERT/UPSERT policy needed by PostgREST's conflict path.
+    const { data: updatedProfile, error: updateError } = await supabase
+      .from("hf_profiles")
+      .update({ avatar_url: url, updated_at: new Date().toISOString() })
+      .eq("user_id", viewerId)
+      .select("user_id")
+      .maybeSingle();
+
+    let saveError = updateError;
+    if (!saveError && !updatedProfile) {
+      const { error: insertError } = await supabase.from("hf_profiles").insert({
+        user_id: viewerId,
+        avatar_url: url,
+        updated_at: new Date().toISOString(),
+      });
+      saveError = insertError;
+    }
+
+    if (saveError) {
+      console.error("Profile avatar save failed:", saveError);
+      // Keep the uploaded URL in the editor so the user can retry with Save.
+      setAvatar(url);
+      setError(ar
+        ? "تم رفع الصورة بنجاح، لكن تعذر ربطها بملفك. اضغط «حفظ التغييرات» للمحاولة مرة أخرى."
+        : "The image uploaded, but could not be linked to your profile. Use Save changes to retry.");
+    } else {
+      setAvatar(url);
+      setNotice(ar ? "تم رفع الصورة وحفظها في ملفك." : "Photo uploaded and saved to your profile.");
+      await load();
+    }
     setBusy(false);
   }
 
@@ -264,6 +293,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       }
     }
     setBusy(false);
+    setEditing(false);
     setNotice(ar ? "تم حفظ التغييرات." : "Changes saved.");
     await load();
   }
@@ -299,21 +329,33 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
         </> : <>
-          <p className="madar-profile-bio">{ar ? "أضف صورتك ونبذة عنك وبيانات نشاطك. بريدك الإلكتروني ورقم هاتفك لا يظهران للعامة." : "Add your photo, bio and business details. Your email and phone are never shown publicly."}</p>
-          <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
-          <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
-          <div className="madar-profile-fields">
-            <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
-            <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
-            <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
-            <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
-            {profile?.account_type === "trader" && <>
-              <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} /></label>
-              <label className="madar-profile-full">{ar ? "نبذة عن النشاط التجاري" : "Business description"}<textarea value={businessDescription} onChange={(e) => setBusinessDescription(e.target.value)} rows={4} maxLength={1200} /></label>
-            </>}
-          </div>
-          {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
-          <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => void save()} disabled={busy}><Save size={17} />{busy ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button></div>
+          {!editing ? <>
+            <p className="madar-profile-bio">{bio || (ar ? "لم تضف نبذة تعريفية بعد." : "No biography added yet.")}</p>
+            {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
+            {profile?.account_type === "trader" && businessDescription && <div className="madar-profile-public-business"><h3>{ar ? "عن النشاط التجاري" : "About the business"}</h3><p>{businessDescription}</p></div>}
+            <div className="madar-profile-actions">
+              <button className="primary-button" type="button" onClick={() => { setEditing(true); setError(""); setNotice(""); }}><UserRound size={17}/>{ar ? "تعديل الملف الشخصي" : "Edit profile"}</button>
+            </div>
+          </> : <>
+            <p className="madar-profile-bio">{ar ? "حدّث بياناتك وصورتك، ثم احفظ التغييرات عند الانتهاء." : "Update your details and photo, then save when you're finished."}</p>
+            <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
+            <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
+            <div className="madar-profile-fields">
+              <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
+              <label>{ar ? "المدينة" : "City"}<input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} /></label>
+              <label>{ar ? "المحافظة" : "Governorate"}<input value={governorate} onChange={(e) => setGovernorate(e.target.value)} maxLength={80} /></label>
+              <label className="madar-profile-full">{ar ? "نبذة عنك" : "About you"}<textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} maxLength={1200} /></label>
+              {profile?.account_type === "trader" && <>
+                <label>{ar ? "اسم النشاط التجاري" : "Business name"}<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={140} /></label>
+                <label className="madar-profile-full">{ar ? "نبذة عن النشاط التجاري" : "Business description"}<textarea value={businessDescription} onChange={(e) => setBusinessDescription(e.target.value)} rows={4} maxLength={1200} /></label>
+              </>}
+            </div>
+            {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
+            <div className="madar-profile-actions">
+              <button className="primary-button" type="button" onClick={() => void save()} disabled={busy}><Save size={17} />{busy ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button>
+              <button className="secondary-button" type="button" onClick={() => { setEditing(false); void load(); }}>{ar ? "إلغاء" : "Cancel"}</button>
+            </div>
+          </>}
         </>}
         {profile?.account_type === "trader" && <section className="madar-trader-share">
           <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
