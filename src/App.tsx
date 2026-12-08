@@ -739,7 +739,7 @@ export default function App() {
               onClick={openMyProfile}
               type="button"
             >
-              {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <UserRound size={18} strokeWidth={2.2} />}
+              {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
               <span>{isArabic ? "حسابي" : "My account"}</span>
               {userId && <i className="profile-account-status" aria-hidden="true" />}
             </button>
