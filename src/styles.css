@@ -3947,3 +3947,44 @@ html[data-theme="light"] .stone-image-expand {
 .madar-auth-submit{min-height:52px;border-radius:12px;font-size:14px;font-weight:900;box-shadow:0 8px 24px rgba(201,164,92,.14)}
 .madar-auth-terms{margin:18px 0 0;color:var(--muted);font-size:11px;line-height:1.8;text-align:center}
 @media(max-width:560px){.madar-auth-overlay{align-items:flex-start;padding:10px}.madar-auth-modal{width:100%;max-height:calc(100dvh - 20px);padding:28px 17px 20px;border-radius:18px}.madar-auth-register-progress{gap:6px;padding:11px}.madar-auth-register-progress>div{gap:6px;font-size:10px}.madar-auth-register-progress>div span{flex-basis:25px;width:25px;height:25px}.madar-account-grid{grid-template-columns:1fr}.madar-auth-back{min-width:82px}}
+
+/* MADAR account refresh: clearer hierarchy, calmer surfaces and mobile-first form controls */
+.madar-profile-page{max-width:1160px;padding:clamp(18px,3vw,34px) clamp(12px,2.4vw,24px) 76px}
+.madar-account-welcome{align-items:flex-start;min-height:190px}
+.madar-account-welcome-copy{max-width:610px}
+.madar-account-completion{align-self:center}
+.madar-profile-card{grid-template-columns:minmax(210px,.62fr) minmax(0,1.55fr);gap:clamp(18px,2.8vw,34px);padding:clamp(16px,2.5vw,30px);border-radius:22px}
+.madar-profile-aside{position:relative;align-self:stretch;justify-content:flex-start;padding:clamp(20px,3vw,30px) 16px;border-radius:18px;background:radial-gradient(circle at 50% 0%,rgba(201,169,110,.14),transparent 52%),linear-gradient(180deg,var(--surface-2),var(--surface))}
+.madar-profile-aside:after{content:"";position:absolute;inset:10px;border:1px solid color-mix(in srgb,var(--gold) 14%,transparent);border-radius:13px;pointer-events:none}
+.madar-profile-avatar{width:clamp(112px,12vw,150px);height:clamp(112px,12vw,150px)}
+.madar-profile-main{padding:clamp(2px,1vw,12px) 0}
+.madar-profile-main-heading{margin-bottom:16px}
+.madar-profile-fields{gap:14px 16px;margin-top:18px}
+.madar-profile-fields label{gap:8px;line-height:1.5}
+.madar-profile-fields input,.madar-profile-fields textarea,.madar-profile-select{min-height:50px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--input);color:var(--text);font:inherit;font-size:13px;outline:0;transition:border-color .18s,box-shadow .18s}
+.madar-profile-fields textarea{min-height:104px;line-height:1.8}
+.madar-profile-select{width:100%;cursor:pointer}
+.madar-profile-fields input::placeholder,.madar-profile-fields textarea::placeholder{color:var(--muted);opacity:.75}
+.madar-profile-fields input:focus,.madar-profile-fields textarea:focus,.madar-profile-select:focus{border-color:var(--gold-light);box-shadow:0 0 0 4px rgba(201,164,92,.12)}
+.madar-profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:0 0 10px;border-bottom:1px solid var(--border)}
+.madar-profile-section-heading span{color:var(--gold-light);font-size:13px;font-weight:900}
+.madar-profile-section-heading small{color:var(--muted);font-size:10px;line-height:1.6;text-align:end}
+.madar-profile-actions{gap:10px;margin-top:24px}
+.madar-profile-actions .primary-button,.madar-profile-actions .secondary-button,.madar-profile-upload{min-height:48px;padding-inline:18px;border-radius:12px}
+.madar-profile-notice{padding:11px 13px;border:1px solid color-mix(in srgb,var(--gold) 25%,var(--border));border-radius:11px;background:color-mix(in srgb,var(--gold) 7%,var(--surface))}
+.madar-device-notifications{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start;gap:16px;margin:0 0 20px;padding:20px 22px;border:1px solid color-mix(in srgb,var(--gold) 32%,var(--border));border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface));box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.madar-device-notifications-icon{display:grid;place-items:center;width:52px;height:52px;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--border));border-radius:15px;background:color-mix(in srgb,var(--gold) 13%,var(--surface));color:var(--gold-light)}
+.madar-device-notifications-copy{display:grid;justify-items:start;gap:7px;min-width:0}
+.madar-device-notifications-kicker{color:var(--gold-light);font-size:9px;font-weight:900;letter-spacing:.12em}
+.madar-device-notifications-copy h3{margin:0;color:var(--text);font-size:16px;font-weight:900}
+.madar-device-notifications-copy p{max-width:720px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.madar-device-notifications-status,.madar-device-notifications-note{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.madar-device-notifications-status svg,.madar-device-notifications-note svg{color:var(--gold-light);flex:none}
+.madar-device-notifications-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin-top:4px;padding:0 15px;border:1px solid var(--gold);border-radius:11px;background:var(--gold);color:#17130c;font:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.madar-device-notifications-button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(201,164,92,.2)}
+.madar-device-notifications-button.secondary{border-color:var(--border-strong);background:var(--surface);color:var(--text)}
+.madar-device-notifications-button:disabled{opacity:.6;cursor:wait;transform:none}
+.madar-device-notifications-success,.madar-device-notifications-error{font-size:11px;line-height:1.7}
+.madar-device-notifications-success{color:#46a878}.madar-device-notifications-error{color:#d77f70}
+@media(max-width:760px){.madar-account-welcome{align-items:stretch;flex-direction:column;gap:18px;padding:23px 19px}.madar-account-completion{align-self:stretch;max-width:none;min-width:0}.madar-profile-card{grid-template-columns:1fr;gap:16px;padding:14px}.madar-profile-aside{min-height:auto;padding:20px 14px}.madar-profile-main{padding:4px 3px 8px}.madar-profile-fields{grid-template-columns:1fr;gap:13px}.madar-profile-fields .madar-profile-full{grid-column:auto}.madar-profile-section-heading{align-items:flex-start;flex-direction:column;gap:3px}.madar-profile-section-heading small{text-align:start}.madar-device-notifications{grid-template-columns:42px minmax(0,1fr);gap:12px;padding:16px 14px;border-radius:15px}.madar-device-notifications-icon{width:42px;height:42px;border-radius:12px}.madar-device-notifications-copy h3{font-size:14px}.madar-device-notifications-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.madar-profile-fields input,.madar-profile-fields textarea,.madar-profile-select,.madar-device-notifications-button{transition:none}}
