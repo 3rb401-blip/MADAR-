@@ -24,6 +24,7 @@ export default function AdminDashboard({language}:{language:Language}){
 
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);setError(t.failed);return;}setLoading(true);setError("");
+  try {
   const {data:{user}}=await supabase.auth.getUser();if(!user){setAllowed(false);setLoading(false);return;}setAdminId(user.id);
   const {data:isAdmin,error:roleError}=await supabase.rpc("hf_is_admin");
   if(roleError||!isAdmin){setAllowed(false);setLoading(false);return;}
@@ -37,7 +38,12 @@ export default function AdminDashboard({language}:{language:Language}){
    supabase.from("hf_stone_types").select("id,category_id,name_ar,name_en,slug,origin_country,is_active,origin_verified").order("name_ar")
   ]);
   if(l.error||r.error||rep.error||sv.error||c.error||s.error){setError(t.failed);}else{setListings(l.data??[]);setReviews(r.data??[]);setReports(rep.data??[]);setServices(sv.data??[]);setCategories(c.data??[]);setStones(s.data??[]);}
-  setLoading(false);
+  } catch (loadError) {
+   console.error("MADAR admin loading failed",loadError);
+   setAllowed(false);setError(t.failed);
+  } finally {
+   setLoading(false);
+  }
  },[t.failed]);
 
  useEffect(()=>{void load();},[load]);
