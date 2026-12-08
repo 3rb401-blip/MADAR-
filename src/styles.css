@@ -2978,6 +2978,30 @@ html[data-theme="light"] .hero-note {
   object-fit: cover;
 }
 
+.stone-modal-offer-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: min(100%, 320px);
+}
+
+.stone-modal-offer-media img,
+.stone-modal-offer-media video {
+  width: 86px;
+  height: 76px;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #080808;
+}
+
+.stone-modal-offer-media video {
+  width: 120px;
+}
+
 .stone-modal-offer-info {
   min-width: 0;
   display: grid;
