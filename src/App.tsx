@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   MessageCircle,
@@ -1083,6 +1084,8 @@ export default function App() {
         </div>
       </footer>
 
+
+      <CustomerSupportChat language={language} />
 
       <AuthModal
         open={authOpen}
