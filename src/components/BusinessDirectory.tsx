@@ -46,6 +46,6 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
    {item.description&&<p>{item.description}</p>}<div className="directory-card-meta"><span>{listingCounts[item.user_id]??0} {t.listings}</span></div>
    {tradersOnly&&<button className="directory-profile" type="button" onClick={()=>onProfile?.(item.user_id)}>{ar?"عرض ملف التاجر والمعرض":"View trader profile & showroom"}</button> }
    {contacts[item.user_id]?<div className="directory-contact-details">{contacts[item.user_id].phone&&<span dir="ltr">{contacts[item.user_id].phone}</span>}{contacts[item.user_id].whatsapp&&<a href={wa(contacts[item.user_id].whatsapp!)} target="_blank" rel="noopener noreferrer"><MessageCircle size={15}/>{t.whatsapp}</a>}</div>:<button className="directory-contact" type="button" disabled={contactBusy[item.user_id]} onClick={()=>void revealContact(item.user_id)}><MessageCircle size={16}/>{contactBusy[item.user_id]?(ar?"جارٍ التحميل…":"Loading…"):t.contact}</button>}
-  </article>)}</div>}
+  </article>)}</div>
 </section>;
 }
