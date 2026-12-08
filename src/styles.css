@@ -4362,3 +4362,24 @@ html[data-theme="light"] .stone-image-expand {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+
+/* Remove the rectangular button shell around the header profile; keep the avatar circular. */
+.header .profile-icon-button,
+.header .profile-icon-button:hover,
+.header .profile-icon-button:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline-offset: 3px;
+  border-radius: 0 !important;
+}
+.header .profile-icon-button .header-profile-avatar {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 50% !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
