@@ -810,7 +810,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "دليل القطاع" : "INDUSTRY DIRECTORY"}</span>
             </div>
-            <BusinessDirectory language={language} />
+            <BusinessDirectory language={language} onSignIn={() => openAuth("login")} />
           </section>
         ) : page === "admin" ? (
           <section className="catalog-page">
