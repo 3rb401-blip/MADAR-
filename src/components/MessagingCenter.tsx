@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from "react";
-import { Bell, CheckCheck, ImagePlus, MessageCircle, RefreshCw, Send, ShieldCheck, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ChangeEvent } from "react";
+import { Bell, ImagePlus, MessageCircle, RefreshCw, Send, ShieldCheck, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
