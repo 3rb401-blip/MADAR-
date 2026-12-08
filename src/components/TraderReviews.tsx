@@ -3,7 +3,7 @@ import { Star, Send, RefreshCw } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
-type Review = { id: number; reviewer_id: string; rating: number; comment: string | null; created_at: string };
+type Review = { id: number; reviewer_id: string; rating: number; comment: string | null; created_at: string; merchant_reply: string | null; reply_status: string };
 type Reviewer = { user_id: string; full_name: string | null; avatar_url: string | null };
 
 export default function TraderReviews({ traderId, viewerId, language }: { traderId: string; viewerId: string | null; language: Language }) {
@@ -22,7 +22,7 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setError(ar ? "خدمة قاعدة البيانات غير متاحة." : "Database service is unavailable."); return; }
     setLoading(true);
-    const { data, error: readError } = await supabase.from("hf_trader_reviews").select("id,reviewer_id,rating,comment,created_at").eq("trader_id", traderId).order("created_at", { ascending: false });
+    const { data, error: readError } = await supabase.from("hf_reviews").select("id,reviewer_id,rating,comment,created_at,merchant_reply,reply_status").eq("seller_id", traderId).eq("status", "published").order("created_at", { ascending: false });
     if (readError) {
       console.error("MADAR trader reviews", readError);
       setError(ar ? "تعذر تحميل التقييمات." : "Unable to load reviews.");
@@ -37,11 +37,12 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
       setReviewers(Object.fromEntries(((people ?? []) as Reviewer[]).map((person) => [person.user_id, person])));
     }
     if (viewerId) {
-      const [{ data: roles }, { data: mine }] = await Promise.all([
+      const [{ data: roles }, { data: inquiries }] = await Promise.all([
         supabase.from("hf_account_roles").select("account_type").eq("user_id", viewerId),
-        supabase.from("hf_trader_reviews").select("id,rating,comment").eq("trader_id", traderId).eq("reviewer_id", viewerId).maybeSingle(),
+        supabase.from("hf_inquiries").select("id").eq("buyer_id", viewerId).eq("seller_id", traderId).in("status", ["answered", "closed"]).limit(1),
       ]);
-      setCanReview(viewerId !== traderId && (roles ?? []).some((role) => role.account_type === "buyer"));
+      const mine = rows.find((item) => item.reviewer_id === viewerId);
+      setCanReview(viewerId !== traderId && (roles ?? []).some((role) => role.account_type === "buyer") && (inquiries ?? []).length > 0);
       setAlreadyReviewed(Boolean(mine));
       if (mine) { setRating(mine.rating); setComment(mine.comment ?? ""); }
     } else {
@@ -57,9 +58,11 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
     event.preventDefault();
     if (!supabase || !viewerId || !canReview) return;
     setSaving(true); setError(""); setNotice("");
-    const { error: saveError } = await supabase.from("hf_trader_reviews").upsert({
-      trader_id: traderId, reviewer_id: viewerId, rating, comment: comment.trim() || null,
-    }, { onConflict: "trader_id,reviewer_id" });
+    const existing = reviews.find((item) => item.reviewer_id === viewerId);
+    const saveResult = existing
+      ? await supabase.from("hf_reviews").update({ rating, comment: comment.trim() || null, phrases: [] }).eq("id", existing.id).eq("reviewer_id", viewerId)
+      : await supabase.from("hf_reviews").insert({ seller_id: traderId, reviewer_id: viewerId, rating, comment: comment.trim() || null, phrases: [], status: "published" });
+    const saveError = saveResult.error;
     if (saveError) {
       console.error("MADAR review save", saveError);
       setError(ar ? "تعذر حفظ تقييمك. حاول مرة أخرى." : "Could not save your review. Please try again.");
@@ -88,14 +91,14 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
         <button className="primary-button" type="submit" disabled={saving}><Send size={16} />{saving ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "إرسال التقييم" : "Submit review")}</button>
       </form>}
       {!viewerId && <p className="madar-reviews-hint">{ar ? "سجّل الدخول بحساب مشتري لإضافة تقييم." : "Sign in with a buyer account to leave a review."}</p>}
-      {viewerId && viewerId !== traderId && !canReview && <p className="madar-reviews-hint">{ar ? "إضافة التقييمات متاحة لحسابات المشترين." : "Only buyer accounts can submit reviews."}</p>}
+      {viewerId && viewerId !== traderId && !canReview && <p className="madar-reviews-hint">{ar ? "يمكنك تقييم التاجر بعد إرسال استفسار له وتلقي رد أو إغلاق الطلب." : "You can review this trader after sending an inquiry and receiving a reply or closing the request."}</p>}
       <div className="madar-review-list">{reviews.length ? reviews.map((item) => {
         const person = reviewers[item.reviewer_id];
         return <article className="madar-review-item" key={item.id}>
           <div className="madar-review-avatar">{person?.avatar_url ? <img src={person.avatar_url} alt="" /> : <span>{(person?.full_name || (ar ? "ع" : "M")).slice(0,1)}</span>}</div>
           <div className="madar-review-content"><div className="madar-review-meta"><strong>{person?.full_name || (ar ? "عضو MADAR" : "MADAR member")}</strong><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString(dateLocale)}</time></div>
             <div className="madar-review-stars">{[1,2,3,4,5].map((n) => <Star key={n} size={14} fill={n <= item.rating ? "currentColor" : "none"} />)}</div>
-            {item.comment && <p>{item.comment}</p>}
+            {item.comment && <p>{item.comment}</p>}{item.merchant_reply && item.reply_status === "published" && <div className="madar-review-reply"><strong>{ar ? "رد التاجر" : "Trader reply"}</strong><p>{item.merchant_reply}</p></div>}
           </div>
         </article>;
       }) : <div className="madar-reviews-empty">{ar ? "لسه مفيش تقييمات. كن أول من يقيّم هذا التاجر." : "No reviews yet. Be the first to review this trader."}</div>}</div>
