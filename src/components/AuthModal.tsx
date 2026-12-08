@@ -415,8 +415,10 @@ export default function AuthModal({
       if (resetError) throw resetError;
 
       setMessage(t.resetSent);
-    } catch {
-      setError(t.resetFailed);
+    } catch (err) {
+      const authError = err as { message?: string; code?: string; status?: number };
+      const reason = (authError.message || authError.code || "").toLowerCase();
+      setError(authError.status === 429 || reason.includes("rate limit") || reason.includes("over_email_send_rate_limit") ? t.emailRateLimit : t.resetFailed);
     } finally {
       setLoading(false);
     }
