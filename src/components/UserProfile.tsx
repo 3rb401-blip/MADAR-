@@ -151,6 +151,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (!supabase || !profileId) { setLoading(false); return; }
     setLoading(true);
     setError("");
+    try {
     const publicResult = await supabase.from("hf_public_profiles").select("*").eq("user_id", profileId).maybeSingle();
     if (publicResult.error && !own) {
       setError(ar ? "تعذر تحميل الملف الشخصي." : "Unable to load profile.");
@@ -202,7 +203,12 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     setBusinessName(row?.business_name || "");
     setBusinessDescription(row?.business_description || "");
     if (!row && !own) setError(ar ? "الملف الشخصي غير متاح." : "Profile not available.");
-    setLoading(false);
+    } catch (loadError) {
+      console.error("MADAR profile loading failed:", loadError);
+      setError(ar ? "تعذر تحميل الملف الشخصي بسبب مشكلة اتصال. حاول إعادة المحاولة." : "Profile loading failed due to a connection problem. Please retry.");
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => { void load(); }, [profileId, viewerId]);
 
