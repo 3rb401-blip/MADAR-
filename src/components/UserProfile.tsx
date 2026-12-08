@@ -111,8 +111,8 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   return canvas.toDataURL("image/png");
 }
 
-export default function UserProfile({ language, profileId, viewerId, onDashboard, onMessage }: {
-  language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void; onMessage: (traderId: string) => void;
+export default function UserProfile({ language, profileId, viewerId, onDashboard, onAddProduct, onMessage }: {
+  language: Language; profileId: string | null; viewerId: string | null; onDashboard: () => void; onAddProduct: () => void; onMessage: (traderId: string) => void;
 }) {
   const ar = language === "AR";
   const own = Boolean(profileId && viewerId && profileId === viewerId);
