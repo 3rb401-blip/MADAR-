@@ -357,7 +357,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             </div>
           </>}
         </>}
-        </div>
         {profile?.account_type === "trader" && <section className="madar-trader-share">
           <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
           <div className="madar-trader-share-links">
