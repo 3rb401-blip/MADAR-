@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Camera, Save, UserRound, BadgeCheck, Building2 } from "lucide-react";
+import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images } from "lucide-react";
+import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
 
@@ -28,6 +29,10 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>>([]);
+  const [profileQr, setProfileQr] = useState("");
+  const [galleryQr, setGalleryQr] = useState("");
 
   async function load() {
     if (!supabase || !profileId) { setLoading(false); return; }
@@ -68,6 +73,14 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       };
     }
 
+    if (row?.account_type === "trader") {
+      const [contactResult, listingsResult] = await Promise.all([
+        supabase.from("hf_seller_contacts").select("whatsapp").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_listings").select("id,title,image_url,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
+      ]);
+      setWhatsapp(contactResult.data?.whatsapp || "");
+      setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>);
+    } else { setWhatsapp(""); setGallery([]); }
     setProfile(row);
     setName(row?.full_name || "");
     setAvatar(row?.avatar_url || "");
@@ -81,6 +94,28 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     setLoading(false);
   }
   useEffect(() => { void load(); }, [profileId, viewerId]);
+
+  const profileUrl = profileId ? `${window.location.origin}/profile/${encodeURIComponent(profileId)}` : "";
+  const galleryUrl = profileUrl ? `${profileUrl}#gallery` : "";
+  useEffect(() => {
+    if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
+    let cancelled = false;
+    void Promise.all([
+      QRCode.toDataURL(profileUrl, { width: 220, margin: 1 }),
+      QRCode.toDataURL(galleryUrl, { width: 220, margin: 1 }),
+    ]).then(([accountCode, galleryCode]) => { if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); } });
+    return () => { cancelled = true; };
+  }, [profile?.account_type, profileUrl, galleryUrl]);
+
+  function whatsappHref() {
+    const digits = whatsapp.replace(/\\D/g, "");
+    const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
+    return international ? `https://wa.me/${international}` : "";
+  }
+  async function copyLink(value: string) {
+    try { await navigator.clipboard.writeText(value); setNotice(ar ? "تم نسخ الرابط." : "Link copied."); }
+    catch { setError(ar ? "تعذر نسخ الرابط؛ انسخه من شريط العنوان." : "Could not copy the link."); }
+  }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
@@ -178,8 +213,25 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           {notice && <p className="madar-profile-notice" role="status">{notice}</p>}
           <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => void save()} disabled={busy}><Save size={17} />{busy ? (ar ? "جارٍ الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button></div>
         </>}
+        {profile?.account_type === "trader" && <section className="madar-trader-share">
+          <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
+          <div className="madar-trader-share-links">
+            <div><strong>{ar ? "رابط الحساب" : "Profile link"}</strong><code>{profileUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(profileUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
+            <div><strong>{ar ? "رابط المعرض" : "Gallery link"}</strong><code>{galleryUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(galleryUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
+          </div>
+          <div className="madar-trader-qr-grid">
+            {profileQr && <div><img src={profileQr} alt={ar ? "QR رابط الحساب" : "Profile QR code"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><a href={profileQr} download="madar-profile-qr.png">{ar ? "حفظ QR" : "Save QR"}</a></div>}
+            {galleryQr && <div><img src={galleryQr} alt={ar ? "QR رابط المعرض" : "Gallery QR code"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><a href={galleryQr} download="madar-gallery-qr.png">{ar ? "حفظ QR" : "Save QR"}</a></div>}
+          </div>
+          {whatsappHref() && <a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "تواصل مع التاجر عبر واتساب" : "Chat with trader on WhatsApp"}</a>}
+        </section>}
       </div>
     </div>
-    {profile?.account_type === "trader" && <TraderReviews traderId={profileId} viewerId={viewerId} language={language} />}
+    {profile?.account_type === "trader" && <>
+      <section className="madar-trader-gallery" id="gallery"><div className="madar-trader-gallery-heading"><Images size={20}/><h2>{ar ? "معرض الخامات والإعلانات" : "Stone gallery & listings"}</h2></div>
+        {gallery.length === 0 ? <p>{ar ? "لا توجد إعلانات معتمدة في المعرض حتى الآن." : "No approved listings in this gallery yet."}</p> : <div className="madar-trader-gallery-grid">{gallery.map(item => <article key={item.id}>{item.image_url ? <img src={item.image_url} alt={item.title} loading="lazy"/> : <div className="madar-trader-gallery-placeholder"><Images size={28}/></div>}<strong>{item.title}</strong>{item.price !== null && <small>{Number(item.price).toLocaleString(ar ? "ar-EG" : "en-US")} {item.currency} / {item.unit}</small>}</article>)}</div>}
+      </section>
+      <TraderReviews traderId={profileId} viewerId={viewerId} language={language} />
+    </>}
   </section>;
 }
