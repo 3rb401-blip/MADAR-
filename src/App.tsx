@@ -532,7 +532,8 @@ export default function App() {
   }
 
   function openMyProfile() {
-    if (!userId) { openAuth("register"); return; }
+    // Keep the account entry usable even if Supabase session restoration is slow.
+    if (!authReady || !userId) { openAuth("register"); return; }
     navigateTo("/profile/" + userId);
   }
 
@@ -723,7 +724,6 @@ export default function App() {
               aria-label={t.account}
               onClick={openMyProfile}
               type="button"
-              disabled={!authReady}
             >
               {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <UserRound size={18} strokeWidth={2.2} />}
               <span>{isArabic ? "حسابي" : "My account"}</span>
