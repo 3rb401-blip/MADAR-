@@ -81,7 +81,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (body.action === "delete") {
-      if (!Array.isArray(body.urls) || body.urls.length > 5) return json({ error: "Invalid media list" }, 400);
+      if (!Array.isArray(body.urls) || body.urls.length > 20) return json({ error: "Invalid media list" }, 400);
       const results: unknown[] = [];
       for (const rawUrl of body.urls) {
         if (typeof rawUrl !== "string") continue;
