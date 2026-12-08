@@ -64,13 +64,6 @@ const heroSlides = [
 
 const features = [
   {
-    icon: Layers3,
-    title: "كتالوج الأحجار",
-    englishTitle: "Stone Catalog",
-    description: "اكتشف أنواعًا متعددة من الأحجار ومواصفاتها وتشطيباتها.",
-    englishDescription: "Explore stone types, specifications, and finishes.",
-  },
-  {
     icon: ShieldCheck,
     title: "ملفات الموردين",
     englishTitle: "Supplier Profiles",
@@ -434,7 +427,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "catalog" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/services" ? "services" : path === "/dashboard" ? "dashboard" : path === "/suppliers" ? "suppliers" : path === "/admin" ? "admin" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
