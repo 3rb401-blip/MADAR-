@@ -633,7 +633,7 @@ export default function StoneCatalog({
       <section className="stone-catalog" dir={isArabic ? "rtl" : "ltr"} lang={isArabic ? "ar" : "en"}>
         <div className="catalog-status">
           <span className="catalog-loading-icon"><RefreshCw size={22} /></span>
-          {t.loading}
+          {isBuyMode ? (isArabic ? "جارٍ تحميل المنتجات..." : "Loading products...") : t.loading}
         </div>
       </section>
     );
@@ -643,7 +643,7 @@ export default function StoneCatalog({
     return (
       <section className="stone-catalog" dir={isArabic ? "rtl" : "ltr"} lang={isArabic ? "ar" : "en"}>
         <div className="catalog-status catalog-error">
-          <p>{error}</p>
+          <p>{isBuyMode ? (isArabic ? "تعذر تحميل المنتجات. حاول مرة أخرى." : "Unable to load products. Please try again.") : error}</p>
           <button className="catalog-retry-button" type="button" onClick={() => void loadCatalog()}>
             <RefreshCw size={16} />
             {t.retry}
