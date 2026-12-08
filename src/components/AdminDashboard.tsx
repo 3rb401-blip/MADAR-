@@ -10,17 +10,18 @@ type Report={id:number;target_type:string;target_id:number;reason:string;status:
 type Service={id:number;title:string;service_type:string;status:string;owner_id:string;governorate:string|null};
 type Category={id:number;name_ar:string;name_en:string;slug:string;parent_id:number|null;is_active:boolean;sort_order:number};
 type Stone={id:number;category_id:number;name_ar:string;name_en:string|null;slug:string;origin_country:string|null;is_active:boolean;origin_verified:boolean};
+type Account={user_id:string;email:string;full_name:string|null;phone:string|null;governorate:string|null;business_name:string|null;is_verified:boolean;created_at:string;roles:string[]};
 
-const copy={AR:{title:"إدارة MADAR",loading:"جارٍ التحقق من الصلاحيات…",denied:"ليس لديك صلاحية دخول لوحة الإدارة.",retry:"إعادة المحاولة",pending:"إعلانات قيد المراجعة",reviews:"التقييمات",reports:"البلاغات",services:"الخدمات",categories:"التصنيفات",stones:"كتالوج الخامات",approve:"اعتماد",reject:"رفض",hide:"إخفاء",show:"إظهار",resolve:"تم الحل",dismiss:"إغلاق البلاغ",addCategory:"إضافة تصنيف",nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنجليزية",slug:"الرابط المختصر",parent:"التصنيف الأب",addStone:"إضافة خامة",stoneAr:"اسم الخامة بالعربية",stoneEn:"اسم الخامة بالإنجليزية",origin:"بلد المنشأ",category:"التصنيف",save:"حفظ",success:"تم الحفظ.",failed:"تعذر تنفيذ العملية.",empty:"لا توجد عناصر.",active:"نشط",inactive:"موقوف"},
-EN:{title:"MADAR Admin",loading:"Checking permissions…",denied:"You do not have access to the admin console.",retry:"Retry",pending:"Pending listings",reviews:"Reviews",reports:"Reports",services:"Services",categories:"Categories",stones:"Stone catalog",approve:"Approve",reject:"Reject",hide:"Hide",show:"Publish",resolve:"Resolved",dismiss:"Dismiss",addCategory:"Add category",nameAr:"Arabic name",nameEn:"English name",slug:"Slug",parent:"Parent category",addStone:"Add stone type",stoneAr:"Arabic stone name",stoneEn:"English stone name",origin:"Origin country",category:"Category",save:"Save",success:"Saved.",failed:"The operation failed.",empty:"Nothing here yet.",active:"Active",inactive:"Inactive"}};
+const copy={AR:{title:"إدارة MADAR",loading:"جارٍ التحقق من الصلاحيات…",denied:"ليس لديك صلاحية دخول لوحة الإدارة.",retry:"إعادة المحاولة",pending:"إعلانات قيد المراجعة",reviews:"التقييمات",reports:"البلاغات",services:"الخدمات",categories:"التصنيفات",stones:"كتالوج الخامات",accounts:"إدارة الحسابات",searchAccounts:"ابحث بالبريد أو الاسم أو الهاتف",grantTrader:"تفعيل حساب تاجر",revokeTrader:"إلغاء صلاحية التاجر",accountCount:"حساب",noAccounts:"لا توجد حسابات.",approve:"اعتماد",reject:"رفض",hide:"إخفاء",show:"إظهار",resolve:"تم الحل",dismiss:"إغلاق البلاغ",addCategory:"إضافة تصنيف",nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنجليزية",slug:"الرابط المختصر",parent:"التصنيف الأب",addStone:"إضافة خامة",stoneAr:"اسم الخامة بالعربية",stoneEn:"اسم الخامة بالإنجليزية",origin:"بلد المنشأ",category:"التصنيف",save:"حفظ",success:"تم الحفظ.",failed:"تعذر تنفيذ العملية.",empty:"لا توجد عناصر.",active:"نشط",inactive:"موقوف"},
+EN:{title:"MADAR Admin",loading:"Checking permissions…",denied:"You do not have access to the admin console.",retry:"Retry",pending:"Pending listings",reviews:"Reviews",reports:"Reports",services:"Services",categories:"Categories",stones:"Stone catalog",accounts:"Accounts",searchAccounts:"Search email, name or phone",grantTrader:"Enable trader access",revokeTrader:"Remove trader access",accountCount:"accounts",noAccounts:"No accounts found.",approve:"Approve",reject:"Reject",hide:"Hide",show:"Publish",resolve:"Resolved",dismiss:"Dismiss",addCategory:"Add category",nameAr:"Arabic name",nameEn:"English name",slug:"Slug",parent:"Parent category",addStone:"Add stone type",stoneAr:"Arabic stone name",stoneEn:"English stone name",origin:"Origin country",category:"Category",save:"Save",success:"Saved.",failed:"The operation failed.",empty:"Nothing here yet.",active:"Active",inactive:"Inactive"}};
 
 export default function AdminDashboard({language}:{language:Language}){
  const ar=language==="AR",t=copy[language];const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [tab,setTab]=useState<"listings"|"services"|"reviews"|"reports"|"categories"|"stones">("listings");
+ const [tab,setTab]=useState<"listings"|"services"|"reviews"|"reports"|"categories"|"stones"|"accounts">("listings");
  const [listings,setListings]=useState<Listing[]>([]),[reviews,setReviews]=useState<Review[]>([]),[reports,setReports]=useState<Report[]>([]),[services,setServices]=useState<Service[]>([]),[categories,setCategories]=useState<Category[]>([]),[stones,setStones]=useState<Stone[]>([]);
  const [category,setCategory]=useState({name_ar:"",name_en:"",slug:"",parent_id:""});
  const [stone,setStone]=useState({category_id:"",name_ar:"",name_en:"",slug:"",origin_country:""});
- const [adminId,setAdminId]=useState("");
+ const [adminId,setAdminId]=useState("");\n const [accounts,setAccounts]=useState<Account[]>([]);\n const [accountSearch,setAccountSearch]=useState("");
 
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);setError(t.failed);return;}setLoading(true);setError("");
@@ -47,6 +48,22 @@ export default function AdminDashboard({language}:{language:Language}){
  },[t.failed]);
 
  useEffect(()=>{void load();},[load]);
+ async function loadAccounts(){
+  if(!supabase)return;
+  setBusy(true);setError("");
+  const {data,error:rpcError}=await supabase.rpc("hf_admin_list_accounts");
+  setBusy(false);
+  if(rpcError){console.error("MADAR account list",rpcError);setError(t.failed);return;}
+  setAccounts((data??[]) as Account[]);
+ }
+ async function setTraderAccess(account:Account,enabled:boolean){
+  if(!supabase)return;
+  setBusy(true);setError("");setNotice("");
+  const {error:rpcError}=await supabase.rpc("hf_admin_set_trader_access",{p_user_id:account.user_id,p_enabled:enabled});
+  setBusy(false);
+  if(rpcError){console.error("MADAR trader access update",rpcError);setError(t.failed);return;}
+  setNotice(t.success);await loadAccounts();
+ }
  async function updateRow(table:string,id:number,values:Record<string,unknown>){
   if(!supabase)return;setBusy(true);setError("");setNotice("");
   const {error:e}=await (supabase as any).from(table).update(values).eq("id",id);
@@ -57,11 +74,21 @@ export default function AdminDashboard({language}:{language:Language}){
 
  if(loading)return <section className="admin-console"><div className="services-state"><RefreshCw className="workspace-spin"/>{t.loading}</div></section>;
  if(!allowed)return <section className="admin-console"><div className="admin-denied"><ShieldCheck size={36}/><h2>{t.title}</h2><p>{t.denied}</p><button onClick={()=>void load()}>{t.retry}</button></div></section>;
- const tabs=[["listings",t.pending],["services",t.services],["reviews",t.reviews],["reports",t.reports],["categories",t.categories],["stones",t.stones]] as const;
+ const tabs=[["accounts",t.accounts],["listings",t.pending],["services",t.services],["reviews",t.reviews],["reports",t.reports],["categories",t.categories],["stones",t.stones]] as const;
  return <section className="admin-console" dir={ar?"rtl":"ltr"}>
   <div className="admin-heading"><span className="eyebrow">MADAR / CONTROL CENTER</span><h1>{t.title}</h1><p>{ar?"مراجعة المحتوى وإدارة الكتالوج والبلاغات":"Moderate content and manage the catalog and reports"}</p></div>
   <div className="admin-tabs">{tabs.map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}<span>{id==="listings"?listings.filter(x=>x.status==="pending").length:id==="reviews"?reviews.length:id==="reports"?reports.filter(x=>x.status==="open"||x.status==="reviewing").length:id==="services"?services.length:id==="categories"?categories.length:stones.length}</span></button>)}</div>
   {notice&&<p className="admin-notice" role="status">{notice}</p>}{error&&<p className="admin-error" role="alert">{error}</p>}
+  {tab==="accounts"&&<div className="admin-accounts">
+   <div className="admin-accounts-toolbar"><input type="search" value={accountSearch} onChange={e=>setAccountSearch(e.target.value)} placeholder={t.searchAccounts}/><button disabled={busy} onClick={()=>void loadAccounts()}><RefreshCw size={15}/>{t.retry}</button><span>{accounts.length} {t.accountCount}</span></div>
+   <div className="admin-accounts-list">{accounts.filter(a=>[a.email,a.full_name||"",a.phone||"",a.business_name||""].join(" ").toLowerCase().includes(accountSearch.toLowerCase())).map(a=><article className="admin-account-card" key={a.user_id}>
+    <div className="admin-account-main"><div className="admin-account-avatar">{(a.full_name||a.email||"M").slice(0,1).toUpperCase()}</div><div><strong>{a.full_name||a.business_name||"—"}</strong><small>{a.email}</small><small>{a.phone||"—"} · {a.governorate||"—"}</small><small>{ar?"تاريخ التسجيل: ":"Joined: "}{new Date(a.created_at).toLocaleDateString(ar?"ar-EG":"en-GB")}</small></div></div>
+    <div className="admin-account-meta"><span className="admin-account-roles">{a.roles.length?a.roles.join(" · "):(ar?"بدون دور":"No role")}</span>{a.business_name&&<small>{a.business_name}</small>}{a.is_verified&&<small>{ar?"حساب موثّق":"Verified"}</small>}</div>
+    <div className="admin-actions"><button disabled={busy} className={a.roles.includes("trader")?"danger":""} onClick={()=>void setTraderAccess(a,!a.roles.includes("trader"))}>{a.roles.includes("trader")?t.revokeTrader:t.grantTrader}</button></div>
+   </article>)}
+   {accounts.length===0&&<p className="services-state">{busy?t.loading:t.noAccounts}</p>}
+   </div>
+  </div>}
   {tab==="listings"&&<div className="admin-list">{listings.filter(x=>x.status==="pending").map(x=><article key={x.id}><div><strong>{x.title}</strong><small>{x.price===null?"—":String(x.price)+" "+(x.currency||"EGP")+" / "+(x.unit||"")} · {x.seller_id.slice(0,8)}</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>void updateRow("hf_listings",x.id,{status:"active"})}><Check size={15}/>{t.approve}</button><button className="danger" disabled={busy} onClick={()=>void updateRow("hf_listings",x.id,{status:"rejected"})}><X size={15}/>{t.reject}</button></div></article>)}{listings.every(x=>x.status!=="pending")&&<p className="services-state">{t.empty}</p>}</div>}
   {tab==="services"&&<div className="admin-list">{services.map(x=><article key={x.id}><div><strong>{x.title}</strong><small>{x.service_type} · {x.governorate||"—"} · {x.status}</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>void updateRow("hf_services",x.id,{status:x.status==="active"?"hidden":"active"})}>{x.status==="active"?t.hide:t.show}</button></div></article>)}{services.length===0&&<p className="services-state">{t.empty}</p>}</div>}
   {tab==="reviews"&&<div className="admin-list">{reviews.map(x=><article key={x.id}><div><strong>{"★".repeat(x.rating)} · {x.comment||"—"}</strong><small>{x.seller_id.slice(0,8)} · {x.status}</small></div><div className="admin-actions"><button disabled={busy} onClick={()=>void updateRow("hf_reviews",x.id,{status:x.status==="published"?"hidden":"published",moderated_by:adminId,moderated_at:new Date().toISOString()})}>{x.status==="published"?<EyeOff size={15}/>:<Eye size={15}/ >}{x.status==="published"?t.hide:t.show}</button></div></article>)}{reviews.length===0&&<p className="services-state">{t.empty}</p>}</div>}
