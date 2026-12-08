@@ -3861,3 +3861,9 @@ html[data-theme="light"] .stone-image-expand {
 .madar-notification-item small,.madar-notification-item time{color:var(--muted);font-size:11px}
 .madar-notification-item>i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
 @media(max-width:760px){.madar-messaging-page{padding:22px 12px 48px}.madar-messaging-heading{padding:20px 17px;border-radius:15px}.madar-inbox-layout{display:block;min-height:520px}.madar-conversation-list.has-selection{display:none}.madar-chat-panel:not(.has-selection){display:none}.madar-chat-panel.has-selection{min-height:540px}.madar-chat-messages{min-height:380px;max-height:calc(100dvh - 290px);padding:15px}.madar-chat-bubble{max-width:88%}.madar-messaging-tabs button{flex:1;justify-content:center;padding:10px 8px;font-size:12px}}
+
+.madar-header-communication{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}
+.madar-header-communication:hover{border-color:var(--gold);color:var(--gold-light)}
+.madar-header-communication>svg{color:var(--gold-light)}
+.madar-header-communication>i{position:absolute;top:-7px;inset-inline-end:-7px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#b94b43;color:white;font-size:9px;font-style:normal;font-weight:850}
+@media(max-width:760px){.madar-header-communication{width:38px;min-width:38px;height:38px;padding:0;border-radius:50%}.madar-header-communication span{display:none}}
