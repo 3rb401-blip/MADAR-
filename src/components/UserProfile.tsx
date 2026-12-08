@@ -293,6 +293,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       }
     }
     setBusy(false);
+    setEditing(false);
     setNotice(ar ? "تم حفظ التغييرات." : "Changes saved.");
     await load();
   }
