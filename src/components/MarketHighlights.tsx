@@ -3,7 +3,7 @@ import { ArrowLeft, ShoppingBag, UserRound, BadgeCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
-type Props = { language: Language; isTrader: boolean; onBrowse: () => void; onRegister: () => void; onTraderListings: () => void; onProfile: (id: string) => void };
+type Props = { language: Language; isTrader: boolean; isAuthenticated: boolean; authReady: boolean; onBrowse: () => void; onRegister: () => void; onTraderListings: () => void; onAccount: () => void; onProfile: (id: string) => void };
 type Listing = {
   id: number; stone_type_id: number; seller_id: string | null; title: string; finish: string | null;
   dimensions: string | null; image_url: string | null; availability: string | null;
@@ -24,7 +24,7 @@ function priceLabel(item: Listing, language: Language) {
   }
 }
 
-export default function MarketHighlights({ language, isTrader, onBrowse, onRegister, onTraderListings, onProfile }: Props) {
+export default function MarketHighlights({ language, isTrader, isAuthenticated, authReady, onBrowse, onRegister, onTraderListings, onAccount, onProfile }: Props) {
   const isArabic = language === "AR";
   const [listings, setListings] = useState<Listing[]>([]);
   const [stones, setStones] = useState<Record<number, StoneInfo>>({});
@@ -108,8 +108,8 @@ export default function MarketHighlights({ language, isTrader, onBrowse, onRegis
       ) : (
         <div className="market-highlights-empty-state">
           <span className="market-highlights-empty-icon"><ShoppingBag size={27} /></span>
-          <h3>{isTrader ? (isArabic ? "لسه ما نشرتش عروضك" : "You have not published any offers yet") : (isArabic ? "لسه مفيش عروض منشورة" : "No published offers yet")}</h3>
-          <p>{isTrader ? (isArabic ? "حسابك مسجل كتاجر بالفعل. أضف أول عرض لخاماتك من لوحة التاجر وسيظهر هنا بعد اعتماده." : "Your trader account is already active. Add your first material offer from the trader dashboard; it will appear here after approval.") : (isArabic ? "سوق العروض جاهز لاستقبال عروض التجار. كن أول من يعرض خاماته على MADAR." : "The marketplace is ready for trader listings. Be the first to publish your materials on MADAR.")}</p>
+          <h3>{isTrader ? (isArabic ? "لسه ما نشرتش عروضك" : "You have not published any offers yet") : isAuthenticated ? (isArabic ? "حسابك جاهز على MADAR" : "Your MADAR account is ready") : (isArabic ? "لسه مفيش عروض منشورة" : "No published offers yet")}</h3>
+          <p>{isTrader ? (isArabic ? "حسابك مسجل كتاجر بالفعل. أضف أول عرض لخاماتك من لوحة التاجر وسيظهر هنا بعد اعتماده." : "Your trader account is already active. Add your first material offer from the trader dashboard; it will appear here after approval.") : isAuthenticated ? (isArabic ? "أنت مسجل بالفعل. يمكنك إدارة حسابك ومتابعة نشاطك من هنا." : "You are already signed in. Manage your account and continue from here.") : (isArabic ? "سوق العروض جاهز لاستقبال عروض التجار. كن أول من يعرض خاماته على MADAR." : "The marketplace is ready for trader listings. Be the first to publish your materials on MADAR.")}</p>
           <button className="primary-button" type="button" onClick={isTrader ? onTraderListings : onRegister}>
             {isTrader ? (isArabic ? "أضف عرضك الآن" : "Add your offer") : (isArabic ? "سجّل كتاجر وانشر عرضك" : "Join as a trader")} <ArrowLeft size={17} />
           </button>
