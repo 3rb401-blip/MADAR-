@@ -30,7 +30,8 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   setTraders(b.data??[]);
   const counts:Record<string,number>={};for(const row of l.data??[]){if(row.seller_id)counts[row.seller_id]=(counts[row.seller_id]??0)+1;}
   setListingCounts(counts);
-  const ratingResults=await Promise.all((b.data??[]).map(async trader=>{const {data,error}=await supabase.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
+  const client=supabase;
+  const ratingResults=await Promise.all((b.data??[]).map(async trader=>{const {data,error}=await client.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
   const ratingMap:Record<string,{average:number;count:number}>={};for(const [id,value] of ratingResults)ratingMap[id]=value;setRatings(ratingMap);setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
