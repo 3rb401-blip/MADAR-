@@ -388,10 +388,16 @@ export default function App() {
       setHeaderAvatar(url);
     };
     void refreshAvatar();
+    const handleAvatarUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; url?: string }>).detail;
+      if (detail?.userId === userId && detail.url) setHeaderAvatar(detail.url);
+      else void refreshAvatar();
+    };
+    window.addEventListener("madar:profile-avatar-updated", handleAvatarUpdate);
     const channel = client.channel("madar-header-avatar-" + userId)
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_profiles", filter: "user_id=eq." + userId }, () => { void refreshAvatar(); })
       .subscribe();
-    return () => { active = false; void client.removeChannel(channel); };
+    return () => { active = false; window.removeEventListener("madar:profile-avatar-updated", handleAvatarUpdate); void client.removeChannel(channel); };
   }, [userId]);
 
   function openMessages(traderId: string | null = null) {
