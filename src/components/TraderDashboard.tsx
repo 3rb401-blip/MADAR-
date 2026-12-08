@@ -9,10 +9,21 @@ type Service = { id:number; title:string; service_type:string; governorate:strin
 type Inquiry = { id:number; listing_id:number; buyer_id:string; message:string; quantity:number|string|null; status:string; response:string|null; created_at:string; listing:{title:string;unit:string|null}|null };
 type Business = { business_name:string; description:string; governorate:string; city:string; logo_url:string };
 type Contact = { phone:string; whatsapp:string; facebook_url:string };
+function getListingStoragePath(url:string,userId:string,bucket="listing-images"):string|null{
+ try{
+  const parsed=new URL(url);
+  const marker=`/storage/v1/object/public/${bucket}/`;
+  const markerIndex=parsed.pathname.indexOf(marker);
+  if(markerIndex<0)return null;
+  const path=decodeURIComponent(parsed.pathname.slice(markerIndex+marker.length));
+  return path.split("/")[0]===userId?path:null;
+ }catch{return null;}
+}
 async function removeListingMedia(urls:string[],userId:string,bucket:"listing-images"|"listing-videos"){
  if(!supabase||!urls.length)return;
  const resourceType=bucket==="listing-videos"?"video":"image";
  const groups=new Map<number,string[]>();
+ const legacyPaths=[...new Set(urls.map(url=>getListingStoragePath(url,userId,bucket)).filter((path):path is string=>Boolean(path)))];
  for(const url of urls){
   try{
    const parsed=new URL(url);
@@ -31,6 +42,10 @@ async function removeListingMedia(urls:string[],userId:string,bucket:"listing-im
  }
  for(const [listingId,assets] of groups){
   const {error}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"delete",listing_id:listingId,resource_type:resourceType,urls:assets}});
+  if(error)throw error;
+ }
+ if(legacyPaths.length){
+  const {error}=await supabase.storage.from(bucket).remove(legacyPaths);
   if(error)throw error;
  }
 }
