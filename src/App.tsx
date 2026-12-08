@@ -666,25 +666,15 @@ export default function App() {
               <UserRound size={19} />
             </button>
 
-            {authReady && userEmail ? (
+            {!userEmail && (
               <button
                 className="register-button"
-                onClick={handleSignOut}
+                onClick={() => openAuth("register")}
                 type="button"
+                disabled={!authReady}
               >
-                {t.logout}
+                {t.register}
               </button>
-            ) : (
-              <>
-                <button
-                  className="register-button"
-                  onClick={() => openAuth("register")}
-                  type="button"
-                  disabled={!authReady}
-                >
-                  {t.register}
-                </button>
-              </>
             )}
           </div>
         </div>
@@ -725,7 +715,16 @@ export default function App() {
               <span className="catalog-page-brand">MADAR / {isArabic ? "الملف الشخصي" : "PUBLIC PROFILE"}</span>
             </div>
             {userId || profileTargetId ? (
-              <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
+              <>
+                <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} />
+                {userId && (!profileTargetId || profileTargetId === userId) && (
+                  <div className="profile-account-actions">
+                    <button className="secondary-button" onClick={handleSignOut} type="button">
+                      {t.logout}
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="catalog-status" role="status">
                 <UserRound size={34} />
@@ -736,9 +735,6 @@ export default function App() {
                 </button>
                 <button className="secondary-button" onClick={() => openAuth("register")} type="button">
                   {isArabic ? "إنشاء حساب جديد" : "Create an account"}
-                </button>
-                <button className="primary-button" onClick={() => openAuth("login")} type="button" disabled={!authReady}>
-                  <UserRound size={17} /> {isArabic ? "تسجيل الدخول" : "Sign in"}
                 </button>
               </div>
             )}
