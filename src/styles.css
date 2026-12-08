@@ -3885,3 +3885,32 @@ html[data-theme="light"] .stone-image-expand {
 .madar-notification-toast>span{flex:1}
 .madar-notification-toast>button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 @media(max-width:480px){.madar-message-heading-actions{align-items:flex-end;flex-direction:column;gap:8px}.madar-enable-notifications{max-width:100%;font-size:10px}}
+
+
+/* Premium trader profile + guided listing creation */
+.madar-account-completion-copy small{font-size:10px;color:#e8d4ad;font-weight:800;letter-spacing:.02em}
+.madar-profile-card{gap:clamp(20px,3vw,38px);background:linear-gradient(145deg,var(--surface),var(--surface-2));border-color:rgba(201,164,92,.28)}
+.madar-profile-aside{position:relative;justify-content:flex-start;min-height:100%;padding:clamp(22px,3vw,34px) 20px;background:radial-gradient(circle at 50% 0%,rgba(201,164,92,.14),transparent 48%),linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong)}
+.madar-profile-aside>strong{font-size:16px;color:var(--text)}
+.madar-profile-workspace-link{width:100%;justify-content:center;margin-top:8px;border-radius:12px}
+.madar-profile-main{padding:clamp(4px,1vw,12px) 0}
+.madar-profile-main-heading{padding-bottom:18px;border-bottom:1px solid var(--border)}
+.madar-profile-bio{font-size:14px;line-height:2.05}
+.madar-profile-public-business{margin:22px 0;padding:20px 22px;border:1px solid var(--border);border-radius:14px;background:rgba(201,164,92,.045)}
+.madar-profile-public-business h3{margin:0 0 8px;color:var(--gold-light);font-size:15px}
+.madar-profile-public-business p{margin:0;color:var(--muted);line-height:2}
+.workspace-listing-form-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+.workspace-listing-form-heading h2{margin:5px 0 6px;font-size:22px}
+.workspace-listing-form-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.workspace-listing-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 22px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2)}
+.workspace-listing-steps button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:10px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.workspace-listing-steps button span{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid var(--border-strong);border-radius:50%;font-size:10px}
+.workspace-listing-steps button.active{border-color:var(--border-strong);background:rgba(201,164,92,.13);color:var(--gold-light)}
+.workspace-listing-steps button.completed{color:var(--gold-light)}
+.workspace-listing-steps button.completed span{background:var(--gold);color:#17130c;border-color:var(--gold)}
+.workspace-listing-step{display:grid;gap:15px;animation:madar-step-in .22s ease both}
+.workspace-listing-step-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.workspace-listing-step-actions .workspace-primary{margin-inline-start:auto}
+@keyframes madar-step-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.workspace-listing-steps{grid-template-columns:1fr;gap:5px}.workspace-listing-steps button{justify-content:flex-start;padding:8px 10px}.workspace-listing-form-heading{flex-direction:column}.madar-profile-main{padding:0}}
+@media(prefers-reduced-motion:reduce){.workspace-listing-step{animation:none}}
