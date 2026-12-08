@@ -4355,7 +4355,10 @@ html[data-theme="light"] .stone-image-expand {
 }
 
 
-/* MADAR header profile photo: square corners */
+/* MADAR header profile photo: clean circular image, integrated with the header */
 .header .header-profile-avatar {
-  border-radius: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
