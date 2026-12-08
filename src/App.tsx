@@ -227,7 +227,7 @@ const translations = {
 };
 
 function getCurrentPage(): Page {
-  const path = window.location.pathname.replace(/\/$/, "");
+  const path = window.location.pathname.replace(/\/+$/, "");
   if (path === "/catalog") return "catalog";
   if (path === "/market") return "market";
   if (path === "/services") return "services";
@@ -239,7 +239,7 @@ function getCurrentPage(): Page {
 }
 
 function getProfileTargetId(): string | null {
-  const path = window.location.pathname.replace(/\\/+$/, "");
+  const path = window.location.pathname.replace(/\/+$/, "");
   return path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null;
 }
 
