@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "MADAR | Empire of Stones",
+  "short_name": "MADAR",
+  "description": "منصة مدار لإمبراطورية الأحجار",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101c19",
+  "theme_color": "#102f2b",
+  "icons": [
+    { "src": "/madar-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
