@@ -20,6 +20,7 @@ import {
   ChevronRight,
   PackagePlus,
   LogOut,
+  ArrowLeftRight,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -264,6 +265,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
+  const [accountMode, setAccountMode] = useState<"buyer" | "trader">("buyer");
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings">("profile");
   const [dashboardMountKey, setDashboardMountKey] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
@@ -324,6 +326,22 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!userId) { setAccountMode("buyer"); return; }
+    try {
+      const saved = localStorage.getItem(`madar-account-mode:${userId}`);
+      setAccountMode(saved === "trader" ? "trader" : "buyer");
+    } catch { setAccountMode("buyer"); }
+  }, [userId]);
+
+  function toggleAccountMode() {
+    if (!userId || !isTrader) return;
+    const next = accountMode === "trader" ? "buyer" : "trader";
+    setAccountMode(next);
+    try { localStorage.setItem(`madar-account-mode:${userId}`, next); } catch { /* Keep current session mode. */ }
+    if (next === "buyer" && page === "dashboard") navigateTo("/market");
+  }
 
   useEffect(() => {
     if (!supabase || !userId) {
@@ -680,7 +698,8 @@ export default function App() {
             </button>
 
             {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
-            {isTrader && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && accountMode === "trader" && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && <button className={`account-mode-switch ${accountMode === "trader" ? "is-trader-mode" : "is-buyer-mode"}`} onClick={toggleAccountMode} type="button" aria-label={isArabic ? (accountMode === "trader" ? "التبديل إلى وضع المشتري" : "التبديل إلى وضع التاجر") : (accountMode === "trader" ? "Switch to buyer mode" : "Switch to trader mode")}><ArrowLeftRight size={16}/><span>{isArabic ? (accountMode === "trader" ? "وضع التاجر" : "وضع المشتري") : (accountMode === "trader" ? "Trader mode" : "Buyer mode")}</span></button>}
 
             <button
               className="language-button"
@@ -955,7 +974,7 @@ export default function App() {
 
             <MarketHighlights
               language={language}
-              isTrader={isTrader}
+              isTrader={isTrader && accountMode === "trader"}
               isAuthenticated={Boolean(userId)}
               authReady={authReady}
               onBrowse={openMarket}
