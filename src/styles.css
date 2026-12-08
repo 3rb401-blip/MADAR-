@@ -4634,3 +4634,34 @@ html[data-theme="light"] .stone-image-expand {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
+
+
+/* Anonymous visitors get a clear join action instead of an empty avatar circle. */
+.header .header-join-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid rgba(230, 201, 137, .8);
+  border-radius: 999px;
+  color: #17130c;
+  background: linear-gradient(135deg, #f7e2a8 0%, #d4a84f 58%, #b98732 100%);
+  box-shadow: 0 5px 16px rgba(201,164,92,.18), inset 0 1px 0 rgba(255,255,255,.4);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.madar-profile-workspace-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.madar-profile-add-product { width: 100%; justify-content: center; }
+@media (max-width: 760px) {
+  .header .header-join-button { min-height: 34px; padding-inline: 9px; font-size: 10px; }
+  .header .header-join-button svg { width: 14px; height: 14px; }
+}
