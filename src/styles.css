@@ -4605,3 +4605,22 @@ html[data-theme="light"] .stone-image-expand {
     object-fit: cover !important;
   }
 }
+
+
+/* Gold mobile menu control beside the MADAR logo */
+.header .mobile-menu-button {
+  color: #17130c !important;
+  background: linear-gradient(145deg, #f4dfa4 0%, #d4a84f 58%, #b98732 100%) !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  box-shadow: 0 4px 14px rgba(201,164,92,.22), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+.header .mobile-menu-button:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(201,164,92,.3), inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.header .mobile-menu-button:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
