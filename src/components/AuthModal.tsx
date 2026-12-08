@@ -365,7 +365,7 @@ export default function AuthModal({
     if (!supabase) { setError(t.databaseError); return; }
     setLoading(true);
     try {
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "email" });
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token, type: "signup" });
       if (verifyError) throw verifyError;
       onClose();
     } catch {
