@@ -222,9 +222,37 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
     if (uploadError) { setError(ar ? "تعذر رفع الصورة." : "Image upload failed."); setBusy(false); return; }
     const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
-    const { error: saveError } = await supabase.from("hf_profiles").upsert({ user_id: viewerId, avatar_url: url, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    if (saveError) setError(ar ? "تم رفع الصورة لكن تعذر حفظها في الملف." : "Uploaded, but could not update the profile.");
-    else { setAvatar(url); setNotice(ar ? "تم تحديث الصورة." : "Photo updated."); await load(); }
+    // Update an existing profile first. Some legacy accounts have a profile row
+    // but lack the INSERT/UPSERT policy needed by PostgREST's conflict path.
+    const { data: updatedProfile, error: updateError } = await supabase
+      .from("hf_profiles")
+      .update({ avatar_url: url, updated_at: new Date().toISOString() })
+      .eq("user_id", viewerId)
+      .select("user_id")
+      .maybeSingle();
+
+    let saveError = updateError;
+    if (!saveError && !updatedProfile) {
+      const { error: insertError } = await supabase.from("hf_profiles").insert({
+        user_id: viewerId,
+        avatar_url: url,
+        updated_at: new Date().toISOString(),
+      });
+      saveError = insertError;
+    }
+
+    if (saveError) {
+      console.error("Profile avatar save failed:", saveError);
+      // Keep the uploaded URL in the editor so the user can retry with Save.
+      setAvatar(url);
+      setError(ar
+        ? "تم رفع الصورة بنجاح، لكن تعذر ربطها بملفك. اضغط «حفظ التغييرات» للمحاولة مرة أخرى."
+        : "The image uploaded, but could not be linked to your profile. Use Save changes to retry.");
+    } else {
+      setAvatar(url);
+      setNotice(ar ? "تم رفع الصورة وحفظها في ملفك." : "Photo uploaded and saved to your profile.");
+      await load();
+    }
     setBusy(false);
   }
 
