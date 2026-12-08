@@ -123,7 +123,7 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
         if (payload.eventType === "INSERT") {
           const incoming = payload.new as Notification & { user_id?: string };
           if (incoming.user_id === userId && incoming.type === "message") {
-            setNotificationToast(ar ? "وصلك رسالة جديدة على MADAR" : "You received a new MADAR message");
+            void loadNotifications();
           }
         }
       })
