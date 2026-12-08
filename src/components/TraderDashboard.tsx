@@ -20,7 +20,7 @@ async function removeListingMedia(urls:string[],userId:string,bucket:"listing-im
    const index=parsed.pathname.indexOf(marker);
    if(index<0||!parsed.hostname.endsWith("res.cloudinary.com"))continue;
    const parts=parsed.pathname.slice(index+marker.length).split("/");
-   if(parts[0]?.match(/^v\\d+$/))parts.shift();
+   if(parts[0]?.match(/^v\d+$/))parts.shift();
    const folder=parts.slice(0,-1).join("/");
    const match=folder.match(new RegExp("^madar/traders/"+userId+"/listings/(\\d+)$"));
    if(!match)continue;
