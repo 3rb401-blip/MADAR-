@@ -38,7 +38,11 @@ Candidate providers, subject to account activation and verification:
 
 - Cloudflare R2: preferred primary for public listing media because of its 10 GB-month Standard free allowance, 1 million Class A requests, 10 million Class B requests, and no direct R2 egress charge. R2 is currently not enabled in the connected Cloudflare account; API returned Cloudflare error 10042 requesting dashboard activation.
 - Oracle Cloud Object Storage: candidate secondary. Oracle Always Free states 20 GB combined Standard, Infrequent Access, and Archive plus 50,000 Object Storage API requests/month after trial; eligibility and account-specific quotas must be checked in the tenancy console.
-- Backblaze B2: candidate secondary/backup only after reviewing payment method and overage billing requirements. First 10 GB is free and free egress is limited to 3x average monthly storage, with partner exceptions.
+- Tigris: NOT approved for MADAR pending written permission. Its published service terms restrict the license to the customer's internal use and prohibit using the service on behalf of, or to provide a product/service to, third parties. That appears incompatible with hosting trader uploads for a marketplace.
+- Filebase: strongest no-card candidate for a controlled technical evaluation. Its Free tier documents 5 GB storage, 5 GB/month object bandwidth, 1 million Class A and 10 million Class B requests, and hard read-only behavior when storage/bandwidth caps are exceeded (no overage billing on Free). However, public buckets are paid-plan only; Free buckets are private and use expiring presigned URLs. Custom domains are also not included. Therefore it is NOT yet approved as the public listing-image origin. It may be used for a private proof-of-concept only.
+- Backblaze B2: account signup says no credit card is required and first 10 GB is free, but its public-bucket setup instructions require payment history or a credit-card verification fee. This makes it unsuitable for the no-card public-image requirement unless Backblaze confirms a no-card route in writing.
+- Oracle Cloud Object Storage: not approved under the no-card rule because signup/payment verification may require a card; do not proceed to payment setup.
+- Cloudflare R2: technically the strongest fit for public media, but the connected account currently requires subscription activation and the user has chosen not to add a card. Keep disabled.
 
 Do not assume free quotas multiply by creating buckets, compartments, or accounts. Respect each provider's terms and tenancy-level limits.
 
@@ -62,10 +66,10 @@ All exposed tables must have RLS. Writes to provider configuration and usage mus
 ## Rollout sequence
 
 1. Verify and snapshot the current Supabase buckets and object counts (completed; no object copy performed).
-2. Obtain/activate one external provider without accepting paid terms.
+2. Obtain one provider whose Free tier explicitly permits the intended marketplace use and public image delivery without a card or overage risk.
 3. Configure server-side secrets and public delivery domain.
 4. Implement the upload broker, atomic quota reservations, object registry, and admin usage panel.
-5. Route new listing images and videos through the broker, retaining Supabase as a configured fallback only while its own free quota permits.
+5. Route new listing images and videos only after public delivery and hard-cap behavior are verified.
 6. Route avatars after listing media is stable.
 7. Keep chat media on its existing private Supabase bucket until the user explicitly asks to re-enable/migrate chat.
 8. Test upload, public delivery, private access, delete, provider outage, quota exhaustion, and cross-user access before enabling production traffic.
@@ -73,8 +77,10 @@ All exposed tables must have RLS. Writes to provider configuration and usage mus
 ## Owner actions required
 
 - Activate Cloudflare R2 from the Cloudflare dashboard if the activation flow does not request a payment method or paid upgrade. Stop if it does.
-- Create an Oracle Cloud tenancy only if the signup flow can be completed under the owner's no-payment requirement. The owner must complete identity verification and accept Oracle's terms; do not share passwords, card details, or API secrets in chat.
-- If any provider requires a payment method or paid account upgrade, leave it disabled until the owner explicitly approves.
+- If the owner wants a Filebase proof-of-concept, they must create the free account at https://filebase.com/signup and share no passwords or secret keys in chat. Public-bucket hosting is unavailable on the Free tier, so this test cannot become the production image host without a paid plan.
+- Do not create a Tigris account for MADAR unless Tigris grants written permission for a marketplace/SaaS third-party-user workload.
+- Do not proceed with Backblaze public buckets, Oracle, or Cloudflare R2 if the signup/activation flow asks for a card or paid subscription.
+- If any provider requires a payment method or paid account upgrade, leave it disabled.
 
 ## Non-goals
 
