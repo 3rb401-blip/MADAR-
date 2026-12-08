@@ -22,6 +22,16 @@ const topics = {
   ],
 };
 
+function classifyMessage(value: string): string {
+  const text = value.toLowerCase();
+  if (/دخول|تسجيل|كلمه المرور|كلمة المرور|باسورد|password|login|sign.?in/.test(text)) return "login";
+  if (/تاجر|تاجِر|اعلان|إعلان|عرض|لوحة|حسابي|trader|listing|dashboard|offer/.test(text)) return "trader";
+  if (/رفع|صورة|صور|تصوير|تحميل|upload|image|photo/.test(text)) return "upload";
+  if (/كتالوج|خامة|خامات|رخام|جرانيت|كوارتز|catalog|material|marble|granite/.test(text)) return "catalog";
+  if (/واتساب|واتس|تواصل|بائع|مورد|seller|supplier|contact/.test(text)) return "contact";
+  return "default";
+}
+
 function getAnswer(key: string, ar: boolean): Message {
   const answers: Record<string, Message> = ar ? {
     login: { role: "bot", text: "لو مش قادر تسجل الدخول، تأكد من البريد الإلكتروني وكلمة المرور، واستخدم خيار استعادة كلمة المرور. لو المشكلة مستمرة، اكتب تفاصيل الخطأ هنا." },
@@ -56,7 +66,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
     event.preventDefault();
     const value = draft.trim();
     if (!value) return;
-    setMessages((current) => [...current, { role: "user", text: value }, getAnswer("default", ar)]);
+    setMessages((current) => [...current, { role: "user", text: value }, getAnswer(classifyMessage(value), ar)]);
     setDraft("");
   }
 
