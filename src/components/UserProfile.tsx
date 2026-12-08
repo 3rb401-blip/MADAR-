@@ -130,7 +130,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>>([]);
+  const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
   const completionItems = [
@@ -190,10 +190,10 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       const [contactResult, legacyContactResult, listingsResult] = await Promise.all([
         supabase.from("hf_seller_contacts").select("whatsapp").eq("user_id", profileId).maybeSingle(),
         supabase.from("hf_profiles").select("whatsapp").eq("user_id", profileId).maybeSingle(),
-        supabase.from("hf_listings").select("id,title,image_url,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
+        supabase.from("hf_listings").select("id,title,image_url,image_urls,video_urls,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
       ]);
       setWhatsapp(contactResult.data?.whatsapp || legacyContactResult.data?.whatsapp || "");
-      setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;price:number|string|null;currency:string;unit:string}>);
+      setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>);
     } else { setWhatsapp(""); setGallery([]); }
     setProfile(row);
     setName(row?.full_name || "");
@@ -406,7 +406,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     </div>
     {profile?.account_type === "trader" && <>
       <section className="madar-trader-gallery" id="gallery"><div className="madar-trader-gallery-heading"><Images size={20}/><h2>{ar ? "معرض الخامات والإعلانات" : "Stone gallery & listings"}</h2></div>
-        {gallery.length === 0 ? <p>{ar ? "لا توجد إعلانات معتمدة في المعرض حتى الآن." : "No approved listings in this gallery yet."}</p> : <div className="madar-trader-gallery-grid">{gallery.map(item => <article key={item.id}>{item.image_url ? <img src={item.image_url} alt={item.title} loading="lazy"/> : <div className="madar-trader-gallery-placeholder"><Images size={28}/></div>}<strong>{item.title}</strong>{item.price !== null && <small>{Number(item.price).toLocaleString(ar ? "ar-EG" : "en-US")} {item.currency} / {item.unit}</small>}</article>)}</div>}
+        {gallery.length === 0 ? <p>{ar ? "لا توجد إعلانات معتمدة في المعرض حتى الآن." : "No approved listings in this gallery yet."}</p> : <div className="madar-trader-gallery-grid">{gallery.map(item => <article key={item.id}><div className="madar-trader-gallery-media">{(item.image_urls?.length ? item.image_urls : item.image_url ? [item.image_url] : []).map((url,index)=><img key={`${item.id}-image-${index}`} src={url} alt={`${item.title} ${index+1}`} loading="lazy"/>)}{(item.video_urls??[]).map((url,index)=><video key={`${item.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${item.title} video ${index+1}`}/>)}{!(item.image_urls?.length||item.image_url||item.video_urls?.length)&&<div className="madar-trader-gallery-placeholder"><Images size={28}/></div>}</div><strong>{item.title}</strong>{item.price !== null && <small>{Number(item.price).toLocaleString(ar ? "ar-EG" : "en-US")} {item.currency} / {item.unit}</small>}</article>)}</div>}
       </section>
       <TraderReviews traderId={profileId} viewerId={viewerId} language={language} />
     </>}
