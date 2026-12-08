@@ -358,7 +358,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
-          {profile?.account_type === "trader" && !own && <div className="madar-profile-actions"><button className="primary-button" type="button" onClick={() => onMessage(profileId!)}><MessageCircle size={17}/>{ar ? "راسل التاجر" : "Message trader"}</button></div>}
+          {profile?.account_type === "trader" && !own && <div className="madar-profile-actions"><button className="primary-button is-coming-soon" type="button" disabled aria-label={ar ? "المحادثات قريبًا" : "Messaging coming soon"}><MessageCircle size={17}/>{ar ? "المحادثات قريبًا" : "Messaging soon"}</button></div>}
         </> : <>
           {!editing ? <>
             <p className="madar-profile-bio">{bio || (ar ? "لم تضف نبذة تعريفية بعد." : "No biography added yet.")}</p>
