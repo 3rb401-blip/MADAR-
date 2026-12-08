@@ -757,6 +757,17 @@ export default function App() {
                 <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
+                    <button
+                      className="profile-signout-button"
+                      onClick={() => window.alert(isArabic
+                        ? "حذف الحساب نهائيًا غير مفعّل بعد. لن يتم حذف أي بيانات قبل تجهيز إجراء آمن يحذف الحساب وبياناته المرتبطة مع الحفاظ على حسابك الأساسي."
+                        : "Permanent account deletion is not enabled yet. No data will be removed until a secure process is ready to delete the account and its related data safely.")}
+                      type="button"
+                    >
+                      <X size={18} aria-hidden="true" />
+                      <span>{isArabic ? "حذف الحساب" : "Delete account"}</span>
+                      <span className="profile-signout-hint">{isArabic ? "حذف نهائي — قريبًا" : "Permanent deletion — coming soon"}</span>
+                    </button>
                     <button className="profile-signout-button" onClick={handleSignOut} type="button">
                       <LogOut size={18} aria-hidden="true" />
                       <span>{t.logout}</span>
