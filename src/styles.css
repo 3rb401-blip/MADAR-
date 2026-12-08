@@ -4491,6 +4491,16 @@ html[data-theme="light"] .stone-image-expand {
   outline-offset: 3px;
   border-radius: 0 !important;
 }
+/* Keep the account control visibly gold when no profile photo is available. */
+.header .profile-icon-button.has-no-avatar,
+.header .profile-icon-button.has-no-avatar:hover,
+.header .profile-icon-button.has-no-avatar:focus-visible {
+  color: #17130c !important;
+  background: linear-gradient(135deg, #f7e2a8 0%, #d4a84f 58%, #b98732 100%) !important;
+  border: 1px solid rgba(230, 201, 137, .82) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 5px 18px rgba(201, 164, 92, .22), inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
 .header .profile-icon-button .header-profile-avatar {
   display: block;
   width: 28px;
