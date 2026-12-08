@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { Camera, Save, UserRound, BadgeCheck, Building2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import TraderReviews from "./TraderReviews";
 
 type Language = "AR" | "EN";
 type Profile = {
@@ -179,5 +180,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         </>}
       </div>
     </div>
+    {profile?.account_type === "trader" && <TraderReviews traderId={profileId} viewerId={viewerId} language={language} />}
   </section>;
 }
