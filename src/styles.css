@@ -3536,9 +3536,12 @@ html[data-theme="light"] .stone-image-expand {
 .madar-trader-share-links code{overflow-wrap:anywhere;color:var(--muted);font-size:11px}
 .madar-trader-share-links button{justify-self:start;display:inline-flex;align-items:center;gap:7px}
 .madar-trader-qr-grid{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
-.madar-trader-qr-grid>div{display:grid;justify-items:center;gap:8px;padding:12px;background:#fff;color:#17130c}
-.madar-trader-qr-grid img{width:150px;height:150px}
-.madar-trader-qr-grid a{color:#6f501c;font-size:12px;font-weight:700}
+.madar-trader-qr-grid>div{display:grid;justify-items:center;align-content:start;gap:10px;width:min(100%,280px);padding:16px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);text-align:center}
+.madar-trader-qr-grid img{display:block;width:100%;max-width:220px;height:auto;aspect-ratio:900/1120;object-fit:contain;background:#0b2925;border:1px solid var(--border)}
+.madar-trader-qr-grid strong{color:var(--gold-light)}
+.madar-trader-qr-grid small{min-height:38px;color:var(--muted);font-size:11px;line-height:1.7}
+.madar-trader-qr-grid a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;width:100%;padding:8px 12px;background:var(--gold);color:#17130c;font-size:12px;font-weight:800;border-radius:3px}
+.madar-trader-qr-grid a:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 .madar-trader-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:20px;min-height:48px;padding:0 18px;border-radius:4px;background:#168b50;color:#fff;text-decoration:none;font-weight:800}
 .madar-trader-gallery>p{color:var(--muted)}
 .madar-trader-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
