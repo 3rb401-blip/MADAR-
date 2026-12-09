@@ -573,11 +573,11 @@ export default function App() {
   }
 
   function openTraderListings() {
-    // The bottom navigation opens the trader workspace, not the product form.
+    // The bottom navigation opens the product publishing form for traders.
     if (!userId || !isTrader) { openAuth("login"); return; }
-    setDashboardInitialTab("profile");
-    setDashboardFocusListingForm(false);
-    navigateTo("/dashboard");
+    setDashboardInitialTab("listings");
+    setDashboardFocusListingForm(true);
+    navigateTo("/dashboard/new-listing");
   }
 
   function openMarket() {
