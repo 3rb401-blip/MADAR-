@@ -842,13 +842,10 @@ export default function App() {
                 <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
                   <ArrowLeft size={17} /> {t.backHome}
                 </button>
-                <button className="trader-add-here-button" onClick={openTraderListings} type="button">
-                  <PackagePlus size={17} /> {isArabic ? "إضافة خام هنا" : "Add stone here"}
-                </button>
               </div>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} listingRequestId={dashboardListingRequest} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} />
+            <TraderDashboard language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} listingRequestId={dashboardListingRequest} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
           </section>
         ) : (
           <>
