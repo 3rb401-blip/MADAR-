@@ -185,9 +185,12 @@ export default function TraderDashboard({language,onOpenProfile,onBrowse,initial
  }
  async function createListing(e:FormEvent){
   e.preventDefault();if(!supabase||!userId)return;
+  const productName=listing.title.trim()||listing.material_name.trim();
+  if(!productName){setError(ar?"اكتب اسم المنتج أو اسم الخامة على الأقل.":"Enter at least a product or material name.");return;}
+  if(listingFiles.length+existingListingImages.length===0){setError(ar?"أضف صورة واحدة للمنتج على الأقل.":"Add at least one product photo.");return;}
   if(listingFiles.length+existingListingImages.length>5){setError(ar?"الحد الأقصى 5 صور لكل منتج.":"A product can have up to five images.");return;}
   setSaving(true);setNotice("");setError("");
-  const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim()||null,material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin||null,origin_country:listing.origin==="imported"?(listing.origin_country.trim()||null):null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:listing.title.trim()||listing.material_name.trim()||(ar?"خامة حجرية":"Stone material"),price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:(dimensionLength.trim()&&dimensionWidth.trim()?`${dimensionLength.trim()} × ${dimensionWidth.trim()} سم`:listing.dimensions.trim())||null,availability:listing.availability};
+  const payload={seller_id:userId,stone_type_id:null,material_name:listing.material_name.trim()||null,material_type:listing.material_type.trim()||null,color:listing.color.trim()||null,pattern:listing.pattern.trim()||null,origin:listing.origin||null,origin_country:listing.origin==="imported"?(listing.origin_country.trim()||null):null,grade:listing.grade.trim()||null,description:listing.description.trim()||null,title:productName,price:listing.price.trim()?Number(listing.price):null,currency:listing.currency,unit:listing.unit,quantity:listing.quantity.trim()?Number(listing.quantity):null,governorate:business.governorate||null,finish:listing.finish.trim()||null,thickness_cm:Number(listing.thickness_cm)||null,dimensions:(dimensionLength.trim()&&dimensionWidth.trim()?`${dimensionLength.trim()} × ${dimensionWidth.trim()} سم`:listing.dimensions.trim())||null,availability:listing.availability};
   try{
    if(editingListingId!==null){
     const previousItem=listings.find(item=>item.id===editingListingId);
