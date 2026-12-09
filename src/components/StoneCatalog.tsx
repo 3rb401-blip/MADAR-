@@ -362,6 +362,9 @@ export default function StoneCatalog({
   const [inquirySaving, setInquirySaving] = useState(false);
   const [favoriteListingIds, setFavoriteListingIds] = useState<number[]>([]);
   const [favoriteBusyIds, setFavoriteBusyIds] = useState<number[]>([]);
+  const [isTraderAccount, setIsTraderAccount] = useState(false);
+  const [buyerRoleChecked, setBuyerRoleChecked] = useState(false);
+  const canUseBuyerFeatures = isBuyMode && buyerRoleChecked && !isTraderAccount;
   const [favoriteNotice, setFavoriteNotice] = useState("");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [compareListings, setCompareListings] = useState<Listing[]>([]);
@@ -373,15 +376,34 @@ export default function StoneCatalog({
 
   useEffect(() => {
     let active = true;
-    async function loadSavedOffers() {
-      if (!supabase) return;
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !active) return;
+    async function loadBuyerFeatures() {
+      if (!supabase) { if (active) setBuyerRoleChecked(true); return; }
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!active) return;
+      if (authError) {
+        console.error("MADAR buyer role check:", authError);
+        setIsTraderAccount(true);
+        setBuyerRoleChecked(true);
+        return;
+      }
+      if (!user) { setBuyerRoleChecked(true); return; }
+      const { data: roles, error: rolesError } = await supabase.from("hf_account_roles").select("account_type").eq("user_id", user.id);
+      if (!active) return;
+      if (rolesError) {
+        console.error("MADAR buyer role check:", rolesError);
+        setIsTraderAccount(true);
+        setBuyerRoleChecked(true);
+        return;
+      }
+      const trader = (roles || []).some((row: {account_type:string}) => row.account_type === "trader");
+      setIsTraderAccount(trader);
+      setBuyerRoleChecked(true);
+      if (trader) { setFavoriteListingIds([]); setShowSavedOnly(false); return; }
       const { data, error: savedError } = await supabase.from("hf_favorites").select("listing_id").eq("user_id", user.id);
       if (savedError) { console.error("MADAR saved offers:", savedError); return; }
       if (active) setFavoriteListingIds((data || []).map((row: {listing_id:number}) => Number(row.listing_id)));
     }
-    void loadSavedOffers();
+    void loadBuyerFeatures();
     return () => { active = false; };
   }, []);
 
@@ -551,7 +573,7 @@ export default function StoneCatalog({
       const offers = getOffers(stone.id);
 
       if (isBuyMode && offers.length === 0) return false;
-      if (showSavedOnly && !offers.some(offer => favoriteListingIds.includes(offer.id))) return false;
+      if (canUseBuyerFeatures && showSavedOnly && !offers.some(offer => favoriteListingIds.includes(offer.id))) return false;
 
       const familyMatch = matchesCatalogFamily(stone, family);
       const categoryMatch = category === "all" || String(stone.category_id) === category;
@@ -630,7 +652,7 @@ export default function StoneCatalog({
   }
 
   async function toggleFavorite(offer: Listing) {
-    if (!supabase || favoriteBusyIds.includes(offer.id)) return;
+    if (!canUseBuyerFeatures || !supabase || favoriteBusyIds.includes(offer.id)) return;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setFavoriteNotice(t.signInSave); return; }
     setFavoriteBusyIds(current => [...current, offer.id]);
@@ -661,15 +683,39 @@ export default function StoneCatalog({
   }
 
   async function sendInquiry() {
-    if (!supabase || !inquiryTarget) return;
+    if (!supabase || !inquiryTarget || inquirySaving) return;
     if (inquiryMessage.trim().length < 3) { setInquiryNotice(t.inquiryError); return; }
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setInquiryNotice(t.inquiryLogin); return; }
-    setInquirySaving(true); setInquiryNotice("");
-    const { error: inquiryError } = await supabase.from("hf_inquiries").insert({ listing_id: inquiryTarget.id, buyer_id: user.id, kind: "inquiry", message: inquiryMessage.trim(), quantity: inquiryQuantity.trim() ? Number(inquiryQuantity) : null });
-    setInquirySaving(false);
-    if (inquiryError) { console.error("MADAR inquiry:", inquiryError); setInquiryNotice(t.inquiryError); return; }
-    setInquiryNotice(t.inquirySent); setInquiryMessage(""); setInquiryQuantity("");
+    if (!inquiryTarget.seller_id || inquiryTarget.seller_id === (await supabase.auth.getUser()).data.user?.id) {
+      setInquiryNotice(t.inquiryError);
+      return;
+    }
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) { setInquiryNotice(t.inquiryLogin); return; }
+    setInquirySaving(true);
+    setInquiryNotice("");
+    try {
+      const { error: inquiryError } = await supabase.from("hf_inquiries").insert({
+        listing_id: inquiryTarget.id,
+        buyer_id: user.id,
+        seller_id: inquiryTarget.seller_id,
+        kind: "inquiry",
+        message: inquiryMessage.trim(),
+        quantity: inquiryQuantity.trim() ? Number(inquiryQuantity) : null
+      });
+      if (inquiryError) {
+        console.error("MADAR inquiry insert failed:", { code: inquiryError.code, message: inquiryError.message, details: inquiryError.details, hint: inquiryError.hint });
+        setInquiryNotice(t.inquiryError);
+        return;
+      }
+      setInquiryNotice(t.inquirySent);
+      setInquiryMessage("");
+      setInquiryQuantity("");
+    } catch (error) {
+      console.error("MADAR inquiry unexpected error:", error);
+      setInquiryNotice(t.inquiryError);
+    } finally {
+      setInquirySaving(false);
+    }
   }
 
   function clearFilters() {
@@ -840,7 +886,7 @@ export default function StoneCatalog({
 
       <div className="catalog-results">
         <span><Gem size={16} />{filteredStones.length} {t.results}</span>
-        {isBuyMode && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
+        {canUseBuyerFeatures && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
       {compareListings.length > 0 && <div className="stone-compare-bar">
         <span><GitCompareArrows size={17}/>{compareListings.length}/3 {t.compare}</span>
@@ -1096,9 +1142,9 @@ export default function StoneCatalog({
                                 </div>
                               )}
                               <div className="stone-offer-actions">
-                                <button type="button" className={favoriteListingIds.includes(offer.id)?"stone-offer-action is-saved":"stone-offer-action"} disabled={favoriteBusyIds.includes(offer.id)} onClick={()=>void toggleFavorite(offer)}><Heart size={14} fill={favoriteListingIds.includes(offer.id)?"currentColor":"none"}/>{favoriteListingIds.includes(offer.id)?t.removeSaved:t.saveOffer}</button>
+                                {canUseBuyerFeatures && <button type="button" className={favoriteListingIds.includes(offer.id)?"stone-offer-action is-saved":"stone-offer-action"} disabled={favoriteBusyIds.includes(offer.id)} onClick={()=>void toggleFavorite(offer)}><Heart size={14} fill={favoriteListingIds.includes(offer.id)?"currentColor":"none"}/>{favoriteListingIds.includes(offer.id)?t.removeSaved:t.saveOffer}</button>}
                                 <button type="button" className={compareListings.some(item=>item.id===offer.id)?"stone-offer-action is-compared":"stone-offer-action"} onClick={()=>toggleCompare(offer)}><GitCompareArrows size={14}/>{compareListings.some(item=>item.id===offer.id)?t.removeCompare:t.compare}</button>
-                                {offer.seller_id && <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>{t.inquiry}</button>}
+                                {canUseBuyerFeatures && offer.seller_id && <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>{t.inquiry}</button>}
                               </div>
                             </div>
                           </div>
