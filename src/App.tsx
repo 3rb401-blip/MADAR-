@@ -252,6 +252,23 @@ function getProfileTargetId(): string | null {
   return path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null;
 }
 
+type KnownGoogleAccount = { email: string; lastUsedAt: number };
+
+function getKnownGoogleAccounts(): KnownGoogleAccount[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem("madar-known-google-accounts") || "[]");
+    return Array.isArray(saved) ? saved.filter((item) => typeof item?.email === "string").slice(0, 8) : [];
+  } catch { return []; }
+}
+
+function rememberGoogleAccount(email: string, current: KnownGoogleAccount[]): KnownGoogleAccount[] {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return current;
+  const next = [{ email: normalized, lastUsedAt: Date.now() }, ...current.filter((item) => item.email !== normalized)].slice(0, 8);
+  try { localStorage.setItem("madar-known-google-accounts", JSON.stringify(next)); } catch { /* Keep account switching available for this session. */ }
+  return next;
+}
+
 function getInitialTheme(): Theme {
   try {
     const saved = localStorage.getItem("madar-theme");
@@ -300,6 +317,9 @@ export default function App() {
   });
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [authOpen, setAuthOpen] = useState(false);
+  const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
+  const [knownGoogleAccounts, setKnownGoogleAccounts] = useState<KnownGoogleAccount[]>(getKnownGoogleAccounts);
+  const [accountSwitchBusy, setAccountSwitchBusy] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
@@ -348,7 +368,9 @@ export default function App() {
 
       if (!mounted) return;
 
-      setUserEmail(session?.user?.email ?? null);
+      const activeEmail = session?.user?.email ?? null;
+      setUserEmail(activeEmail);
+      if (activeEmail) setKnownGoogleAccounts((current) => rememberGoogleAccount(activeEmail, current));
       setUserId(session?.user?.id ?? null);
       setAuthReady(true);
       if (event === "PASSWORD_RECOVERY") {
@@ -367,7 +389,9 @@ export default function App() {
           console.error("Session restore error:", error.message);
         }
 
-        setUserEmail(data.session?.user?.email ?? null);
+        const activeEmail = data.session?.user?.email ?? null;
+        setUserEmail(activeEmail);
+        if (activeEmail) setKnownGoogleAccounts((current) => rememberGoogleAccount(activeEmail, current));
         setUserId(data.session?.user?.id ?? null);
         setAuthReady(true);
       })
@@ -669,6 +693,30 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  async function startGoogleAccountFlow(targetEmail?: string, switchAccount = false) {
+    if (!supabase || accountSwitchBusy) return;
+    setAccountSwitchBusy(true);
+    setAccountSwitcherOpen(false);
+    try {
+      if (switchAccount) {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      }
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account", ...(targetEmail ? { login_hint: targetEmail } : {}) },
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("MADAR account switch failed:", error);
+      setAccountSwitchBusy(false);
+      setSignOutErrorOpen(true);
+    }
+  }
+
   function openMyProfile() {
     // Keep the account entry usable even if Supabase session restoration is slow.
     if (!authReady || !userId) { openAuth("register"); return; }
@@ -870,6 +918,37 @@ export default function App() {
                 <UserRound size={16} />
                 <span>{isArabic ? "المتابعة باستخدام Google" : "Continue with Google"}</span>
               </button>
+            )}
+
+            {userId && (
+              <div className="madar-account-switcher-wrap">
+                <button className="madar-account-switcher-trigger" type="button" aria-expanded={accountSwitcherOpen} onClick={() => setAccountSwitcherOpen((open) => !open)} disabled={accountSwitchBusy}>
+                  <Layers3 size={16} />
+                  <span>{isArabic ? "تبديل الحساب" : "Switch account"}</span>
+                  <span className="madar-account-count">{knownGoogleAccounts.length || 1}</span>
+                </button>
+                {accountSwitcherOpen && (
+                  <div className="madar-account-switcher-panel" dir={isArabic ? "rtl" : "ltr"}>
+                    <div className="madar-account-switcher-heading">
+                      <strong>{isArabic ? "حساباتك على MADAR" : "Your MADAR accounts"}</strong>
+                      <small>{isArabic ? "اختر حسابًا للتبديل إليه" : "Choose an account to switch to"}</small>
+                    </div>
+                    <div className="madar-account-switcher-list">
+                      {(knownGoogleAccounts.length ? knownGoogleAccounts : (userEmail ? [{ email: userEmail, lastUsedAt: Date.now() }] : [])).map((account) => (
+                        <button key={account.email} type="button" className={`madar-account-switcher-item ${account.email.toLowerCase() === (userEmail || "").toLowerCase() ? "is-current" : ""}`} onClick={() => { if (account.email.toLowerCase() !== (userEmail || "").toLowerCase()) void startGoogleAccountFlow(account.email, true); else setAccountSwitcherOpen(false); }} disabled={accountSwitchBusy}>
+                          <span className="madar-account-avatar"><UserRound size={17} /></span>
+                          <span className="madar-account-email">{account.email}<small>{account.email.toLowerCase() === (userEmail || "").toLowerCase() ? (isArabic ? "الحساب الحالي" : "Current account") : (isArabic ? "اضغط للتبديل" : "Tap to switch")}</small></span>
+                          {account.email.toLowerCase() === (userEmail || "").toLowerCase() && <span className="madar-account-current-dot" />}
+                        </button>
+                      ))}
+                    </div>
+                    <button className="madar-account-add-button" type="button" onClick={() => void startGoogleAccountFlow(undefined, false)} disabled={accountSwitchBusy}>
+                      <Plus size={17} /> {accountSwitchBusy ? (isArabic ? "جارٍ التحويل..." : "Please wait...") : (isArabic ? "إضافة حساب Google آخر" : "Add another Google account")}
+                    </button>
+                    <p className="madar-account-switcher-note">{isArabic ? "لا نحفظ كلمات المرور أو رموز الدخول على هذا الجهاز." : "Passwords and sign-in tokens are never stored here."}</p>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
