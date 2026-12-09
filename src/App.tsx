@@ -39,7 +39,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "dashboard" | "traders" | "admin" | "profile" | "messages" | "notifications";
+type Page = "home" | "market" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "messages" | "notifications";
 type Theme = "dark" | "light";
 
 const LOGO_URL = "/madar-icon.svg";
@@ -196,6 +196,7 @@ function getCurrentPage(): Page {
   if (path === "/catalog") return "market";
   if (path === "/market") return "market";
   if (path === "/services" || path === "/suppliers") return "traders";
+  if (path === "/dashboard/new-listing") return "listing-create";
   if (path === "/dashboard") return "dashboard";
   if (path === "/traders") return "traders";
   if (path === "/admin") return "admin";
@@ -559,7 +560,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -577,7 +578,7 @@ export default function App() {
     setDashboardInitialTab("listings");
     setDashboardFocusListingForm(true);
     setDashboardListingRequest((current) => current + 1);
-    navigateTo("/dashboard");
+    navigateTo("/dashboard/new-listing");
   }
 
   function openMarket() {
@@ -843,6 +844,16 @@ export default function App() {
             </div>
             <AdminDashboard language={language} />
           </section>
+        ) : page === "listing-create" ? (
+          <section className="catalog-page trader-create-route">
+            <div className="catalog-page-top trader-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/dashboard")} type="button">
+                <ArrowLeft size={17} /> {isArabic ? "العودة إلى لوحة التاجر" : "Back to trader workspace"}
+              </button>
+              <span className="catalog-page-brand">MADAR / {isArabic ? "إضافة منتج إلى المعرض" : "ADD TO SHOWROOM"}</span>
+            </div>
+            <TraderDashboard language={language} initialTab="listings" focusListingForm standaloneCreate onExitStandalone={() => navigateTo("/dashboard")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
+          </section>
         ) : page === "dashboard" ? (
           <section className="catalog-page">
             <div className="catalog-page-top trader-page-top">
@@ -853,7 +864,7 @@ export default function App() {
               </div>
               <span className="catalog-page-brand">MADAR / {isArabic ? "لوحة التاجر" : "TRADER WORKSPACE"}</span>
             </div>
-            <TraderDashboard language={language} initialTab={dashboardFocusListingForm ? "listings" : dashboardInitialTab} focusListingForm={dashboardFocusListingForm} listingRequestId={dashboardListingRequest} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
+            <TraderDashboard language={language} initialTab={dashboardInitialTab} onOpenCreateListing={() => navigateTo("/dashboard/new-listing")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
           </section>
         ) : (
           <>
