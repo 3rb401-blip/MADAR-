@@ -7046,3 +7046,64 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 @keyframes madar-confirm-fade{from{opacity:0}to{opacity:1}}
 @keyframes madar-confirm-rise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.madar-confirm-backdrop{align-items:end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.madar-confirm-dialog{width:100%;padding:25px 20px 20px;border-radius:20px}.madar-confirm-actions button{min-height:44px;font-size:12px}}
+
+
+/* Google-only authentication and first-login profile setup */
+.madar-google-auth-modal { max-width: 460px; }
+.madar-google-auth-form { margin-top: 28px; }
+.madar-google-signin-button {
+  width: 100%; min-height: 56px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 13px; border: 1px solid rgba(201,169,110,.55);
+  border-radius: 14px; background: linear-gradient(135deg,#d9bd89,#c5a36d);
+  color: #172a27; font: inherit; font-weight: 800; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+.madar-google-signin-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+.madar-google-signin-button:disabled { opacity: .7; cursor: wait; }
+.madar-google-auth-note { margin: 18px 0 0; color: var(--muted,#a9aaa4); text-align: center; font-size: 13px; line-height: 1.8; }
+.madar-google-setup-overlay {
+  position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center;
+  overflow-y: auto; padding: 22px; background: rgba(5,15,14,.82);
+  backdrop-filter: blur(12px);
+}
+.madar-google-setup-card {
+  width: min(100%,560px); margin: auto; padding: clamp(24px,5vw,42px);
+  border: 1px solid rgba(201,169,110,.35); border-radius: 24px;
+  background: var(--card-bg,#102a26); color: var(--text,#f6f1e7);
+  box-shadow: 0 28px 90px rgba(0,0,0,.38);
+}
+.madar-google-setup-mark {
+  width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 18px;
+  border: 1px solid #c9a96e; border-radius: 15px; color: #d9bd89; font-size: 25px; font-weight: 800;
+}
+.madar-google-setup-eyebrow { color: #c9a96e; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.madar-google-setup-card h1 { margin: 12px 0 8px; font-size: clamp(25px,5vw,34px); }
+.madar-google-setup-description { margin: 0 0 24px; color: var(--muted,#b8b8af); line-height: 1.8; }
+.madar-google-setup-card form { display: grid; gap: 17px; }
+.madar-google-setup-card form > label { display: grid; gap: 8px; font-size: 14px; font-weight: 700; }
+.madar-google-setup-card input:not([type="radio"]) {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(201,169,110,.3);
+  border-radius: 11px; outline: none; background: rgba(255,255,255,.055); color: inherit; font: inherit;
+}
+.madar-google-setup-card input:focus { border-color: #c9a96e; box-shadow: 0 0 0 3px rgba(201,169,110,.13); }
+.madar-google-setup-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; border: 0; }
+.madar-google-setup-roles legend { margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.madar-google-setup-roles label {
+  min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid rgba(201,169,110,.3); border-radius: 12px; cursor: pointer;
+  color: var(--text,#f6f1e7); background: rgba(255,255,255,.035);
+}
+.madar-google-setup-roles label.selected { border-color: #c9a96e; background: rgba(201,169,110,.13); color: #e4c995; }
+.madar-google-setup-roles input { accent-color: #c9a96e; }
+.madar-google-setup-submit {
+  width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 12px; background: linear-gradient(135deg,#d9bd89,#c5a36d);
+  color: #172a27; font: inherit; font-weight: 800; cursor: pointer;
+}
+.madar-google-setup-submit:disabled { opacity: .7; cursor: wait; }
+.madar-google-setup-error { margin: 0; color: #ff9d92; font-size: 13px; line-height: 1.7; }
+.madar-google-setup-privacy { margin: 18px 0 0; color: var(--muted,#b8b8af); font-size: 12px; line-height: 1.8; text-align: center; }
+@media (max-width: 520px) {
+  .madar-google-setup-overlay { padding: 12px; align-items: start; }
+  .madar-google-setup-card { border-radius: 18px; }
+}
