@@ -4946,3 +4946,12 @@ html[data-theme="light"] .stone-image-expand {
     bottom: calc(87px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* Hide the empty gold account placeholder beside the MADAR logo on mobile.
+   The account remains accessible from the bottom navigation. */
+@media (max-width: 760px) {
+  .header .header-actions > .profile-icon-button.has-no-avatar {
+    display: none !important;
+  }
+}
