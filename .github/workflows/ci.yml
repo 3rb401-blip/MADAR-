@@ -91,14 +91,14 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
       - name: Configure stable MADAR Android signing
-        if: ${{ secrets.MADAR_ANDROID_KEYSTORE_BASE64 != '' && secrets.MADAR_ANDROID_STORE_PASSWORD != '' && secrets.MADAR_ANDROID_KEY_PASSWORD != '' }}
         env:
           MADAR_ANDROID_KEYSTORE_BASE64: ${{ secrets.MADAR_ANDROID_KEYSTORE_BASE64 }}
           MADAR_ANDROID_STORE_PASSWORD: ${{ secrets.MADAR_ANDROID_STORE_PASSWORD }}
           MADAR_ANDROID_KEY_PASSWORD: ${{ secrets.MADAR_ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$MADAR_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/madar-upload.jks
-          cat >> android/app/build.gradle <<'EOF'
+          if [ -n "$MADAR_ANDROID_KEYSTORE_BASE64" ] && [ -n "$MADAR_ANDROID_STORE_PASSWORD" ] && [ -n "$MADAR_ANDROID_KEY_PASSWORD" ]; then
+            echo "$MADAR_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/madar-upload.jks
+            cat >> android/app/build.gradle <<'EOF'
 
           android {
               signingConfigs {
@@ -112,6 +112,9 @@ jobs:
               buildTypes.debug.signingConfig = signingConfigs.madar
           }
           EOF
+          else
+            echo "Stable Android signing secrets are not configured yet; using temporary debug signing."
+          fi
       - name: Build installable APK
         working-directory: android
         run: ./gradlew assembleDebug
