@@ -53,13 +53,13 @@ const heroSlides = [
     alt: "محجر رخام طبيعي واسع وكتل حجرية ضخمة",
   },
   {
-    image: "https://images.unsplash.com/photo-1795482077798-6a5fcb741129?auto=format&fit=crop&w=2400&q=85",
+    image: "https://images.pexels.com/photos/37845017/pexels-photo-37845017.jpeg?auto=compress&cs=tinysrgb&w=2400",
     labelAR: "الكتل الحجرية الخام",
     labelEN: "RAW STONE BLOCKS",
     alt: "كتل رخام بيضاء ضخمة داخل المحجر",
   },
   {
-    image: "https://images.unsplash.com/photo-1782067170988-e9eaa2bf6636?auto=format&fit=crop&w=2400&q=85",
+    image: "https://images.pexels.com/photos/36499163/pexels-photo-36499163.jpeg?auto=compress&cs=tinysrgb&w=2400",
     labelAR: "قوة الطبيعة ودقة الاستخراج",
     labelEN: "NATURE AND PRECISION",
     alt: "مشهد واسع لمحجر رخام ومدرجات استخراج الحجر",
