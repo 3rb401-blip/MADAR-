@@ -572,6 +572,14 @@ export default function App() {
     navigateTo("/profile/" + userId);
   }
 
+  function openTraderWorkspace() {
+    // The header shortcut opens the trader workspace, not the product form.
+    if (!userId || !isTrader) { openAuth("login"); return; }
+    setDashboardInitialTab("profile");
+    setDashboardFocusListingForm(false);
+    navigateTo("/dashboard");
+  }
+
   function openTraderListings() {
     // The bottom navigation opens the product publishing form for traders.
     if (!userId || !isTrader) { openAuth("login"); return; }
@@ -736,7 +744,7 @@ export default function App() {
             </button>
 
             {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
-            {isTrader && <button className="dashboard-quick-button" onClick={openTraderListings} type="button" title={isArabic ? "إضافة خامة جديدة" : "Add a stone listing"} aria-label={isArabic ? "إضافة خامة جديدة" : "Add a stone listing"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
+            {isTrader && <button className="dashboard-quick-button" onClick={openTraderWorkspace} type="button" title={isArabic ? "مساحة التاجر" : "Trader workspace"} aria-label={isArabic ? "مساحة التاجر" : "Trader workspace"}><PackagePlus size={17}/><span>{isArabic ? "إضافة خامة" : "Add Listing"}</span></button>}
 
             <button
               className="language-button"
