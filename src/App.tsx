@@ -47,25 +47,52 @@ const LOGO_URL = "/madar-icon.svg";
 
 const heroSlides = [
   {
-    image:
-      "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp",
+    image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp",
     labelAR: "من قلب المحجر",
     labelEN: "FROM THE QUARRY",
     alt: "استخراج كتل الأحجار الطبيعية من المحجر",
   },
   {
-    image:
-      "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg",
+    image: "https://cdn.prod.website-files.com/68510df5ee8350c1dfd29079/6894180bc1e68cb10802862d_1487-Bianco-Carrara-H.jpeg",
     labelAR: "دقة التصنيع والتقطيع",
     labelEN: "PRECISION CRAFTING",
     alt: "مراحل تقطيع وتصنيع الأحجار",
   },
   {
-    image:
-      "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg",
+    image: "https://s.alicdn.com/@sc04/kf/Afaa38e58096d4a81a3b37a57fc90464ce/Trendy-2cm-3cm-Black-Galaxy-Granite-Slabs-for-Kitchen-and-Outdoor-Spaces.jpg",
     labelAR: "جمال الألواح النهائية",
     labelEN: "THE FINISHED STONE",
     alt: "ألواح رخام طبيعية مصقولة",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=85",
+    labelAR: "أناقة الرخام في التصميم",
+    labelEN: "MARBLE IN DESIGN",
+    alt: "تصميم داخلي فاخر بتشطيبات حجرية ورخامية",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85",
+    labelAR: "تفاصيل معمارية راقية",
+    labelEN: "ARCHITECTURAL DETAILS",
+    alt: "مساحة معمارية عصرية بخامات طبيعية",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85",
+    labelAR: "جمال الخامات الطبيعية",
+    labelEN: "NATURAL MATERIALS",
+    alt: "خامات طبيعية في مساحة داخلية أنيقة",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=2000&q=85",
+    labelAR: "من الحجر إلى المساحة",
+    labelEN: "FROM STONE TO SPACE",
+    alt: "تصميم معماري يبرز جمال الحجر الطبيعي",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85",
+    labelAR: "فخامة التفاصيل",
+    labelEN: "THE ART OF DETAIL",
+    alt: "تفاصيل تشطيبات فاخرة بمواد طبيعية",
   },
 ];
 
@@ -1003,7 +1030,7 @@ export default function App() {
 
               <div className="hero-bottom">
                 <span>
-                  {String(activeSlide + 1).padStart(2, "0")} / 03
+                  {String(activeSlide + 1).padStart(2, "0")} / 08
                 </span>
 
                 <span className="hero-line" />
