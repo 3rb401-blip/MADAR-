@@ -7027,3 +7027,22 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .header .header-search-modes{border-radius:999px;flex:0 0 auto}
 .header .header-search-submit{flex:0 0 38px;width:38px;height:38px;border-radius:50%}
 }
+
+
+/* MADAR branded confirmation dialog — replaces browser-native prompts. */
+.madar-confirm-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(5,7,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:madar-confirm-fade .18s ease-out}
+.madar-confirm-dialog{width:min(100%,440px);padding:clamp(24px,5vw,34px);border:1px solid var(--border-strong);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(195,158,89,.13),transparent 55%),var(--surface);color:var(--text);box-shadow:0 28px 90px rgba(0,0,0,.42);text-align:center;animation:madar-confirm-rise .22s ease-out}
+.madar-confirm-icon{width:58px;height:58px;margin:0 auto 17px;display:grid;place-items:center;border:1px solid rgba(201,164,92,.38);border-radius:18px;background:rgba(201,164,92,.1);color:var(--gold-light)}
+.madar-confirm-eyebrow{color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:.16em}
+.madar-confirm-dialog h2{margin:10px 0 8px;font-size:clamp(20px,4vw,25px);font-weight:800}
+.madar-confirm-dialog p{margin:0 auto 17px;max-width:340px;color:var(--muted);font-size:13px;line-height:1.9}
+.madar-confirm-item{display:block;max-width:100%;margin:0 auto 22px;padding:11px 14px;overflow-wrap:anywhere;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);font-size:13px}
+.madar-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.madar-confirm-actions button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.madar-confirm-actions button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+.madar-confirm-actions button:disabled{opacity:.6;cursor:wait}
+.madar-confirm-cancel{border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text)}
+.madar-confirm-delete{border:1px solid rgba(190,76,68,.55);background:linear-gradient(135deg,#a9433c,#842f2c);color:#fff}
+@keyframes madar-confirm-fade{from{opacity:0}to{opacity:1}}
+@keyframes madar-confirm-rise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.madar-confirm-backdrop{align-items:end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.madar-confirm-dialog{width:100%;padding:25px 20px 20px;border-radius:20px}.madar-confirm-actions button{min-height:44px;font-size:12px}}
