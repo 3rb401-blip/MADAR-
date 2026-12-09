@@ -527,11 +527,8 @@ export default function App() {
   }
 
   function openTraderListings() {
-    // Opening the listing flow always places a trader in trader mode.
-    if (userId) {
-      setAccountMode("trader");
-      try { localStorage.setItem(`madar-account-mode:${userId}`, "trader"); } catch { /* Keep the current session usable. */ }
-    }
+    // Trader access comes only from the account role, never from a UI mode switch.
+    if (!userId || !isTrader) { openAuth("login"); return; }
     setDashboardInitialTab("listings");
     setDashboardFocusListingForm(true);
     setDashboardListingRequest((current) => current + 1);
