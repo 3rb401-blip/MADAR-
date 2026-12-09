@@ -359,6 +359,7 @@ export default function App() {
       if (!active) return;
       if (profileResult.error || rolesResult.error) {
         console.error("MADAR Google profile check failed:", profileResult.error || rolesResult.error);
+        setGoogleProfileSetupOpen(true);
         return;
       }
       const complete = Boolean(
