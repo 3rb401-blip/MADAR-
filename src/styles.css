@@ -3303,7 +3303,7 @@ html[data-theme="light"] .stone-image-expand {
 
 
 .stone-inquiry-open{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:8px 12px;border:0;border-radius:8px;background:#b9945c;color:#17130c;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
-.stone-inquiry-modal{position:relative;width:min(480px,calc(100% - 28px));background:var(--surface,#171717);color:var(--text-primary,#eee);border:1px solid rgba(197,164,109,.35);border-radius:16px;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.5)}
+.stone-inquiry-modal{position:relative;width:min(480px,calc(100% - 28px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--surface,#171717);color:var(--text-primary,#eee);border:1px solid rgba(197,164,109,.35);border-radius:16px;padding:clamp(16px,4vw,28px);padding-bottom:max(18px,env(safe-area-inset-bottom,0px));box-shadow:0 25px 80px rgba(0,0,0,.5);scrollbar-width:thin;scrollbar-color:var(--gold,#c5a46d) transparent}
 .stone-inquiry-modal h3{margin:0 0 8px}.stone-inquiry-modal>p{color:var(--text-muted,#aaa);margin:0 0 20px}.stone-inquiry-modal label{display:flex;flex-direction:column;gap:7px;margin:14px 0;color:var(--text-muted,#bbb);font-size:13px}.stone-inquiry-modal input,.stone-inquiry-modal textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(197,164,109,.25);border-radius:9px;background:#101010;color:#fff;font:inherit}.stone-inquiry-actions{display:flex;gap:10px;margin-top:18px}.stone-inquiry-cancel{border:1px solid rgba(197,164,109,.35);background:transparent;color:inherit;border-radius:8px;padding:8px 13px;cursor:pointer}.stone-inquiry-notice{font-size:12px;color:#df9a90}
 
 
@@ -6581,3 +6581,21 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 @media(max-width:680px){.stone-compare-table{grid-template-columns:105px repeat(3,minmax(130px,1fr));overflow-x:auto}.stone-compare-bar{align-items:stretch}.stone-compare-bar>div{flex-basis:100%}.stone-modal-offer{align-items:flex-start;flex-direction:column}.stone-modal-offer-media{max-width:100%}.stone-compare-modal{padding:14px}}
 
 .stone-saved-filter{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:11px;font-weight:700}.stone-saved-filter.is-active{border-color:var(--border-strong);background:var(--surface-2);color:var(--gold-light)}
+
+/* Keep the inquiry dialog above every floating control on mobile. */
+.stone-modal-overlay:has(.stone-inquiry-modal){z-index:20000;align-items:center;padding: max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.stone-inquiry-modal{max-width:100%;-webkit-overflow-scrolling:touch}
+.stone-inquiry-modal .stone-modal-close{position:sticky;top:0;margin-inline-start:auto;z-index:2}
+.stone-inquiry-modal textarea{min-height:110px;resize:vertical}
+.stone-inquiry-actions{position:sticky;bottom:calc(-1 * max(18px,env(safe-area-inset-bottom,0px)));padding:12px 0 max(4px,env(safe-area-inset-bottom,0px));background:var(--surface,#171717)}
+body:has(.stone-inquiry-modal) .madar-bottom-nav,
+body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:600px){
+ .stone-modal-overlay:has(.stone-inquiry-modal){align-items:center;padding:10px 10px max(10px,env(safe-area-inset-bottom,0px))}
+ .stone-inquiry-modal{width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:18px;padding:17px}
+ .stone-inquiry-modal h3{font-size:21px}
+ .stone-inquiry-modal label{margin:12px 0;font-size:13px}
+ .stone-inquiry-modal input,.stone-inquiry-modal textarea{font-size:16px}
+ .stone-inquiry-actions{flex-wrap:wrap}
+ .stone-inquiry-actions>*{flex:1 1 120px;min-height:44px}
+}
