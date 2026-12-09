@@ -7474,3 +7474,61 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .madar-account-switcher-close:active{transform:scale(.94)}
 .madar-account-switcher-close:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:600px){.madar-account-switcher-close{width:34px;height:34px;flex-basis:34px}}
+
+
+/* Header login action: keep its label fully inside the pill at every width. */
+.header .header-actions {
+  min-width: 0;
+  gap: clamp(4px, .65vw, 8px);
+}
+.header .header-join-button {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 7px;
+  line-height: 1.2;
+  white-space: nowrap;
+  direction: inherit;
+  overflow: hidden;
+}
+.header .header-join-button span {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+.header .header-join-button svg {
+  display: block;
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .header .header-actions {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+  .header .header-join-button {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 380px) {
+  .header .header-join-button {
+    min-height: 34px;
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 9px;
+  }
+  .header .header-join-button svg {
+    width: 13px;
+    height: 13px;
+  }
+}
