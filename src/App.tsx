@@ -23,8 +23,8 @@ import {
   LogOut,
   Home,
   Store,
-  UsersRound,
   LayoutDashboard,
+  Heart,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -40,7 +40,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "messages" | "notifications";
+type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "messages" | "notifications";
 type Theme = "dark" | "light";
 
 const LOGO_URL = "/madar-icon.svg";
@@ -196,6 +196,7 @@ function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/+$/, "");
   if (path === "/catalog") return "market";
   if (path === "/market") return "market";
+  if (path === "/favorites") return "favorites";
   if (path === "/services" || path === "/suppliers") return "traders";
   if (path === "/dashboard/new-listing") return "listing-create";
   if (path === "/dashboard") return "dashboard";
@@ -592,7 +593,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/favorites" ? "favorites" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -614,6 +615,11 @@ export default function App() {
 
   function openMarket() {
     navigateTo("/market");
+  }
+
+  function openSavedOffers() {
+    if (!authReady || !userId) { openAuth("login"); return; }
+    navigateTo("/favorites");
   }
 
 
@@ -848,15 +854,24 @@ export default function App() {
               </div>
             )}
           </section>
-        ) : page === "market" ? (
+        ) : page === "market" || page === "favorites" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button">
                 <ArrowLeft size={17} /> {t.backHome}
               </button>
-              <span className="catalog-page-brand">MADAR / {isArabic ? "سوق العروض" : "MARKETPLACE"}</span>
+              <span className="catalog-page-brand">MADAR / {page === "favorites" ? (isArabic ? "المفضلة" : "FAVORITES") : (isArabic ? "سوق العروض" : "MARKETPLACE")}</span>
             </div>
-            <StoneCatalog language={language} mode="buy" initialSearch={search} />
+            {page === "favorites" && !userId ? (
+              <div className="catalog-status" role="status">
+                <Heart size={34} />
+                <h2>{isArabic ? "المنتجات المحفوظة" : "Saved products"}</h2>
+                <p>{isArabic ? "سجّل الدخول لعرض المنتجات التي حفظتها." : "Sign in to view the products you saved."}</p>
+                <button className="primary-button" onClick={() => openAuth("login")} type="button">{isArabic ? "تسجيل الدخول" : "Sign in"}</button>
+              </div>
+            ) : (
+              <StoneCatalog language={language} mode="buy" initialSearch={page === "favorites" ? "" : search} savedOnly={page === "favorites"} />
+            )}
           </section>
         ) : page === "traders" ? (
           <section className="catalog-page">
@@ -1167,8 +1182,8 @@ export default function App() {
             <Plus size={21} strokeWidth={2.6}/><span>{isArabic ? "إضافة" : "Create"}</span>
           </button>
         ) : (
-          <button type="button" className={page === "traders" ? "active" : ""} aria-current={page === "traders" ? "page" : undefined} onClick={() => navigateTo("/traders")}>
-            <UsersRound size={20} strokeWidth={page === "traders" ? 2.4 : 1.9}/><span>{isArabic ? "الموردون" : "Suppliers"}</span>
+          <button type="button" className={page === "favorites" ? "active" : ""} aria-current={page === "favorites" ? "page" : undefined} onClick={openSavedOffers}>
+            <Heart size={20} strokeWidth={page === "favorites" ? 2.4 : 1.9} fill={page === "favorites" ? "currentColor" : "none"}/><span>{isArabic ? "المفضلة" : "Saved"}</span>
           </button>
         )}
         <button type="button" className={page === "notifications" ? "active" : ""} aria-current={page === "notifications" ? "page" : undefined} onClick={() => userId ? navigateTo("/notifications") : openAuth("login")}>
