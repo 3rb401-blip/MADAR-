@@ -352,25 +352,23 @@ export default function App() {
       return;
     }
     let active = true;
-    Promise.all([
-      supabase.from("hf_profiles").select("full_name,phone").eq("user_id", userId).maybeSingle(),
-      supabase.from("hf_account_roles").select("account_type").eq("user_id", userId),
-    ]).then(([profileResult, rolesResult]) => {
-      if (!active) return;
-      if (profileResult.error || rolesResult.error) {
-        console.error("MADAR Google profile check failed:", profileResult.error || rolesResult.error);
-        setGoogleProfileSetupOpen(true);
-        return;
-      }
-      const complete = Boolean(
-        profileResult.data?.full_name?.trim() &&
-        profileResult.data?.phone?.trim() &&
-        (rolesResult.data?.length ?? 0) > 0
-      );
-      setGoogleProfileSetupOpen(!complete);
-    }).catch((error) => {
-      console.error("MADAR Google profile check failed:", error);
-    });
+    supabase.from("hf_profiles")
+      .select("onboarding_complete")
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("MADAR Google profile check failed:", error);
+          setGoogleProfileSetupOpen(true);
+          return;
+        }
+        setGoogleProfileSetupOpen(data?.onboarding_complete !== true);
+      })
+      .catch((error) => {
+        console.error("MADAR Google profile check failed:", error);
+        if (active) setGoogleProfileSetupOpen(true);
+      });
     return () => { active = false; };
   }, [userId]);
 
