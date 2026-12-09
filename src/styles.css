@@ -5808,3 +5808,436 @@ html[data-theme="dark"] .madar-app .hero-arrow {
  .trader-workspace-standalone .workspace-listing-step-actions{display:grid;grid-template-columns:1fr;gap:9px}
  .trader-workspace-standalone .workspace-listing-step-actions button{width:100%;min-width:0;min-height:48px}
 }
+
+
+/* =========================================
+   MADAR — GLOBAL LAYOUT & ALIGNMENT SYSTEM
+   Consistent rhythm, centered content and responsive symmetry
+========================================= */
+
+.madar-app {
+  --madar-content-width: 1240px;
+  --madar-page-gutter: clamp(16px, 3.2vw, 42px);
+  --madar-section-space: clamp(52px, 6vw, 88px);
+}
+
+.madar-app main {
+  width: 100%;
+  min-width: 0;
+}
+
+.madar-app main > section,
+.madar-app main > .catalog-page {
+  min-width: 0;
+}
+
+.madar-app :where(.section, .stone-catalog, .catalog-page-top, .catalog-filter-panel,
+  .catalog-results, .stone-grid, .market-highlights, .market-highlights-section,
+  .madar-promo-section) {
+  box-sizing: border-box;
+}
+
+/* Home hero: true visual center on desktop and mobile */
+.hero {
+  min-height: clamp(540px, 62vw, 690px);
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-content {
+  width: min(100%, var(--madar-content-width));
+  padding: clamp(66px, 7vw, 96px) var(--madar-page-gutter) clamp(100px, 10vw, 128px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-label {
+  justify-content: center;
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.hero h1 {
+  width: min(100%, 850px);
+  max-width: 850px;
+  margin-inline: auto;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.hero-description {
+  width: min(100%, 650px);
+  max-width: 650px;
+  margin: 20px auto 28px;
+  line-height: 2;
+  text-wrap: pretty;
+}
+
+.hero-buttons {
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-note {
+  justify-content: center;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.hero-pagination {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  bottom: 25px;
+  transform: translateX(50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Keep legacy slider controls centered if rendered by another page version */
+.hero-slider-controls,
+.hero-controls {
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+}
+
+.hero-bottom {
+  inset-inline-end: var(--madar-page-gutter);
+  bottom: 28px;
+}
+
+/* Homepage sections share one centered content grid */
+.section {
+  width: min(100%, var(--madar-content-width));
+  padding: var(--madar-section-space) var(--madar-page-gutter);
+}
+
+.section-heading {
+  width: 100%;
+  align-items: center;
+  margin-bottom: clamp(26px, 3.5vw, 42px);
+}
+
+.section-heading > div {
+  max-width: 760px;
+}
+
+.centered-heading {
+  text-align: center;
+  justify-content: center;
+}
+
+.features-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 920px;
+  margin-inline: auto;
+  align-items: stretch;
+}
+
+.feature-card {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(22px, 3vw, 32px);
+}
+
+.feature-card .feature-icon {
+  flex: 0 0 auto;
+  border-radius: 14px;
+}
+
+.feature-card h3,
+.feature-card p {
+  width: 100%;
+}
+
+/* Intro/promo panel: balanced two-column composition */
+.madar-promo-section {
+  width: min(100% - (2 * var(--madar-page-gutter)), var(--madar-content-width));
+  margin: clamp(38px, 5vw, 62px) auto;
+  padding: clamp(28px, 4vw, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.madar-promo-copy {
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+}
+
+.madar-promo-visual {
+  width: min(100%, 390px);
+  min-height: 270px;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+}
+
+.madar-promo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.madar-promo-copy h2 {
+  text-wrap: balance;
+  line-height: 1.45;
+}
+
+/* Search panel and content cards align to the same page grid */
+.search-section {
+  width: min(calc(100% - 2 * var(--madar-page-gutter)), 1050px);
+  margin-inline: auto;
+  border-radius: 14px;
+}
+
+.category-grid,
+.supplier-grid,
+.features-grid,
+.stone-grid {
+  align-items: stretch;
+}
+
+.category-card,
+.supplier-card,
+.stone-card {
+  min-width: 0;
+  height: 100%;
+}
+
+/* Secondary pages use consistent page gutters and centered content */
+.catalog-page {
+  width: 100%;
+  min-height: 70vh;
+  padding-bottom: clamp(36px, 5vw, 64px);
+}
+
+.catalog-page-top {
+  width: min(100%, var(--madar-content-width));
+  padding-inline: var(--madar-page-gutter);
+}
+
+.stone-catalog {
+  width: 100%;
+  padding-inline: var(--madar-page-gutter);
+}
+
+.catalog-heading,
+.catalog-filter-panel,
+.catalog-results,
+.stone-grid {
+  width: min(100%, 1190px);
+}
+
+.catalog-heading {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.catalog-filter-panel {
+  margin-inline: auto;
+}
+
+.catalog-results {
+  margin-inline: auto;
+}
+
+.stone-grid {
+  margin-inline: auto;
+}
+
+.madar-coming-soon-wrap,
+.profile-account-actions {
+  width: min(calc(100% - 2 * var(--madar-page-gutter)), 900px);
+  margin-inline: auto;
+}
+
+.catalog-status {
+  width: min(calc(100% - 2 * var(--madar-page-gutter)), 760px);
+  margin: clamp(35px, 5vw, 60px) auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+/* Footer uses the same centered grid as the rest of the site */
+.footer {
+  padding-inline: max(var(--madar-page-gutter), calc((100% - var(--madar-content-width)) / 2));
+}
+
+.footer-main {
+  width: 100%;
+  max-width: var(--madar-content-width);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(130px, .65fr));
+  align-items: start;
+}
+
+.footer-bottom {
+  width: 100%;
+  max-width: var(--madar-content-width);
+  margin-inline: auto;
+}
+
+/* Shared focus and transition behavior */
+.madar-app :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 570px;
+  }
+
+  .hero-content {
+    padding: 62px 20px 105px;
+  }
+
+  .hero h1 {
+    width: min(100%, 560px);
+    font-size: clamp(34px, 9vw, 48px);
+    line-height: 1.35;
+  }
+
+  .hero-description {
+    max-width: 520px;
+    font-size: 12px;
+    margin: 17px auto 24px;
+  }
+
+  .hero-buttons {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-buttons > button {
+    min-width: min(100%, 175px);
+  }
+
+  .hero-note {
+    max-width: 420px;
+    margin-inline: auto;
+    line-height: 1.8;
+  }
+
+  .hero-pagination {
+    bottom: 22px;
+  }
+
+  .hero-bottom {
+    display: none;
+  }
+
+  .section {
+    padding: 58px 18px;
+  }
+
+  .section-heading {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .section-heading > div {
+    width: 100%;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    gap: 14px;
+  }
+
+  .madar-promo-section {
+    width: calc(100% - 30px);
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 30px auto;
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .madar-promo-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .madar-promo-actions {
+    justify-content: center;
+  }
+
+  .madar-promo-visual {
+    min-height: 190px;
+    max-width: 300px;
+  }
+
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    min-height: 545px;
+  }
+
+  .hero-content {
+    padding-inline: 16px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: min(100%, 320px);
+  }
+
+  .hero-buttons > button {
+    width: 100%;
+  }
+
+  .hero-note {
+    font-size: 10px;
+  }
+
+  .madar-promo-section {
+    border-radius: 14px;
+  }
+
+  .catalog-page-top {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .catalog-page-brand {
+    max-width: 100%;
+    text-align: end;
+  }
+
+  .footer-main {
+    gap: 24px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .madar-app *,
+  .madar-app *::before,
+  .madar-app *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
