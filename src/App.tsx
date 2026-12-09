@@ -1075,7 +1075,7 @@ export default function App() {
                 navigateTo("/");
               }}
             >
-              <BrandLogo language={language} />
+              <BrandLogo language={language} theme={theme} />
             </a>
 
             <p>{t.footerDescription}</p>
