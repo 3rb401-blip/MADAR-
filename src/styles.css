@@ -5409,3 +5409,11 @@ html[data-theme="dark"] .madar-app .hero-arrow {
     bottom: 16px;
   }
 }
+
+
+/* Minimal slide indicators: one quiet dot per hero image, centered at the bottom. */
+.madar-app .hero-pagination{position:absolute;z-index:5;inset-inline-start:50%;bottom:18px;transform:translateX(50%);display:flex;align-items:center;justify-content:center;gap:9px;direction:ltr}
+.madar-app .hero-pagination-dot{width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:rgba(238,232,218,.48);cursor:pointer;transition:width .25s ease,background .25s ease,transform .25s ease}
+.madar-app .hero-pagination-dot.active{width:21px;border-radius:999px;background:#c99b43}
+.madar-app .hero-pagination-dot:focus-visible{outline:2px solid #c99b43;outline-offset:4px}
+@media(max-width:760px){.madar-app .hero-pagination{bottom:14px;gap:8px}.madar-app .hero-pagination-dot{width:6px;height:6px;min-width:6px}.madar-app .hero-pagination-dot.active{width:18px}}
