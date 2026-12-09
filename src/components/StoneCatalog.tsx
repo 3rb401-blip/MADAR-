@@ -653,7 +653,7 @@ export default function StoneCatalog({
   function toggleCompare(offer: Listing) {
     setCompareListings(current => {
       if (current.some(item => item.id === offer.id)) return current.filter(item => item.id !== offer.id);
-      if (current.length >= 3) return current;
+      if (current.length >= 3) { setFavoriteNotice(t.compareLimit); return current; }
       return [...current, offer];
     });
   }
