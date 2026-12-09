@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PackagePlus,
+  Plus,
   LogOut,
   Home,
   Store,
