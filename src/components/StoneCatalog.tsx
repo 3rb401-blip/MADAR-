@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle,
+  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart, GitCompareArrows,
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -135,6 +135,7 @@ const translations = {
     contactError: "تعذر عرض بيانات التاجر. حاول مرة أخرى.",
     inquiry: "إرسال استفسار", inquiryMessage: "اكتب استفسارك للتاجر", inquiryQuantity: "الكمية المطلوبة", sendInquiry: "إرسال الاستفسار", cancelInquiry: "إلغاء", inquirySent: "تم إرسال استفسارك للتاجر.", inquiryLogin: "سجّل الدخول بحساب مشتري لإرسال استفسار.", inquiryError: "تعذر إرسال الاستفسار. حاول مرة أخرى.",
     whatsapp: "تواصل عبر واتساب",
+    saveOffer: "حفظ العرض", removeSaved: "إزالة من المحفوظات", signInSave: "سجّل الدخول لحفظ العروض.", compare: "مقارنة", compareSelected: "قارن العروض المختارة", compareLimit: "يمكن مقارنة 3 عروض كحد أقصى.", removeCompare: "إزالة من المقارنة", clearCompare: "مسح المقارنة", compareEmpty: "اختر عرضين أو ثلاثة لمقارنتها.",
   },
   EN: {
     eyebrow: "MADAR STONE CATALOG",
@@ -198,6 +199,7 @@ const translations = {
     contactError: "Unable to load trader details. Please try again.",
     inquiry: "Send inquiry", inquiryMessage: "Write your inquiry to the trader", inquiryQuantity: "Requested quantity", sendInquiry: "Send inquiry", cancelInquiry: "Cancel", inquirySent: "Your inquiry was sent to the trader.", inquiryLogin: "Sign in with a buyer account to send an inquiry.", inquiryError: "Unable to send inquiry. Please try again.",
     whatsapp: "Contact on WhatsApp",
+    saveOffer: "Save offer", removeSaved: "Remove saved offer", signInSave: "Sign in to save offers.", compare: "Compare", compareSelected: "Compare selected offers", compareLimit: "You can compare up to 3 offers.", removeCompare: "Remove from comparison", clearCompare: "Clear comparison", compareEmpty: "Choose two or three offers to compare.",
   },
 };
 
@@ -358,10 +360,29 @@ export default function StoneCatalog({
   const [inquiryQuantity, setInquiryQuantity] = useState("");
   const [inquiryNotice, setInquiryNotice] = useState("");
   const [inquirySaving, setInquirySaving] = useState(false);
+  const [favoriteListingIds, setFavoriteListingIds] = useState<number[]>([]);
+  const [favoriteBusyIds, setFavoriteBusyIds] = useState<number[]>([]);
+  const [favoriteNotice, setFavoriteNotice] = useState("");
+  const [compareListings, setCompareListings] = useState<Listing[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   useEffect(() => {
     setSearch(initialSearch);
   }, [initialSearch]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadSavedOffers() {
+      if (!supabase) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !active) return;
+      const { data, error: savedError } = await supabase.from("hf_favorites").select("listing_id").eq("user_id", user.id);
+      if (savedError) { console.error("MADAR saved offers:", savedError); return; }
+      if (active) setFavoriteListingIds((data || []).map((row: {listing_id:number}) => Number(row.listing_id)));
+    }
+    void loadSavedOffers();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     setFamily(initialFamily);
@@ -606,6 +627,37 @@ export default function StoneCatalog({
     setSellerContacts((current) => ({ ...current, [sellerId]: data[0] as SellerContact }));
   }
 
+  async function toggleFavorite(offer: Listing) {
+    if (!supabase || favoriteBusyIds.includes(offer.id)) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setFavoriteNotice(t.signInSave); return; }
+    setFavoriteBusyIds(current => [...current, offer.id]);
+    setFavoriteNotice("");
+    const isSaved = favoriteListingIds.includes(offer.id);
+    if (isSaved) {
+      const { error: deleteError } = await supabase.from("hf_favorites").delete().eq("user_id", user.id).eq("listing_id", offer.id);
+      if (deleteError) { console.error("MADAR remove saved offer:", deleteError); setFavoriteNotice(t.inquiryError); }
+      else setFavoriteListingIds(current => current.filter(id => id !== offer.id));
+    } else {
+      const { data: existing, error: checkError } = await supabase.from("hf_favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", offer.id).limit(1);
+      if (checkError) { console.error("MADAR check saved offer:", checkError); setFavoriteNotice(t.inquiryError); }
+      else if (!existing?.length) {
+        const { error: insertError } = await supabase.from("hf_favorites").insert({ user_id: user.id, listing_id: offer.id });
+        if (insertError) { console.error("MADAR save offer:", insertError); setFavoriteNotice(t.inquiryError); }
+        else setFavoriteListingIds(current => [...current, offer.id]);
+      }
+    }
+    setFavoriteBusyIds(current => current.filter(id => id !== offer.id));
+  }
+
+  function toggleCompare(offer: Listing) {
+    setCompareListings(current => {
+      if (current.some(item => item.id === offer.id)) return current.filter(item => item.id !== offer.id);
+      if (current.length >= 3) return current;
+      return [...current, offer];
+    });
+  }
+
   async function sendInquiry() {
     if (!supabase || !inquiryTarget) return;
     if (inquiryMessage.trim().length < 3) { setInquiryNotice(t.inquiryError); return; }
@@ -786,6 +838,12 @@ export default function StoneCatalog({
       <div className="catalog-results">
         <span><Gem size={16} />{filteredStones.length} {t.results}</span>
       </div>
+      {compareListings.length > 0 && <div className="stone-compare-bar">
+        <span><GitCompareArrows size={17}/>{compareListings.length}/3 {t.compare}</span>
+        <div>{compareListings.map(item=><span key={item.id}>{item.title}</span>)}</div>
+        <button type="button" disabled={compareListings.length < 2} onClick={()=>setCompareOpen(true)}>{t.compareSelected}</button>
+        <button type="button" className="stone-compare-clear" onClick={()=>setCompareListings([])}>{t.clearCompare}</button>
+      </div>}
 
       <div className="stone-grid">
         {filteredStones.map((stone) => {
@@ -899,6 +957,11 @@ export default function StoneCatalog({
           </div>
         </div>
       )}
+      {favoriteNotice && <div className="stone-catalog-notice" role="status">{favoriteNotice}<button type="button" onClick={()=>setFavoriteNotice("")}><X size={14}/></button></div>}
+      {compareOpen && <div className="stone-modal-overlay" onClick={()=>setCompareOpen(false)} role="presentation"><div className="stone-compare-modal" role="dialog" aria-modal="true" aria-label={t.compare} onClick={event=>event.stopPropagation()}>
+        <div className="stone-modal-header"><div><span className="catalog-eyebrow">MADAR / {t.compare}</span><h2>{t.compareSelected}</h2></div><button type="button" className="stone-modal-close" onClick={()=>setCompareOpen(false)} aria-label={t.close}><X size={20}/></button></div>
+        {compareListings.length < 2 ? <p className="stone-modal-empty">{t.compareEmpty}</p> : <div className="stone-compare-table"><div className="stone-compare-labels"><strong>{isArabic?"المواصفة":"Specification"}</strong><span>{isArabic?"المنتج":"Product"}</span><span>{t.price}</span><span>{t.offerFinish}</span><span>{t.thickness}</span><span>{t.offerDimensions}</span><span>{t.quantity}</span><span>{t.availability}</span></div>{compareListings.map(item=><div className="stone-compare-column" key={item.id}><strong>{item.title}</strong><span>{formatListingPrice(item.price,item.currency,item.unit,language)}</span><span>{item.finish||t.notSpecified}</span><span>{item.thickness_cm?String(item.thickness_cm)+" cm":t.notSpecified}</span><span>{item.dimensions||t.notSpecified}</span><span>{item.quantity??t.notSpecified}</span><span>{item.availability||t.notSpecified}</span><button type="button" onClick={()=>toggleCompare(item)}>{t.removeCompare}</button></div>)}</div>}
+      </div></div>}
       {selectedStone && (
         <div className="stone-modal-overlay" onClick={() => setSelectedStone(null)} role="presentation">
           <div
@@ -1028,11 +1091,11 @@ export default function StoneCatalog({
                                   )}
                                 </div>
                               )}
-                              {offer.seller_id && (
-                                <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>
-                                  {t.inquiry}
-                                </button>
-                              )}
+                              <div className="stone-offer-actions">
+                                <button type="button" className={favoriteListingIds.includes(offer.id)?"stone-offer-action is-saved":"stone-offer-action"} disabled={favoriteBusyIds.includes(offer.id)} onClick={()=>void toggleFavorite(offer)}><Heart size={14} fill={favoriteListingIds.includes(offer.id)?"currentColor":"none"}/>{favoriteListingIds.includes(offer.id)?t.removeSaved:t.saveOffer}</button>
+                                <button type="button" className={compareListings.some(item=>item.id===offer.id)?"stone-offer-action is-compared":"stone-offer-action"} onClick={()=>toggleCompare(offer)}><GitCompareArrows size={14}/>{compareListings.some(item=>item.id===offer.id)?t.removeCompare:t.compare}</button>
+                                {offer.seller_id && <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>{t.inquiry}</button>}
+                              </div>
                             </div>
                           </div>
                         ))}
