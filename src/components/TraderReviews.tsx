@@ -50,7 +50,9 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
         supabase.from("hf_account_roles").select("account_type").eq("user_id", viewerId),
         supabase.from("hf_inquiries").select("id").eq("buyer_id", viewerId).eq("seller_id", traderId).in("status", ["answered", "closed"]).limit(1),
       ]);
-      setCanReview(viewerId !== traderId && (roles ?? []).some((role) => role.account_type === "buyer") && (inquiries ?? []).length > 0 && mine?.status !== "hidden");
+      const accountRoles = (roles ?? []).map((role) => role.account_type);
+      const isBuyerOnly = accountRoles.includes("buyer") && !accountRoles.includes("trader");
+      setCanReview(viewerId !== traderId && isBuyerOnly && (inquiries ?? []).length > 0 && mine?.status !== "hidden");
     } else {
       setCanReview(false);
     }
