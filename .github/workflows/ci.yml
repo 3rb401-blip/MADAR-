@@ -86,6 +86,8 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Apply the exact MADAR website logo to Android launcher icons
+        run: node scripts/sync-android-icons.mjs
       - name: Sync Android project
         run: npx cap sync android
       - name: Build installable APK
