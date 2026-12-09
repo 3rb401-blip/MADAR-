@@ -5436,3 +5436,23 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .admin-account-unverified{display:inline-flex!important;align-items:center;width:max-content;padding:3px 9px;border-radius:999px;background:rgba(170,130,65,.12);color:var(--text-muted);font-weight:700}
 .admin-account-panel .admin-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.admin-account-panel .admin-list article{align-items:stretch;flex-direction:column;gap:12px}.admin-account-panel .admin-actions{width:100%}.admin-account-panel .admin-actions button{flex:1;min-width:0}}
+
+/* Branded in-site account deletion confirmation; replaces native browser prompts. */
+.madar-delete-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(8,12,14,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.madar-delete-dialog{position:relative;width:min(100%,490px);max-height:min(88dvh,760px);overflow:auto;padding:34px 30px 26px;border:1px solid rgba(184,145,67,.48);border-radius:24px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface-2,#f3f0e8));color:var(--text,#222);box-shadow:0 28px 90px rgba(0,0,0,.34);text-align:center}
+.madar-delete-close{position:absolute;inset-block-start:14px;inset-inline-end:14px;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--text);cursor:pointer}
+.madar-delete-symbol{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:20px;background:rgba(170,65,55,.11);color:#b33f35}
+.madar-delete-kicker{display:block;color:#a98543;font-size:10px;font-weight:800;letter-spacing:.18em}
+.madar-delete-dialog h2{margin:10px 0 12px;font-size:25px;font-weight:900}
+.madar-delete-warning{margin:0 auto 22px;max-width:390px;color:var(--text-muted,#777);font-size:14px;line-height:1.95}
+.madar-delete-label{display:block;margin-bottom:10px;text-align:start;font-size:13px;font-weight:750}
+.madar-delete-required-phrase{display:block;margin-bottom:10px;padding:12px;border:1px dashed rgba(170,65,55,.45);border-radius:12px;background:rgba(170,65,55,.06);color:#a83e35;letter-spacing:.04em}
+.madar-delete-input{width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--border-strong,#c8b98f);border-radius:12px;background:var(--surface,#fff);color:var(--text,#222);font:inherit;outline:none}
+.madar-delete-input:focus{border-color:#a98543;box-shadow:0 0 0 3px rgba(169,133,67,.14)}
+.madar-delete-error{margin:10px 0 0;color:#b33f35;font-size:12px;line-height:1.7;text-align:start}
+.madar-delete-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.madar-delete-actions button{min-height:48px;padding:10px 13px;border-radius:12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.madar-delete-actions button:disabled{opacity:.48;cursor:not-allowed}
+.madar-delete-cancel{border:1px solid var(--border-strong,#c8b98f);background:transparent;color:var(--text)}
+.madar-delete-confirm{border:1px solid #a83e35;background:#a83e35;color:white}
+@media(max-width:520px){.madar-delete-overlay{padding:12px;align-items:end}.madar-delete-dialog{width:100%;padding:30px 19px 20px;border-radius:22px 22px 16px 16px}.madar-delete-dialog h2{font-size:22px}.madar-delete-warning{font-size:13px}.madar-delete-actions{grid-template-columns:1fr}.madar-delete-actions button{min-height:46px}}
