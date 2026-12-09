@@ -976,32 +976,36 @@ export default function App() {
 
             </section>
 
-            <section className="madar-promo-section" aria-labelledby="madar-promo-title">
-              <div className="madar-promo-copy">
-                <span className="madar-promo-kicker">MADAR / EMPIRE OF STONES</span>
-                <h2 id="madar-promo-title">
-                  {isArabic ? "كل عالم الأحجار... في مكان واحد" : "The world of stone. All in one place."}
+            <section className="madar-ad-space" aria-labelledby="madar-ad-title">
+              <div className="madar-ad-copy">
+                <span className="madar-ad-eyebrow">
+                  <span className="madar-ad-status-dot" />
+                  {isArabic ? "مساحة إعلانية مميزة" : "FEATURED ADVERTISING SPACE"}
+                </span>
+                <h2 id="madar-ad-title">
+                  {isArabic ? "ضع إعلانك هنا" : "Place your ad here"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "اكتشف الخامات، قارن عروض الشراء، ووصل إلى المصانع ومقدمي الخدمات المتخصصين — من خلال منصة واحدة صُممت لصناعة الأحجار."
-                    : "Discover materials, explore purchase offers, and connect with factories and specialist service providers — all through one platform built for the stone industry."}
+                    ? "اعرض علامتك التجارية أمام جمهور MADAR، وعرّف المهتمين بخدماتك ومنتجاتك من خلال مساحة إعلانية أنيقة داخل المنصة."
+                    : "Put your brand in front of the MADAR audience with a premium advertising space inside the platform."}
                 </p>
-                <div className="madar-promo-actions">
-                  <button className="primary-button" onClick={() => openMarket()} type="button">
-                    {isArabic ? "ابدأ اكتشاف الخامات" : "Explore materials"}
-                    <ArrowLeft size={18} />
-                  </button>
-                  <button className="secondary-button" onClick={openMarket} type="button">
-                    {isArabic ? "شاهد عروض الشراء" : "Browse offers"}
-                  </button>
+                <div className="madar-ad-footer">
+                  <span>{isArabic ? "للشركات والعلامات التجارية" : "For companies and brands"}</span>
+                  <span className="madar-ad-separator" />
+                  <span>{isArabic ? "تصميم متناسق مع هوية MADAR" : "Designed for the MADAR experience"}</span>
                 </div>
               </div>
-              <div className="madar-promo-visual" aria-hidden="true">
-                <span className="madar-promo-orbit madar-promo-orbit-one" />
-                <span className="madar-promo-orbit madar-promo-orbit-two" />
-                <span className="madar-promo-monogram">M</span>
-                <span className="madar-promo-caption">STONE · TRADE · INDUSTRY</span>
+              <div className="madar-ad-art" aria-hidden="true">
+                <span className="madar-ad-art-ring madar-ad-art-ring-one" />
+                <span className="madar-ad-art-ring madar-ad-art-ring-two" />
+                <span className="madar-ad-art-frame">
+                  <span className="madar-ad-art-label">YOUR BRAND</span>
+                  <span className="madar-ad-art-line" />
+                  <span className="madar-ad-art-line short" />
+                  <span className="madar-ad-art-mark">M</span>
+                </span>
+                <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
               </div>
             </section>
 
