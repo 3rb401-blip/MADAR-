@@ -854,7 +854,7 @@ export default function App() {
               </button>
               <span className="catalog-page-brand">MADAR / {isArabic ? "إضافة منتج إلى المعرض" : "ADD TO SHOWROOM"}</span>
             </div>
-            <TraderDashboard language={language} initialTab="listings" focusListingForm standaloneCreate onExitStandalone={() => navigateTo("/dashboard")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
+            <TraderDashboard language={language} initialTab="listings" focusListingForm standaloneCreate onExitStandalone={() => { setDashboardInitialTab("listings"); navigateTo("/dashboard"); }} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
           </section>
         ) : page === "dashboard" ? (
           <section className="catalog-page">
