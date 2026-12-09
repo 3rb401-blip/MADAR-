@@ -954,6 +954,12 @@ export default function App() {
                 </span>
               </div>
 
+              <div className="hero-pagination" role="group" aria-label={isArabic ? "اختيار صورة الخلفية" : "Choose background image"}>
+                {heroSlides.map((slide, index) => (
+                  <button key={slide.image} type="button" className={`hero-pagination-dot ${index === activeSlide ? "active" : ""}`} aria-label={isArabic ? `الصورة ${index + 1}` : `Slide ${index + 1}`} aria-current={index === activeSlide ? "true" : undefined} onClick={() => setActiveSlide(index)} />
+                ))}
+              </div>
+
             </section>
 
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
