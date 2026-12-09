@@ -7015,3 +7015,15 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .stone-seller-phone-link{font-weight:800;direction:ltr}
 .stone-seller-copy-phone{cursor:pointer;color:var(--gold-light)}
 .stone-seller-phone-link:hover,.stone-seller-copy-phone:hover{border-color:var(--gold);filter:brightness(1.06)}
+
+/* Header search: seamless pill treatment on mobile and desktop */
+.header .header-search{border-radius:999px!important;overflow:hidden;padding:5px 9px;min-height:54px;background:color-mix(in srgb,var(--input) 94%,var(--gold) 6%);border:1px solid var(--border-strong)}
+.header .header-search input,.header .header-search input[type="search"]{min-width:0;min-height:38px;padding:0 12px;border:0!important;border-radius:999px!important;outline:0!important;box-shadow:none!important;background:transparent!important;appearance:none;-webkit-appearance:none}
+.header .header-search input:focus,.header .header-search input[type="search"]:focus{border:0!important;outline:0!important;box-shadow:none!important}
+.header .header-search:focus-within{border-color:var(--gold-light);box-shadow:0 0 0 3px rgba(201,164,92,.12),0 8px 24px rgba(0,0,0,.12)}
+@media(max-width:760px){
+.header .header-search{min-height:54px;padding:5px 8px;gap:6px;border-radius:999px!important}
+.header .header-search input,.header .header-search input[type="search"]{min-height:38px;padding-inline:8px;font-size:11px}
+.header .header-search-modes{border-radius:999px;flex:0 0 auto}
+.header .header-search-submit{flex:0 0 38px;width:38px;height:38px;border-radius:50%}
+}
