@@ -98,8 +98,16 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("seller_id",user.id).order("created_at",{ascending:false}),
    supabase.from("hf_inquiries").select("id,listing_id,buyer_id,message,quantity,status,response,created_at,listing:hf_listings(title,unit)").eq("buyer_id",user.id).order("created_at",{ascending:false})
   ]);
-  if(roles.error||li.error||se.error||sellerInquiries.error||ownInquiries.error){console.error("MADAR workspace load",roles.error,li.error,se.error,sellerInquiries.error,ownInquiries.error);setError(t.errorLoad);setLoading(false);return;}
-  setIsTrader((roles.data??[]).some(x=>x.account_type==="trader"));setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
+  if(roles.error){console.error("MADAR account role lookup failed",roles.error);throw roles.error;}
+  const traderRole=(roles.data??[]).some(x=>x.account_type==="trader");
+  setIsTrader(traderRole);
+  setIsBuyer((roles.data??[]).some(x=>x.account_type==="buyer"));
+  // A secondary workspace query must never hide a valid trader account or
+  // prevent the product form from opening. Keep the workspace usable and
+  // report partial data failures without treating the user as a non-trader.
+  const optionalErrors=[li.error,se.error,sellerInquiries.error,ownInquiries.error].filter(Boolean);
+  if(optionalErrors.length){console.error("MADAR workspace partial data load",optionalErrors);setError(t.errorLoad);}
+  setListings(li.data??[]);setServices(se.data??[]);setInquiries((sellerInquiries.data??[]) as unknown as Inquiry[]);setBuyerInquiries((ownInquiries.data??[]) as unknown as Inquiry[]);
   setTraderName(profile.data?.full_name??user.user_metadata?.full_name??"");setBusiness({business_name:bp.data?.business_name??"",factory_name:bp.data?.factory_name??"",description:bp.data?.description??"",governorate:bp.data?.governorate??"",city:bp.data?.city??"",logo_url:bp.data?.logo_url??""});
   setContact({phone:sc.data?.phone??profile.data?.phone??"",whatsapp:sc.data?.whatsapp??profile.data?.whatsapp??"",facebook_url:sc.data?.facebook_url??""});
   } catch (loadError) {
@@ -220,7 +228,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  async function saveInquiryReply(id:number){if(!supabase)return;const response=(replyDrafts[id]??"").trim();if(!response)return;const {error:e}=await supabase.from("hf_inquiries").update({response}).eq("id",id);if(e){console.error("MADAR inquiry reply",e);setError(t.failed);return;}setReplyDrafts(v=>({...v,[id]:""}));await load();}
  async function removeService(id:number){if(!supabase||!window.confirm(ar?"حذف هذه الخدمة؟":"Delete this service?"))return;const {error:e}=await supabase.from("hf_services").delete().eq("id",id);if(e){setError(t.failed);return;}await load();}
  if(loading)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state"><RefreshCw className="workspace-spin"/>{t.loading}</div></section>;
- if(error&&!userId)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state workspace-error">{error}<button onClick={()=>void load()}>{t.retry}</button></div></section>;
+ if(error&&!isTrader&&!isBuyer)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state workspace-error">{error}<button onClick={()=>void load()}>{t.retry}</button></div></section>;
  if(!isTrader && isBuyer)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"حساب المشتري":"BUYER ACCOUNT"}</span><h1>{ar?"طلباتي":"My inquiries"}</h1><p>{ar?"تابع استفساراتك وردود التجار.":"Track your inquiries and trader responses."}</p></div><button type="button" className="secondary-button" onClick={onOpenProfile}><UserRound size={16}/>{ar?"ملفي الشخصي":"My profile"}</button></div><div className="workspace-panel workspace-list-panel">{buyerInquiries.length===0?<div className="workspace-empty">{ar?"لم ترسل استفسارات بعد.":"You have not sent any inquiries yet."}</div>:<div className="workspace-records">{buyerInquiries.map(item=><article className="workspace-inquiry" key={item.id}><strong>{item.listing?.title||("Listing #"+item.listing_id)}</strong><p>{item.message}</p><small>{ar?"الحالة:":"Status:"} {item.status==="answered"?(ar?"تم الرد":"Answered"):(ar?"بانتظار الرد":"Awaiting response")}</small>{item.response&&<div className="workspace-inquiry-reply"><b>{ar?"رد التاجر":"Trader response"}</b><p>{item.response}</p></div>}</article>)}</div>}</div></section>;
  if(!isTrader)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state">{t.noTrader}</div></section>;
  const accountComplete=Boolean(traderName.trim()&&business.business_name.trim()&&business.factory_name.trim()&&contact.phone.trim()&&contact.whatsapp.trim()&&listings.some(item=>item.title.trim()&&item.material_name?.trim()));
