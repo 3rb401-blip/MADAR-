@@ -363,6 +363,7 @@ export default function StoneCatalog({
   const [favoriteListingIds, setFavoriteListingIds] = useState<number[]>([]);
   const [favoriteBusyIds, setFavoriteBusyIds] = useState<number[]>([]);
   const [favoriteNotice, setFavoriteNotice] = useState("");
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [compareListings, setCompareListings] = useState<Listing[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
 
@@ -550,6 +551,7 @@ export default function StoneCatalog({
       const offers = getOffers(stone.id);
 
       if (isBuyMode && offers.length === 0) return false;
+      if (showSavedOnly && !offers.some(offer => favoriteListingIds.includes(offer.id))) return false;
 
       const familyMatch = matchesCatalogFamily(stone, family);
       const categoryMatch = category === "all" || String(stone.category_id) === category;
@@ -605,7 +607,7 @@ export default function StoneCatalog({
     });
   }, [
     stones, getOffers, search, category, family, color, format, origin, finish,
-    thickness, dimension, isBuyMode,
+    thickness, dimension, isBuyMode, showSavedOnly, favoriteListingIds,
   ]);
 
   async function revealSellerContact(sellerId: string) {
@@ -680,6 +682,7 @@ export default function StoneCatalog({
     setFinish("all");
     setThickness("all");
     setDimension("all");
+    setShowSavedOnly(false);
   }
 
   const hasActiveFilters =
@@ -837,6 +840,7 @@ export default function StoneCatalog({
 
       <div className="catalog-results">
         <span><Gem size={16} />{filteredStones.length} {t.results}</span>
+        {isBuyMode && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
       {compareListings.length > 0 && <div className="stone-compare-bar">
         <span><GitCompareArrows size={17}/>{compareListings.length}/3 {t.compare}</span>
