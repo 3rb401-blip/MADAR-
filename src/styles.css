@@ -6354,3 +6354,89 @@ html[data-theme="dark"] .madar-app .hero-arrow {
     width:100%;min-height:78px;flex-direction:row;padding:14px 18px;border-width:2px
   }
 }
+
+
+/* Compact, balanced upload actions: photo picker matches the camera button. */
+.workspace-listing-media-step .workspace-media-upload{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  width:100%;
+}
+.workspace-listing-media-step .workspace-image-upload,
+.workspace-listing-media-step .workspace-camera-upload{
+  width:100%;
+  min-width:0;
+  min-height:78px;
+  max-width:none;
+  padding:12px 14px;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:1px solid color-mix(in srgb,var(--gold) 55%,var(--border));
+  border-radius:15px;
+  box-shadow:0 6px 18px rgba(0,0,0,.07);
+  text-align:center;
+}
+.workspace-listing-media-step .workspace-image-upload{
+  background:linear-gradient(155deg,var(--surface-2),var(--surface));
+}
+.workspace-listing-media-step .workspace-image-upload>svg,
+.workspace-listing-media-step .workspace-camera-upload svg{
+  flex:0 0 auto;
+  width:25px;
+  height:25px;
+  padding:6px;
+  border-radius:9px;
+  background:var(--gold);
+  color:#211b10;
+  box-shadow:none;
+}
+.workspace-listing-media-step .workspace-image-upload strong,
+.workspace-listing-media-step .workspace-camera-upload span{
+  min-width:0;
+  font-size:13px;
+  line-height:1.5;
+  font-weight:850;
+  color:var(--text);
+}
+.workspace-listing-media-step .workspace-image-upload>span,
+.workspace-listing-media-step .workspace-image-upload>small{
+  display:none;
+}
+.workspace-listing-media-step .workspace-image-upload input[type=file],
+.workspace-listing-media-step .workspace-camera-upload input[type=file]{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  min-height:0;
+  opacity:0;
+  cursor:pointer;
+}
+@media(max-width:700px){
+  .workspace-listing-media-step .workspace-media-upload{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .workspace-listing-media-step .workspace-image-upload,
+  .workspace-listing-media-step .workspace-camera-upload{
+    min-height:68px;
+    padding:9px 7px;
+    gap:6px;
+    border-radius:13px;
+  }
+  .workspace-listing-media-step .workspace-image-upload>svg,
+  .workspace-listing-media-step .workspace-camera-upload svg{
+    width:22px;
+    height:22px;
+    padding:5px;
+  }
+  .workspace-listing-media-step .workspace-image-upload strong,
+  .workspace-listing-media-step .workspace-camera-upload span{
+    font-size:11px;
+  }
+}
