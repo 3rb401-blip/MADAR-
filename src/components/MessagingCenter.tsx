@@ -11,7 +11,7 @@ type NotificationFilter = "all" | "market" | "offers" | "reviews" | "messages" |
 function notificationGroup(type: string): Exclude<NotificationFilter, "all"> { if (type === "message") return "messages"; if (["listing", "new_listing", "post", "new_post"].includes(type)) return "market"; if (["offer", "new_offer", "quote", "supplier_quote"].includes(type)) return "offers"; if (["review", "new_review", "rating"].includes(type)) return "reviews"; return "updates"; }
 function NotificationIcon({ type }: { type: string }) { const group = notificationGroup(type); if (group === "messages") return <MessageCircle size={18}/>; if (group === "market") return <Package size={18}/>; if (group === "offers") return <Tag size={18}/>; if (group === "reviews") return <Star size={18}/>; return <FileText size={18}/>; }
 
-export default function MessagingCenter({ language, userId, initialTraderId, initialTab = "messages", onSignIn, onUnreadCountChange, onOpenInquiry }: { language: Language; userId: string | null; initialTraderId?: string | null; initialTab?: "messages" | "notifications"; onSignIn: () => void; onUnreadCountChange?: (count: number) => void; onOpenInquiry?: () => void }) {
+export default function MessagingCenter({ language, userId, initialTraderId, initialTab = "messages", onSignIn, onUnreadCountChange, onOpenInquiry, isTrader = false }: { language: Language; userId: string | null; isTrader?: boolean; initialTraderId?: string | null; initialTab?: "messages" | "notifications"; onSignIn: () => void; onUnreadCountChange?: (count: number) => void; onOpenInquiry?: () => void }) {
   const ar = language === "AR";
   const [tab, setTab] = useState<"messages" | "notifications">(initialTab);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -58,10 +58,12 @@ export default function MessagingCenter({ language, userId, initialTraderId, ini
 
   const loadNotifications = useCallback(async () => {
     if (!supabase || !userId) return;
-    const { data, error: queryError } = await supabase.from("hf_notifications").select("id,type,title,ref_id,is_read,created_at,conversation_id,message_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
+    let query = supabase.from("hf_notifications").select("id,type,title,ref_id,is_read,created_at,conversation_id,message_id");
+    if (isTrader) query = query.in("type", ["inquiry", "request"]);
+    const { data, error: queryError } = await query.order("created_at", { ascending: false }).limit(60);
     if (queryError) { setError(ar ? "تعذر تحميل الإشعارات." : "Could not load notifications."); return; }
     setNotifications((data ?? []) as Notification[]);
-  }, [userId, ar]);
+  }, [userId, ar, isTrader]);
 
   const loadMessages = useCallback(async (conversationId: string) => {
     if (!supabase || !userId) return;
