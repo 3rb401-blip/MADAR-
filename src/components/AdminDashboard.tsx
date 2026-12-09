@@ -62,7 +62,7 @@ export default function AdminDashboard({language}:{language:Language}){
 
  if(loading)return <section className="admin-console"><div className="services-state"><RefreshCw className="workspace-spin"/>{t.loading}</div></section>;
  if(!allowed)return <section className="admin-console"><div className="admin-denied"><ShieldCheck size={36}/><h2>{t.title}</h2><p>{t.denied}</p><button onClick={()=>void load()}>{t.retry}</button></div></section>;
- const tabs=[["listings",t.pending],["services",t.services],["reviews",t.reviews],["reports",t.reports],["categories",t.categories],["stones",t.stones],["accounts",t.accounts]] as const;
+  const tabs=[["listings",t.pending],["reviews",t.reviews],["reports",t.reports],["stones",t.stones],["accounts",t.accounts]] as const;
  return <section className="admin-console" dir={ar?"rtl":"ltr"}>
   <div className="admin-heading"><span className="eyebrow">MADAR / CONTROL CENTER</span><h1>{t.title}</h1><p>{ar?"مراجعة المحتوى وإدارة الكتالوج والبلاغات":"Moderate content and manage the catalog and reports"}</p></div>
   <div className="admin-tabs">{tabs.map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}<span>{id==="listings"?listings.filter(x=>x.status==="pending").length:id==="reviews"?reviews.length:id==="reports"?reports.filter(x=>x.status==="open"||x.status==="reviewing").length:id==="services"?services.length:id==="categories"?categories.length:id==="stones"?stones.length:accounts.length}</span></button>)}</div>
