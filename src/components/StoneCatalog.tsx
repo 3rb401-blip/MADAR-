@@ -17,6 +17,7 @@ type StoneCatalogProps = {
   initialSearch?: string;
   mode?: CatalogMode;
   initialFamily?: CatalogFamily;
+  savedOnly?: boolean;
 };
 
 type Category = {
@@ -334,6 +335,7 @@ export default function StoneCatalog({
   initialSearch = "",
   mode = "explore",
   initialFamily = "all",
+  savedOnly = false,
 }: StoneCatalogProps) {
   const isArabic = language === "AR";
   const t = translations[language];
@@ -370,7 +372,11 @@ export default function StoneCatalog({
   const [buyerRoleChecked, setBuyerRoleChecked] = useState(false);
   const canUseBuyerFeatures = isBuyMode && buyerRoleChecked && !isTraderAccount;
   const [favoriteNotice, setFavoriteNotice] = useState("");
-  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [showSavedOnly, setShowSavedOnly] = useState(savedOnly);
+
+  useEffect(() => {
+    setShowSavedOnly(savedOnly);
+  }, [savedOnly]);
   const [compareListings, setCompareListings] = useState<Listing[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
 
@@ -890,7 +896,7 @@ export default function StoneCatalog({
 
       <div className="catalog-results">
         <span><Gem size={16} />{filteredStones.length} {t.results}</span>
-        {canUseBuyerFeatures && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
+        {canUseBuyerFeatures && !savedOnly && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
       {compareListings.length > 0 && <div className="stone-compare-bar">
         <span><GitCompareArrows size={17}/>{compareListings.length}/3 {t.compare}</span>
