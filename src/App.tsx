@@ -281,6 +281,7 @@ export default function App() {
   const [deletePhrase, setDeletePhrase] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [signOutErrorOpen, setSignOutErrorOpen] = useState(false);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -483,11 +484,7 @@ export default function App() {
     if (error) {
       console.error("Sign out error:", error.message);
 
-      window.alert(
-        isArabic
-          ? "تعذر تسجيل الخروج. حاول مرة أخرى."
-          : "Unable to sign out. Please try again."
-      );
+      setSignOutErrorOpen(true);
 
       return;
     }
@@ -1151,6 +1148,20 @@ export default function App() {
         </button>
       </nav>
 
+
+      {signOutErrorOpen && (
+        <div className="madar-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSignOutErrorOpen(false); }}>
+          <section className="madar-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="madar-signout-error-title" dir={isArabic ? "rtl" : "ltr"}>
+            <div className="madar-confirm-icon"><ShieldCheck size={25}/></div>
+            <span className="madar-confirm-eyebrow">MADAR / {isArabic ? "تنبيه أمني" : "ACCOUNT NOTICE"}</span>
+            <h2 id="madar-signout-error-title">{isArabic ? "تعذر تسجيل الخروج" : "Unable to sign out"}</h2>
+            <p>{isArabic ? "لم نتمكن من إنهاء الجلسة الآن. حاول مرة أخرى." : "We couldn't end your session right now. Please try again."}</p>
+            <div className="madar-confirm-actions" style={{gridTemplateColumns:"1fr"}}>
+              <button type="button" className="madar-confirm-cancel" onClick={() => setSignOutErrorOpen(false)}>{isArabic ? "حسنًا" : "Got it"}</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {deleteDialogOpen && (
         <div className="madar-delete-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleteBusy) setDeleteDialogOpen(false); }}>
