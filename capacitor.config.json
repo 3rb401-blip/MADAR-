@@ -1,0 +1,17 @@
+{
+  "appId": "com.madar.marketplace",
+  "appName": "MADAR",
+  "webDir": "dist",
+  "server": {
+    "url": "https://madar.3-r-b-401.workers.dev",
+    "cleartext": false,
+    "allowNavigation": [
+      "madar.3-r-b-401.workers.dev",
+      "*.supabase.co",
+      "accounts.google.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
