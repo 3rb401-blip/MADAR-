@@ -4955,3 +4955,16 @@ html[data-theme="light"] .stone-image-expand {
     display: none !important;
   }
 }
+
+
+/* Account actions: separate destructive deletion from routine sign-out. */
+.profile-account-actions{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:14px;max-width:680px;margin:34px auto 56px;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.profile-account-button{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;column-gap:11px;row-gap:4px;min-width:235px;flex:1;padding:15px 18px;border:1px solid;border-radius:13px;text-align:start;font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+.profile-account-button svg{grid-row:span 2}.profile-account-button>span:first-of-type{font-size:13px;font-weight:800}.profile-account-hint{font-size:10px;color:var(--muted);line-height:1.5}
+.profile-delete-button{color:#d77970;border-color:rgba(205,91,82,.38);background:rgba(125,37,34,.09)}
+.profile-delete-button:hover{transform:translateY(-2px);border-color:rgba(220,92,82,.8);background:rgba(145,43,38,.16);box-shadow:0 8px 22px rgba(120,35,30,.12)}
+.profile-logout-button{color:var(--text);border-color:rgba(201,164,92,.38);background:rgba(201,164,92,.07)}
+.profile-logout-button:hover{transform:translateY(-2px);border-color:rgba(201,164,92,.75);background:rgba(201,164,92,.13);box-shadow:0 8px 22px rgba(120,90,35,.1)}
+.profile-account-button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:700px){.profile-account-actions{flex-direction:column;margin:28px 14px 44px;padding:16px}.profile-account-button{width:100%;min-width:0;flex:none}}
+@media(prefers-reduced-motion:reduce){.profile-account-button{transition:none}}
