@@ -67,7 +67,7 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
     setSaving(true); setError(""); setNotice("");
     const saveResult = myReview
       ? await supabase.from("hf_reviews").update({ rating, comment: comment.trim() || null, phrases: [] }).eq("id", myReview.id).eq("reviewer_id", viewerId)
-      : await supabase.from("hf_reviews").insert({ seller_id: traderId, reviewer_id: viewerId, rating, comment: comment.trim() || null, phrases: [], status: "published" });
+      : await supabase.from("hf_reviews").insert({ seller_id: traderId, reviewer_id: viewerId, rating, comment: comment.trim() || null, phrases: [] });
     if (saveResult.error) {
       console.error("MADAR review save", saveResult.error);
       setError(ar ? "تعذر حفظ تقييمك. تأكد من وجود استفسار تم الرد عليه ثم حاول مرة أخرى." : "Could not save your review. Make sure you have a completed inquiry, then try again.");
