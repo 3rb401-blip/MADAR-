@@ -352,11 +352,13 @@ export default function App() {
       return;
     }
     let active = true;
-    supabase.from("hf_profiles")
-      .select("onboarding_complete")
-      .eq("user_id", userId)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("hf_profiles")
+          .select("onboarding_complete")
+          .eq("user_id", userId)
+          .maybeSingle();
         if (!active) return;
         if (error) {
           console.error("MADAR Google profile check failed:", error);
@@ -364,11 +366,11 @@ export default function App() {
           return;
         }
         setGoogleProfileSetupOpen(data?.onboarding_complete !== true);
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error("MADAR Google profile check failed:", error);
         if (active) setGoogleProfileSetupOpen(true);
-      });
+      }
+    })();
     return () => { active = false; };
   }, [userId]);
 
