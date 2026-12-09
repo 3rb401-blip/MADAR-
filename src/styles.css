@@ -6618,3 +6618,208 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .buyer-saved-empty{grid-column:1/-1;min-height:180px;border:1px dashed var(--border-strong);border-radius:15px}
 .buyer-inquiries-heading{margin-top:30px}
 @media(max-width:640px){.buyer-section-heading{align-items:flex-start}.buyer-section-heading h2{font-size:17px}.buyer-section-heading .buyer-browse-button{min-height:40px;padding:0 10px;font-size:11px}.buyer-saved-grid{grid-template-columns:1fr}.buyer-saved-card{padding:10px}.buyer-saved-image{width:68px;height:68px;flex-basis:68px}}
+
+
+/* MADAR marketplace refresh — December 2026 */
+.stone-catalog {
+  padding: clamp(26px, 4vw, 54px) clamp(14px, 4.5vw, 5%);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190,153,83,.12), transparent 48%),
+    var(--page);
+}
+.stone-catalog .catalog-heading {
+  max-width: 900px;
+  margin: 0 auto clamp(24px, 3vw, 38px);
+}
+.stone-catalog .catalog-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(190,153,83,.07);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.stone-catalog .catalog-heading h2 {
+  margin: 16px 0 10px;
+  font-size: clamp(27px, 4.2vw, 40px);
+  line-height: 1.3;
+  letter-spacing: -.6px;
+}
+.stone-catalog .catalog-heading > p {
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: clamp(13px, 1.5vw, 15px);
+  line-height: 1.85;
+}
+.stone-catalog .catalog-mode-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 10px 17px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--gold-light);
+  font-size: 13px;
+  font-weight: 700;
+}
+.stone-catalog .catalog-filter-panel {
+  max-width: 1190px;
+  margin: 0 auto 22px;
+  padding: clamp(15px, 2.5vw, 24px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(190,153,83,.075), transparent 58%), var(--surface);
+  box-shadow: 0 14px 40px rgba(0,0,0,.13);
+}
+.stone-catalog .catalog-filter-heading {
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.stone-catalog .catalog-filter-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stone-catalog .catalog-filter-title svg { color: var(--gold); }
+.stone-catalog .catalog-filter-heading h3 {
+  font-size: 16px;
+  letter-spacing: -.2px;
+}
+.stone-catalog .catalog-filter-toggle {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(190,153,83,.09);
+  color: var(--gold-light);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.stone-catalog .catalog-search {
+  min-height: 58px;
+  padding-inline: 17px;
+  border-radius: 12px;
+  background: var(--page);
+}
+.stone-catalog .catalog-search input { font-size: 14px; }
+.stone-catalog .catalog-results {
+  max-width: 1190px;
+  margin: 0 auto 16px;
+  padding: 0 3px;
+}
+.stone-catalog .catalog-results > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+.stone-catalog .stone-grid {
+  max-width: 1190px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.stone-catalog .stone-card {
+  border-radius: 18px;
+  border-color: var(--border);
+  box-shadow: 0 9px 28px rgba(0,0,0,.10);
+}
+.stone-catalog .stone-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 34px rgba(0,0,0,.17);
+}
+.stone-catalog .stone-card-image { height: clamp(210px, 24vw, 290px); }
+.stone-catalog .stone-card-content { padding: 20px; }
+.stone-catalog .stone-card-content h3 {
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.4;
+}
+.stone-catalog .stone-detail { line-height: 1.65; }
+.stone-catalog .stone-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 15px;
+}
+.stone-catalog .stone-offers-label { color: var(--text-soft); }
+.stone-catalog .stone-details-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.stone-catalog .catalog-status {
+  max-width: 1190px;
+  margin: 12px auto;
+  padding: 36px 18px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+}
+@media (max-width: 700px) {
+  .stone-catalog {
+    padding: 24px 14px calc(34px + env(safe-area-inset-bottom));
+  }
+  .stone-catalog .catalog-heading { margin-bottom: 22px; }
+  .stone-catalog .catalog-heading h2 {
+    margin: 13px 0 9px;
+    font-size: clamp(25px, 7vw, 32px);
+    line-height: 1.35;
+  }
+  .stone-catalog .catalog-heading > p { font-size: 13px; }
+  .stone-catalog .catalog-mode-indicator {
+    margin-top: 14px;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  .stone-catalog .catalog-filter-panel {
+    margin-bottom: 18px;
+    padding: 15px;
+    border-radius: 16px;
+  }
+  .stone-catalog .catalog-filter-heading { gap: 8px; }
+  .stone-catalog .catalog-filter-heading h3 { font-size: 14px; }
+  .stone-catalog .catalog-filter-toggle {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .stone-catalog .catalog-search {
+    min-height: 54px;
+    padding-inline: 13px;
+  }
+  .stone-catalog .catalog-search input { font-size: 13px; }
+  .stone-catalog .catalog-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .stone-catalog .catalog-filters select { min-height: 44px; font-size: 11px; }
+  .stone-catalog .catalog-results { margin-bottom: 13px; }
+  .stone-catalog .stone-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stone-catalog .stone-card { border-radius: 16px; }
+  .stone-catalog .stone-card-image { height: 235px; }
+  .stone-catalog .stone-card-content { padding: 16px; }
+}
+@media (max-width: 380px) {
+  .stone-catalog .catalog-filter-heading { align-items: flex-start; }
+  .stone-catalog .catalog-filter-toggle { white-space: nowrap; }
+  .stone-catalog .catalog-filters { grid-template-columns: minmax(0, 1fr); }
+  .stone-catalog .stone-card-image { height: 210px; }
+}
