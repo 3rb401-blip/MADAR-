@@ -685,12 +685,12 @@ export default function StoneCatalog({
   async function sendInquiry() {
     if (!supabase || !inquiryTarget || inquirySaving) return;
     if (inquiryMessage.trim().length < 3) { setInquiryNotice(t.inquiryError); return; }
-    if (!inquiryTarget.seller_id || inquiryTarget.seller_id === (await supabase.auth.getUser()).data.user?.id) {
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) { setInquiryNotice(t.inquiryLogin); return; }
+    if (!inquiryTarget.seller_id || inquiryTarget.seller_id === user.id) {
       setInquiryNotice(t.inquiryError);
       return;
     }
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) { setInquiryNotice(t.inquiryLogin); return; }
     setInquirySaving(true);
     setInquiryNotice("");
     try {
