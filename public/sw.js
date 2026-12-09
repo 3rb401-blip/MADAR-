@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-shell-v1";
+const CACHE_NAME = "madar-shell-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -19,8 +19,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "MADAR";
   const options = {
     body: payload.body || "لديك تحديث جديد على إمبراطورية الأحجار",
-    icon: payload.icon || "/madar-icon.svg",
-    badge: payload.badge || "/madar-icon.svg",
+    icon: payload.icon || "/madar-app-icon.svg",
+    badge: payload.badge || "/madar-app-icon.svg",
     tag: payload.tag || "madar-notification",
     renotify: true,
     data: { url: payload.url || "/notifications" },
