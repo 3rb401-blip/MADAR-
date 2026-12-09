@@ -86,6 +86,7 @@ const translations = {
     resetSent: "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور.",
     resetFailed: "تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.",
     emailRateLimit: "تم تجاوز حد رسائل البريد مؤقتًا. انتظر قليلًا قبل طلب رسالة جديدة؛ لا تكرر الطلب الآن.",
+    verificationSetupRequired: "إعداد تأكيد البريد في الخادم غير مفعّل. لم نسمح بفتح الحساب؛ يجب تفعيل تأكيد البريد واستخدام قالب الرمز المكوّن من 6 أرقام.",
     databaseError: "الاتصال بقاعدة البيانات غير مضبوط.",
   },
   EN: {
@@ -143,6 +144,7 @@ const translations = {
     resetSent: "If this email is registered, you will receive a password recovery message.",
     resetFailed: "Unable to send the recovery email. Please try again.",
     emailRateLimit: "Email sending is temporarily rate-limited. Wait before requesting another message; repeated requests will not help.",
+    verificationSetupRequired: "Email confirmation is not enabled on the server. Access was blocked; enable email confirmation and use the 6-digit OTP email template.",
     databaseError: "Database connection is not configured.",
   },
 };
@@ -205,16 +207,6 @@ export default function AuthModal({
       setMessage("");
     }
   }, [open, passwordRecovery]);
-
-  // A standard Supabase confirmation link returns a session to the app.
-  // Close the modal when that link completes, even if the user never enters an OTP.
-  useEffect(() => {
-    if (!open || !supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") onClose();
-    });
-    return () => subscription.unsubscribe();
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -328,7 +320,6 @@ export default function AuthModal({
           email: normalizedEmail,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
             data: {
               full_name: fullName.trim(),
               phone: phone.trim(),
@@ -356,9 +347,11 @@ export default function AuthModal({
       }
 
       if (data.session) {
-        setMessage(t.registerSuccess);
-        // The app-level auth listener receives the new session.
-        onClose();
+        // A session at signup means email confirmation is disabled in Supabase.
+        // Fail closed: do not let a newly registered account enter without OTP.
+        await supabase.auth.signOut({ scope: "local" });
+        setIsVerifying(false);
+        setError(t.verificationSetupRequired);
         return;
       }
 
