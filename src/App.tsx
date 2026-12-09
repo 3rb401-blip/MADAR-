@@ -916,7 +916,7 @@ export default function App() {
             ) : (
               <button className="header-join-button" onClick={() => openAuth("register")} type="button">
                 <UserRound size={16} />
-                <span>{isArabic ? "المتابعة باستخدام Google" : "Continue with Google"}</span>
+                <span>{isArabic ? "تسجيل الدخول" : "Login"}</span>
               </button>
             )}
 
