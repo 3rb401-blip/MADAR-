@@ -275,6 +275,10 @@ export default function App() {
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -415,19 +419,20 @@ export default function App() {
     navigateTo("/messages");
   }
 
+  function openDeleteAccountDialog() {
+    setDeletePhrase("");
+    setDeleteError("");
+    setDeleteDialogOpen(true);
+  }
+
   async function handleDeleteAccount() {
-    if (!supabase || !userId) return;
-    const confirmed = window.confirm(isArabic
-      ? "تحذير: سيتم حذف حسابك الحالي نهائيًا وكل البيانات المرتبطة به. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟"
-      : "Warning: Your current account and its associated data will be permanently deleted. This cannot be undone. Continue?");
-    if (!confirmed) return;
-    const phrase = window.prompt(isArabic
-      ? "للتأكيد النهائي، اكتب: حذف حسابي"
-      : 'For final confirmation, type: DELETE MY ACCOUNT');
-    if (phrase !== (isArabic ? "حذف حسابي" : "DELETE MY ACCOUNT")) {
-      window.alert(isArabic ? "لم يتم حذف الحساب. عبارة التأكيد غير مطابقة." : "Account not deleted. Confirmation did not match.");
+    if (!supabase || !userId || deleteBusy) return;
+    if (deletePhrase.trim() !== (isArabic ? "حذف حسابي" : "DELETE MY ACCOUNT")) {
+      setDeleteError(isArabic ? "عبارة التأكيد غير مطابقة. لم يتم حذف الحساب." : "The confirmation phrase does not match. Your account has not been deleted.");
       return;
     }
+    setDeleteBusy(true);
+    setDeleteError("");
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !sessionData.session?.access_token) throw new Error("Authentication required");
@@ -436,15 +441,17 @@ export default function App() {
         headers: { Authorization: "Bearer " + sessionData.session.access_token },
       });
       if (error || !data?.success) throw error || new Error(data?.error || "Account deletion failed");
+      setDeleteDialogOpen(false);
       await supabase.auth.signOut();
       setUserEmail(null);
       setUserId(null);
       setAuthOpen(false);
       navigateTo("/");
-      window.alert(isArabic ? "تم حذف حسابك نهائيًا." : "Your account has been permanently deleted.");
     } catch (error) {
       console.error("MADAR account deletion error:", error);
-      window.alert(isArabic ? "تعذر حذف الحساب. حاول مرة أخرى أو تواصل مع الدعم." : "Unable to delete your account. Please try again or contact support.");
+      setDeleteError(isArabic ? "تعذر حذف الحساب. حاول مرة أخرى أو تواصل مع الدعم." : "Unable to delete your account. Please try again or contact support.");
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -782,7 +789,7 @@ export default function App() {
                 <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onAddProduct={openTraderListings} onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
-                    <button className="profile-account-button profile-delete-button" onClick={handleDeleteAccount} type="button">
+                    <button className="profile-account-button profile-delete-button" onClick={openDeleteAccountDialog} type="button">
                       <X size={18} aria-hidden="true" />
                       <span>{isArabic ? "حذف الحساب نهائيًا" : "Permanently delete account"}</span>
                       <span className="profile-account-hint">{isArabic ? "إجراء نهائي لا يمكن التراجع عنه" : "Permanent action — cannot be undone"}</span>
@@ -1119,6 +1126,27 @@ export default function App() {
           {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
       </nav>
+
+
+      {deleteDialogOpen && (
+        <div className="madar-delete-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleteBusy) setDeleteDialogOpen(false); }}>
+          <section className="madar-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="madar-delete-title" dir={isArabic ? "rtl" : "ltr"}>
+            <button className="madar-delete-close" type="button" aria-label={isArabic ? "إغلاق" : "Close"} disabled={deleteBusy} onClick={() => setDeleteDialogOpen(false)}><X size={19}/></button>
+            <div className="madar-delete-symbol"><X size={27}/></div>
+            <span className="madar-delete-kicker">MADAR / {isArabic ? "أمان الحساب" : "ACCOUNT SECURITY"}</span>
+            <h2 id="madar-delete-title">{isArabic ? "تأكيد حذف الحساب" : "Confirm account deletion"}</h2>
+            <p className="madar-delete-warning">{isArabic ? "أنت على وشك حذف حسابك نهائيًا وكل البيانات المرتبطة به. لا يمكن التراجع عن هذا الإجراء." : "You are about to permanently delete your account and all associated data. This action cannot be undone."}</p>
+            <label className="madar-delete-label" htmlFor="madar-delete-phrase">{isArabic ? "للتأكيد، اكتب العبارة التالية كما هي:" : "To confirm, type the following phrase exactly:"}</label>
+            <strong className="madar-delete-required-phrase">{isArabic ? "حذف حسابي" : "DELETE MY ACCOUNT"}</strong>
+            <input id="madar-delete-phrase" className="madar-delete-input" value={deletePhrase} onChange={(event) => { setDeletePhrase(event.target.value); setDeleteError(""); }} placeholder={isArabic ? "اكتب عبارة التأكيد هنا" : "Type the confirmation phrase"} autoComplete="off" />
+            {deleteError && <p className="madar-delete-error" role="alert">{deleteError}</p>}
+            <div className="madar-delete-actions">
+              <button type="button" className="madar-delete-cancel" disabled={deleteBusy} onClick={() => setDeleteDialogOpen(false)}>{isArabic ? "إلغاء والاحتفاظ بالحساب" : "Cancel and keep account"}</button>
+              <button type="button" className="madar-delete-confirm" disabled={deleteBusy || deletePhrase.trim() !== (isArabic ? "حذف حسابي" : "DELETE MY ACCOUNT")} onClick={() => void handleDeleteAccount()}>{deleteBusy ? (isArabic ? "جارٍ حذف الحساب..." : "Deleting account...") : (isArabic ? "تأكيد الحذف النهائي" : "Permanently delete account")}</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <CustomerSupportChat language={language} />
 
