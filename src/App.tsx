@@ -47,7 +47,7 @@ const LOGO_URL = "/madar-icon.svg";
 
 const heroSlides = [
   {
-    image: "https://images.pexels.com/photos/36499163/pexels-photo-36499163.jpeg?auto=compress&cs=tinysrgb&w=2400",
+    image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp",
     labelAR: "من قلب محاجر الرخام",
     labelEN: "FROM THE MARBLE QUARRY",
     alt: "محجر رخام طبيعي واسع وكتل حجرية ضخمة",
