@@ -41,8 +41,7 @@ type AuthMode = "login" | "register";
 type Page = "home" | "market" | "dashboard" | "traders" | "admin" | "profile" | "messages" | "notifications";
 type Theme = "dark" | "light";
 
-const LOGO_URL =
-  "https://cdn.imagetourls.com/uploads/tyImg/TLWtmWT6.png";
+const LOGO_URL = "/madar-icon.svg";
 
 const heroSlides = [
   {
