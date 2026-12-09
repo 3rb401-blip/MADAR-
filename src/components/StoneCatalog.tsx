@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import MerchantReviews from "./MerchantReviews";
+import MadarImageFallback from "./MadarImageFallback";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
@@ -801,7 +802,7 @@ export default function StoneCatalog({
                 {image ? (
                   <img src={image} alt={getStoneName(stone)} loading="lazy" />
                 ) : (
-                  <div className="stone-image-placeholder"><Gem size={48} /></div>
+                  <MadarImageFallback variant="product" alt={getStoneName(stone)} className="stone-image-placeholder" />
                 )}
                 <span className="stone-category-tag">{getCategoryName(stone.category_id)}</span>
                 {isBuyMode && (
