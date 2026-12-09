@@ -133,17 +133,19 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
   const [galleryQr, setGalleryQr] = useState("");
-  const completionItems = [
-    { key: "name", done: Boolean(name.trim()) },
-    { key: "photo", done: Boolean(avatar) },
-    { key: "bio", done: Boolean(bio.trim()) },
-    { key: "location", done: Boolean(city.trim() || governorate.trim()) },
-    ...(profile?.account_type === "trader" ? [
-      { key: "business", done: Boolean(businessName.trim()) },
-      { key: "businessBio", done: Boolean(businessDescription.trim()) },
-      { key: "businessLogo", done: Boolean(profile?.business_logo_url) },
-    ] : []),
-  ];
+  const completionItems = profile?.account_type === "trader"
+    ? [
+        { key: "traderName", done: Boolean(name.trim()) },
+        { key: "factoryName", done: Boolean(businessName.trim()) },
+        { key: "photo", done: Boolean(avatar) },
+        { key: "phone", done: Boolean(whatsapp.trim()) },
+      ]
+    : [
+        { key: "name", done: Boolean(name.trim()) },
+        { key: "photo", done: Boolean(avatar) },
+        { key: "bio", done: Boolean(bio.trim()) },
+        { key: "location", done: Boolean(city.trim() || governorate.trim()) },
+      ];
   const completionDone = completionItems.filter((item) => item.done).length;
   const completionPercent = Math.min(100, Math.round((completionDone / completionItems.length) * 100));
 
