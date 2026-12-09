@@ -5888,10 +5888,10 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .hero-pagination {
   position: absolute;
   z-index: 5;
-  inset-inline-start: 50%;
-  inset-inline-end: auto;
+  left: 50%;
+  right: auto;
   bottom: 25px;
-  transform: translateX(50%);
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5901,8 +5901,9 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 /* Keep legacy slider controls centered if rendered by another page version */
 .hero-slider-controls,
 .hero-controls {
-  inset-inline-start: 50%;
-  transform: translateX(50%);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
 }
 
 .hero-bottom {
