@@ -1349,8 +1349,8 @@ export default function App() {
           <section className="madar-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="madar-signout-error-title" dir={isArabic ? "rtl" : "ltr"}>
             <div className="madar-confirm-icon"><ShieldCheck size={25}/></div>
             <span className="madar-confirm-eyebrow">MADAR / {isArabic ? "تنبيه أمني" : "ACCOUNT NOTICE"}</span>
-            <h2 id="madar-signout-error-title">{isArabic ? "تعذر تسجيل الخروج" : "Unable to sign out"}</h2>
-            <p>{isArabic ? "لم نتمكن من إنهاء الجلسة الآن. حاول مرة أخرى." : "We couldn't end your session right now. Please try again."}</p>
+            <h2 id="madar-signout-error-title">{isArabic ? "تعذر تغيير الحساب" : "Unable to change account"}</h2>
+            <p>{isArabic ? "لم نتمكن من إكمال العملية الآن. تحقق من اتصالك وحاول مرة أخرى." : "We couldn't complete this account action. Check your connection and try again."}</p>
             <div className="madar-confirm-actions" style={{gridTemplateColumns:"1fr"}}>
               <button type="button" className="madar-confirm-cancel" onClick={() => setSignOutErrorOpen(false)}>{isArabic ? "حسنًا" : "Got it"}</button>
             </div>
