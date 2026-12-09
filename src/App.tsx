@@ -930,8 +930,13 @@ export default function App() {
                 {accountSwitcherOpen && (
                   <div className="madar-account-switcher-panel" dir={isArabic ? "rtl" : "ltr"}>
                     <div className="madar-account-switcher-heading">
-                      <strong>{isArabic ? "حساباتك على MADAR" : "Your MADAR accounts"}</strong>
-                      <small>{isArabic ? "اختر حسابًا للتبديل إليه" : "Choose an account to switch to"}</small>
+                      <div className="madar-account-switcher-heading-copy">
+                        <strong>{isArabic ? "حساباتك على MADAR" : "Your MADAR accounts"}</strong>
+                        <small>{isArabic ? "اختر حسابًا للتبديل إليه" : "Choose an account to switch to"}</small>
+                      </div>
+                      <button className="madar-account-switcher-close" type="button" onClick={() => setAccountSwitcherOpen(false)} aria-label={isArabic ? "إغلاق نافذة تبديل الحسابات" : "Close account switcher"} title={isArabic ? "إغلاق" : "Close"}>
+                        <X size={17} />
+                      </button>
                     </div>
                     <div className="madar-account-switcher-list">
                       {(knownGoogleAccounts.length ? knownGoogleAccounts : (userEmail ? [{ email: userEmail, lastUsedAt: Date.now() }] : [])).map((account) => (
