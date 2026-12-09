@@ -203,12 +203,12 @@ export default function TraderDashboard({language,onOpenProfile,onBrowse,onOpenC
     if(removedImages.length){try{await removeListingMedia(removedImages,userId,"listing-images");}catch(cleanupError){console.warn("MADAR removed image cleanup",cleanupError);}}
     setNotice(ar?"تم حفظ تعديلات الإعلان بنجاح.":"Listing changes saved successfully.");
    }else{
-    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],status:"active"}).select("id").single();
+    const {data:newListing,error:insertError}=await supabase.from("hf_listings").insert({...payload,image_url:null,image_urls:[],status:"pending"}).select("id").single();
     if(insertError)throw insertError;
     let uploaded:string[]=[];
     try{
      uploaded=await uploadListingImages(listingFiles,newListing.id);
-     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null}).eq("id",newListing.id).eq("seller_id",userId);
+     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null,status:"active"}).eq("id",newListing.id).eq("seller_id",userId);
      if(mediaSaveError)throw mediaSaveError;
     }catch(imageError){
      try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
