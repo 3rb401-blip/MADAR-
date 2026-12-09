@@ -1119,7 +1119,7 @@ export default function App() {
         </button>
         {isTrader ? (
           <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "إنشاء منشور جديد" : "Create a new post"} title={isArabic ? "إضافة منشور جديد" : "Create a new post"}>
-            <Plus size={27} strokeWidth={2.8}/>
+            <Plus size={21} strokeWidth={2.6}/><span>{isArabic ? "إضافة" : "Create"}</span>
           </button>
         ) : (
           <button type="button" className={page === "traders" ? "active" : ""} aria-current={page === "traders" ? "page" : undefined} onClick={() => navigateTo("/traders")}>
