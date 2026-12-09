@@ -708,10 +708,7 @@ export default function App() {
               {language}
             </button>
 
-            {userId && <div className="madar-header-tools" role="group" aria-label={isArabic ? "مركز التواصل" : "Communication center"}>
-              <button className="madar-header-tool is-coming-soon" type="button" onClick={() => navigateTo("/messages")} aria-label={isArabic ? "المحادثات قريبًا" : "Messaging coming soon"} title={isArabic ? "المحادثات قريبًا" : "Messaging coming soon"}><MessageCircle size={18}/><span>{isArabic ? "قريبًا" : "Soon"}</span></button>
-              <button className="madar-header-tool" onClick={() => navigateTo("/notifications")} type="button" aria-label={isArabic ? "الإشعارات" : "Notifications"} title={isArabic ? "الإشعارات" : "Notifications"}><Bell size={18}/><span>{isArabic ? "الإشعارات" : "Alerts"}</span>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</button>
-            </div>}
+
 
             {userId ? (
               <button className={`profile-icon-button ${headerAvatar ? "has-profile-photo" : "has-no-avatar"}`} title={t.account} aria-label={t.account} onClick={openMyProfile} type="button">
