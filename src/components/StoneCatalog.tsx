@@ -799,11 +799,7 @@ export default function StoneCatalog({
           return (
             <article className="stone-card" key={stone.id}>
               <div className="stone-card-image">
-                {image ? (
-                  <img src={image} alt={getStoneName(stone)} loading="lazy" />
-                ) : (
-                  <MadarImageFallback variant="product" alt={getStoneName(stone)} className="stone-image-placeholder" />
-                )}
+<MadarImageFallback src={image || null} variant="product" alt={getStoneName(stone)} className="stone-image-placeholder" />
                 <span className="stone-category-tag">{getCategoryName(stone.category_id)}</span>
                 {isBuyMode && (
                   <span className="stone-offer-count"><ShoppingBag size={13} />{offers.length}</span>
@@ -938,11 +934,9 @@ export default function StoneCatalog({
 
               return (
                 <>
-                  {image && (
-                    <div className="stone-modal-image">
-                      <img src={image} alt={getStoneName(selectedStone)} />
-                    </div>
-                  )}
+                  <div className="stone-modal-image">
+                    <MadarImageFallback src={image || null} variant="product" alt={getStoneName(selectedStone)} />
+                  </div>
 
                   <div className="stone-modal-body">
                     <span className="stone-category-tag">{getCategoryName(selectedStone.category_id)}</span>
@@ -1005,12 +999,11 @@ export default function StoneCatalog({
                       <div className="stone-modal-offers">
                         {offers.map((offer) => (
                           <div className="stone-modal-offer" key={offer.id}>
-                            {true && (
-                              <div className="stone-modal-offer-media">
-                                {(offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).map((url,index)=><MadarImageFallback key={`${offer.id}-image-${index}`} src={url} variant="gallery" alt={`${offer.title} ${index+1}`} />)}
-                                {(offer.video_urls??[]).map((url,index)=><video key={`${offer.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${offer.title} video ${index+1}`} />)}\n                                {!(offer.image_urls?.length||offer.image_url||offer.video_urls?.length)&&<MadarImageFallback variant="product" alt={offer.title} />}
-                              </div>
-                            )}
+                            <div className="stone-modal-offer-media">
+                              {(offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).map((url,index)=><MadarImageFallback key={`${offer.id}-image-${index}`} src={url} variant="gallery" alt={`${offer.title} ${index+1}`} />)}
+                              {(offer.video_urls??[]).map((url,index)=><video key={`${offer.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${offer.title} video ${index+1}`} />)}
+                              {!(offer.image_urls?.length||offer.image_url||offer.video_urls?.length)&&<MadarImageFallback variant="product" alt={offer.title} />}
+                            </div>
                             <div className="stone-modal-offer-info">
                               <strong>{offer.title}</strong>
                               <span>{t.offerFinish}: {offer.finish || t.notSpecified}</span>
