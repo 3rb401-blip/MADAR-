@@ -369,7 +369,9 @@ export default function App() {
     const client = supabase;
     let active = true;
     const loadUnread = async () => {
-      const { count, error } = await client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
+      let unreadQuery = client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
+      if (isTrader) unreadQuery = unreadQuery.in("type", ["inquiry", "request"]);
+      const { count, error } = await unreadQuery;
       if (active && !error) setUnreadNotifications(count ?? 0);
     };
     void loadUnread();
@@ -380,7 +382,7 @@ export default function App() {
         void loadUnread();
         if (payload.eventType === "INSERT") {
           const incoming = payload.new as { user_id?: string; type?: string; message_id?: string };
-          if (incoming.user_id === userId && "Notification" in window && Notification.permission === "granted") {
+          if (incoming.user_id === userId && (!isTrader || incoming.type === "inquiry" || incoming.type === "request") && "Notification" in window && Notification.permission === "granted") {
             if (incoming.type === "inquiry") {
               new Notification("MADAR", { body: language === "AR" ? "وصلك استفسار جديد من أحد المشترين" : "A buyer sent you a new product inquiry", tag: "madar-inquiry-" + String((payload.new as { ref_id?: number }).ref_id ?? "new") });
             } else if (incoming.type === "message") {
@@ -391,7 +393,7 @@ export default function App() {
       })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
-  }, [userId, language]);
+  }, [userId, language, isTrader]);
 
   // Keep the signed-in user's avatar in the global header, including after
   // profile-photo uploads made from the account page.
@@ -778,7 +780,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
             </div>
-            {page === "messages" ? <div className="madar-coming-soon-wrap"><div className="madar-coming-soon-card"><div className="madar-coming-soon-emblem"><MessageCircle size={28}/></div><span className="madar-coming-soon-kicker">{isArabic ? "تجربة MADAR تتطور" : "THE MADAR EXPERIENCE IS EVOLVING"}</span><h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1><p>{isArabic ? "نعمل على إطلاق مساحة تواصل متكاملة تجمع التجار والعملاء داخل مدار. وحتى إطلاقها، يمكنك التواصل مباشرة مع التاجر عبر واتساب من صفحة معرضه." : "We are preparing a dedicated space that brings traders and customers together on MADAR. Until launch, you can contact traders through WhatsApp from their gallery page."}</p><div className="madar-coming-soon-rule"><span/></div><span className="madar-coming-soon-note">{isArabic ? "إمبراطورية الأحجار · MADAR" : "EMPIRE OF STONES · MADAR"}</span></div></div> : <MessagingCenter language={language} userId={userId} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} onOpenInquiry={() => { setDashboardInitialTab("inquiries"); navigateTo("/dashboard"); }} />}
+            {page === "messages" ? <div className="madar-coming-soon-wrap"><div className="madar-coming-soon-card"><div className="madar-coming-soon-emblem"><MessageCircle size={28}/></div><span className="madar-coming-soon-kicker">{isArabic ? "تجربة MADAR تتطور" : "THE MADAR EXPERIENCE IS EVOLVING"}</span><h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1><p>{isArabic ? "نعمل على إطلاق مساحة تواصل متكاملة تجمع التجار والعملاء داخل مدار. وحتى إطلاقها، يمكنك التواصل مباشرة مع التاجر عبر واتساب من صفحة معرضه." : "We are preparing a dedicated space that brings traders and customers together on MADAR. Until launch, you can contact traders through WhatsApp from their gallery page."}</p><div className="madar-coming-soon-rule"><span/></div><span className="madar-coming-soon-note">{isArabic ? "إمبراطورية الأحجار · MADAR" : "EMPIRE OF STONES · MADAR"}</span></div></div> : <MessagingCenter language={language} userId={userId} isTrader={isTrader} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} onOpenInquiry={() => { setDashboardInitialTab("inquiries"); navigateTo("/dashboard"); }} />}
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
