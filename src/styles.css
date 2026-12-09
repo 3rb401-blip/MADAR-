@@ -5591,3 +5591,89 @@ html[data-theme="dark"] .madar-app .hero-arrow {
  .workspace-listing-step-actions button{width:100%;min-height:49px}
 }
 @media(prefers-reduced-motion:reduce){.workspace-create-form *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Bottom navigation balance pass — equal cells, consistent icon/label rhythm. */
+@media(max-width:760px){
+ .madar-app{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ .madar-bottom-nav{
+   grid-template-columns:repeat(5,minmax(0,1fr));
+   gap:0;
+   min-height:72px;
+   padding:7px 9px;
+   border-radius:21px;
+ }
+ .madar-bottom-nav button{
+   width:100%;
+   min-width:0;
+   height:56px;
+   min-height:56px;
+   gap:4px;
+   padding:4px 1px;
+   border-radius:13px;
+ }
+ .madar-bottom-nav button>svg,
+ .madar-bottom-nav-icon{
+   width:21px;
+   height:21px;
+   flex:0 0 21px;
+ }
+ .madar-bottom-nav button>span:last-child{
+   display:block;
+   width:100%;
+   max-width:100%;
+   font-size:10px;
+   line-height:13px;
+   font-weight:700;
+   text-align:center;
+ }
+ .madar-bottom-nav button.active:before{
+   top:1px;
+   inset-inline:calc(50% - 9px);
+   width:18px;
+ }
+ .madar-bottom-nav .madar-bottom-nav-create{
+   position:relative;
+   top:0;
+   width:100%;
+   height:56px;
+   min-height:56px;
+   display:flex;
+   flex-direction:column;
+   align-items:center;
+   justify-content:center;
+   gap:3px;
+   padding:3px 1px;
+   border:0;
+   border-radius:13px;
+   background:transparent;
+   color:var(--text-muted,#a9a9a9);
+   box-shadow:none;
+ }
+ .madar-bottom-nav .madar-bottom-nav-create::before{display:none}
+ .madar-bottom-nav .madar-bottom-nav-create>svg{
+   width:21px;
+   height:21px;
+   flex:0 0 21px;
+   box-sizing:content-box;
+   padding:5px;
+   border:1px solid color-mix(in srgb,var(--gold,#c5a46d) 42%,transparent);
+   border-radius:11px;
+   background:linear-gradient(145deg,var(--gold-light,#dfc38c),var(--gold,#c5a46d));
+   color:#211d15;
+   box-shadow:0 3px 9px rgba(0,0,0,.16);
+ }
+ .madar-bottom-nav .madar-bottom-nav-create>span{
+   color:inherit;
+   font-size:10px;
+   line-height:13px;
+   font-weight:750;
+ }
+ .madar-bottom-nav .madar-bottom-nav-create:active{transform:scale(.96)}
+ .madar-bottom-nav-avatar{width:21px;height:21px;border-radius:7px}
+}
+@media(max-width:380px){
+ .madar-bottom-nav{inset-inline:8px;padding-inline:5px}
+ .madar-bottom-nav button>span:last-child,
+ .madar-bottom-nav .madar-bottom-nav-create>span{font-size:9px}
+}
