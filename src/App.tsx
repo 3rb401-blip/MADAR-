@@ -219,7 +219,7 @@ function getInitialTheme(): Theme {
 }
 
 /* MADAR BRAND — COMPLETE LOGO LOCKUP */
-function BrandLogo({ language }: { language: Language }) {
+function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
   const isArabic = language === "AR";
 
   return (
@@ -229,7 +229,7 @@ function BrandLogo({ language }: { language: Language }) {
     >
       <img
         className="brand-logo"
-        src={LOGO_URL}
+        src={theme === "light" ? "/madar-icon-light.svg" : LOGO_URL}
         alt="MADAR - Empire of Stones"
       />
 
@@ -639,7 +639,7 @@ export default function App() {
               navigateTo("/");
             }}
           >
-            <BrandLogo language={language} />
+            <BrandLogo language={language} theme={theme} />
           </a>
 
           <nav className={`navigation ${menuOpen ? "open" : ""}`}>
