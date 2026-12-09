@@ -5431,3 +5431,8 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .buyer-empty-state>p{max-width:440px;margin:0;color:var(--text-muted);font-size:14px;line-height:1.9}
 .buyer-browse-button{margin-top:5px;background:var(--gold);border-color:var(--gold);color:#211a0e}
 @media(max-width:640px){.buyer-workspace{padding:22px 12px 76px}.buyer-workspace-heading{align-items:stretch;flex-direction:column;gap:15px;margin-bottom:15px;padding:20px 17px;border-radius:18px}.buyer-workspace-heading h1{font-size:27px}.buyer-workspace-heading p{font-size:13px}.buyer-profile-button{width:100%}.buyer-inquiries-panel{min-height:270px;padding:18px 14px;border-radius:17px}.buyer-empty-state{padding:16px 4px}.buyer-empty-state>strong{font-size:18px}.buyer-empty-state>p{font-size:13px}}
+
+.admin-account-verified{display:inline-flex!important;align-items:center;width:max-content;padding:3px 9px;border-radius:999px;background:rgba(34,150,95,.12);color:#23865a;font-weight:750}
+.admin-account-unverified{display:inline-flex!important;align-items:center;width:max-content;padding:3px 9px;border-radius:999px;background:rgba(170,130,65,.12);color:var(--text-muted);font-weight:700}
+.admin-account-panel .admin-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.admin-account-panel .admin-list article{align-items:stretch;flex-direction:column;gap:12px}.admin-account-panel .admin-actions{width:100%}.admin-account-panel .admin-actions button{flex:1;min-width:0}}
