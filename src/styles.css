@@ -5707,3 +5707,9 @@ html[data-theme="dark"] .madar-app .hero-arrow {
  .trader-workspace-standalone .workspace-listing-step-actions{display:grid;grid-template-columns:1fr;gap:9px}
  .trader-workspace-standalone .workspace-listing-step-actions button{width:100%;min-height:46px}
 }
+
+/* Keep the dedicated publishing workspace free from global fixed/stacked UI. */
+.madar-app:has(.trader-create-route) .footer,
+.madar-app:has(.trader-create-route) .madar-bottom-nav,
+.madar-app:has(.trader-create-route) .madar-support{display:none!important}
+.madar-app:has(.trader-create-route){padding-bottom:0!important}
