@@ -6297,3 +6297,60 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 @media(prefers-reduced-motion:reduce){
  .workspace-listing-media-step .workspace-image-upload,.workspace-listing-media-step .workspace-camera-upload{transition:none}
 }
+
+
+/* Upload area refinement: larger centered photo action above the camera action. */
+.workspace-listing-media-step .workspace-media-upload{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:14px;
+  width:100%;
+}
+.workspace-listing-media-step .workspace-image-upload{
+  width:min(100%,820px);
+  min-height:270px;
+  padding:34px 24px;
+  border-width:2px;
+  border-radius:22px;
+  gap:13px;
+  justify-self:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.workspace-listing-media-step .workspace-image-upload>svg{
+  width:54px;
+  height:54px;
+  padding:13px;
+  border-radius:17px;
+}
+.workspace-listing-media-step .workspace-image-upload strong{font-size:18px}
+.workspace-listing-media-step .workspace-image-upload>span{font-size:13px}
+.workspace-listing-media-step .workspace-image-upload>small{font-size:11px}
+.workspace-listing-media-step .workspace-camera-upload{
+  width:min(100%,820px);
+  min-height:88px;
+  padding:16px 22px;
+  flex-direction:row;
+  gap:14px;
+  border-width:2px;
+  border-radius:18px;
+  justify-self:center;
+  font-size:14px;
+}
+.workspace-listing-media-step .workspace-camera-upload svg{
+  width:30px;
+  height:30px;
+  padding:9px;
+  border-radius:12px;
+}
+@media(max-width:700px){
+  .workspace-listing-media-step .workspace-media-upload{grid-template-columns:minmax(0,1fr);gap:11px}
+  .workspace-listing-media-step .workspace-image-upload{
+    width:100%;min-height:235px;padding:28px 18px;border-width:2px;border-radius:20px
+  }
+  .workspace-listing-media-step .workspace-image-upload>svg{width:48px;height:48px;padding:12px}
+  .workspace-listing-media-step .workspace-image-upload strong{font-size:17px}
+  .workspace-listing-media-step .workspace-camera-upload{
+    width:100%;min-height:78px;flex-direction:row;padding:14px 18px;border-width:2px
+  }
+}
