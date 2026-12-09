@@ -7107,3 +7107,207 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
   .madar-google-setup-overlay { padding: 12px; align-items: start; }
   .madar-google-setup-card { border-radius: 18px; }
 }
+
+
+/* Google account completion — compact, refined MADAR dialog */
+.madar-google-setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(7, 12, 20, .68);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.madar-google-setup-card {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: min( min(760px, calc(100dvh - 40px)));
+  overflow-y: auto;
+  padding: 28px 30px 22px;
+  border: 1px solid color-mix(in srgb, var(--border-color, #b99a63) 35%, transparent);
+  border-radius: 22px;
+  background: var(--surface, #111923);
+  color: var(--text-primary, #f4f0e8);
+  box-shadow: 0 28px 90px rgba(0,0,0,.38), 0 2px 12px rgba(0,0,0,.16);
+  text-align: start;
+  animation: madar-google-setup-in .22s ease-out both;
+}
+.madar-google-setup-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  border: 1px solid rgba(190,157,100,.5);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(190,157,100,.22), rgba(190,157,100,.06));
+  color: #c9a66d;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+.madar-google-setup-eyebrow {
+  display: block;
+  color: #c9a66d;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-align: center;
+}
+.madar-google-setup-card h1 {
+  margin: 7px 0 5px;
+  font-size: clamp(21px, 4vw, 25px);
+  line-height: 1.25;
+  font-weight: 750;
+  text-align: center;
+}
+.madar-google-setup-description {
+  max-width: 330px;
+  margin: 0 auto 19px;
+  color: var(--text-secondary, #aab2bd);
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: center;
+}
+.madar-google-setup-card form {
+  display: grid;
+  gap: 12px;
+}
+.madar-google-setup-card form > label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-primary, #f4f0e8);
+  font-size: 12px;
+  font-weight: 650;
+}
+.madar-google-setup-card form > label input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, rgba(255,255,255,.14));
+  border-radius: 11px;
+  outline: none;
+  background: var(--input-bg, rgba(255,255,255,.045));
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.madar-google-setup-card form > label input:focus {
+  border-color: #c5a16a;
+  box-shadow: 0 0 0 3px rgba(197,161,106,.14);
+}
+.madar-google-setup-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  min-width: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 0;
+}
+.madar-google-setup-roles legend {
+  margin-bottom: 7px;
+  color: var(--text-primary, #f4f0e8);
+  font-size: 12px;
+  font-weight: 650;
+}
+.madar-google-setup-roles label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, rgba(255,255,255,.14));
+  border-radius: 11px;
+  background: var(--input-bg, rgba(255,255,255,.035));
+  color: var(--text-secondary, #aab2bd);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  transition: .18s ease;
+}
+.madar-google-setup-roles label.selected {
+  border-color: #c5a16a;
+  background: rgba(197,161,106,.12);
+  color: var(--text-primary, #f4f0e8);
+  box-shadow: inset 0 0 0 1px rgba(197,161,106,.12);
+}
+.madar-google-setup-roles input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.madar-google-setup-roles label:focus-within {
+  outline: 2px solid #c5a16a;
+  outline-offset: 2px;
+}
+.madar-google-setup-error {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(220,90,90,.28);
+  border-radius: 10px;
+  background: rgba(220,90,90,.08);
+  color: #e98d8d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.madar-google-setup-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 45px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #c9a66d, #a9824e);
+  color: #17130d;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: filter .18s ease, transform .18s ease;
+}
+.madar-google-setup-submit:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+.madar-google-setup-submit:disabled {
+  cursor: wait;
+  opacity: .72;
+}
+.madar-google-setup-privacy {
+  margin: 13px 0 0;
+  color: var(--text-secondary, #aab2bd);
+  font-size: 10px;
+  line-height: 1.55;
+  text-align: center;
+}
+@keyframes madar-google-setup-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 520px) {
+  .madar-google-setup-overlay { padding: 12px; }
+  .madar-google-setup-card {
+    width: min(100%, 390px);
+    max-height: calc(100dvh - 24px);
+    padding: 22px 19px 17px;
+    border-radius: 18px;
+  }
+  .madar-google-setup-mark { width: 38px; height: 38px; margin-bottom: 9px; }
+  .madar-google-setup-description { margin-bottom: 15px; font-size: 12px; }
+  .madar-google-setup-card form { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .madar-google-setup-card { animation: none; }
+}
