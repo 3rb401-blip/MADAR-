@@ -4797,3 +4797,86 @@ html[data-theme="light"] .stone-image-expand {
 .workspace-profile-edit>.workspace-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .workspace-profile-edit-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid var(--border)}
 @media(max-width:600px){.workspace-profile-summary>.workspace-panel-heading{align-items:flex-start;flex-direction:column}.workspace-profile-summary>.workspace-panel-heading>.workspace-primary{width:100%}.workspace-profile-grid{grid-template-columns:1fr}.workspace-profile-grid .workspace-profile-wide{grid-column:auto}.workspace-profile-footer{align-items:stretch;flex-direction:column}.workspace-profile-footer .secondary-button{width:100%}.workspace-profile-edit>.workspace-panel-heading{align-items:flex-start}.workspace-profile-edit-actions{flex-direction:column-reverse}.workspace-profile-edit-actions>*{width:100%}}
+
+
+/* MADAR product studio — refined visual pass */
+.workspace-create-form{
+  border:1px solid var(--border-strong);
+  border-radius:22px;
+  background:var(--surface);
+  box-shadow:0 22px 60px rgba(0,0,0,.16);
+}
+.workspace-listing-form-heading{
+  position:relative;
+  padding:4px 4px 22px;
+}
+.workspace-listing-form-heading:before{
+  content:"";
+  position:absolute;
+  inset-inline-start:4px;
+  top:0;
+  width:46px;
+  height:3px;
+  border-radius:3px;
+  background:var(--gold);
+}
+.workspace-listing-form-heading h2{letter-spacing:-.035em}
+.workspace-listing-heading-meta>span{
+  border-radius:10px;
+  background:var(--surface-2);
+  border-color:var(--border);
+  color:var(--muted);
+}
+.workspace-media-intro{
+  align-items:center;
+  padding:20px 22px;
+  border-radius:16px;
+  border-color:var(--border-strong);
+  background:linear-gradient(115deg,var(--surface-2),var(--surface));
+}
+.workspace-media-intro>strong{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:baseline;
+  justify-content:center;
+  gap:4px;
+  min-width:76px;
+  min-height:42px;
+  padding:9px 13px;
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:17px;
+  line-height:1;
+  font-weight:900;
+  box-shadow:0 4px 14px rgba(0,0,0,.06);
+}
+.workspace-media-intro>strong small{font-size:11px;color:var(--muted);font-weight:750}
+.workspace-image-upload{
+  min-height:205px;
+  border:1px dashed var(--border-strong);
+  border-radius:16px;
+  background:var(--surface-2);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.workspace-image-upload:hover{
+  border-color:var(--gold);
+  background:color-mix(in srgb,var(--gold) 6%,var(--surface));
+  transform:translateY(-1px);
+}
+.workspace-image-upload>svg{color:var(--gold-light)}
+.workspace-camera-upload{
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+.workspace-listing-step-actions{
+  border-radius:15px;
+  box-shadow:0 8px 26px rgba(0,0,0,.08);
+}
+@media(max-width:600px){
+  .workspace-create-form{padding:16px;border-radius:17px}
+  .workspace-media-intro{align-items:flex-start;padding:15px}
+  .workspace-media-intro>strong{min-width:66px;min-height:38px;padding:8px 10px;border-radius:10px;font-size:15px}
+  .workspace-image-upload{min-height:170px}
+}
