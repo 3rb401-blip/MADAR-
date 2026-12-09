@@ -7311,3 +7311,155 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 @media (prefers-reduced-motion: reduce) {
   .madar-google-setup-card { animation: none; }
 }
+
+
+/* MADAR multi-account switcher */
+.madar-account-switcher-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.madar-account-switcher-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.madar-account-switcher-trigger:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+.madar-account-switcher-trigger:disabled,
+.madar-account-switcher-item:disabled,
+.madar-account-add-button:disabled { opacity: .65; cursor: wait; }
+.madar-account-switcher-trigger > svg { color: var(--gold); }
+.madar-account-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: #17130c;
+  background: var(--gold-light);
+  font-size: 10px;
+  font-weight: 900;
+}
+.madar-account-switcher-panel {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 12px);
+  inset-inline-end: 0;
+  width: min(330px, calc(100vw - 28px));
+  padding: 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 18px 55px rgba(0,0,0,.28);
+  text-align: start;
+  animation: madar-account-panel-in .18s ease-out;
+}
+@keyframes madar-account-panel-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.madar-account-switcher-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 3px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.madar-account-switcher-heading strong { font-size: 14px; color: var(--text); }
+.madar-account-switcher-heading small,
+.madar-account-switcher-note { color: var(--muted); font-size: 11px; line-height: 1.7; }
+.madar-account-switcher-list {
+  display: grid;
+  gap: 6px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 10px 0;
+}
+.madar-account-switcher-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--text);
+  background: transparent;
+  text-align: start;
+}
+.madar-account-switcher-item:hover,
+.madar-account-switcher-item.is-current {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.madar-account-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #17130c;
+  background: linear-gradient(140deg, var(--gold-light), var(--gold));
+}
+.madar-account-email {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 750;
+}
+.madar-account-email small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500; }
+.madar-account-current-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #29965c;
+  box-shadow: 0 0 0 3px rgba(41,150,92,.13);
+}
+.madar-account-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--gold-light);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 800;
+}
+.madar-account-add-button:hover:not(:disabled) { border-color: var(--gold); filter: brightness(1.06); }
+.madar-account-switcher-note { margin: 9px 3px 0; text-align: center; }
+@media (max-width: 900px) {
+  .madar-account-switcher-trigger { min-height: 38px; padding: 0 10px; font-size: 10px; }
+}
+@media (max-width: 600px) {
+  .madar-account-switcher-panel { position: fixed; top: 112px; inset-inline: 12px; width: auto; max-width: none; }
+  .madar-account-switcher-trigger { gap: 5px; padding: 0 9px; }
+  .madar-account-switcher-trigger > span:nth-child(2) { display: none; }
+}
