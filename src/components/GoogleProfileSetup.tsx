@@ -95,6 +95,7 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
         full_name: name,
         phone: mobile,
         whatsapp: mobile,
+        onboarding_complete: true,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
       if (profileError) throw profileError;
