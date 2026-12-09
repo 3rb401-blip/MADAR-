@@ -261,6 +261,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -851,7 +852,21 @@ export default function App() {
           </section>
         ) : (
           <>
-            <section className="hero" id="home">
+            <section
+              className="hero"
+              id="home"
+              onTouchStart={(event) => setHeroTouchStartX(event.changedTouches[0]?.clientX ?? null)}
+              onTouchEnd={(event) => {
+                if (heroTouchStartX === null) return;
+                const deltaX = event.changedTouches[0]?.clientX - heroTouchStartX;
+                if (Math.abs(deltaX) >= 45) {
+                  if (deltaX < 0) showNextSlide();
+                  else showPreviousSlide();
+                }
+                setHeroTouchStartX(null);
+              }}
+              onTouchCancel={() => setHeroTouchStartX(null)}
+            >
               <div className="hero-background" aria-hidden="true">
                 {heroSlides.map((slide, index) => (
                   <div
@@ -939,42 +954,6 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="hero-controls" dir="ltr">
-                <button
-                  className="hero-arrow"
-                  onClick={showPreviousSlide}
-                  type="button"
-                  aria-label={t.previousSlide}
-                  title={t.previousSlide}
-                >
-                  <ChevronLeft size={20} />
-                </button>
-
-                <div className="hero-indicators">
-                  {heroSlides.map((slide, index) => (
-                    <button
-                      key={slide.image}
-                      className={`hero-indicator ${
-                        index === activeSlide ? "active" : ""
-                      }`}
-                      onClick={() => setActiveSlide(index)}
-                      type="button"
-                      aria-label={`${index + 1} / 3`}
-                      aria-current={index === activeSlide ? "true" : undefined}
-                    />
-                  ))}
-                </div>
-
-                <button
-                  className="hero-arrow"
-                  onClick={showNextSlide}
-                  type="button"
-                  aria-label={t.nextSlide}
-                  title={t.nextSlide}
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
             </section>
 
             <section className="madar-promo-section" aria-labelledby="madar-promo-title">
