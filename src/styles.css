@@ -5456,3 +5456,20 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .madar-delete-cancel{border:1px solid var(--border-strong,#c8b98f);background:transparent;color:var(--text)}
 .madar-delete-confirm{border:1px solid #a83e35;background:#a83e35;color:white}
 @media(max-width:520px){.madar-delete-overlay{padding:12px;align-items:end}.madar-delete-dialog{width:100%;padding:30px 19px 20px;border-radius:22px 22px 16px 16px}.madar-delete-dialog h2{font-size:22px}.madar-delete-warning{font-size:13px}.madar-delete-actions{grid-template-columns:1fr}.madar-delete-actions button{min-height:46px}}
+
+
+/* MADAR social showroom profile header and centered TikTok-style create action. */
+.workspace-social-profile{overflow:hidden;margin:-2px -2px 22px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
+.workspace-social-profile-cover{height:104px;display:flex;align-items:flex-start;padding:15px 18px;background:radial-gradient(ellipse at 80% 0,rgba(218,187,123,.26),transparent 48%),linear-gradient(115deg,#24241f,#48402f 58%,#25251f);color:rgba(255,255,255,.78);font-size:9px;font-weight:850;letter-spacing:.18em}
+.workspace-social-profile-main{display:flex;align-items:center;gap:14px;padding:0 19px 18px}
+.workspace-social-profile-avatar{width:76px;height:76px;flex:none;margin-top:-34px;display:grid;place-items:center;overflow:hidden;border:4px solid var(--surface);border-radius:22px;background:var(--surface-2);color:var(--gold)}
+.workspace-social-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.workspace-social-profile-copy{min-width:0;flex:1;padding-top:9px}
+.workspace-social-profile-copy h2{margin:0;color:var(--text);font-size:19px;font-weight:900}
+.workspace-social-profile-copy p{margin:5px 0;color:var(--text-muted);font-size:12px;line-height:1.7}
+.workspace-social-profile-meta{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:11px}
+.workspace-social-edit{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.madar-bottom-nav-create{position:relative;top:-13px;width:54px;height:42px;display:grid;place-items:center;flex:none;border:0;border-radius:13px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#211d15;box-shadow:0 5px 16px rgba(0,0,0,.22);cursor:pointer}
+.madar-bottom-nav-create::before{content:"";position:absolute;inset:-4px;border:1px solid rgba(201,164,92,.45);border-radius:16px;pointer-events:none}
+.madar-bottom-nav-create:active{transform:scale(.96)}
+@media(max-width:600px){.workspace-social-profile{margin:0 0 16px;border-radius:16px}.workspace-social-profile-cover{height:84px}.workspace-social-profile-main{align-items:flex-start;flex-wrap:wrap;padding:0 13px 14px;gap:10px}.workspace-social-profile-avatar{width:66px;height:66px;margin-top:-29px;border-radius:19px}.workspace-social-profile-copy{padding-top:7px}.workspace-social-profile-copy h2{font-size:16px}.workspace-social-profile-copy p{font-size:11px}.workspace-social-edit{margin-inline-start:auto;margin-top:-2px}.madar-bottom-nav-create{width:50px;height:40px;top:-11px}}
