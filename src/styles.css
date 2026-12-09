@@ -4968,3 +4968,140 @@ html[data-theme="light"] .stone-image-expand {
 .profile-account-button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 @media(max-width:700px){.profile-account-actions{flex-direction:column;margin:28px 14px 44px;padding:16px}.profile-account-button{width:100%;min-width:0;flex:none}}
 @media(prefers-reduced-motion:reduce){.profile-account-button{transition:none}}
+
+
+/* MADAR home — calm, eye-comfortable visual refinement */
+html[data-theme="dark"] {
+  --gold: #b99a61;
+  --gold-light: #d5bd8b;
+  --page: #171816;
+  --surface: #20211e;
+  --surface-2: #282923;
+  --surface-3: #303129;
+  --header: #1b1c19;
+  --text: #eeeae1;
+  --text-soft: #d0cbbf;
+  --muted: #aaa69b;
+  --border: rgba(185, 154, 97, .18);
+  --border-strong: rgba(185, 154, 97, .34);
+  --input: #1b1c19;
+  --shadow: 0 12px 34px rgba(0,0,0,.18);
+}
+
+html[data-theme="dark"] .madar-app .announcement {
+  background: #b99a61;
+  color: #211d15;
+}
+
+html[data-theme="dark"] .madar-app .hero {
+  min-height: 570px;
+  background: #242520 !important;
+}
+
+html[data-theme="dark"] .madar-app .hero-background::after {
+  background:
+    linear-gradient(90deg,
+      rgba(17,18,16,.08) 0%,
+      rgba(17,18,16,.22) 32%,
+      rgba(17,18,16,.48) 66%,
+      rgba(17,18,16,.70) 100%),
+    linear-gradient(0deg, rgba(17,18,16,.24), rgba(17,18,16,.08));
+}
+
+html[data-theme="dark"] .madar-app .hero::before {
+  background: radial-gradient(ellipse at 18% 48%,
+    transparent 0%, rgba(17,18,16,.08) 58%, rgba(17,18,16,.30) 100%);
+}
+
+html[data-theme="dark"] .madar-app .hero h1 {
+  text-shadow: 0 2px 16px rgba(0,0,0,.34);
+}
+
+html[data-theme="dark"] .madar-app .hero-description {
+  color: rgba(250,248,241,.88) !important;
+}
+
+html[data-theme="dark"] .madar-app .primary-button,
+html[data-theme="dark"] .madar-app .search-button,
+html[data-theme="dark"] .madar-app .register-button {
+  background: #b99a61;
+  border-color: #b99a61;
+  color: #211d15;
+}
+
+html[data-theme="dark"] .madar-app .secondary-button {
+  border-color: rgba(213,189,139,.58);
+  color: #f0ece3;
+}
+
+html[data-theme="dark"] .madar-app .madar-promo-section {
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(185,154,97,.11), transparent 42%),
+    linear-gradient(125deg, #282923, #22231f 62%, #1e201c);
+  border-color: rgba(185,154,97,.24);
+  box-shadow: 0 12px 34px rgba(0,0,0,.14);
+}
+
+html[data-theme="dark"] .madar-app .feature-card {
+  background: #22231f;
+  border-color: rgba(185,154,97,.17);
+  border-radius: 8px;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+html[data-theme="dark"] .madar-app .feature-card:hover {
+  border-color: rgba(185,154,97,.42);
+  transform: translateY(-2px);
+}
+
+html[data-theme="dark"] .madar-app .search-section {
+  border-radius: 10px;
+  border-color: rgba(185,154,97,.22);
+}
+
+html[data-theme="dark"] .madar-app .footer {
+  background: #1b1c19;
+}
+
+html[data-theme="dark"] .madar-app .hero-slider-arrow,
+html[data-theme="dark"] .madar-app .hero-arrow {
+  background: rgba(25,26,23,.48);
+  border-color: rgba(238,234,225,.32);
+}
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] .madar-app .hero {
+    min-height: 540px;
+  }
+  html[data-theme="dark"] .madar-app .hero-background::after {
+    background:
+      linear-gradient(0deg, rgba(17,18,16,.74) 0%, rgba(17,18,16,.40) 58%, rgba(17,18,16,.18) 100%),
+      linear-gradient(90deg, rgba(17,18,16,.12), rgba(17,18,16,.28));
+  }
+  html[data-theme="dark"] .madar-app .hero-content {
+    padding: 68px 24px 92px;
+  }
+  html[data-theme="dark"] .madar-app .hero h1 {
+    font-size: clamp(36px, 10vw, 54px);
+    line-height: 1.42;
+  }
+  html[data-theme="dark"] .madar-app .hero-description {
+    max-width: 440px;
+    font-size: 13px;
+    line-height: 1.95;
+  }
+  html[data-theme="dark"] .madar-app .madar-promo-section {
+    margin: 38px 14px;
+    border-radius: 10px;
+  }
+  html[data-theme="dark"] .madar-app .section {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] .madar-app .feature-card {
+    transition: none;
+  }
+}
