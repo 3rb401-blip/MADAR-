@@ -312,6 +312,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [googleProfileSetupOpen, setGoogleProfileSetupOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminCheckReady, setAdminCheckReady] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings" | "inquiries">("profile");
   const [dashboardFocusListingForm, setDashboardFocusListingForm] = useState(false);
@@ -415,23 +416,53 @@ export default function App() {
   }, [userId]);
 
   useEffect(() => {
+    // Fail closed immediately whenever the authenticated account changes.
+    // This prevents the previous administrator's UI permission from carrying
+    // over while Supabase restores or switches to another account.
+    setIsAdmin(false);
+    setAdminCheckReady(false);
+    setIsTrader(false);
+
     if (!supabase || !userId) {
-      setIsAdmin(false);
-      setIsTrader(false);
+      setAdminCheckReady(true);
       return;
     }
+
     let active = true;
-    Promise.all([
-      supabase.rpc("hf_is_admin"),
-      supabase.from("hf_account_roles").select("account_type").eq("user_id", userId),
-    ]).then(([adminResult, rolesResult]) => {
-      if (!active) return;
-      setIsAdmin(!adminResult.error && adminResult.data === true);
-      setIsTrader(!rolesResult.error && (rolesResult.data ?? []).some((row) => row.account_type === "trader"));
-    }).catch((error) => {
-      console.error("MADAR account capabilities", error);
-      if (active) { setIsAdmin(false); setIsTrader(false); }
-    });
+    void (async () => {
+      try {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (!active) return;
+        if (userError || !user || user.id !== userId) {
+          setIsAdmin(false);
+          setIsTrader(false);
+          setAdminCheckReady(true);
+          return;
+        }
+
+        const [adminResult, rolesResult] = await Promise.all([
+          supabase.rpc("hf_is_admin"),
+          supabase.from("hf_account_roles").select("account_type").eq("user_id", userId),
+        ]);
+        if (!active) return;
+
+        // Confirm the session did not change while the permission checks ran.
+        const { data: { user: confirmedUser } } = await supabase.auth.getUser();
+        if (!active) return;
+        const sameUser = confirmedUser?.id === userId;
+        setIsAdmin(sameUser && !adminResult.error && adminResult.data === true);
+        setIsTrader(sameUser && !rolesResult.error && (rolesResult.data ?? []).some((row) => row.account_type === "trader"));
+        setAdminCheckReady(true);
+      } catch (error) {
+        console.error("MADAR account capabilities", error);
+        if (active) {
+          setIsAdmin(false);
+          setIsTrader(false);
+          setAdminCheckReady(true);
+        }
+      }
+    })();
+
     return () => { active = false; };
   }, [userId]);
 
@@ -812,7 +843,7 @@ export default function App() {
               </span>
             </button>
 
-            {isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
+            {authReady && adminCheckReady && userId && isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
 
             <button
               className="language-button"
