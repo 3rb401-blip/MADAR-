@@ -115,23 +115,9 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "Release signing key configured."
           else
-            STORE_PASS="$(openssl rand -hex 24)"
-            KEY_PASS="$STORE_PASS"
-            keytool -genkeypair -v \
-              -keystore android/app/madar-upload.jks \
-              -storepass "$STORE_PASS" \
-              -keypass "$KEY_PASS" \
-              -alias madar-upload \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=MADAR Android, OU=App, O=MADAR, L=Cairo, ST=Cairo, C=EG"
-            {
-              echo "MADAR_ANDROID_KEYSTORE_BASE64=$(base64 -w0 android/app/madar-upload.jks)"
-              echo "MADAR_ANDROID_STORE_PASSWORD=$STORE_PASS"
-              echo "MADAR_ANDROID_KEY_PASSWORD=$KEY_PASS"
-              echo "MADAR_ANDROID_KEY_ALIAS=madar-upload"
-            } > /tmp/madar-signing-secrets.txt
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "First-time signing key generated; retrieve the private setup artifact."
+            echo "Release signing secrets are not configured; skipping Release build safely."
+
           fi
       - name: Build signed Release APK
         if: steps.signing.outputs.ready == 'true'
@@ -163,12 +149,3 @@ jobs:
           replacesArtifacts: true
           makeLatest: true
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upload first-time signing setup
-        if: steps.signing.outputs.ready == 'false'
-        uses: actions/upload-artifact@v4
-        with:
-          name: MADAR-Android-Signing-Setup
-          path: |
-            android/app/madar-upload.jks
-            /tmp/madar-signing-secrets.txt
-          retention-days: 1
