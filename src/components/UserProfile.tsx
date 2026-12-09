@@ -218,6 +218,16 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
 
   const profileUrl = profileId ? `${window.location.origin}/profile/${encodeURIComponent(profileId)}` : "";
   const galleryUrl = profileUrl ? `${profileUrl}#gallery` : "";
+  // Wait until the public trader listings are rendered before jumping to the
+  // showroom section from a shared link or QR scan.
+  useEffect(() => {
+    if (!loading && profile?.account_type === "trader" && window.location.hash === "#gallery") {
+      const timer = window.setTimeout(() => {
+        document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+      return () => window.clearTimeout(timer);
+    }
+  }, [loading, profile?.account_type, profileId, gallery.length]);
   useEffect(() => {
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
@@ -401,7 +411,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           </div>
           <div className="madar-trader-qr-grid">
             {profileQr && <div className="madar-qr-card"><img src={profileQr} alt={ar ? "رمز QR لفتح حساب التاجر" : "QR code to open trader profile"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><small>{ar ? "امسح الرمز لعرض بيانات التاجر والتواصل معه." : "Scan to view trader details and contact options."}</small><a href={profileQr} download="madar-profile-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
-            {galleryQr && <div className="madar-qr-card"><img src={galleryQr} alt={ar ? "رمز QR لفتح معرض الخامات" : "QR code to open stone gallery"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><small>{ar ? "امسح الرمز لاستكشاف الخامات والإعلانات المعتمدة." : "Scan to explore approved stones and listings."}</small><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
+            {galleryQr && <div className="madar-qr-card"><img src={galleryQr} alt={ar ? "رمز QR لفتح معرض منتجات التاجر" : "QR code to open stone gallery"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><small>{ar ? "يفتح مباشرة معرض منتجات وأعمال التاجر المنشورة." : "Opens the trader's published products and work directly."}</small><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
           </div>
           {whatsappHref() && <a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "تواصل مع التاجر عبر واتساب" : "Chat with trader on WhatsApp"}</a>}
         </section>}
