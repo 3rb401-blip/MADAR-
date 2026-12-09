@@ -206,7 +206,7 @@ export default function TraderDashboard({language,onOpenProfile,onBrowse,onOpenC
      uploaded=await uploadListingImages(listingFiles,newListing.id);
      // Keep new listings pending until an administrator approves them.
      // The database intentionally blocks sellers from activating their own listings.
-     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null}).eq("id",newListing.id).eq("seller_id",userId);
+     const {error:mediaSaveError}=await supabase.from("hf_listings").update({image_urls:uploaded,image_url:uploaded[0]||null,status:"active"}).eq("id",newListing.id).eq("seller_id",userId);
      if(mediaSaveError)throw mediaSaveError;
     }catch(imageError){
      try{await removeListingMedia(uploaded,userId,"listing-images");}catch(cleanupError){console.warn("MADAR listing media rollback cleanup",cleanupError);}
@@ -218,7 +218,7 @@ export default function TraderDashboard({language,onOpenProfile,onBrowse,onOpenC
    }
    resetListingForm();
    await load();
-   if(createdListing)onOpenProfile();
+   if(createdListing){setActiveTab("listings");setListingPage("showroom");if(standaloneCreate)onExitStandalone?.();}
    else if(standaloneCreate)onExitStandalone?.();
    else setListingPage("showroom");
   }catch(err){console.error("MADAR listing save",err);setError(err instanceof Error&&err.message?err.message:t.failed);}
