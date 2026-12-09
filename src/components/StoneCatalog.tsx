@@ -1007,7 +1007,7 @@ export default function StoneCatalog({
                           <div className="stone-modal-offer" key={offer.id}>
                             {((offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).length > 0 || offer.video_urls?.length) && (
                               <div className="stone-modal-offer-media">
-                                {(offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).map((url,index)=><img key={`${offer.id}-image-${index}`} src={url} alt={`${offer.title} ${index+1}`} loading="lazy" />)}
+                                {(offer.image_urls?.length ? offer.image_urls : offer.image_url ? [offer.image_url] : []).map((url,index)=><MadarImageFallback key={`${offer.id}-image-${index}`} src={url} variant="gallery" alt={`${offer.title} ${index+1}`} />)}
                                 {(offer.video_urls??[]).map((url,index)=><video key={`${offer.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${offer.title} video ${index+1}`} />)}
                               </div>
                             )}
