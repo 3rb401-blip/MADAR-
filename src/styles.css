@@ -5677,3 +5677,33 @@ html[data-theme="dark"] .madar-app .hero-arrow {
  .madar-bottom-nav button>span:last-child,
  .madar-bottom-nav .madar-bottom-nav-create>span{font-size:9px}
 }
+
+
+/* Dedicated, isolated product-creation route: one page, one form, no dashboard collage. */
+.trader-create-route{min-height:calc(100vh - 110px);padding-bottom:40px}
+.trader-workspace-standalone{width:100%;max-width:1120px;margin:0 auto;padding:8px 0 28px}
+.trader-workspace-standalone>.workspace-heading,
+.trader-workspace-standalone>.workspace-tabs,
+.trader-workspace-standalone>.workspace-notice,
+.trader-workspace-standalone>.workspace-error-banner{display:none!important}
+.trader-workspace-standalone>.workspace-columns{display:block;width:100%;max-width:none;margin:0}
+.trader-workspace-standalone .workspace-create-form{position:static;top:auto;width:100%;max-width:none;max-height:none;overflow:visible;margin:0}
+.trader-workspace-standalone .workspace-listing-form-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:22px}
+.trader-workspace-standalone .workspace-listing-step{min-width:0}
+.trader-workspace-standalone .workspace-listing-media-step{width:100%}
+.trader-workspace-standalone .workspace-listing-step-actions{position:static}
+.trader-workspace-standalone .workspace-form-grid{min-width:0}
+.trader-workspace-standalone input,
+.trader-workspace-standalone select,
+.trader-workspace-standalone textarea{max-width:100%}
+@media(max-width:760px){
+ .trader-create-route{min-height:calc(100dvh - 72px);padding:0 12px 28px}
+ .trader-create-route>.catalog-page-top{position:relative;top:auto;margin-bottom:12px;padding:12px 0}
+ .trader-workspace-standalone{padding:0 0 24px}
+ .trader-workspace-standalone .workspace-create-form{padding:17px 14px;border-radius:18px}
+ .trader-workspace-standalone .workspace-listing-form-heading{display:block;padding-bottom:17px;margin-bottom:18px}
+ .trader-workspace-standalone .workspace-listing-heading-meta{margin-top:12px}
+ .trader-workspace-standalone .workspace-form-grid-two{grid-template-columns:minmax(0,1fr)}
+ .trader-workspace-standalone .workspace-listing-step-actions{display:grid;grid-template-columns:1fr;gap:9px}
+ .trader-workspace-standalone .workspace-listing-step-actions button{width:100%;min-height:46px}
+}
