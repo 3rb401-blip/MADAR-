@@ -1116,9 +1116,15 @@ export default function App() {
         <button type="button" className={page === "market" ? "active" : ""} aria-current={page === "market" ? "page" : undefined} onClick={openMarket}>
           <Store size={20} strokeWidth={page === "market" ? 2.4 : 1.9}/><span>{isArabic ? "السوق" : "Market"}</span>
         </button>
-        <button type="button" className={(isTrader ? page === "dashboard" : page === "traders") ? "active" : ""} aria-current={(isTrader ? page === "dashboard" : page === "traders") ? "page" : undefined} onClick={() => isTrader ? navigateTo("/dashboard") : navigateTo("/traders")}>
-          {isTrader ? <LayoutDashboard size={20} strokeWidth={page === "dashboard" ? 2.4 : 1.9}/> : <UsersRound size={20} strokeWidth={page === "traders" ? 2.4 : 1.9}/>}<span>{isTrader ? (isArabic ? "معرضي" : "Showroom") : (isArabic ? "الموردون" : "Suppliers")}</span>
-        </button>
+        {isTrader ? (
+          <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "إنشاء منشور جديد" : "Create a new post"} title={isArabic ? "إضافة منشور جديد" : "Create a new post"}>
+            <Plus size={27} strokeWidth={2.8}/>
+          </button>
+        ) : (
+          <button type="button" className={page === "traders" ? "active" : ""} aria-current={page === "traders" ? "page" : undefined} onClick={() => navigateTo("/traders")}>
+            <UsersRound size={20} strokeWidth={page === "traders" ? 2.4 : 1.9}/><span>{isArabic ? "الموردون" : "Suppliers"}</span>
+          </button>
+        )}
         <button type="button" className={page === "notifications" ? "active" : ""} aria-current={page === "notifications" ? "page" : undefined} onClick={() => userId ? navigateTo("/notifications") : openAuth("login")}>
           <span className="madar-bottom-nav-icon"><Bell size={20} strokeWidth={page === "notifications" ? 2.4 : 1.9}/>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</span><span>{isArabic ? "الإشعارات" : "Alerts"}</span>
         </button>
