@@ -57,9 +57,8 @@ jobs:
           git commit -m "Build MADAR production assets"
           git push --force origin HEAD:cloudflare-static
 
-
   android-apk:
-    name: Build MADAR Android APK
+    name: Build MADAR Android Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -90,7 +89,8 @@ jobs:
         run: node scripts/sync-android-icons.mjs
       - name: Sync Android project
         run: npx cap sync android
-      - name: Configure stable MADAR Android signing
+      - name: Configure release signing or prepare first-time signing key
+        id: signing
         env:
           MADAR_ANDROID_KEYSTORE_BASE64: ${{ secrets.MADAR_ANDROID_KEYSTORE_BASE64 }}
           MADAR_ANDROID_STORE_PASSWORD: ${{ secrets.MADAR_ANDROID_STORE_PASSWORD }}
@@ -109,29 +109,66 @@ jobs:
                       keyPassword System.getenv("MADAR_ANDROID_KEY_PASSWORD")
                   }
               }
-              buildTypes.debug.signingConfig = signingConfigs.madar
+              buildTypes.release.signingConfig = signingConfigs.madar
           }
           EOF
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing key configured."
           else
-            echo "Stable Android signing secrets are not configured yet; using temporary debug signing."
+            STORE_PASS="$(openssl rand -hex 24)"
+            KEY_PASS="$STORE_PASS"
+            keytool -genkeypair -v \
+              -keystore android/app/madar-upload.jks \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -alias madar-upload \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=MADAR Android, OU=App, O=MADAR, L=Cairo, ST=Cairo, C=EG"
+            {
+              echo "MADAR_ANDROID_KEYSTORE_BASE64=$(base64 -w0 android/app/madar-upload.jks)"
+              echo "MADAR_ANDROID_STORE_PASSWORD=$STORE_PASS"
+              echo "MADAR_ANDROID_KEY_PASSWORD=$KEY_PASS"
+              echo "MADAR_ANDROID_KEY_ALIAS=madar-upload"
+            } > /tmp/madar-signing-secrets.txt
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "First-time signing key generated; retrieve the private setup artifact."
           fi
-      - name: Build installable APK
+      - name: Build signed Release APK
+        if: steps.signing.outputs.ready == 'true'
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload MADAR APK
+        run: ./gradlew assembleRelease
+      - name: Verify Release APK signature
+        if: steps.signing.outputs.ready == 'true'
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          apksigner verify --verbose "$APK"
+          apksigner verify --print-certs "$APK"
+      - name: Upload MADAR Release APK
+        if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: MADAR-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: MADAR-Android-Release
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
-      - name: Publish installable APK download
+      - name: Publish signed Release APK
+        if: steps.signing.outputs.ready == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: android-latest
-          name: MADAR Android - Latest
-          artifacts: android/app/build/outputs/apk/debug/app-debug.apk
+          name: MADAR Android - Release
+          artifacts: android/app/build/outputs/apk/release/app-release.apk
           artifactContentType: application/vnd.android.package-archive
           allowUpdates: true
           replacesArtifacts: true
           makeLatest: true
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload first-time signing setup
+        if: steps.signing.outputs.ready == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MADAR-Android-Signing-Setup
+          path: |
+            android/app/madar-upload.jks
+            /tmp/madar-signing-secrets.txt
+          retention-days: 1
