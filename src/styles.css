@@ -5473,3 +5473,53 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .madar-bottom-nav-create::before{content:"";position:absolute;inset:-4px;border:1px solid rgba(201,164,92,.45);border-radius:16px;pointer-events:none}
 .madar-bottom-nav-create:active{transform:scale(.96)}
 @media(max-width:600px){.workspace-social-profile{margin:0 0 16px;border-radius:16px}.workspace-social-profile-cover{height:84px}.workspace-social-profile-main{align-items:flex-start;flex-wrap:wrap;padding:0 13px 14px;gap:10px}.workspace-social-profile-avatar{width:66px;height:66px;margin-top:-29px;border-radius:19px}.workspace-social-profile-copy{padding-top:7px}.workspace-social-profile-copy h2{font-size:16px}.workspace-social-profile-copy p{font-size:11px}.workspace-social-edit{margin-inline-start:auto;margin-top:-2px}.madar-bottom-nav-create{width:50px;height:40px;top:-11px}}
+
+
+/* Premium product publishing experience — media-first, responsive and editorial. */
+.workspace-create-form{position:relative;top:auto;display:flex;flex-direction:column;gap:0;width:100%;max-width:980px;margin-inline:auto;padding:clamp(18px,3vw,34px);border:1px solid var(--border-strong);border-radius:24px;background:var(--surface);box-shadow:0 22px 70px rgba(0,0,0,.16)}
+.workspace-listing-form-heading{align-items:center;padding:0 0 22px;margin:0 0 24px;border-bottom:1px solid var(--border)}
+.workspace-listing-form-heading h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;font-weight:900;color:var(--text)}
+.workspace-listing-form-heading p{max-width:560px;font-size:13px;line-height:1.9;color:var(--muted)}
+.workspace-listing-heading-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--gold-light);font-size:10px;font-weight:900;letter-spacing:.12em}
+.workspace-listing-media-step{order:0;gap:18px;margin:0 0 26px;padding:clamp(16px,2.5vw,26px);border:1px solid var(--border-strong);border-radius:20px;background:linear-gradient(145deg,rgba(201,164,92,.075),transparent 54%),var(--surface-2)}
+.workspace-listing-media-step .workspace-media-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.workspace-listing-media-step .workspace-media-intro h3{margin:6px 0 5px;color:var(--text);font-size:clamp(17px,2vw,21px);font-weight:900}
+.workspace-listing-media-step .workspace-media-intro p{max-width:540px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.workspace-listing-media-step .workspace-media-intro>strong{display:flex;align-items:baseline;gap:2px;padding:9px 13px;border:1px solid var(--border-strong);border-radius:12px;color:var(--gold-light);font-size:22px;font-variant-numeric:tabular-nums}
+.workspace-listing-media-step .workspace-media-intro>strong small{font-size:12px;color:var(--muted)}
+.workspace-media-upload{grid-template-columns:minmax(0,1fr) 150px;gap:12px}
+.workspace-image-upload{position:relative;display:flex;min-height:190px;align-items:center;justify-content:center;gap:10px;padding:24px;border:1.5px dashed var(--gold);border-radius:16px;background:rgba(201,164,92,.055);text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.workspace-image-upload:hover{border-color:var(--gold-light);background:rgba(201,164,92,.1);transform:translateY(-1px)}
+.workspace-image-upload>svg{color:var(--gold-light);width:30px;height:30px}
+.workspace-image-upload strong{font-size:16px;font-weight:900;color:var(--text)}
+.workspace-image-upload span{font-size:12px;line-height:1.7;color:var(--muted)}
+.workspace-image-upload input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+.workspace-image-upload small{font-size:10px}
+.workspace-camera-upload{min-width:0;flex-direction:column;border-radius:16px;background:var(--surface);font-size:12px;font-weight:800}
+.workspace-image-previews{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:2px 0}
+.workspace-image-previews>div{overflow:hidden;border-radius:13px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.workspace-listing-step:not(.workspace-listing-media-step){gap:20px;padding:0;margin:0 0 23px}
+.workspace-create-form>.workspace-listing-step:not(.workspace-listing-media-step)>label{margin:0}
+.workspace-create-form label{gap:9px;color:var(--text);font-size:12px;font-weight:800}
+.workspace-create-form input:not([type=file]),.workspace-create-form select,.workspace-create-form textarea{min-height:49px;padding:12px 15px;border:1px solid var(--border-strong);border-radius:12px;background:var(--input-bg);color:var(--text);font-size:14px;transition:border-color .18s ease,box-shadow .18s ease}
+.workspace-create-form input:focus,.workspace-create-form select:focus,.workspace-create-form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.13)}
+.workspace-create-form .workspace-form-grid{gap:16px 18px;margin:0}
+.workspace-create-form .workspace-form-grid label{margin:0}
+.workspace-create-form .workspace-hint{font-size:11px;line-height:1.8}
+.workspace-listing-step-actions{margin-top:8px;padding-top:22px}
+.workspace-listing-step-actions .workspace-primary{min-width:190px;min-height:50px;border-radius:13px;font-size:14px;box-shadow:0 8px 20px rgba(185,148,92,.2)}
+.workspace-edit-cancel{border-radius:10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+@media(max-width:680px){
+ .workspace-create-form{padding:17px 14px;border-radius:18px}
+ .workspace-listing-form-heading{align-items:flex-start;flex-direction:column;gap:10px;padding-bottom:18px;margin-bottom:17px}
+ .workspace-listing-media-step{padding:14px;margin-bottom:20px;border-radius:16px}
+ .workspace-media-upload{grid-template-columns:1fr}
+ .workspace-image-upload{min-height:174px;padding:18px}
+ .workspace-camera-upload{min-height:54px;flex-direction:row}
+ .workspace-create-form .workspace-form-grid{grid-template-columns:1fr;gap:13px}
+ .workspace-create-form>.workspace-listing-step:not(.workspace-listing-media-step){gap:16px}
+ .workspace-listing-step-actions{align-items:stretch;flex-direction:column-reverse}
+ .workspace-listing-step-actions button{width:100%;min-height:48px}
+ .workspace-listing-media-step .workspace-media-intro h3{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.workspace-image-upload{transition:none}}
