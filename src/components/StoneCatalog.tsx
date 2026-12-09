@@ -219,8 +219,12 @@ function formatListingPrice(price: number | string | null, currency: string | nu
 }
 
 function getSpecificationLabel(key: string, language: Language): string {
-  if (key === "geological_classification") return language === "AR" ? "التصنيف الجيولوجي" : "Geological classification";
-  return key;
+  const labels: Record<string, { AR: string; EN: string }> = {
+    geological_classification: { AR: "التصنيف الجيولوجي", EN: "Geological classification" },
+    grade: { AR: "الفرز", EN: "Grade" },
+    format: { AR: "الصنف", EN: "Type" },
+  };
+  return labels[key.toLowerCase()]?.[language] ?? key;
 }
 
 function getDisplayValue(value: unknown): string {
