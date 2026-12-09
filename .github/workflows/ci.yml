@@ -97,3 +97,14 @@ jobs:
           name: MADAR-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Publish installable APK download
+        uses: ncipollo/release-action@v1
+        with:
+          tag: android-latest
+          name: MADAR Android - Latest
+          artifacts: android/app/build/outputs/apk/debug/app-debug.apk
+          artifactContentType: application/vnd.android.package-archive
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: true
+          token: ${{ secrets.GITHUB_TOKEN }}
