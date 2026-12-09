@@ -75,7 +75,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  const [userId,setUserId]=useState(""); const [isTrader,setIsTrader]=useState(false); const [isBuyer,setIsBuyer]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
  const [listings,setListings]=useState<Listing[]>([]); const [services,setServices]=useState<Service[]>([]); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [buyerInquiries,setBuyerInquiries]=useState<Inquiry[]>([]); const [replyDrafts,setReplyDrafts]=useState<Record<number,string>>({});
  const [traderName,setTraderName]=useState(""); const [business,setBusiness]=useState<Business>({business_name:"",factory_name:"",description:"",governorate:"",city:"",logo_url:""}); const [contact,setContact]=useState<Contact>({phone:"",whatsapp:"",facebook_url:""});
- const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingStep,setListingStep]=useState(0); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]);
+ const [editingListingId,setEditingListingId]=useState<number|null>(null); const [listingFiles,setListingFiles]=useState<File[]>([]); const [existingListingImages,setExistingListingImages]=useState<string[]>([]);
  const filePreviewUrls=useMemo(()=>listingFiles.map(file=>URL.createObjectURL(file)),[listingFiles]);
  useEffect(()=>()=>filePreviewUrls.forEach(url=>URL.revokeObjectURL(url)),[filePreviewUrls]);
  const [listing,setListing]=useState({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",origin_country:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
@@ -162,14 +162,14 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
   }
  }
  function resetListingForm(){
-  setEditingListingId(null);setListingStep(0);setListingFiles([]);setExistingListingImages([]);
+  setEditingListingId(null);setListingFiles([]);setExistingListingImages([]);
   setListing({title:"",material_name:"",material_type:"",color:"",pattern:"",origin:"",origin_country:"",grade:"",description:"",price:"",currency:"EGP",unit:"متر مربع",quantity:"",finish:"",thickness_cm:"",dimensions:"",image_url:"",availability:"in_stock"});
  }
  function editListing(item:Listing){
   const images=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[]);
   setExistingListingImages(images);
   setListingFiles([]);
-  setEditingListingId(item.id);setListingStep(0);
+  setEditingListingId(item.id);
   setListing({title:item.title,material_name:item.material_name||"",material_type:item.material_type||"",color:item.color||"",pattern:item.pattern||"",origin:item.origin||"",origin_country:item.origin_country||"",grade:item.grade||"",description:item.description||"",price:item.price===null?"":String(item.price),currency:item.currency||"EGP",unit:item.unit||"متر مربع",quantity:item.quantity===null?"":String(item.quantity),finish:item.finish||"",thickness_cm:item.thickness_cm===null?"":String(item.thickness_cm),dimensions:item.dimensions||"",image_url:item.image_url||"",availability:item.availability||"in_stock"});
   setActiveTab("listings");setListingPage("form");
   window.scrollTo({top:0,behavior:"smooth"});
@@ -232,9 +232,7 @@ export default function TraderDashboard({language,onOpenProfile,initialTab="prof
  if(error&&!isTrader&&!isBuyer)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state workspace-error">{error}<button onClick={()=>void load()}>{t.retry}</button></div></section>;
  if(!isTrader && isBuyer)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-heading"><div><span className="workspace-kicker">MADAR / {ar?"حساب المشتري":"BUYER ACCOUNT"}</span><h1>{ar?"طلباتي":"My inquiries"}</h1><p>{ar?"تابع استفساراتك وردود التجار.":"Track your inquiries and trader responses."}</p></div><button type="button" className="secondary-button" onClick={onOpenProfile}><UserRound size={16}/>{ar?"ملفي الشخصي":"My profile"}</button></div><div className="workspace-panel workspace-list-panel">{buyerInquiries.length===0?<div className="workspace-empty">{ar?"لم ترسل استفسارات بعد.":"You have not sent any inquiries yet."}</div>:<div className="workspace-records">{buyerInquiries.map(item=><article className="workspace-inquiry" key={item.id}><strong>{item.listing?.title||("Listing #"+item.listing_id)}</strong><p>{item.message}</p><small>{ar?"الحالة:":"Status:"} {item.status==="answered"?(ar?"تم الرد":"Answered"):(ar?"بانتظار الرد":"Awaiting response")}</small>{item.response&&<div className="workspace-inquiry-reply"><b>{ar?"رد التاجر":"Trader response"}</b><p>{item.response}</p></div>}</article>)}</div>}</div></section>;
  if(!isTrader)return <section className="trader-workspace" dir={ar?"rtl":"ltr"}><div className="workspace-state">{t.noTrader}</div></section>;
- const accountComplete=Boolean(traderName.trim()&&business.business_name.trim()&&business.factory_name.trim()&&contact.phone.trim()&&contact.whatsapp.trim()&&listings.some(item=>item.title.trim()&&item.material_name?.trim()));
-  const completionItems=[{label:ar?"اسم التاجر":"Trader name",done:Boolean(traderName.trim())},{label:ar?"اسم المصنع":"Factory name",done:Boolean(business.factory_name.trim())},{label:ar?"اسم المعرض / النشاط":"Business name",done:Boolean(business.business_name.trim())},{label:ar?"رقم الهاتف":"Phone number",done:Boolean(contact.phone.trim())},{label:ar?"رقم واتساب":"WhatsApp number",done:Boolean(contact.whatsapp.trim())},{label:ar?"إضافة أول منتج":"First product",done:listings.some(item=>item.title.trim()&&item.material_name?.trim())}];
-  const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
+   const units=[["بلوك","block"],["لوح","slab"],["طاولة","table"],["متر مربع","sqm"],["متر طولي","linear"],["قطعة","piece"],["طن","ton"],["متر مكعب","cubic"],["وحدة أخرى","otherUnit"]];
  const serviceTypes=["fabrication","cutting","installation","finishing","polishing","restoration","other"];
  const statusLabel=(s:string)=>t[s as keyof typeof t]??s;
  return <section className="trader-workspace" dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"}>
