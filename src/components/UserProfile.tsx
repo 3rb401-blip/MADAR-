@@ -3,6 +3,7 @@ import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, Qr
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
+import MadarImageFallback from "./MadarImageFallback";
 
 type Language = "AR" | "EN";
 const governorates = [
@@ -346,7 +347,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     </header>}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
-        {avatar ? <img className="madar-profile-avatar" src={avatar} alt={name || "Profile"} /> : <div className="madar-profile-avatar madar-profile-avatar-placeholder"><UserRound size={60} /></div>}
+        <MadarImageFallback src={avatar || null} variant="profile" className="madar-profile-avatar" alt={name || "MADAR profile"} />
         <h1 className="madar-profile-name">{name || (ar ? "عضو MADAR" : "MADAR Member")}</h1>
         <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر معتمد على MADAR" : "MADAR Trader") : (ar ? "عضو مجتمع MADAR" : "MADAR Community Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
         {profile?.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
@@ -408,7 +409,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     </div>
     {profile?.account_type === "trader" && <>
       <section className="madar-trader-gallery" id="gallery"><div className="madar-trader-gallery-heading"><Images size={20}/><h2>{ar ? "معرض الخامات والإعلانات" : "Stone gallery & listings"}</h2></div>
-        {gallery.length === 0 ? <p>{ar ? "لا توجد إعلانات معتمدة في المعرض حتى الآن." : "No approved listings in this gallery yet."}</p> : <div className="madar-trader-gallery-grid">{gallery.map(item => <article key={item.id}><div className="madar-trader-gallery-media">{(item.image_urls?.length ? item.image_urls : item.image_url ? [item.image_url] : []).map((url,index)=><img key={`${item.id}-image-${index}`} src={url} alt={`${item.title} ${index+1}`} loading="lazy"/>)}{(item.video_urls??[]).map((url,index)=><video key={`${item.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${item.title} video ${index+1}`}/>)}{!(item.image_urls?.length||item.image_url||item.video_urls?.length)&&<div className="madar-trader-gallery-placeholder"><Images size={28}/></div>}</div><strong>{item.title}</strong>{item.price !== null && <small>{Number(item.price).toLocaleString(ar ? "ar-EG" : "en-US")} {item.currency} / {item.unit}</small>}</article>)}</div>}
+        {gallery.length === 0 ? <p>{ar ? "لا توجد إعلانات معتمدة في المعرض حتى الآن." : "No approved listings in this gallery yet."}</p> : <div className="madar-trader-gallery-grid">{gallery.map(item => <article key={item.id}><div className="madar-trader-gallery-media">{(item.image_urls?.length ? item.image_urls : item.image_url ? [item.image_url] : []).map((url,index)=><img key={`${item.id}-image-${index}`} src={url} alt={`${item.title} ${index+1}`} loading="lazy"/>)}{(item.video_urls??[]).map((url,index)=><video key={`${item.id}-video-${index}`} src={url} controls playsInline preload="metadata" aria-label={`${item.title} video ${index+1}`}/>)}{!(item.image_urls?.length||item.image_url||item.video_urls?.length)&&<MadarImageFallback variant="gallery" alt={item.title} className="madar-trader-gallery-placeholder" />}</div><strong>{item.title}</strong>{item.price !== null && <small>{Number(item.price).toLocaleString(ar ? "ar-EG" : "en-US")} {item.currency} / {item.unit}</small>}</article>)}</div>}
       </section>
       <TraderReviews traderId={profileId} viewerId={viewerId} language={language} />
     </>}
