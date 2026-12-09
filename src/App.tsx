@@ -365,7 +365,7 @@ export default function App() {
 
 
   useEffect(() => {
-    if (!supabase || !userId) { setUnreadNotifications(0); return; }
+    if (!supabase || !userId || isTrader) { setUnreadNotifications(0); return; }
     const client = supabase;
     let active = true;
     const loadUnread = async () => {
@@ -387,7 +387,7 @@ export default function App() {
       })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
-  }, [userId, language]);
+  }, [userId, language, isTrader]);
 
   // Keep the signed-in user's avatar in the global header, including after
   // profile-photo uploads made from the account page.
@@ -1139,9 +1139,9 @@ export default function App() {
             <UsersRound size={20} strokeWidth={page === "traders" ? 2.4 : 1.9}/><span>{isArabic ? "الموردون" : "Suppliers"}</span>
           </button>
         )}
-        <button type="button" className={page === "notifications" ? "active" : ""} aria-current={page === "notifications" ? "page" : undefined} onClick={() => userId ? navigateTo("/notifications") : openAuth("login")}>
+        {!isTrader && <button type="button" className={page === "notifications" ? "active" : ""} aria-current={page === "notifications" ? "page" : undefined} onClick={() => userId ? navigateTo("/notifications") : openAuth("login")}>
           <span className="madar-bottom-nav-icon"><Bell size={20} strokeWidth={page === "notifications" ? 2.4 : 1.9}/>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</span><span>{isArabic ? "الإشعارات" : "Alerts"}</span>
-        </button>
+        </button>}
         <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
           {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
