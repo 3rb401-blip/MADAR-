@@ -414,6 +414,39 @@ export default function App() {
     navigateTo("/messages");
   }
 
+  async function handleDeleteAccount() {
+    if (!supabase || !userId) return;
+    const confirmed = window.confirm(isArabic
+      ? "تحذير: سيتم حذف حسابك الحالي نهائيًا وكل البيانات المرتبطة به. لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟"
+      : "Warning: Your current account and its associated data will be permanently deleted. This cannot be undone. Continue?");
+    if (!confirmed) return;
+    const phrase = window.prompt(isArabic
+      ? "للتأكيد النهائي، اكتب: حذف حسابي"
+      : 'For final confirmation, type: DELETE MY ACCOUNT');
+    if (phrase !== (isArabic ? "حذف حسابي" : "DELETE MY ACCOUNT")) {
+      window.alert(isArabic ? "لم يتم حذف الحساب. عبارة التأكيد غير مطابقة." : "Account not deleted. Confirmation did not match.");
+      return;
+    }
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session?.access_token) throw new Error("Authentication required");
+      const { data, error } = await supabase.functions.invoke("madar-delete-account", {
+        body: { confirm: "DELETE_MY_MADAR_ACCOUNT" },
+        headers: { Authorization: "Bearer " + sessionData.session.access_token },
+      });
+      if (error || !data?.success) throw error || new Error(data?.error || "Account deletion failed");
+      await supabase.auth.signOut();
+      setUserEmail(null);
+      setUserId(null);
+      setAuthOpen(false);
+      navigateTo("/");
+      window.alert(isArabic ? "تم حذف حسابك نهائيًا." : "Your account has been permanently deleted.");
+    } catch (error) {
+      console.error("MADAR account deletion error:", error);
+      window.alert(isArabic ? "تعذر حذف الحساب. حاول مرة أخرى أو تواصل مع الدعم." : "Unable to delete your account. Please try again or contact support.");
+    }
+  }
+
   async function handleSignOut() {
     if (!supabase) return;
 
@@ -748,21 +781,15 @@ export default function App() {
                 <UserProfile language={language} profileId={profileTargetId || userId} viewerId={userId} onDashboard={() => navigateTo("/dashboard")} onAddProduct={openTraderListings} onMessage={(traderId) => openMessages(traderId)} />
                 {userId && (!profileTargetId || profileTargetId === userId) && (
                   <div className="profile-account-actions">
-                    <button
-                      className="profile-signout-button"
-                      onClick={() => window.alert(isArabic
-                        ? "حذف الحساب نهائيًا غير مفعّل بعد. لن يتم حذف أي بيانات قبل تجهيز إجراء آمن يحذف الحساب وبياناته المرتبطة مع الحفاظ على حسابك الأساسي."
-                        : "Permanent account deletion is not enabled yet. No data will be removed until a secure process is ready to delete the account and its related data safely.")}
-                      type="button"
-                    >
+                    <button className="profile-account-button profile-delete-button" onClick={handleDeleteAccount} type="button">
                       <X size={18} aria-hidden="true" />
-                      <span>{isArabic ? "حذف الحساب" : "Delete account"}</span>
-                      <span className="profile-signout-hint">{isArabic ? "حذف نهائي — قريبًا" : "Permanent deletion — coming soon"}</span>
+                      <span>{isArabic ? "حذف الحساب نهائيًا" : "Permanently delete account"}</span>
+                      <span className="profile-account-hint">{isArabic ? "إجراء نهائي لا يمكن التراجع عنه" : "Permanent action — cannot be undone"}</span>
                     </button>
-                    <button className="profile-signout-button" onClick={handleSignOut} type="button">
+                    <button className="profile-account-button profile-logout-button" onClick={handleSignOut} type="button">
                       <LogOut size={18} aria-hidden="true" />
                       <span>{t.logout}</span>
-                      <span className="profile-signout-hint">{isArabic ? "إنهاء الجلسة بأمان" : "Securely end your session"}</span>
+                      <span className="profile-account-hint">{isArabic ? "الخروج بأمان من حسابك" : "Securely sign out of your account"}</span>
                     </button>
                   </div>
                 )}
