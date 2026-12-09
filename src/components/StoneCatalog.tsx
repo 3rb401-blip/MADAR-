@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart, GitCompareArrows,
-  ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown,
+  ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import MerchantReviews from "./MerchantReviews";
@@ -1134,6 +1134,12 @@ export default function StoneCatalog({
                                     <div className="stone-seller-contact-details">
                                       <strong>{sellerContacts[offer.seller_id].business_name || t.offerName}</strong>
                                       <span>{[sellerContacts[offer.seller_id].city, sellerContacts[offer.seller_id].governorate].filter(Boolean).join("، ")}</span>
+                                      {(sellerContacts[offer.seller_id].phone || sellerContacts[offer.seller_id].whatsapp) && (
+                                        <div className="stone-seller-phone-row">
+                                          <a className="stone-seller-phone-link" href={`tel:${(sellerContacts[offer.seller_id].phone || sellerContacts[offer.seller_id].whatsapp)!.replace(/[^0-9+]/g, "")}`}><Phone size={14}/><bdi>{sellerContacts[offer.seller_id].phone || sellerContacts[offer.seller_id].whatsapp}</bdi></a>
+                                          <button type="button" className="stone-seller-copy-phone" onClick={async () => { try { await navigator.clipboard.writeText(sellerContacts[offer.seller_id!].phone || sellerContacts[offer.seller_id!].whatsapp || ""); setContactErrors((current) => ({ ...current, [offer.seller_id!]: isArabic ? "تم نسخ رقم التاجر." : "Trader phone number copied." })); } catch { setContactErrors((current) => ({ ...current, [offer.seller_id!]: isArabic ? "تعذر نسخ الرقم." : "Could not copy phone number." })); } }}><Copy size={13}/>{isArabic ? "نسخ الرقم" : "Copy number"}</button>
+                                        </div>
+                                      )}
                                       {sellerContacts[offer.seller_id].whatsapp && (
                                         <a href={sellerWhatsAppUrl(sellerContacts[offer.seller_id].whatsapp!)} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {t.whatsapp}</a>
                                       )}
