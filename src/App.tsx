@@ -573,12 +573,11 @@ export default function App() {
   }
 
   function openTraderListings() {
-    // Trader access comes only from the account role, never from a UI mode switch.
+    // The bottom navigation opens the trader workspace, not the product form.
     if (!userId || !isTrader) { openAuth("login"); return; }
-    setDashboardInitialTab("listings");
-    setDashboardFocusListingForm(true);
-    setDashboardListingRequest((current) => current + 1);
-    navigateTo("/dashboard/new-listing");
+    setDashboardInitialTab("profile");
+    setDashboardFocusListingForm(false);
+    navigateTo("/dashboard");
   }
 
   function openMarket() {
@@ -1129,7 +1128,7 @@ export default function App() {
           <Store size={20} strokeWidth={page === "market" ? 2.4 : 1.9}/><span>{isArabic ? "السوق" : "Market"}</span>
         </button>
         {isTrader ? (
-          <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "إنشاء منشور جديد" : "Create a new post"} title={isArabic ? "إضافة منشور جديد" : "Create a new post"}>
+          <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "مساحة التاجر" : "Trader workspace"} title={isArabic ? "مساحة التاجر" : "Trader workspace"}>
             <Plus size={21} strokeWidth={2.6}/><span>{isArabic ? "إضافة" : "Create"}</span>
           </button>
         ) : (
