@@ -496,7 +496,7 @@ export default function App() {
 
     const interval = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % heroSlides.length);
-    }, 6500);
+    }, 9000);
 
     return () => window.clearInterval(interval);
   }, []);
