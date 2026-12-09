@@ -7463,3 +7463,11 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
   .madar-account-switcher-trigger { gap: 5px; padding: 0 9px; }
   .madar-account-switcher-trigger > span:nth-child(2) { display: none; }
 }
+
+
+/* Account switcher: visible, accessible close control. */
+.madar-account-switcher-heading{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px}
+.madar-account-switcher-heading-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+.madar-account-switcher-close{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;margin:-3px -2px 0 0;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.madar-account-switcher-close:hover{border-color:var(--gold);background:rgba(201,164,92,.14);transform:rotate(4deg)}
+.madar-account-switcher-close:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
