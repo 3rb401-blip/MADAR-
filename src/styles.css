@@ -5390,3 +5390,22 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 @media (prefers-reduced-motion: reduce) {
   .madar-app .hero-slide { transition: none !important; }
 }
+
+
+/* Homepage hero: clean, gesture-only slide navigation. */
+.madar-app .hero {
+  touch-action: pan-y;
+}
+.madar-app .hero-controls {
+  display: none !important;
+}
+.madar-app .hero-bottom {
+  inset-inline: clamp(20px, 5vw, 72px);
+  bottom: 22px;
+}
+@media (max-width: 760px) {
+  .madar-app .hero-bottom {
+    inset-inline: 18px;
+    bottom: 16px;
+  }
+}
