@@ -20,6 +20,10 @@ import {
   ChevronRight,
   PackagePlus,
   LogOut,
+  Home,
+  Store,
+  UsersRound,
+  LayoutDashboard,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -1092,6 +1096,24 @@ export default function App() {
         </div>
       </footer>
 
+
+      <nav className="madar-bottom-nav" aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
+        <button type="button" className={page === "home" ? "active" : ""} aria-current={page === "home" ? "page" : undefined} onClick={() => navigateTo("/")}>
+          <Home size={20} strokeWidth={page === "home" ? 2.4 : 1.9}/><span>{isArabic ? "الرئيسية" : "Home"}</span>
+        </button>
+        <button type="button" className={page === "market" ? "active" : ""} aria-current={page === "market" ? "page" : undefined} onClick={openMarket}>
+          <Store size={20} strokeWidth={page === "market" ? 2.4 : 1.9}/><span>{isArabic ? "السوق" : "Market"}</span>
+        </button>
+        <button type="button" className={(isTrader ? page === "dashboard" : page === "traders") ? "active" : ""} aria-current={(isTrader ? page === "dashboard" : page === "traders") ? "page" : undefined} onClick={() => isTrader ? navigateTo("/dashboard") : navigateTo("/traders")}>
+          {isTrader ? <LayoutDashboard size={20} strokeWidth={page === "dashboard" ? 2.4 : 1.9}/> : <UsersRound size={20} strokeWidth={page === "traders" ? 2.4 : 1.9}/>}<span>{isTrader ? (isArabic ? "معرضي" : "Showroom") : (isArabic ? "الموردون" : "Suppliers")}</span>
+        </button>
+        <button type="button" className={page === "notifications" ? "active" : ""} aria-current={page === "notifications" ? "page" : undefined} onClick={() => userId ? navigateTo("/notifications") : openAuth("login")}>
+          <span className="madar-bottom-nav-icon"><Bell size={20} strokeWidth={page === "notifications" ? 2.4 : 1.9}/>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</span><span>{isArabic ? "الإشعارات" : "Alerts"}</span>
+        </button>
+        <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
+          {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
+        </button>
+      </nav>
 
       <CustomerSupportChat language={language} />
 
