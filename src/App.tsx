@@ -30,6 +30,7 @@ import {
 import StoneCatalog from "./components/StoneCatalog";
 import MarketHighlights from "./components/MarketHighlights";
 import AuthModal from "./components/AuthModal";
+import GoogleProfileSetup from "./components/GoogleProfileSetup";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
@@ -269,6 +270,7 @@ export default function App() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [googleProfileSetupOpen, setGoogleProfileSetupOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings" | "inquiries">("profile");
@@ -342,6 +344,35 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  // First-time Google users must complete their MADAR profile before using account features.
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setGoogleProfileSetupOpen(false);
+      return;
+    }
+    let active = true;
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("hf_profiles")
+          .select("onboarding_complete")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (!active) return;
+        if (error) {
+          console.error("MADAR Google profile check failed:", error);
+          setGoogleProfileSetupOpen(true);
+          return;
+        }
+        setGoogleProfileSetupOpen(data?.onboarding_complete !== true);
+      } catch (error) {
+        console.error("MADAR Google profile check failed:", error);
+        if (active) setGoogleProfileSetupOpen(true);
+      }
+    })();
+    return () => { active = false; };
+  }, [userId]);
 
   useEffect(() => {
     if (!supabase || !userId) {
@@ -761,7 +792,7 @@ export default function App() {
             ) : (
               <button className="header-join-button" onClick={() => openAuth("register")} type="button">
                 <UserRound size={16} />
-                <span>{isArabic ? "انضم إلى المنصة · افتح حسابك" : "Join MADAR · Create account"}</span>
+                <span>{isArabic ? "المتابعة باستخدام Google" : "Continue with Google"}</span>
               </button>
             )}
           </div>
@@ -1184,6 +1215,17 @@ export default function App() {
       )}
 
       <CustomerSupportChat language={language} />
+
+      {googleProfileSetupOpen && userId && (
+        <GoogleProfileSetup
+          language={language}
+          userId={userId}
+          onComplete={() => {
+            setGoogleProfileSetupOpen(false);
+            navigateTo("/profile/" + userId);
+          }}
+        />
+      )}
 
       <AuthModal
         open={authOpen}
