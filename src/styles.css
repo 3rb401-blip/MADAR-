@@ -7008,3 +7008,10 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
     border: 1.5px solid color-mix(in srgb, var(--gold, #c5a46d) 62%, transparent);
   }
 }
+
+/* Seller contact card: clear call and copy actions beside WhatsApp. */
+.stone-seller-phone-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:7px 0}
+.stone-seller-phone-link,.stone-seller-copy-phone{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;color:var(--text);background:var(--surface-2);font:inherit;font-size:12px;text-decoration:none}
+.stone-seller-phone-link{font-weight:800;direction:ltr}
+.stone-seller-copy-phone{cursor:pointer;color:var(--gold-light)}
+.stone-seller-phone-link:hover,.stone-seller-copy-phone:hover{border-color:var(--gold);filter:brightness(1.06)}
