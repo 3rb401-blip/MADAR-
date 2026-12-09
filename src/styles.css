@@ -7468,6 +7468,9 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 /* Account switcher: visible, accessible close control. */
 .madar-account-switcher-heading{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px}
 .madar-account-switcher-heading-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
-.madar-account-switcher-close{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;margin:-3px -2px 0 0;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
-.madar-account-switcher-close:hover{border-color:var(--gold);background:rgba(201,164,92,.14);transform:rotate(4deg)}
+.madar-account-switcher-close{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin:-1px -1px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:color .18s ease,background .18s ease,transform .18s ease}
+.madar-account-switcher-close svg{width:17px;height:17px;stroke-width:1.8}
+.madar-account-switcher-close:hover{color:var(--text);background:rgba(201,164,92,.13);transform:scale(1.06)}
+.madar-account-switcher-close:active{transform:scale(.94)}
 .madar-account-switcher-close:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:600px){.madar-account-switcher-close{width:34px;height:34px;flex-basis:34px}}
