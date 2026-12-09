@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Gem, Images, Store, UserRound } from "lucide-react";
 
 type FallbackVariant = "product" | "trader" | "gallery" | "profile";
@@ -20,6 +20,7 @@ export default function MadarImageFallback({
   loading = "lazy",
 }: MadarImageFallbackProps) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
   if (src && !failed) {
     return <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />;
   }
