@@ -4937,3 +4937,12 @@ html[data-theme="light"] .stone-image-expand {
 }
 @media(max-width:360px){.madar-bottom-nav{inset-inline:7px;padding-inline:4px}.madar-bottom-nav button>span:last-child{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.madar-bottom-nav button{transition:none}}
+
+
+/* Keep customer support launcher clear of the fixed mobile bottom navigation. */
+@media (max-width: 760px) {
+  .madar-support {
+    inset-inline-end: 12px;
+    bottom: calc(87px + env(safe-area-inset-bottom, 0px));
+  }
+}
