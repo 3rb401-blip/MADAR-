@@ -8688,3 +8688,19 @@ body:has(.madar-account-switcher-backdrop){
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+
+/* Align the homepage top strip flush with the top edge; remove the exposed page-background gap. */
+html, body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+.madar-app {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+.madar-app > .announcement,
+.madar-app > .header {
+  margin-block-start: 0 !important;
+  inset-block-start: 0 !important;
+}
