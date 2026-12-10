@@ -7974,3 +7974,68 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .madar-profile-whatsapp-top{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid rgba(37,211,102,.45);border-radius:12px;background:rgba(37,211,102,.12);color:#25b95d;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
 .madar-profile-whatsapp-top:hover{transform:translateY(-2px);background:rgba(37,211,102,.19);box-shadow:0 8px 20px rgba(37,211,102,.12)}
 @media(max-width:600px){.header-messages-button{width:38px;min-width:38px;padding:0}.header-messages-button span{display:none}.madar-public-profile-title-row{align-items:center;gap:8px}.madar-public-profile-title-row h2{font-size:clamp(17px,5vw,22px)}.madar-profile-whatsapp-top{min-height:36px;padding:0 10px;font-size:10px}}
+
+
+/* Mobile listing cards: force a compact image column and protect the controls */
+@media (max-width: 760px) {
+  .admin-listing-center .admin-listing-rows .admin-listing-row-card {
+    display: grid !important;
+    grid-template-columns: minmax(104px, 32%) minmax(0, 1fr) !important;
+    grid-auto-flow: row;
+    align-items: stretch !important;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .admin-listing-center .admin-listing-rows .admin-listing-row-cover {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 132px !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    align-self: stretch;
+    overflow: hidden;
+  }
+  .admin-listing-center .admin-listing-rows .admin-listing-row-cover > img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 132px !important;
+    max-height: none !important;
+    object-fit: cover;
+  }
+  .admin-listing-center .admin-listing-rows .admin-listing-row-body {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    gap: 8px;
+    align-content: center;
+    overflow: hidden;
+  }
+  .admin-listing-center .admin-listing-title-row,
+  .admin-listing-center .admin-listing-card-footer {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .admin-listing-center .admin-listing-manage-button {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 390px) {
+  .admin-listing-center .admin-listing-rows .admin-listing-row-card {
+    grid-template-columns: minmax(92px, 31%) minmax(0, 1fr) !important;
+  }
+  .admin-listing-center .admin-listing-rows .admin-listing-row-cover,
+  .admin-listing-center .admin-listing-rows .admin-listing-row-cover > img {
+    min-height: 124px !important;
+  }
+  .admin-listing-center .admin-listing-rows .admin-listing-row-body {
+    padding: 9px;
+  }
+}
