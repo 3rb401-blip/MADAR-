@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck, PackagePlus } from "lucide-react";
+import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck, PackagePlus, Trash2 } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
@@ -299,6 +299,43 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     setBusy(false);
   }
 
+  async function deleteAvatar() {
+    if (!supabase || !viewerId || !own || !avatar || busy) return;
+    const confirmed = window.confirm(ar ? "هل تريد حذف صورتك الشخصية؟ سيظهر الشكل الافتراضي بدلًا منها." : "Delete your profile photo? The default profile image will be shown.");
+    if (!confirmed) return;
+    setBusy(true); setError(""); setNotice("");
+    const previousUrl = avatar;
+    const { error: updateError } = await supabase
+      .from("hf_profiles")
+      .update({ avatar_url: null, updated_at: new Date().toISOString() })
+      .eq("user_id", viewerId);
+    if (updateError) {
+      console.error("Profile avatar deletion failed:", updateError);
+      setError(ar ? "تعذر حذف الصورة. حاول مرة أخرى." : "Could not delete the photo. Please try again.");
+      setBusy(false);
+      return;
+    }
+    // Remove only files owned by the current user in the avatars bucket.
+    // External OAuth photos and unrelated business logos are left untouched.
+    try {
+      const marker = "/storage/v1/object/public/avatars/";
+      const markerIndex = previousUrl.indexOf(marker);
+      if (markerIndex >= 0) {
+        const objectPath = decodeURIComponent(previousUrl.slice(markerIndex + marker.length).split("?")[0]);
+        if (objectPath.startsWith(viewerId + "/")) {
+          await supabase.storage.from("avatars").remove([objectPath]);
+        }
+      }
+    } catch (storageError) {
+      console.warn("Avatar file cleanup was not completed:", storageError);
+    }
+    setAvatar("");
+    window.dispatchEvent(new CustomEvent("madar:profile-avatar-updated", { detail: { userId: viewerId, url: null } }));
+    setNotice(ar ? "تم حذف الصورة الشخصية." : "Profile photo deleted.");
+    setBusy(false);
+    await load();
+  }
+
   async function save() {
     if (!supabase || !viewerId || !own) return;
     setBusy(true); setError(""); setNotice("");
@@ -382,7 +419,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           </> : <>
             <p className="madar-profile-bio">{ar ? "حدّث بياناتك وصورتك، ثم احفظ التغييرات عند الانتهاء." : "Update your details and photo, then save when you're finished."}</p>
             <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
-            <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "إضافة أو تغيير الصورة الشخصية" : "Add or change profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
+            <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "إضافة أو تغيير الصورة الشخصية" : "Add or change profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label>{avatar && <button className="secondary-button" type="button" onClick={() => void deleteAvatar()} disabled={busy}><Trash2 size={17}/>{ar ? "حذف الصورة الشخصية" : "Delete profile photo"}</button>}</div>
             <div className="madar-profile-fields">
               <div className="madar-profile-section-heading madar-profile-full"><span>{ar ? "بياناتك الأساسية" : "YOUR DETAILS"}</span><small>{ar ? "معلومات بسيطة تساعد الناس على التعرف عليك." : "A few details help people recognize you."}</small></div>
               <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder={ar ? "اكتب اسمك" : "Your name"} /></label>
