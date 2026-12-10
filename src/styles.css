@@ -8509,10 +8509,8 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 
 /* MADAR global layout and dialog system — unified stacking, viewport sizing and corners. */
 /* The app shell must not clip fixed dialogs or their shadows. Horizontal overflow is clipped without creating a vertical scroll container. */
-.madar-app{
-  overflow-x:clip!important;
-  overflow-y:visible!important;
-}
+html,body{overflow-x:clip!important}
+.madar-app{overflow:visible!important}
 
 /* All full-screen dialogs share one predictable viewport layer above navigation and floating widgets. */
 .madar-auth-overlay,
