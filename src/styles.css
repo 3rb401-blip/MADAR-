@@ -8516,3 +8516,68 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   overflow-wrap: anywhere;
   word-break: normal;
 }
+
+
+/* MADAR two-item comparison flow — persistent marketplace dock and clear differences. */
+.stone-catalog:has(.stone-compare-bar){padding-bottom:180px}
+.stone-compare-bar{
+  position:fixed;
+  z-index:1100;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  width:min(1180px,calc(100% - 28px));
+  margin:0;
+  padding:13px 16px;
+  border-color:rgba(201,164,92,.55);
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  box-shadow:0 16px 48px rgba(0,0,0,.28);
+  backdrop-filter:blur(16px);
+}
+.stone-compare-bar>div{min-width:180px}
+.stone-compare-bar>div span{line-height:1.6;overflow-wrap:anywhere}
+.stone-compare-bar .stone-compare-next{
+  border:1px solid var(--gold);
+  background:var(--gold);
+  color:#17130c;
+  white-space:nowrap;
+}
+.stone-comparison-product-copy{align-items:flex-start}
+.stone-comparison-replace{
+  min-height:34px;
+  margin-top:4px;
+  padding:0 11px;
+  border:1px solid var(--border-strong);
+  border-radius:8px;
+  background:var(--surface-2);
+  color:var(--gold-light);
+  font:inherit;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+.stone-comparison-values>span.is-different{
+  background:rgba(201,164,92,.12);
+  color:var(--gold-light);
+  font-weight:850;
+}
+.stone-comparison-values>span:not(.is-different){color:var(--text)}
+@media(max-width:760px){
+  .stone-catalog:has(.stone-compare-bar){padding-bottom:220px}
+  .stone-compare-bar{
+    bottom:calc(82px + env(safe-area-inset-bottom,0px));
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 10px;
+    width:calc(100% - 20px);
+    padding:11px;
+    border-radius:14px;
+  }
+  .stone-compare-bar>span:first-child{font-size:12px}
+  .stone-compare-bar>div{grid-column:1/-1;min-width:0;flex-basis:100%}
+  .stone-compare-bar>div span{font-size:10px}
+  .stone-compare-bar .stone-compare-hint{grid-column:1/-1;font-size:10px}
+  .stone-compare-bar button{min-height:38px;padding:7px 9px;font-size:10px}
+  .stone-comparison-product-copy{min-width:0}
+  .stone-comparison-replace{max-width:100%;white-space:normal}
+}
