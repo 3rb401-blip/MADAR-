@@ -20,7 +20,7 @@ const governorates = [
 type Profile = {
   user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
   city: string | null; governorate: string | null; account_type: string | null;
-  business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null;
+  business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null; trader_code: string | null;
 };
 
 
@@ -256,6 +256,11 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     try { await navigator.clipboard.writeText(value); setNotice(ar ? "تم نسخ الرابط." : "Link copied."); }
     catch { setError(ar ? "تعذر نسخ الرابط؛ انسخه من شريط العنوان." : "Could not copy the link."); }
   }
+  async function copyTraderCode() {
+    if (!profile?.trader_code) return;
+    try { await navigator.clipboard.writeText(profile.trader_code); setNotice(ar ? "تم نسخ كود التاجر." : "Trader code copied."); }
+    catch { setError(ar ? "تعذر نسخ الكود." : "Could not copy the code."); }
+  }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = "";
@@ -409,7 +414,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <div className="madar-profile-main-heading"><div><span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span><h2>{own ? (ar ? "إدارة حسابك" : "Account settings") : (ar ? "الملف العام" : "Public profile")}</h2></div>{profile?.is_verified && <span className="madar-profile-verified"><BadgeCheck size={16}/>{ar ? "حساب موثّق" : "Verified account"}</span>}</div>
         {error && <p className="madar-profile-notice madar-profile-error" role="alert">{error}</p>}
         {!own ? <>
-          <div className="madar-public-profile-title-row"><h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>{profile?.account_type === "trader" && whatsappHref() && <a className="madar-profile-whatsapp-top" href={whatsappHref()} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/><span>{ar ? "واتساب التاجر" : "Trader WhatsApp"}</span></a>}</div>
+          <div className="madar-public-profile-title-row"><h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>{profile?.account_type === "trader" && <div className="madar-public-trader-actions">{profile.trader_code && <span className="madar-trader-code-chip"><span>{ar ? "كود التاجر" : "Trader ID"}</span><strong dir="ltr">{profile.trader_code}</strong></span>}{whatsappHref() && <a className="madar-profile-whatsapp-top" href={whatsappHref()} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/><span>{ar ? "واتساب التاجر" : "Trader WhatsApp"}</span></a>}</div>}</div>
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
           
@@ -446,6 +451,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         </>}
         {profile?.account_type === "trader" && <section className="madar-trader-share">
           <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
+          {profile.trader_code && <div className="madar-trader-code-panel"><div><small>{ar ? "رقم التعريف الفريد للتاجر" : "UNIQUE TRADER IDENTIFICATION CODE"}</small><strong dir="ltr">{profile.trader_code}</strong><span>{ar ? "استخدم هذا الرقم للوصول إلى حساب التاجر بسهولة." : "Use this number to find this trader on MADAR."}</span></div><button type="button" className="secondary-button" onClick={() => void copyTraderCode()}><Copy size={15}/>{ar ? "نسخ الكود" : "Copy code"}</button></div>}
           <div className="madar-trader-share-links">
             <div><strong>{ar ? "رابط الحساب" : "Profile link"}</strong><code>{profileUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(profileUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
             <div><strong>{ar ? "رابط المعرض" : "Gallery link"}</strong><code>{galleryUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(galleryUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
