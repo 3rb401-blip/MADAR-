@@ -8666,3 +8666,25 @@ body:has(.madar-account-switcher-backdrop){
   background: var(--header);
   opacity: 1;
 }
+
+
+/* MADAR header visibility + natural document-flow safeguard */
+/* Keep the existing header and all of its contents visible without making it sticky. */
+.madar-app > .header {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  z-index: 10 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+}
+.madar-app > .header > .header-inner {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
