@@ -7599,3 +7599,53 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .madar-account-progress{height:6px;margin-top:2px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2)}
 .madar-account-progress i{background:linear-gradient(90deg,#b68d4e,#f4dba9);box-shadow:0 0 10px rgba(226,197,145,.3)}
 @media(max-width:760px){.madar-account-completion{grid-template-columns:70px minmax(0,1fr);gap:13px;padding:15px 16px;border-radius:16px}.madar-account-completion-ring{width:68px;height:68px}.madar-account-completion-ring:before{inset:5px}.madar-account-completion-ring strong{font-size:19px}.madar-account-completion-copy>span{font-size:10px}}
+
+
+/* MADAR admin dashboard — structured overview and account management */
+.admin-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:start;padding:24px 26px;margin-bottom:18px;border:1px solid var(--border);border-radius:20px;background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 42%),linear-gradient(135deg,var(--surface),var(--surface-2));}
+.admin-heading h1{margin:7px 0 4px}
+.admin-heading p{margin:0;line-height:1.8}
+.admin-refresh-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:42px;padding:0 15px;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface-2);color:var(--gold-light);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.admin-refresh-button:disabled{opacity:.6;cursor:wait}
+.admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.admin-overview article{display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border:1px solid var(--border);border-radius:15px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.admin-overview-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--gold) 14%,var(--surface-2));color:var(--gold-light)}
+.admin-overview article div{display:grid;gap:2px;min-width:0}
+.admin-overview article small{color:var(--muted);font-size:11px}
+.admin-overview article strong{font-size:25px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
+.admin-tabs{padding:7px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
+.admin-tabs button{flex:0 0 auto}
+.admin-account-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px;padding:15px 17px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2)}
+.admin-account-toolbar>div:first-child{display:grid;gap:3px}
+.admin-account-toolbar>div:first-child strong{font-size:15px}
+.admin-account-toolbar>div:first-child small{color:var(--muted);font-size:11px}
+.admin-account-toolbar .admin-panel{width:min(100%,430px);padding:0;border:0;background:transparent}
+.admin-account-toolbar .admin-panel input{border-radius:999px;padding-inline:16px}
+.admin-account-card{align-items:center!important;padding:18px!important;border-radius:15px!important;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.admin-account-card:hover{border-color:var(--border-strong)!important;transform:translateY(-1px);box-shadow:0 10px 25px rgba(0,0,0,.08)}
+.admin-account-card .admin-account-details{display:grid;gap:6px;min-width:220px;flex:1}
+.admin-account-card .admin-account-details>strong{font-size:14px;overflow-wrap:anywhere}
+.admin-account-card .admin-actions{justify-content:flex-end}
+.admin-account-card .admin-actions button{min-height:38px;border-radius:10px;padding:8px 11px;font-size:11px}
+.admin-account-card .admin-actions button:disabled{opacity:.48;cursor:not-allowed}
+.admin-account-card .admin-actions button.danger{background:#963f37;color:#fff}
+.admin-notice,.admin-error{padding:11px 14px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border)}
+@media(max-width:760px){
+ .admin-heading{align-items:flex-start;flex-direction:column;padding:20px}
+ .admin-refresh-button{width:100%}
+ .admin-overview{gap:8px}
+ .admin-overview article{gap:8px;padding:12px}
+ .admin-overview-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+ .admin-overview article small{font-size:10px}
+ .admin-overview article strong{font-size:21px}
+ .admin-account-toolbar{align-items:stretch;flex-direction:column}
+ .admin-account-toolbar .admin-panel{width:100%}
+ .admin-account-card .admin-actions{display:grid;grid-template-columns:1fr 1fr}
+ .admin-account-card .admin-actions button.danger{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .admin-overview{grid-template-columns:1fr}
+ .admin-overview article{padding:12px 14px}
+ .admin-account-card .admin-actions{grid-template-columns:1fr}
+ .admin-account-card .admin-actions button.danger{grid-column:auto}
+}
