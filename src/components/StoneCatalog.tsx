@@ -18,6 +18,7 @@ type StoneCatalogProps = {
   mode?: CatalogMode;
   initialFamily?: CatalogFamily;
   savedOnly?: boolean;
+  initialListingId?: number;
 };
 
 type Category = {
@@ -336,6 +337,7 @@ export default function StoneCatalog({
   mode = "explore",
   initialFamily = "all",
   savedOnly = false,
+  initialListingId,
 }: StoneCatalogProps) {
   const isArabic = language === "AR";
   const t = translations[language];
@@ -538,6 +540,15 @@ export default function StoneCatalog({
     (stoneId: number) => listingsByStone.get(stoneId) ?? [],
     [listingsByStone]
   );
+
+  useEffect(() => {
+    if (!initialListingId || !listings.length || !stones.length) return;
+    const targetListing = listings.find((listing) => listing.id === initialListingId);
+    if (!targetListing) return;
+    const targetStoneId = targetListing.stone_type_id ?? -targetListing.id;
+    const targetStone = stones.find((stone) => stone.id === targetStoneId);
+    if (targetStone) setSelectedStone(targetStone);
+  }, [initialListingId, listings, stones]);
 
   const getCategoryName = useCallback((categoryId: number) => {
     const item = categoriesById.get(categoryId);
