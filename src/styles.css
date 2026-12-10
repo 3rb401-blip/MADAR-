@@ -7582,3 +7582,20 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
  .buyer-inquiries-panel{min-height:220px;padding:14px;border-radius:16px}
  .buyer-inquiries-panel .workspace-inquiry{padding:14px}
 }
+
+
+/* MADAR — refined account-completion card */
+.madar-account-completion{position:relative;isolation:isolate;display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:17px;min-width:290px;max-width:360px;padding:19px 20px;border:1px solid rgba(226,197,145,.34);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(14px)}
+.madar-account-completion:before{content:"";position:absolute;inset-inline-start:0;top:18px;bottom:18px;width:3px;border-radius:4px;background:linear-gradient(180deg,#f0d49b,#b68d4e);opacity:.9}
+.madar-account-completion-ring{position:relative;display:grid;place-content:center;gap:1px;flex:none;width:78px;height:78px;border:0;border-radius:50%;background:conic-gradient(#e5c48b 0deg,rgba(255,255,255,.17) 0deg);transform:none;isolation:isolate}
+.madar-account-completion-ring:before{content:"";position:absolute;inset:5px;z-index:-1;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#173a34}
+.madar-account-completion-ring strong,.madar-account-completion-ring span{transform:none;text-align:center}
+.madar-account-completion-ring strong{font-size:22px;line-height:1.15;font-weight:900;color:#f5dfb8;font-variant-numeric:tabular-nums}
+.madar-account-completion-ring span{font-size:8px;letter-spacing:.08em;color:rgba(255,255,255,.68)}
+.madar-account-completion-copy{gap:7px}
+.madar-account-completion-copy strong{font-size:14px;letter-spacing:-.01em}
+.madar-account-completion-copy>span{font-size:11px;line-height:1.65;color:rgba(255,255,255,.72)}
+.madar-account-completion-copy small{font-size:10px;color:#e8d4ad;font-weight:800;letter-spacing:.01em}
+.madar-account-progress{height:6px;margin-top:2px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2)}
+.madar-account-progress i{background:linear-gradient(90deg,#b68d4e,#f4dba9);box-shadow:0 0 10px rgba(226,197,145,.3)}
+@media(max-width:760px){.madar-account-completion{grid-template-columns:70px minmax(0,1fr);gap:13px;padding:15px 16px;border-radius:16px}.madar-account-completion-ring{width:68px;height:68px}.madar-account-completion-ring:before{inset:5px}.madar-account-completion-ring strong{font-size:19px}.madar-account-completion-copy>span{font-size:10px}}
