@@ -272,6 +272,13 @@ function rememberGoogleAccount(email: string, current: KnownGoogleAccount[]): Kn
   return next;
 }
 
+function forgetGoogleAccount(email: string, current: KnownGoogleAccount[]): KnownGoogleAccount[] {
+  const normalized = email.trim().toLowerCase();
+  const next = current.filter((item) => item.email.trim().toLowerCase() !== normalized);
+  try { localStorage.setItem("madar-known-google-accounts", JSON.stringify(next)); } catch { /* The in-memory list is still updated. */ }
+  return next;
+}
+
 function getInitialTheme(): Theme {
   try {
     const saved = localStorage.getItem("madar-theme");
@@ -626,6 +633,8 @@ export default function App() {
       });
       if (error || !data?.success) throw error || new Error(data?.error || "Account deletion failed");
       setDeleteDialogOpen(false);
+      // Remove the deleted identity from this device's in-site account switcher.
+      if (userEmail) setKnownGoogleAccounts((current) => forgetGoogleAccount(userEmail, current));
       await supabase.auth.signOut();
       setUserEmail(null);
       setUserId(null);
