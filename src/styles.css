@@ -8179,3 +8179,41 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   .madar-trader-code-panel span{font-size:10px}
   .madar-trader-code-panel button{min-height:38px;padding:0 11px;font-size:10px;gap:5px}
 }
+
+
+/* QR section refinement — premium branded cards with comfortable mobile spacing. */
+.madar-trader-share{
+  border-radius:20px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface-2) 94%,#b89454 6%),var(--surface));
+}
+.madar-trader-share-heading{padding-bottom:13px;border-bottom:1px solid var(--border)}
+.madar-trader-share-heading h3{font-weight:900;letter-spacing:-.02em}
+.madar-trader-qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,280px));align-items:stretch;gap:16px}
+.madar-trader-qr-grid>div{
+  width:100%;
+  min-width:0;
+  padding:16px;
+  border:1px solid rgba(201,169,110,.35);
+  border-radius:17px;
+  background:linear-gradient(155deg,#24231e,#171713);
+  box-shadow:0 10px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.madar-trader-qr-grid img{
+  max-width:100%;
+  border:1px solid rgba(201,169,110,.35);
+  border-radius:12px;
+  box-shadow:0 7px 18px rgba(0,0,0,.2);
+}
+.madar-trader-qr-grid strong{font-size:15px;font-weight:900;color:#e8cb94}
+.madar-trader-qr-grid small{min-height:42px;line-height:1.75}
+.madar-trader-qr-grid a{
+  border-radius:11px;
+  background:linear-gradient(135deg,#d7b77c,#b89454);
+  color:#211b10;
+  font-weight:900;
+}
+@media(max-width:650px){
+ .madar-trader-qr-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ .madar-trader-qr-grid>div{max-width:360px;margin-inline:auto;padding:14px}
+ .madar-trader-qr-grid img{max-width:230px}
+}
