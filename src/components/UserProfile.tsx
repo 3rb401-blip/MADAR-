@@ -65,26 +65,31 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   await new Promise<void>((resolve, reject) => {
     brandLogo.onload = () => resolve();
     brandLogo.onerror = () => reject(new Error("Could not load MADAR logo"));
-    brandLogo.src = "/madar-icon-dark.svg?v=1";
+    brandLogo.src = "/madar-icon-light.svg?v=2";
   });
 
-  // Compact brand header with generous breathing room.
-  ctx.drawImage(brandLogo, 315, 34, 130, 61);
+  // Restore the complete platform logo lockup without a colored plaque.
+  ctx.drawImage(brandLogo, 290, 30, 180, 84);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#102f2b";
-  ctx.font = "bold 31px Arial, sans-serif";
-  ctx.fillText("MADAR", 380, 132);
+  ctx.font = "bold 30px Arial, sans-serif";
+  ctx.fillText("MADAR", 380, 143);
+  ctx.fillStyle = "#102f2b";
+  ctx.font = "bold 15px Arial, sans-serif";
+  ctx.direction = "rtl";
+  ctx.fillText("إمبراطورية الأحجار", 380, 166);
   ctx.fillStyle = "#a77d39";
-  ctx.font = "bold 13px Arial, sans-serif";
-  ctx.letterSpacing = "1.8px";
-  ctx.fillText("EMPIRE OF STONES", 380, 154);
+  ctx.font = "bold 12px Arial, sans-serif";
+  ctx.direction = "ltr";
+  ctx.letterSpacing = "1.5px";
+  ctx.fillText("EMPIRE OF STONES", 380, 187);
   ctx.letterSpacing = "0px";
 
   ctx.fillStyle = "#26352f";
-  ctx.font = "bold 22px Arial, sans-serif";
+  ctx.font = "bold 21px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillText(ar ? "بطاقة التاجر" : "TRADER CARD", 380, 207);
+  ctx.fillText(ar ? "بطاقة التاجر" : "TRADER CARD", 380, 222);
 
   // Two balanced information cards: contact and trader identity.
   const phoneLabel = ar ? "رقم التليفون" : "PHONE";
@@ -114,12 +119,12 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لفتح معرض الأحجار")
        : (kind === "profile" ? "SCAN TO VIEW TRADER PROFILE" : "SCAN TO OPEN STONE GALLERY"),
-    380, 382, 680
+    380, 393, 680
   );
 
   const qrSize = 440;
   const qrX = (760 - qrSize) / 2;
-  const qrY = 405;
+  const qrY = 416;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.roundRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 16);
