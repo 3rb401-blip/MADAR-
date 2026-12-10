@@ -245,7 +245,7 @@ const translations = {
 function getCurrentPage(): Page {
   const path = window.location.pathname.replace(/\/+$/, "");
   if (path === "/catalog") return "market";
-  if (path === "/market") return "market";
+  if (path === "/market" || path === "/compare") return "market";
   if (path === "/favorites") return "favorites";
   if (path === "/services" || path === "/suppliers") return "traders";
   if (path === "/dashboard/new-listing") return "listing-create";
