@@ -983,8 +983,8 @@ export default function App() {
 
 
             {userId ? (
-              <button className={`profile-icon-button ${isTrader && headerAvatar ? "has-profile-photo" : "has-no-avatar"}`} title={t.account} aria-label={t.account} onClick={openMyProfile} type="button">
-                {isTrader && headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
+              <button className={`profile-icon-button ${headerAvatar ? "has-profile-photo" : "has-no-avatar"}`} title={t.account} aria-label={t.account} onClick={openMyProfile} type="button">
+                {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
                 <span>{isArabic ? "حسابي" : "My account"}</span>
                 <i className="profile-account-status" aria-hidden="true" />
               </button>
@@ -1419,7 +1419,7 @@ export default function App() {
           <span className="madar-bottom-nav-icon"><Bell size={20} strokeWidth={page === "notifications" ? 2.4 : 1.9}/>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</span><span>{isArabic ? "الإشعارات" : "Alerts"}</span>
         </button>
         <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
-          {isTrader && headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
+          {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
       </nav>
 
