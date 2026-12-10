@@ -7706,7 +7706,7 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .header .header-inner { position: relative; }
 .header .header-install-button {
   position: absolute;
-  left: clamp(14px, 2.4vw, 34px);
+  inset-inline-end: clamp(14px, 2.4vw, 34px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 8;
@@ -7739,7 +7739,7 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .header .header-install-button:focus-visible { outline: 2px solid #e5c47f; outline-offset: 3px; }
 @media (max-width: 760px) {
   .header .header-install-button {
-    left: 14px;
+    inset-inline-end: 14px;
     top: 12px;
     transform: none;
     min-height: 38px;
@@ -7766,7 +7766,7 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 }
 @media (max-width: 390px) {
   .header .header-install-button {
-    left: 10px;
+    inset-inline-end: 10px;
     top: 10px;
     min-height: 36px;
     padding-inline: 9px;
