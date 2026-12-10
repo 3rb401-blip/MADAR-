@@ -7897,3 +7897,70 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 .admin-listing-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.22);color:var(--gold)}
 @media(max-width:760px){.admin-listing-grid{grid-template-columns:1fr}.admin-listing-cover{height:190px}.admin-listing-toolbar{align-items:stretch;flex-direction:column}.admin-listing-toolbar .admin-panel{width:100%}.admin-listing-toolbar input,.admin-listing-toolbar select{width:100%;min-width:0}.admin-listing-dialog-image{height:190px}}
 @media(max-width:420px){.admin-listing-body{padding:13px}.admin-listing-control-actions{padding:13px}.admin-listing-dialog-content{padding:14px}.admin-listing-dialog-header{padding:15px}.admin-listing-dialog-title h3{font-size:16px}.admin-listing-dialog-title>strong{font-size:14px}}
+
+
+/* Final responsive pass: listing controls are compact rows, not desktop cards on phones */
+.admin-listing-center{min-width:0;width:100%;max-width:100%;overflow:hidden}
+.admin-listing-toolbar{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(300px,1.2fr);align-items:center;gap:18px}
+.admin-listing-toolbar .admin-panel{display:grid;grid-template-columns:minmax(0,1fr) 170px;min-width:0}
+.admin-listing-toolbar input,.admin-listing-toolbar select{width:100%;min-width:0;max-width:100%}
+.admin-listing-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}
+.admin-listing-row-card{display:grid!important;grid-template-columns:116px minmax(0,1fr);align-items:stretch!important;min-width:0;gap:0!important}
+.admin-listing-row-cover{height:100%;min-height:124px;border-radius:0}
+.admin-listing-row-cover>img{height:100%;min-height:124px;object-fit:cover}
+.admin-listing-row-body{min-width:0;align-content:center;padding:15px 18px}
+.admin-listing-title-row{align-items:center}
+.admin-listing-title-row>div{min-width:0}
+.admin-listing-title-row strong{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.admin-listing-meta{gap:7px 15px}
+.admin-listing-card-footer{padding-top:9px}
+.admin-listing-manage-button{min-width:126px}
+.admin-listing-manage-dialog{position:relative}
+.admin-listing-control-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-listing-busy{position:absolute}
+@media(min-width:1100px){
+ .admin-listing-row-card{grid-template-columns:132px minmax(0,1fr)}
+ .admin-listing-row-cover,.admin-listing-row-cover>img{min-height:132px}
+ .admin-listing-row-body{padding:17px 21px}
+}
+@media(max-width:760px){
+ .admin-listing-center{gap:10px}
+ .admin-listing-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+ .admin-listing-toolbar>div:first-child strong{font-size:16px}
+ .admin-listing-toolbar .admin-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+ .admin-listing-toolbar input,.admin-listing-toolbar select{width:100%;min-height:44px;min-width:0;font-size:13px}
+ .admin-listing-filter-summary{font-size:11px}
+ .admin-listing-rows{grid-template-columns:minmax(0,1fr);gap:9px}
+ .admin-listing-row-card{grid-template-columns:84px minmax(0,1fr);border-radius:14px!important}
+ .admin-listing-row-cover,.admin-listing-row-cover>img{height:100%;min-height:0;max-height:100%;aspect-ratio:1/1}
+ .admin-listing-row-body{gap:8px;padding:10px 11px}
+ .admin-listing-title-row{align-items:flex-start;gap:6px}
+ .admin-listing-title-row strong{font-size:13px;white-space:normal;-webkit-line-clamp:2}
+ .admin-listing-title-row small{font-size:9px}
+ .admin-listing-price{font-size:11px;white-space:normal;text-align:end}
+ .admin-listing-meta{font-size:9px;gap:5px 9px}
+ .admin-listing-description{font-size:10px;-webkit-line-clamp:1}
+ .admin-listing-card-footer{gap:6px;padding-top:7px}
+ .admin-listing-photo-label{font-size:9px}
+ .admin-listing-manage-button{min-width:0;min-height:34px;padding:0 10px;font-size:10px}
+ .admin-listing-cover .admin-listing-status{top:5px;inset-inline-start:5px;padding:3px 6px;font-size:9px}
+ .admin-listing-photo-count{bottom:5px;inset-inline-end:5px;padding:3px 6px;font-size:9px}
+ .admin-listing-manage-dialog{width:calc(100vw - 18px);max-height:88dvh;border-radius:18px 18px 12px 12px}
+ .admin-listing-dialog-header{padding:13px 15px}
+ .admin-listing-dialog-header h2{font-size:17px}
+ .admin-listing-dialog-content{gap:10px;padding:12px 14px}
+ .admin-listing-dialog-image{height:150px}
+ .admin-listing-dialog-title h3{font-size:15px}
+ .admin-listing-detail-grid{gap:7px}
+ .admin-listing-detail-grid>div{padding:9px}
+ .admin-listing-control-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px 14px}
+ .admin-listing-control-actions button{min-height:39px;font-size:11px}
+}
+@media(max-width:380px){
+ .admin-listing-row-card{grid-template-columns:72px minmax(0,1fr)}
+ .admin-listing-row-body{padding:8px}
+ .admin-listing-meta span:nth-child(2){display:none}
+ .admin-listing-title-row{flex-direction:column}
+ .admin-listing-price{text-align:start}
+ .admin-listing-photo-label{display:none}
+}
