@@ -359,7 +359,7 @@ export default function App() {
   const [dashboardFocusListingForm, setDashboardFocusListingForm] = useState(false);
   const [dashboardListingRequest, setDashboardListingRequest] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);\n  const [notificationListingId, setNotificationListingId] = useState<number | null>(null);
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletePhrase, setDeletePhrase] = useState("");
@@ -1040,7 +1040,7 @@ export default function App() {
               <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17} /> {t.backHome}</button>
               <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
             </div>
-            {page === "messages" ? <div className="madar-coming-soon-wrap"><div className="madar-coming-soon-card"><div className="madar-coming-soon-emblem"><MessageCircle size={28}/></div><span className="madar-coming-soon-kicker">{isArabic ? "تجربة MADAR تتطور" : "THE MADAR EXPERIENCE IS EVOLVING"}</span><h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1><p>{isArabic ? "نعمل على إطلاق مساحة تواصل متكاملة تجمع التجار والعملاء داخل مدار. وحتى إطلاقها، يمكنك التواصل مباشرة مع التاجر عبر واتساب من صفحة معرضه." : "We are preparing a dedicated space that brings traders and customers together on MADAR. Until launch, you can contact traders through WhatsApp from their gallery page."}</p><div className="madar-coming-soon-rule"><span/></div><span className="madar-coming-soon-note">{isArabic ? "إمبراطورية الأحجار · MADAR" : "EMPIRE OF STONES · MADAR"}</span></div></div> : <MessagingCenter language={language} userId={userId} isTrader={isTrader} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} onOpenInquiry={() => { setDashboardInitialTab("inquiries"); navigateTo("/dashboard"); }} />}
+            {page === "messages" ? <div className="madar-coming-soon-wrap"><div className="madar-coming-soon-card"><div className="madar-coming-soon-emblem"><MessageCircle size={28}/></div><span className="madar-coming-soon-kicker">{isArabic ? "تجربة MADAR تتطور" : "THE MADAR EXPERIENCE IS EVOLVING"}</span><h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1><p>{isArabic ? "نعمل على إطلاق مساحة تواصل متكاملة تجمع التجار والعملاء داخل مدار. وحتى إطلاقها، يمكنك التواصل مباشرة مع التاجر عبر واتساب من صفحة معرضه." : "We are preparing a dedicated space that brings traders and customers together on MADAR. Until launch, you can contact traders through WhatsApp from their gallery page."}</p><div className="madar-coming-soon-rule"><span/></div><span className="madar-coming-soon-note">{isArabic ? "إمبراطورية الأحجار · MADAR" : "EMPIRE OF STONES · MADAR"}</span></div></div> : <MessagingCenter language={language} userId={userId} isTrader={isTrader} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} onOpenInquiry={() => { setDashboardInitialTab("inquiries"); navigateTo("/dashboard"); }} onOpenListing={(listingId) => { setNotificationListingId(listingId); navigateTo("/market"); }} />}
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
@@ -1098,7 +1098,7 @@ export default function App() {
                 <button className="primary-button" onClick={() => openAuth("login")} type="button">{isArabic ? "تسجيل الدخول" : "Sign in"}</button>
               </div>
             ) : (
-              <StoneCatalog language={language} mode="buy" initialSearch={page === "favorites" ? "" : search} savedOnly={page === "favorites"} />
+              <StoneCatalog language={language} mode="buy" initialSearch={page === "favorites" ? "" : search} savedOnly={page === "favorites"} initialListingId={page === "market" ? notificationListingId ?? undefined : undefined} />
             )}
           </section>
         ) : page === "traders" ? (
