@@ -395,8 +395,9 @@ function getLocalizedAvailability(value: string | null | undefined, language: La
 
   const normalized = value.trim().toLocaleLowerCase().replace(/[\s_-]+/g, " ");
   if (/^(unavailable|not available|out of stock|outofstock|sold out|sold|no|false|نفد المخزون|غير متوفر|غير متاحة|غير متاح|مباع)$/.test(normalized)) return "غير متوفر";
-  if (/^(available|available now|in stock|instock|yes|true|active|متوفر|متاحة|متاح)$/.test(normalized)) return "متوفر";
-  if (/^(on request|upon request|contact for availability|pre order|preorder|reserved|pending|حسب الطلب|عند الطلب|محجوز)$/.test(normalized)) return "حسب الطلب";
+  if (/^(limited|limited quantity|low stock|كمية محدودة|محدود)$/.test(normalized)) return "كمية محدودة";
+  if (/^(available|available now|in stock|instock|in stock now|yes|true|active|in stock|متوفر|متاحة|متاح)$/.test(normalized)) return "متوفر";
+  if (/^(on request|upon request|contact for availability|pre order|preorder|on order|made to order|reserved|pending|حسب الطلب|عند الطلب|محجوز)$/.test(normalized)) return "حسب الطلب";
 
   // Do not leak unknown English status values into the Arabic interface.
   return "غير محدد";
