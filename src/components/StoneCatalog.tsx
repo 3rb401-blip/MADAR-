@@ -261,7 +261,7 @@ function getLocalizedValue(value: unknown, language: Language): string {
     tiles: { AR: "بلاطات", EN: "Tiles" },
     blocks: { AR: "بلوكات", EN: "Blocks" },
   };
-  return raw.split(/(،|,|\\s+\\/\\s+)/).map((part) => {
+  return raw.split(/(،|,|\s+\/\s+)/).map((part) => {
     const key = part.trim().toLowerCase();
     return dictionary[key]?.[language] ?? part;
   }).join("");
