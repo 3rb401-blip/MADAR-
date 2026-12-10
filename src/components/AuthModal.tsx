@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import type { FormEvent } from "react";
 import { Chrome, Loader2, X } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -52,14 +54,17 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
     }
     setLoading(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
+      const isNative = Capacitor.isNativePlatform();
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: isNative ? "com.madar.marketplace://login-callback" : window.location.origin,
+          skipBrowserRedirect: isNative,
           queryParams: { prompt: "select_account" },
         },
       });
       if (authError) throw authError;
+      if (isNative && data.url) await Browser.open({ url: data.url });
     } catch (signInError) {
       console.error("MADAR Google sign-in failed:", signInError);
       setError(t.error);
