@@ -8417,11 +8417,17 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 @media(max-width:600px){.madar-trader-share{padding:14px !important}.madar-trader-qr-grid{grid-template-columns:1fr !important;gap:14px !important}.madar-trader-qr-grid>div{width:min(100%,320px) !important;max-width:320px !important;margin-inline:auto !important;padding:13px !important}.madar-trader-qr-grid img{max-width:236px !important}.madar-trader-qr-grid small{min-height:0 !important}}
 
 
-/* MADAR: page content must paint above the top header when the two overlap. */
-.madar-app > .announcement,
-.madar-app > .header {
+/* MADAR: keep the top bar sticky, but let product pages scroll over it. */
+.madar-app > .announcement {
   position: relative;
   z-index: 1 !important;
+}
+
+.madar-app > .header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  background: var(--header);
 }
 
 .madar-app > main {
