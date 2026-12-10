@@ -8656,12 +8656,13 @@ body:has(.madar-account-switcher-backdrop){
 }
 
 
-/* MADAR FIX: keep the primary header above all scrolling page content. */
+/* MADAR: restore the original homepage scroll behavior.
+   Header and announcement move naturally with the page; header contents stay unchanged. */
 .madar-app > .header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 10000 !important;
-  isolation: isolate;
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
+  isolation: auto;
   background: var(--header);
   opacity: 1;
 }
