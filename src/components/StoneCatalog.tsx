@@ -355,8 +355,10 @@ function matchesCatalogFamily(stone: Stone, family: CatalogFamily): boolean {
 }
 
 function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
+  // Thickness is a dedicated field. Never infer it from the dimensions string:
+  // dimensions such as "60 × 60 × 2 cm" must remain intact in the dimensions row.
   const specValues = Object.entries(stone.specs ?? {})
-    .filter(([key]) => /thickness|thick|gauge|سُمك|سمك|تخانة|السماكة/i.test(key))
+    .filter(([key]) => /^(thickness|thickness_cm|thickness_mm|thick|gauge|سُمك|سمك|تخانة|السماكة)$/i.test(key.trim()))
     .flatMap(([key, value]) => {
       const values = Array.isArray(value) ? value : [value];
       return values.map((item) => {
@@ -364,24 +366,17 @@ function getThicknessValues(stone: Stone, offers: Listing[]): string[] {
         if (Number.isFinite(numeric) && /thickness_mm/i.test(key)) {
           return `${(numeric / 10).toLocaleString("en-US")} سم (${numeric} مم)`;
         }
-        if (Number.isFinite(numeric) && /thickness_cm/i.test(key)) {
+        if (Number.isFinite(numeric) && /thickness(_cm)?/i.test(key)) {
           return `${numeric.toLocaleString("en-US")} سم`;
         }
         return getDisplayValue(item);
       }).filter(Boolean);
     });
 
-  const offerValues = offers.flatMap((offer) => {
-    const savedThickness = Number(offer.thickness_cm);
-    const explicitText = `${offer.title} ${offer.dimensions ?? ""}`;
-    const values = Number.isFinite(savedThickness) && savedThickness > 0
-      ? [`${savedThickness.toLocaleString("en-US")} سم (${(savedThickness * 10).toLocaleString("en-US")} مم)`]
-      : [];
-    if (/mm|cm|سم|مم|سُمك|سمك|تخانة|thick/i.test(explicitText)) {
-      values.push(offer.dimensions || offer.title);
-    }
-    return values;
-  });
+  const offerValues = offers
+    .map((offer) => Number(offer.thickness_cm))
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .map((value) => `${value.toLocaleString("en-US")} سم (${(value * 10).toLocaleString("en-US")} مم)`);
 
   return uniqueValues([...specValues, ...offerValues]);
 }
@@ -397,11 +392,14 @@ function getDimensionValues(stone: Stone, offers: Listing[]): string[] {
 function getLocalizedAvailability(value: string | null | undefined, language: Language): string {
   if (!value) return language === "AR" ? "غير محدد" : "Not specified";
   if (language === "EN") return value;
-  const normalized = value.trim().toLocaleLowerCase().replace(/[\s_-]+/g, " ");
-  if (["available", "in stock", "instock", "yes", "active", "متوفر", "متاحة", "متاح"].includes(normalized)) return "متوفر";
-  if (["unavailable", "out of stock", "outofstock", "sold out", "no", "نفد المخزون", "غير متوفر", "غير متاحة", "غير متاح"].includes(normalized)) return "غير متوفر";
-  if (["on request", "upon request", "contact for availability", "حسب الطلب", "عند الطلب"].includes(normalized)) return "حسب الطلب";
-  return value;
+
+  const normalized = value.trim().toLocaleLowerCase().replace(/[\\s_-]+/g, " ");
+  if (/^(unavailable|not available|out of stock|outofstock|sold out|sold|no|false|نفد المخزون|غير متوفر|غير متاحة|غير متاح|مباع)$/.test(normalized)) return "غير متوفر";
+  if (/^(available|available now|in stock|instock|yes|true|active|متوفر|متاحة|متاح)$/.test(normalized)) return "متوفر";
+  if (/^(on request|upon request|contact for availability|pre order|preorder|reserved|pending|حسب الطلب|عند الطلب|محجوز)$/.test(normalized)) return "حسب الطلب";
+
+  // Do not leak unknown English status values into the Arabic interface.
+  return "غير محدد";
 }
 
 export default function StoneCatalog({
@@ -915,17 +913,22 @@ export default function StoneCatalog({
   if (comparePage && compareListings.length === 2) {
     const comparisonRows = [
       { label: t.price, value: (item: Listing) => formatListingPrice(item.price, item.currency, item.unit, language) },
-      { label: isArabic ? "نوع الخامة" : "Material", value: (item: Listing) => item.material_type || t.notSpecified },
-      { label: isArabic ? "اللون" : "Color", value: (item: Listing) => item.color || t.notSpecified },
-      { label: isArabic ? "النقشة" : "Pattern", value: (item: Listing) => item.pattern || t.notSpecified },
+      { label: isArabic ? "نوع الخامة" : "Material", value: (item: Listing) => getLocalizedValue(item.material_type || t.notSpecified, language) },
+      { label: isArabic ? "اللون" : "Color", value: (item: Listing) => getLocalizedValue(item.color || t.notSpecified, language) },
+      { label: isArabic ? "النقشة" : "Pattern", value: (item: Listing) => getLocalizedValue(item.pattern || t.notSpecified, language) },
       { label: t.origin, value: (item: Listing) => getLocalizedOrigin(item.origin, language) || t.notSpecified },
-      { label: isArabic ? "الفرز" : "Grade", value: (item: Listing) => item.grade || t.notSpecified },
-      { label: t.offerFinish, value: (item: Listing) => item.finish || t.notSpecified },
+      { label: isArabic ? "الفرز" : "Grade", value: (item: Listing) => getLocalizedValue(item.grade || t.notSpecified, language) },
+      { label: t.offerFinish, value: (item: Listing) => getLocalizedValue(item.finish || t.notSpecified, language) },
       { label: t.thickness, value: (item: Listing) => item.thickness_cm ? String(item.thickness_cm) + (isArabic ? " سم" : " cm") : t.notSpecified },
       { label: t.offerDimensions, value: (item: Listing) => item.dimensions || t.notSpecified },
       { label: t.quantity, value: (item: Listing) => item.quantity == null ? t.notSpecified : String(item.quantity) },
       { label: t.availability, value: (item: Listing) => getLocalizedAvailability(item.availability, language) },
     ];
+    const comparisonDifferences = new Set(
+      comparisonRows
+        .filter((row) => row.value(compareListings[0]) !== row.value(compareListings[1]))
+        .map((row) => row.label)
+    );
     return (
       <main className="stone-comparison-page" dir={isArabic ? "rtl" : "ltr"}>
         <div className="stone-comparison-shell">
@@ -934,7 +937,7 @@ export default function StoneCatalog({
             <span className="stone-comparison-brand">MADAR <i/> {t.compare}</span>
           </header>
           <section className="stone-comparison-intro">
-            <span className="catalog-eyebrow">MADAR / PRODUCT INTELLIGENCE</span>
+            <span className="catalog-eyebrow">{isArabic ? "MADAR / ذكاء المنتجات" : "MADAR / PRODUCT INTELLIGENCE"}</span>
             <h1>{t.comparePageTitle}</h1>
             <p>{t.compareSelectedCount}: 2 / 2 · {isArabic ? "قارن المواصفات والأسعار والاختلافات قبل اتخاذ قرارك." : "Compare specifications, prices and differences before deciding."}</p>
           </section>
@@ -942,15 +945,15 @@ export default function StoneCatalog({
             {compareListings.map((item,index) => (
               <article className="stone-comparison-product" key={item.id}>
                 <div className="stone-comparison-product-image"><MadarImageFallback src={item.image_url || (item.image_urls?.[0] ?? null)} variant="product" alt={item.title}/><span>{isArabic ? (index===0 ? "المنتج الأول" : "المنتج الثاني") : (index===0 ? "PRODUCT ONE" : "PRODUCT TWO")}</span></div>
-                <div className="stone-comparison-product-copy"><h2>{item.material_name || item.title}</h2><p>{[item.material_type,item.finish,item.origin].filter(Boolean).join(" · ") || t.notSpecified}</p><strong>{formatListingPrice(item.price,item.currency,item.unit,language)}</strong><small>{getLocalizedAvailability(item.availability,language)}</small></div>
+                <div className="stone-comparison-product-copy"><h2>{item.material_name || item.title}</h2><p>{[item.material_type,item.finish,getLocalizedOrigin(item.origin,language)].filter(Boolean).join(" · ") || t.notSpecified}</p><strong>{formatListingPrice(item.price,item.currency,item.unit,language)}</strong><small>{getLocalizedAvailability(item.availability,language)}</small><button type="button" className="stone-comparison-replace" onClick={() => { const remaining=compareListings[1-index]; setCompareListings([remaining]); setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({top:0,behavior:"smooth"}); }}>{isArabic ? "استبدال هذا المنتج" : "Replace this product"}</button></div>
               </article>
             ))}
           </section>
           <section className="stone-comparison-specs">
-            <div className="stone-comparison-section-title"><div><span className="catalog-eyebrow">SIDE BY SIDE</span><h2>{t.compareDifference}</h2></div><span>02 / 02</span></div>
+            <div className="stone-comparison-section-title"><div><span className="catalog-eyebrow">{isArabic ? "مقارنة جنبًا إلى جنب" : "SIDE BY SIDE"}</span><h2>{t.compareDifference}</h2></div><span>02 / 02</span></div>
             <div className="stone-comparison-table">
               <div className="stone-comparison-labels"><strong>{isArabic ? "المواصفة" : "SPECIFICATION"}</strong>{comparisonRows.map(row=><span key={row.label}>{row.label}</span>)}</div>
-              {compareListings.map(item => <div className="stone-comparison-values" key={item.id}><strong>{item.material_name || item.title}</strong>{comparisonRows.map(row=><span key={row.label}>{row.value(item)}</span>)}</div>)}
+              {compareListings.map(item => <div className="stone-comparison-values" key={item.id}><strong>{item.material_name || item.title}</strong>{comparisonRows.map(row=><span key={row.label} className={comparisonDifferences.has(row.label) ? "is-different" : ""}>{row.value(item)}</span>)}</div>)}
             </div>
           </section>
           <footer className="stone-comparison-footer">
@@ -1104,10 +1107,12 @@ export default function StoneCatalog({
         <span><Gem size={16} />{filteredStones.length} {t.results}</span>
         {canUseBuyerFeatures && !savedOnly && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
-      {compareListings.length > 0 && <div className="stone-compare-bar">
+      {compareListings.length > 0 && <div className="stone-compare-bar" role="status" aria-live="polite">
         <span><GitCompareArrows size={17}/>{compareListings.length}/2 {t.compare}</span>
-        <div>{compareListings.map(item=><span key={item.id}>{item.title}</span>)}</div>
-        <span className="stone-compare-hint">{compareListings.length === 1 ? t.compareFirstPrompt : t.compareSelected}</span>
+        <div>{compareListings.map((item,index)=><span key={item.id}>{index===0 ? (isArabic ? "الأول: " : "First: ")}{item.material_name || item.title}</span>)}</div>
+        <span className="stone-compare-hint">{compareListings.length === 1 ? (isArabic ? "تم تثبيت المنتج الأول. اختر المنتج الثاني من السوق." : t.compareFirstPrompt) : t.compareSelected}</span>
+        {compareListings.length === 1 && <button type="button" className="stone-compare-next" onClick={() => document.querySelector(".stone-grid")?.scrollIntoView({behavior:"smooth",block:"start"})}>{isArabic ? "اختيار المنتج الثاني" : "Choose second product"}</button>}
+        {compareListings.length === 2 && <button type="button" className="stone-compare-next" onClick={() => { setComparePage(true); window.history.pushState({}, "", "/compare"); window.scrollTo({top:0,behavior:"smooth"}); }}>{isArabic ? "عرض المقارنة" : "View comparison"}</button>}
         <button type="button" className="stone-compare-clear" onClick={()=>{setCompareListings([]);setComparePage(false);if(window.location.pathname==="/compare")window.history.pushState({}, "", "/market");}}>{t.clearCompare}</button>
       </div>}
 
