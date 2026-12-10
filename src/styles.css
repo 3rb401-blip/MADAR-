@@ -8581,3 +8581,44 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   .stone-comparison-product-copy{min-width:0}
   .stone-comparison-replace{max-width:100%;white-space:normal}
 }
+
+/* Restore visible, high-contrast copy-link actions in trader profile and gallery. */
+.madar-trader-share-links button.secondary-button,
+.madar-trader-code-panel button.secondary-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  border: 1px solid #c9a96e !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #f4ead7 0%, #e7d4b2 100%) !important;
+  color: #18352d !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  box-shadow: 0 3px 10px rgba(24, 53, 45, .10) !important;
+  font-weight: 850 !important;
+  cursor: pointer !important;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease !important;
+}
+.madar-trader-share-links button.secondary-button:hover,
+.madar-trader-code-panel button.secondary-button:hover {
+  background: linear-gradient(135deg, #e9d5ae 0%, #d9bd8e 100%) !important;
+  color: #122a23 !important;
+  box-shadow: 0 5px 14px rgba(24, 53, 45, .16) !important;
+  transform: translateY(-1px);
+}
+.madar-trader-share-links button.secondary-button:focus-visible,
+.madar-trader-code-panel button.secondary-button:focus-visible {
+  outline: 3px solid rgba(201, 169, 110, .45) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 600px) {
+  .madar-trader-share-links button.secondary-button,
+  .madar-trader-code-panel button.secondary-button {
+    min-height: 42px !important;
+    width: 100% !important;
+    font-size: 12px !important;
+  }
+}
