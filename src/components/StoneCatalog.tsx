@@ -455,14 +455,26 @@ export default function StoneCatalog({
   useEffect(() => {
     setShowSavedOnly(savedOnly);
   }, [savedOnly]);
-  const [compareListings, setCompareListings] = useState<Listing[]>([]);
-  const [comparePage, setComparePage] = useState(false);
+  const [compareListings, setCompareListings] = useState<Listing[]>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("madar-compare-listings") || "[]");
+      return Array.isArray(saved) ? saved.slice(0, 2) as Listing[] : [];
+    } catch { return []; }
+  });
+  const [comparePage, setComparePage] = useState(() => window.location.pathname === "/compare");
 
   useEffect(() => {
     const syncComparisonRoute = () => setComparePage(window.location.pathname === "/compare");
     window.addEventListener("popstate", syncComparisonRoute);
     return () => window.removeEventListener("popstate", syncComparisonRoute);
   }, []);
+
+  useEffect(() => {
+    try {
+      if (compareListings.length) sessionStorage.setItem("madar-compare-listings", JSON.stringify(compareListings.slice(0, 2)));
+      else sessionStorage.removeItem("madar-compare-listings");
+    } catch { /* Keep comparison usable for the current session if storage is unavailable. */ }
+  }, [compareListings]);
 
   useEffect(() => {
     setSearch(initialSearch);
