@@ -8365,3 +8365,7 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 .madar-trader-code-status{color:#f2dba9}
 .madar-trader-code-error{color:#ffd0c8}
 @media(max-width:640px){.madar-trader-code-entry{grid-template-columns:1fr;margin-top:18px;padding:14px;gap:10px}.madar-trader-code-entry-copy strong{font-size:14px}.madar-trader-code-entry-field input{height:46px}}
+
+
+.header-trader-code-status,.header-trader-code-error{position:absolute;top:calc(100% + 7px);inset-inline:12px;z-index:8;font-size:11px;font-weight:700;line-height:1.45;padding:5px 9px;border-radius:8px;background:#102f2b;color:#f2dba9;box-shadow:0 5px 16px rgba(0,0,0,.14)}
+.header-trader-code-error{color:#ffd5cc;background:#542d27}
