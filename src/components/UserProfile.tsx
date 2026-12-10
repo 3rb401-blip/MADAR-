@@ -24,28 +24,28 @@ type Profile = {
 };
 
 
-async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string, traderCode: string): Promise<string> {
+async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string, traderCode: string, traderPhone: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
-    width: 460, margin: 3, errorCorrectionLevel: "H",
+    width: 520, margin: 4, errorCorrectionLevel: "H",
     color: { dark: "#102f2b", light: "#ffffff" },
   });
 
-  // White, low-ink print layout with restrained dark-green and gold details.
+  // Printer-friendly white trader card.
   const canvas = document.createElement("canvas");
   canvas.width = 760;
-  canvas.height = 920;
+  canvas.height = 1040;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
 
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 760, 920);
+  ctx.fillRect(0, 0, 760, 1040);
   ctx.strokeStyle = "#c9a96e";
   ctx.lineWidth = 3;
-  ctx.strokeRect(18, 18, 724, 884);
+  ctx.strokeRect(18, 18, 724, 1004);
   ctx.strokeStyle = "#e8dfcd";
   ctx.lineWidth = 1;
-  ctx.strokeRect(30, 30, 700, 860);
+  ctx.strokeRect(30, 30, 700, 980);
 
   const brandLogo = new Image();
   await new Promise<void>((resolve, reject) => {
@@ -54,59 +54,88 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
     brandLogo.src = "/madar-icon.svg?v=6";
   });
 
-  ctx.drawImage(brandLogo, 300, 43, 160, 75);
+  ctx.drawImage(brandLogo, 310, 48, 140, 66);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#102f2b";
-  ctx.font = "bold 38px Arial, sans-serif";
-  ctx.fillText("MADAR", 380, 153);
+  ctx.font = "bold 34px Arial, sans-serif";
+  ctx.fillText("MADAR", 380, 145);
   ctx.fillStyle = "#a77d39";
-  ctx.font = "bold 16px Arial, sans-serif";
-  ctx.letterSpacing = "1.5px";
-  ctx.fillText("EMPIRE OF STONES", 380, 181);
+  ctx.font = "bold 15px Arial, sans-serif";
+  ctx.letterSpacing = "1.4px";
+  ctx.fillText("EMPIRE OF STONES", 380, 171);
   ctx.letterSpacing = "0px";
 
-  ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillStyle = "#87652f";
-  ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(ar ? `رقم التاجر: ${traderCode}` : `TRADER ID: ${traderCode}`, 380, 225, 680);
-
   ctx.fillStyle = "#26352f";
+  ctx.font = "bold 22px Arial, sans-serif";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillText(ar ? "بيانات التاجر" : "TRADER DETAILS", 380, 222);
+
+  // Two clear information fields above the QR.
+  const phoneLabel = ar ? "رقم التليفون" : "PHONE NUMBER";
+  const traderLabel = ar ? "اسم التاجر" : "TRADER";
+  ctx.fillStyle = "#f8f7f3";
+  ctx.strokeStyle = "#e4dccb";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(58, 250, 644, 112, 14); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "right";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillStyle = "#94713b";
+  ctx.font = "bold 15px Arial, sans-serif";
+  ctx.fillText(traderLabel, 675, 282);
+  ctx.fillStyle = "#18352d";
   ctx.font = "bold 20px Arial, sans-serif";
+  ctx.fillText(traderName || (ar ? "تاجر MADAR" : "MADAR Trader"), 675, 316, 570);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94713b";
+  ctx.font = "bold 15px Arial, sans-serif";
+  ctx.fillText(phoneLabel, 85, 282);
+  ctx.fillStyle = "#18352d";
+  ctx.font = "bold 18px Arial, sans-serif";
+  ctx.fillText(traderPhone || (ar ? "غير مضاف" : "Not provided"), 85, 316, 270);
+
+  ctx.textAlign = "center";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillStyle = "#26352f";
+  ctx.font = "bold 19px Arial, sans-serif";
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لفتح معرض الأحجار")
        : (kind === "profile" ? "SCAN TO VIEW TRADER PROFILE" : "SCAN TO OPEN STONE GALLERY"),
-    380, 270, 680
+    380, 405, 680
   );
 
-  const qrSize = 430;
+  const qrSize = 440;
   const qrX = (760 - qrSize) / 2;
-  const qrY = 305;
+  const qrY = 430;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24, 18);
+  ctx.roundRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 16);
   ctx.fill();
   ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
-  // Official MADAR mark centered inside the QR, backed by plain white.
+  // Small centered brand mark; H-level error correction and a clear quiet zone
+  // keep the QR readable while retaining the requested MADAR emblem.
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(322, 477, 116, 86, 13);
+  ctx.roundRect(347, 620, 66, 50, 8);
   ctx.fill();
-  ctx.drawImage(brandLogo, 333, 498, 94, 44);
+  ctx.drawImage(brandLogo, 353, 631, 54, 28);
 
-  ctx.fillStyle = "#87652f";
-  ctx.font = "bold 15px Arial, sans-serif";
+  // Trader code is repeated below the QR for easy reading and copying.
+  ctx.fillStyle = "#f8f7f3";
+  ctx.strokeStyle = "#d8c69f";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(58, 900, 644, 74, 12); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "right";
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillText(ar ? "رابط الصفحة" : "PAGE LINK", 380, 790);
-  ctx.fillStyle = "#26352f";
-  ctx.font = "13px Arial, sans-serif";
+  ctx.fillStyle = "#94713b";
+  ctx.font = "bold 16px Arial, sans-serif";
+  ctx.fillText(ar ? "كود التاجر" : "TRADER CODE", 670, 928);
+  ctx.textAlign = "left";
   ctx.direction = "ltr";
-  ctx.fillText(value, 380, 817, 690);
-
-  ctx.fillStyle = "#102f2b";
-  ctx.font = "bold 14px Arial, sans-serif";
-  ctx.fillText("madar.3-r-b-401.workers.dev", 380, 858);
+  ctx.fillStyle = "#18352d";
+  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.fillText(traderCode || "—", 88, 954, 550);
 
   return canvas.toDataURL("image/png");
 }
@@ -231,8 +260,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      createBrandedQr(profileUrl, "profile", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || ""),
-      createBrandedQr(galleryUrl, "gallery", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || ""),
+      createBrandedQr(profileUrl, "profile", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
+      createBrandedQr(galleryUrl, "gallery", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
     ]).then(([accountCode, galleryCode]) => {
       if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
     }).catch((qrError) => {
@@ -240,7 +269,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       if (!cancelled) setError(ar ? "تعذر إنشاء صورة QR؛ حاول تحديث الصفحة." : "Could not generate QR images. Please refresh.");
     });
     return () => { cancelled = true; };
-  }, [profile?.account_type, profile?.trader_code, profileUrl, galleryUrl, ar]);
+  }, [profile?.account_type, profile?.trader_code, profile?.business_name, name, whatsapp, profileUrl, galleryUrl, ar]);
 
   function whatsappHref() {
     const digits = whatsapp.replace(/\D/g, "");
