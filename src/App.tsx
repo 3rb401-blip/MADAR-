@@ -983,7 +983,7 @@ export default function App() {
 
             {userId ? (
               <button className={`profile-icon-button ${headerAvatar ? "has-profile-photo" : "has-no-avatar"}`} title={t.account} aria-label={t.account} onClick={openMyProfile} type="button">
-                {headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
+                {isTrader && headerAvatar ? <img className="header-profile-avatar" src={headerAvatar} alt="" /> : <span className="header-avatar-placeholder" aria-hidden="true"><UserRound size={18} strokeWidth={2.2} /></span>}
                 <span>{isArabic ? "حسابي" : "My account"}</span>
                 <i className="profile-account-status" aria-hidden="true" />
               </button>
