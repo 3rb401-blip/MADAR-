@@ -185,6 +185,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         business_description: row?.business_description ?? business?.description ?? null,
         business_logo_url: row?.business_logo_url ?? business?.logo_url ?? null,
         is_verified: row?.is_verified ?? business?.is_verified ?? false,
+        trader_code: row?.trader_code ?? null,
       };
     }
 
