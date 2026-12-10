@@ -27,26 +27,23 @@ type Profile = {
 async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string, traderCode: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
-    width: 460, margin: 2, errorCorrectionLevel: "H",
+    width: 460, margin: 3, errorCorrectionLevel: "H",
     color: { dark: "#102f2b", light: "#ffffff" },
   });
 
+  // White, low-ink print layout with restrained dark-green and gold details.
   const canvas = document.createElement("canvas");
   canvas.width = 760;
   canvas.height = 920;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
 
-  const bg = ctx.createLinearGradient(0, 0, 760, 920);
-  bg.addColorStop(0, "#102f2b");
-  bg.addColorStop(1, "#173b35");
-  ctx.fillStyle = bg;
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 760, 920);
-
   ctx.strokeStyle = "#c9a96e";
   ctx.lineWidth = 3;
   ctx.strokeRect(18, 18, 724, 884);
-  ctx.strokeStyle = "rgba(201,169,110,.28)";
+  ctx.strokeStyle = "#e8dfcd";
   ctx.lineWidth = 1;
   ctx.strokeRect(30, 30, 700, 860);
 
@@ -60,21 +57,21 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.drawImage(brandLogo, 300, 43, 160, 75);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
-  ctx.fillStyle = "#f7f2e8";
+  ctx.fillStyle = "#102f2b";
   ctx.font = "bold 38px Arial, sans-serif";
   ctx.fillText("MADAR", 380, 153);
-  ctx.fillStyle = "#d7b77c";
+  ctx.fillStyle = "#a77d39";
   ctx.font = "bold 16px Arial, sans-serif";
   ctx.letterSpacing = "1.5px";
   ctx.fillText("EMPIRE OF STONES", 380, 181);
   ctx.letterSpacing = "0px";
 
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillStyle = "#e7ca92";
+  ctx.fillStyle = "#87652f";
   ctx.font = "bold 20px Arial, sans-serif";
   ctx.fillText(ar ? `رقم التاجر: ${traderCode}` : `TRADER ID: ${traderCode}`, 380, 225, 680);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#26352f";
   ctx.font = "bold 20px Arial, sans-serif";
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لفتح معرض الأحجار")
@@ -87,28 +84,27 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   const qrY = 305;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24, 22);
+  ctx.roundRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24, 18);
   ctx.fill();
   ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
-  // Center the official MADAR mark inside the QR itself. High error correction
-  // and a clean white backing keep the symbol easy to scan.
+  // Official MADAR mark centered inside the QR, backed by plain white.
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.roundRect(322, 477, 116, 86, 13);
   ctx.fill();
   ctx.drawImage(brandLogo, 333, 498, 94, 44);
 
-  ctx.fillStyle = "#e7ca92";
+  ctx.fillStyle = "#87652f";
   ctx.font = "bold 15px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillText(ar ? "رابط الصفحة" : "PAGE LINK", 380, 790);
-  ctx.fillStyle = "#f7f2e8";
+  ctx.fillStyle = "#26352f";
   ctx.font = "13px Arial, sans-serif";
   ctx.direction = "ltr";
   ctx.fillText(value, 380, 817, 690);
 
-  ctx.fillStyle = "#d7b77c";
+  ctx.fillStyle = "#102f2b";
   ctx.font = "bold 14px Arial, sans-serif";
   ctx.fillText("madar.3-r-b-401.workers.dev", 380, 858);
 
