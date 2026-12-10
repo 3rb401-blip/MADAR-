@@ -50,27 +50,23 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.lineWidth = 2;
   ctx.strokeRect(40, 40, 820, 1040);
 
-  // A simple faceted-stone mark that remains crisp in the downloaded PNG.
-  ctx.save();
-  ctx.translate(450, 112);
-  ctx.strokeStyle = "#d7b77c";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(0, -42); ctx.lineTo(42, 0); ctx.lineTo(0, 42); ctx.lineTo(-42, 0);
-  ctx.closePath(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -42); ctx.lineTo(0, 42); ctx.moveTo(-42, 0); ctx.lineTo(42, 0);
-  ctx.stroke();
-  ctx.restore();
+  // Use the official MADAR site mark on QR artwork only (no extra geometric emblem).
+  const brandLogo = new Image();
+  await new Promise<void>((resolve, reject) => {
+    brandLogo.onload = () => resolve();
+    brandLogo.onerror = () => reject(new Error("Could not load MADAR logo"));
+    brandLogo.src = "/madar-icon.svg";
+  });
+  ctx.drawImage(brandLogo, 315, 48, 270, 126);
 
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#f7f2e8";
   ctx.font = "bold 58px Arial, sans-serif";
-  ctx.fillText("MADAR", 450, 218);
+  ctx.fillText("MADAR", 450, 226);
   ctx.fillStyle = "#d7b77c";
   ctx.font = "24px Arial, sans-serif";
-  ctx.fillText("EMPIRE OF STONES", 450, 256);
+  ctx.fillText("STONE MARKET", 450, 264);
 
   ctx.fillStyle = "#d7b77c";
   ctx.font = "bold 30px Arial, sans-serif";
