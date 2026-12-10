@@ -104,6 +104,7 @@ jobs:
               signingConfigs {
                   madar {
                       storeFile file("madar-upload.jks")
+                      storeType "PKCS12"
                       storePassword System.getenv("MADAR_ANDROID_STORE_PASSWORD")
                       keyAlias "madar-upload"
                       keyPassword System.getenv("MADAR_ANDROID_KEY_PASSWORD")
