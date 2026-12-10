@@ -455,7 +455,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   return <section className="madar-profile-page" dir={ar ? "rtl" : "ltr"}>
     {own && <header className="madar-account-welcome">
       <div className="madar-account-welcome-copy">
-        <span className="madar-account-kicker"><span /> MADAR PRIVATE SPACE</span>
+        <span className="madar-account-kicker"><span /> {ar ? "مساحتك الخاصة" : "MADAR PRIVATE SPACE"}</span>
         <h1>{ar ? "مساحتك الخاصة في مدار" : "Your MADAR space"}</h1>
         <p>{ar ? "تحكّم في هويتك، وبياناتك، وحضورك داخل إمبراطورية الأحجار." : "Manage your identity, details and presence across the Empire of Stones."}</p>
       </div>
