@@ -249,8 +249,8 @@ function getLocalizedValue(value: unknown, language: Language): string {
   const dictionary: Record<string, { AR: string; EN: string }> = {
     egyptian: { AR: "مصري", EN: "Egyptian" },
     egypt: { AR: "مصر", EN: "Egypt" },
-    egyptian marble: { AR: "رخام مصري", EN: "Egyptian marble" },
-    egyptian granite: { AR: "جرانيت مصري", EN: "Egyptian granite" },
+    "egyptian marble": { AR: "رخام مصري", EN: "Egyptian marble" },
+    "egyptian granite": { AR: "جرانيت مصري", EN: "Egyptian granite" },
     imported: { AR: "مستورد", EN: "Imported" },
     natural: { AR: "طبيعي", EN: "Natural" },
     polished: { AR: "لامع", EN: "Polished" },
