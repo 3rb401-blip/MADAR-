@@ -329,6 +329,17 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [knownGoogleAccounts, setKnownGoogleAccounts] = useState<KnownGoogleAccount[]>(getKnownGoogleAccounts);
+
+  useEffect(() => {
+    const handleDeletedAccount = (event: Event) => {
+      const detail = (event as CustomEvent<{ email?: string }>).detail;
+      if (detail?.email) {
+        setKnownGoogleAccounts((current) => forgetGoogleAccount(detail.email!, current));
+      }
+    };
+    window.addEventListener("madar:account-deleted", handleDeletedAccount);
+    return () => window.removeEventListener("madar:account-deleted", handleDeletedAccount);
+  }, []);
   const [accountSwitchBusy, setAccountSwitchBusy] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
