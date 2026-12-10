@@ -8505,3 +8505,127 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
     width:100%;max-width:none;max-height:calc(100dvh - 18px);padding:15px;border-radius:17px
   }
 }
+
+
+/* MADAR global layout and dialog system — unified stacking, viewport sizing and corners. */
+/* The app shell must not clip fixed dialogs or their shadows. Horizontal overflow is clipped without creating a vertical scroll container. */
+.madar-app{
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+}
+
+/* All full-screen dialogs share one predictable viewport layer above navigation and floating widgets. */
+.madar-auth-overlay,
+.stone-modal-overlay,
+.madar-delete-overlay,
+.madar-confirm-backdrop,
+.madar-google-setup-overlay,
+.market-offer-modal-backdrop,
+.madar-platform-qr-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box;
+  padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  isolation:isolate;
+}
+.market-offer-modal-backdrop{z-index:2147480100!important}
+.stone-modal-overlay{z-index:2147480200!important}
+.madar-confirm-backdrop{z-index:2147480300!important}
+.madar-delete-overlay{z-index:2147480400!important}
+.madar-auth-overlay{z-index:2147480500!important}
+.madar-platform-qr-backdrop{z-index:2147480600!important}
+.madar-google-setup-overlay{z-index:2147480700!important}
+.stone-modal-overlay:has(.stone-inquiry-modal){z-index:2147480800!important}
+
+/* Dialog surfaces remain inside the visible screen and scroll internally on short displays. */
+.madar-auth-modal,
+.stone-modal,
+.stone-inquiry-modal,
+.madar-delete-dialog,
+.madar-confirm-dialog,
+.madar-google-setup-card,
+.market-offer-modal,
+.madar-platform-qr-modal{
+  box-sizing:border-box;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border-radius:20px;
+  min-width:0;
+}
+.market-offer-modal{border-radius:22px}
+.madar-platform-qr-modal{border-radius:24px}
+.madar-google-setup-card{border-radius:22px}
+.madar-confirm-dialog{border-radius:20px}
+.madar-delete-dialog{border-radius:22px}
+.madar-auth-modal{border-radius:20px}
+.stone-modal{border-radius:20px}
+.stone-inquiry-modal{border-radius:20px}
+
+/* Prevent background page scrolling while any full-screen dialog is active. */
+body:has(.madar-auth-overlay),
+body:has(.stone-modal-overlay),
+body:has(.madar-delete-overlay),
+body:has(.madar-confirm-backdrop),
+body:has(.madar-google-setup-overlay),
+body:has(.market-offer-modal-backdrop),
+body:has(.madar-platform-qr-backdrop),
+body:has(.madar-account-switcher-backdrop){
+  overflow:hidden;
+}
+
+/* Keep the account switcher as the topmost dialog, with the same safe viewport rules. */
+.madar-account-switcher-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483000!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  box-sizing:border-box;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  isolation:isolate;
+}
+.madar-account-switcher-backdrop .madar-account-switcher-panel{
+  box-sizing:border-box;
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  border-radius:20px;
+}
+
+@media(max-width:600px){
+  .madar-auth-overlay,
+  .stone-modal-overlay,
+  .madar-delete-overlay,
+  .madar-confirm-backdrop,
+  .madar-google-setup-overlay,
+  .market-offer-modal-backdrop,
+  .madar-platform-qr-backdrop{
+    padding:10px 10px max(10px,env(safe-area-inset-bottom,0px))!important;
+  }
+  .madar-auth-modal,
+  .stone-modal,
+  .stone-inquiry-modal,
+  .madar-delete-dialog,
+  .madar-confirm-dialog,
+  .madar-google-setup-card,
+  .market-offer-modal,
+  .madar-platform-qr-modal{
+    max-width:100%;
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+    border-radius:18px;
+  }
+  .madar-account-switcher-backdrop .madar-account-switcher-panel{border-radius:18px}
+}
