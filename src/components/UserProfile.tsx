@@ -24,7 +24,7 @@ type Profile = {
 };
 
 
-async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string, traderCode: string, traderPhone: string): Promise<string> {
+async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderCode: string, traderPhone: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
     width: 520, margin: 4, errorCorrectionLevel: "H",
@@ -73,7 +73,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
 
   // Two clear information fields above the QR.
   const phoneLabel = ar ? "رقم التليفون" : "PHONE NUMBER";
-  const traderLabel = ar ? "اسم التاجر" : "TRADER";
+  const traderLabel = ar ? "رقم التاجر" : "TRADER NUMBER";
   ctx.fillStyle = "#f8f7f3";
   ctx.strokeStyle = "#e4dccb";
   ctx.lineWidth = 1;
@@ -85,7 +85,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillText(traderLabel, 675, 282);
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(traderName || (ar ? "تاجر MADAR" : "MADAR Trader"), 675, 316, 570);
+  ctx.fillText(traderCode || "—", 675, 316, 570);
   ctx.textAlign = "left";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 15px Arial, sans-serif";
@@ -260,8 +260,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      createBrandedQr(profileUrl, "profile", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
-      createBrandedQr(galleryUrl, "gallery", ar, profile?.business_name || name || (ar ? "تاجر MADAR" : "MADAR Trader"), profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
+      createBrandedQr(profileUrl, "profile", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
+      createBrandedQr(galleryUrl, "gallery", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
     ]).then(([accountCode, galleryCode]) => {
       if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
     }).catch((qrError) => {
