@@ -1005,10 +1005,6 @@ export default function App() {
       lang={language.toLowerCase()}
       data-theme={theme}
     >
-      <div className="announcement">
-        <span>{t.announcement}</span>
-      </div>
-
       <header className="header">
         <div className="header-inner">
           <button
@@ -1196,6 +1192,10 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      <div className="announcement">
+        <span>{t.announcement}</span>
+      </div>
 
       <main>
         {page === "messages" || page === "notifications" ? (
