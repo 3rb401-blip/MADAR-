@@ -247,6 +247,11 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
     return international ? `https://wa.me/${international}` : "";
   }
+  function phoneHref() {
+    const digits = whatsapp.replace(/\D/g, "");
+    const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
+    return international ? `tel:+${international}` : "";
+  }
   async function copyLink(value: string) {
     try { await navigator.clipboard.writeText(value); setNotice(ar ? "تم نسخ الرابط." : "Link copied."); }
     catch { setError(ar ? "تعذر نسخ الرابط؛ انسخه من شريط العنوان." : "Could not copy the link."); }
@@ -449,7 +454,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
             {profileQr && <div className="madar-qr-card"><img src={profileQr} alt={ar ? "رمز QR لفتح حساب التاجر" : "QR code to open trader profile"}/><strong>{ar ? "QR الحساب" : "Profile QR"}</strong><small>{ar ? "امسح الرمز لعرض بيانات التاجر والتواصل معه." : "Scan to view trader details and contact options."}</small><a href={profileQr} download="madar-profile-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
             {galleryQr && <div className="madar-qr-card"><img src={galleryQr} alt={ar ? "رمز QR لفتح معرض منتجات التاجر" : "QR code to open stone gallery"}/><strong>{ar ? "QR المعرض" : "Gallery QR"}</strong><small>{ar ? "يفتح مباشرة معرض منتجات وأعمال التاجر المنشورة." : "Opens the trader's published products and work directly."}</small><a href={galleryQr} download="madar-gallery-branded-qr.png">{ar ? "حفظ صورة QR" : "Save QR image"}</a></div>}
           </div>
-          <div className="madar-trader-contact-actions"><button type="button" className="madar-trader-message-soon" onClick={() => setNotice(ar ? "المحادثات بين المشتري والتاجر قريبًا على MADAR." : "Buyer–trader messaging is coming soon to MADAR.")}><MessageCircle size={19}/>{ar ? "مراسلة التاجر" : "Message trader"}</button>{whatsappHref() && <a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "تواصل مع التاجر عبر واتساب" : "Chat with trader on WhatsApp"}</a>}</div>
+          <div className="madar-trader-contact-actions"><button type="button" className="madar-trader-message-soon" onClick={() => setNotice(ar ? "المحادثات بين المشتري والتاجر قريبًا على MADAR." : "Buyer–trader messaging is coming soon to MADAR.")}><MessageCircle size={19}/>{ar ? "مراسلة التاجر" : "Message trader"}</button>{whatsappHref() && <><a className="madar-trader-whatsapp" href={whatsappHref()} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? "واتساب" : "WhatsApp"}</a><a className="madar-trader-call" href={phoneHref()}><Phone size={19}/>{ar ? "اتصال" : "Call"}</a></>}</div>
         </section>}
       </div>
     </div>
