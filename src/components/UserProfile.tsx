@@ -143,7 +143,6 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       ]
     : [
         { key: "name", done: Boolean(name.trim()) },
-        { key: "photo", done: Boolean(avatar) },
         { key: "bio", done: Boolean(bio.trim()) },
         { key: "location", done: Boolean(city.trim() || governorate.trim()) },
       ];
@@ -357,10 +356,10 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     </header>}
     <div className="madar-profile-card">
       <aside className="madar-profile-aside">
-        <MadarImageFallback src={avatar || null} variant="profile" className="madar-profile-avatar" alt={name || "MADAR profile"} />
+        {profile?.account_type === "trader" && <MadarImageFallback src={avatar || null} variant="profile" className="madar-profile-avatar" alt={name || "MADAR profile"} />}
         <h1 className="madar-profile-name">{name || (ar ? "عضو MADAR" : "MADAR Member")}</h1>
         <span className="madar-profile-role">{profile?.account_type === "trader" ? <Building2 size={15} /> : <UserRound size={15} />}{profile?.account_type === "trader" ? (ar ? "تاجر معتمد على MADAR" : "MADAR Trader") : (ar ? "عضو مجتمع MADAR" : "MADAR Community Member")}{profile?.is_verified && <BadgeCheck size={16} />}</span>
-        {profile?.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
+        {profile?.account_type === "trader" && profile.business_logo_url && <img className="madar-profile-business-logo" src={profile.business_logo_url} alt="" />}
         {profile?.business_name && <strong>{profile.business_name}</strong>}
         {own && profile?.account_type === "trader" && <div className="madar-profile-workspace-actions"><button className="secondary-button madar-profile-workspace-link" onClick={onDashboard} type="button"><Building2 size={16}/>{ar ? "إدارة المعرض" : "Manage storefront"}</button><button className="primary-button madar-profile-add-product" onClick={onAddProduct} type="button"><PackagePlus size={16}/>{ar ? "إضافة منتج جديد" : "Add new product"}</button></div>}
       </aside>
@@ -383,7 +382,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
           </> : <>
             <p className="madar-profile-bio">{ar ? "حدّث بياناتك وصورتك، ثم احفظ التغييرات عند الانتهاء." : "Update your details and photo, then save when you're finished."}</p>
             <div className="madar-profile-editor-note"><ShieldCheck size={17}/><span>{ar ? "بيانات الاتصال الخاصة بك لا تظهر للزوار. تحكّم فيما تريد مشاركته فقط." : "Your private contact details stay hidden. You control what visitors can see."}</span></div>
-            <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>
+            {profile?.account_type === "trader" && <div className="madar-profile-actions"><label className="madar-profile-upload"><Camera size={17} />{ar ? "اختيار صورة شخصية" : "Upload profile photo"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e)} disabled={busy} /></label></div>}
             <div className="madar-profile-fields">
               <div className="madar-profile-section-heading madar-profile-full"><span>{ar ? "بياناتك الأساسية" : "YOUR DETAILS"}</span><small>{ar ? "معلومات بسيطة تساعد الناس على التعرف عليك." : "A few details help people recognize you."}</small></div>
               <label>{ar ? "الاسم الظاهر" : "Display name"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder={ar ? "اكتب اسمك" : "Your name"} /></label>
