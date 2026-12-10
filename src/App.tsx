@@ -348,6 +348,15 @@ export default function App() {
   const [knownGoogleAccounts, setKnownGoogleAccounts] = useState<KnownGoogleAccount[]>(getKnownGoogleAccounts);
 
   useEffect(() => {
+    if (!accountSwitcherOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountSwitcherOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [accountSwitcherOpen]);
+
+  useEffect(() => {
     const handleDeletedAccount = (event: Event) => {
       const detail = (event as CustomEvent<{ email?: string }>).detail;
       if (detail?.email) {
@@ -1153,7 +1162,8 @@ export default function App() {
                   <span className="madar-account-count">{knownGoogleAccounts.length || 1}</span>
                 </button>
                 {accountSwitcherOpen && (
-                  <div className="madar-account-switcher-panel" dir={isArabic ? "rtl" : "ltr"}>
+                  <div className="madar-account-switcher-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setAccountSwitcherOpen(false); }}>
+                    <div className="madar-account-switcher-panel" role="dialog" aria-modal="true" aria-label={isArabic ? "تبديل الحسابات" : "Switch accounts"} dir={isArabic ? "rtl" : "ltr"} onMouseDown={(event) => event.stopPropagation()}>
                     <div className="madar-account-switcher-heading">
                       <div className="madar-account-switcher-heading-copy">
                         <strong>{isArabic ? "حساباتك على MADAR" : "Your MADAR accounts"}</strong>
@@ -1176,6 +1186,7 @@ export default function App() {
                       <Plus size={17} /> {accountSwitchBusy ? (isArabic ? "جارٍ التحويل..." : "Please wait...") : (isArabic ? "إضافة حساب Google آخر" : "Add another Google account")}
                     </button>
                     <p className="madar-account-switcher-note">{isArabic ? "لا نحفظ كلمات المرور أو رموز الدخول على هذا الجهاز." : "Passwords and sign-in tokens are never stored here."}</p>
+                    </div>
                   </div>
                 )}
               </div>
