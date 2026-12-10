@@ -27,83 +27,83 @@ type Profile = {
 async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderName: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
-    width: 500, margin: 1, errorCorrectionLevel: "H",
+    width: 420, margin: 1, errorCorrectionLevel: "H",
     color: { dark: "#102f2b", light: "#ffffff" },
   });
 
+  // Compact, print-friendly card: one clear brand mark, one title, one QR.
   const canvas = document.createElement("canvas");
-  canvas.width = 900;
-  canvas.height = 1120;
+  canvas.width = 760;
+  canvas.height = 900;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
 
-  const bg = ctx.createLinearGradient(0, 0, 900, 1120);
-  bg.addColorStop(0, "#0b2925");
-  bg.addColorStop(1, "#173f38");
+  const bg = ctx.createLinearGradient(0, 0, 760, 900);
+  bg.addColorStop(0, "#102f2b");
+  bg.addColorStop(1, "#173b35");
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 900, 1120);
+  ctx.fillRect(0, 0, 760, 900);
 
   ctx.strokeStyle = "#c9a96e";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(24, 24, 852, 1072);
-  ctx.strokeStyle = "rgba(201,169,110,.35)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(40, 40, 820, 1040);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, 724, 864);
+  ctx.strokeStyle = "rgba(201,169,110,.28)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(30, 30, 700, 840);
 
-  // Use the official MADAR site mark on QR artwork only (no extra geometric emblem).
   const brandLogo = new Image();
   await new Promise<void>((resolve, reject) => {
     brandLogo.onload = () => resolve();
     brandLogo.onerror = () => reject(new Error("Could not load MADAR logo"));
     brandLogo.src = "/madar-icon.svg";
   });
-  ctx.drawImage(brandLogo, 315, 48, 270, 126);
+  ctx.drawImage(brandLogo, 300, 46, 160, 75);
 
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#f7f2e8";
-  ctx.font = "bold 58px Arial, sans-serif";
-  ctx.fillText("MADAR", 450, 226);
+  ctx.font = "bold 42px Arial, sans-serif";
+  ctx.fillText("MADAR", 380, 157);
   ctx.fillStyle = "#d7b77c";
-  ctx.font = "24px Arial, sans-serif";
-  ctx.fillText("STONE MARKET", 450, 264);
+  ctx.font = "bold 17px Arial, sans-serif";
+  ctx.letterSpacing = "2px";
+  ctx.fillText("STONE MARKETPLACE", 380, 187);
+  ctx.letterSpacing = "0px";
 
   ctx.fillStyle = "#d7b77c";
-  ctx.font = "bold 30px Arial, sans-serif";
+  ctx.font = "bold 20px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillText(
     ar ? `التاجر: ${traderName}` : `TRADER: ${traderName}`,
-    450, 304, 790
+    380, 232, 660
   );
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 32px Arial, sans-serif";
-  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.font = "bold 23px Arial, sans-serif";
   ctx.fillText(
-    ar ? (kind === "profile" ? "امسح الكود لزيارة حساب التاجر" : "امسح الكود لاستكشاف معرض الخامات")
-       : (kind === "profile" ? "SCAN TO VISIT THIS TRADER" : "SCAN TO EXPLORE THE GALLERY"),
-    450, 354, 790
+    ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لاستكشاف معرض الأحجار")
+       : (kind === "profile" ? "SCAN TO VIEW TRADER PROFILE" : "SCAN TO EXPLORE STONE GALLERY"),
+    380, 278, 660
   );
 
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(175, 390, 550, 550, 28);
+  ctx.roundRect(145, 310, 470, 470, 22);
   ctx.fill();
-
-  ctx.drawImage(qrCanvas, 200, 415, 500, 500);
+  ctx.drawImage(qrCanvas, 168, 333, 424, 424);
 
   ctx.fillStyle = "#f2dfbd";
-  ctx.font = "26px Arial, sans-serif";
+  ctx.font = "17px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillText(
-    ar ? "منصة متخصصة لعرض الأحجار والخامات وربط المشترين بالتجار"
-       : "A dedicated platform connecting stone buyers and traders",
-    450, 982, 790
+    ar ? "منصة متخصصة لعرض الأحجار وربط المشترين بالتجار"
+       : "A marketplace connecting stone buyers and traders",
+    380, 823, 660
   );
   ctx.fillStyle = "#d7b77c";
-  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.font = "bold 16px Arial, sans-serif";
   ctx.direction = "ltr";
-  ctx.fillText(window.location.host, 450, 1032);
+  ctx.fillText("madar.3-r-b-401.workers.dev", 380, 850);
 
   return canvas.toDataURL("image/png");
 }
