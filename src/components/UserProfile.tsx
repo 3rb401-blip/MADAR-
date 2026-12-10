@@ -51,14 +51,10 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   await new Promise<void>((resolve, reject) => {
     brandLogo.onload = () => resolve();
     brandLogo.onerror = () => reject(new Error("Could not load MADAR logo"));
-    brandLogo.src = "/madar-icon.svg?v=7";
+    brandLogo.src = "/madar-icon-dark.svg?v=1";
   });
 
-  // The supplied logo is white/gold, so give it a dark-green plaque for contrast.
-  ctx.fillStyle = "#102f2b";
-  ctx.beginPath();
-  ctx.roundRect(250, 26, 260, 132, 18);
-  ctx.fill();
+  // White printable card uses the dark logo variant; no colored plaque.
   ctx.drawImage(brandLogo, 265, 36, 230, 108);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
