@@ -330,7 +330,18 @@ export default function App() {
   const [platformQrDataUrl, setPlatformQrDataUrl] = useState("");
   const [appInstalled, setAppInstalled] = useState(() => {
     const nav = navigator as Navigator & { standalone?: boolean };
-    return window.matchMedia?.("(display-mode: standalone)").matches === true || nav.standalone === true;
+    const isStandalone =
+      window.matchMedia?.("(display-mode: standalone)").matches === true ||
+      nav.standalone === true;
+    if (isStandalone) {
+      try { localStorage.setItem("madar-pwa-installed", "1"); } catch { /* Storage may be unavailable. */ }
+      return true;
+    }
+    try {
+      return localStorage.getItem("madar-pwa-installed") === "1";
+    } catch {
+      return false;
+    }
   });
   const [search, setSearch] = useState("");
   const [traderCodeBusy, setTraderCodeBusy] = useState(false);
@@ -396,19 +407,45 @@ export default function App() {
   const [signOutErrorOpen, setSignOutErrorOpen] = useState(false);
 
   useEffect(() => {
+    const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+    const syncInstalledState = () => {
+      const nav = navigator as Navigator & { standalone?: boolean };
+      if (standaloneQuery.matches || nav.standalone === true) {
+        setAppInstalled(true);
+        setInstallPrompt(null);
+        try { localStorage.setItem("madar-pwa-installed", "1"); } catch { /* Storage may be unavailable. */ }
+      }
+    };
     const handleInstallPrompt = (event: Event) => {
+      const nav = navigator as Navigator & { standalone?: boolean };
+      if (standaloneQuery.matches || nav.standalone === true) {
+        event.preventDefault();
+        syncInstalledState();
+        return;
+      }
+      // If the browser offers installation again, the app is no longer installed.
+      try { localStorage.removeItem("madar-pwa-installed"); } catch { /* Storage may be unavailable. */ }
+      setAppInstalled(false);
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
     };
     const handleInstalled = () => {
       setAppInstalled(true);
       setInstallPrompt(null);
+      try { localStorage.setItem("madar-pwa-installed", "1"); } catch { /* Storage may be unavailable. */ }
     };
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
     window.addEventListener("appinstalled", handleInstalled);
+    standaloneQuery.addEventListener("change", syncInstalledState);
+    document.addEventListener("visibilitychange", syncInstalledState);
+    window.addEventListener("pageshow", syncInstalledState);
+    syncInstalledState();
     return () => {
       window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
       window.removeEventListener("appinstalled", handleInstalled);
+      standaloneQuery.removeEventListener("change", syncInstalledState);
+      document.removeEventListener("visibilitychange", syncInstalledState);
+      window.removeEventListener("pageshow", syncInstalledState);
     };
   }, []);
 
@@ -987,7 +1024,10 @@ export default function App() {
     try {
       await installPrompt.prompt();
       const choice = await installPrompt.userChoice;
-      if (choice.outcome === "accepted") setAppInstalled(true);
+      if (choice.outcome === "accepted") {
+        setAppInstalled(true);
+        try { localStorage.setItem("madar-pwa-installed", "1"); } catch { /* Storage may be unavailable. */ }
+      }
     } catch (error) {
       console.error("MADAR app installation failed:", error);
     } finally {
