@@ -52,7 +52,7 @@ export default function TraderReviews({ traderId, viewerId, language }: { trader
       ]);
       const accountRoles = (roles ?? []).map((role) => role.account_type);
       const isBuyerOnly = accountRoles.includes("buyer") && !accountRoles.includes("trader");
-      setCanReview(viewerId !== traderId && isBuyerOnly && (inquiries ?? []).length > 0 && mine?.status !== "hidden");
+      setCanReview(viewerId !== traderId && isBuyerOnly && mine?.status !== "hidden" && (Boolean(mine) || (inquiries ?? []).length > 0));
     } else {
       setCanReview(false);
     }
