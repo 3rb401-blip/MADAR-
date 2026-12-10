@@ -7532,3 +7532,53 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
     height: 13px;
   }
 }
+
+
+/* MADAR private buyer space — visual refinement */
+.buyer-workspace{max-width:1160px;padding:clamp(24px,4vw,46px) clamp(14px,2vw,22px) 92px}
+.buyer-workspace-heading{position:relative;isolation:isolate;overflow:hidden;min-height:174px;align-items:center;margin-bottom:30px;padding:clamp(24px,4vw,42px);border-radius:26px;border-color:color-mix(in srgb,var(--gold) 34%,var(--border));background:radial-gradient(ellipse at 8% 12%,color-mix(in srgb,var(--gold) 19%,transparent),transparent 46%),radial-gradient(ellipse at 92% 100%,color-mix(in srgb,var(--gold) 10%,transparent),transparent 40%),linear-gradient(130deg,var(--surface),var(--surface-2));box-shadow:0 16px 42px rgba(0,0,0,.10)}
+.buyer-workspace-heading:after{content:"";position:absolute;z-index:-1;inset-inline-end:-54px;top:-92px;width:260px;height:260px;border:1px solid color-mix(in srgb,var(--gold) 22%,transparent);border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--gold) 5%,transparent),0 0 0 48px color-mix(in srgb,var(--gold) 4%,transparent)}
+.buyer-workspace-heading .workspace-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;letter-spacing:.16em}
+.buyer-workspace-heading h1{margin:12px 0 9px;font-size:clamp(29px,4.2vw,43px);letter-spacing:-.035em}
+.buyer-workspace-heading p{max-width:620px;font-size:14px;line-height:2}
+.buyer-profile-button{position:relative;z-index:1;min-height:48px;padding-inline:20px;border-radius:13px;border-color:color-mix(in srgb,var(--gold) 40%,var(--border));background:color-mix(in srgb,var(--surface) 88%,transparent);transition:transform .2s,border-color .2s,background .2s}
+.buyer-profile-button:hover,.buyer-browse-button:hover{transform:translateY(-2px);border-color:var(--gold)}
+.buyer-section-heading{margin:32px 2px 15px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb,var(--border) 75%,transparent)}
+.buyer-section-heading h2{font-size:19px;letter-spacing:-.02em}
+.buyer-section-heading>div{gap:11px}
+.buyer-section-heading>div>svg{width:20px;height:20px}
+.buyer-section-heading>div>span{min-width:28px;height:28px}
+.buyer-saved-grid{gap:15px}
+.buyer-saved-card{padding:13px;border-radius:18px;background:linear-gradient(145deg,var(--surface),var(--surface-2));transition:transform .2s,border-color .2s,box-shadow .2s}
+.buyer-saved-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--gold) 45%,var(--border));box-shadow:0 12px 26px rgba(0,0,0,.09)}
+.buyer-saved-image{width:88px;height:88px;flex-basis:88px;border-radius:13px}
+.buyer-saved-copy strong{font-size:14px}
+.buyer-saved-copy span{font-size:13px}
+.buyer-saved-remove{transition:background .2s,transform .2s}
+.buyer-saved-remove:hover{background:rgba(190,90,100,.16);transform:scale(1.05)}
+.buyer-inquiries-panel{min-height:240px;border-radius:20px;background:linear-gradient(145deg,var(--surface),var(--surface-2));border-color:var(--border)}
+.buyer-inquiries-panel .workspace-records{width:100%;gap:13px}
+.buyer-inquiries-panel .workspace-inquiry{padding:18px;border-radius:15px;background:var(--surface);border-color:var(--border)}
+.buyer-inquiries-panel .workspace-inquiry>strong{font-size:15px;color:var(--text)}
+.buyer-inquiries-panel .workspace-inquiry>p{color:var(--text-muted);line-height:1.8}
+.buyer-inquiries-panel .workspace-inquiry small{color:var(--text-muted)}
+.buyer-inquiries-panel .workspace-inquiry-reply{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 9%,var(--surface));border-inline-start:3px solid var(--gold)}
+.buyer-empty-state{gap:13px}
+.buyer-empty-icon{width:64px;height:64px;border-radius:20px}
+.buyer-empty-state>strong{font-size:19px}
+.buyer-browse-button{min-height:45px;padding-inline:19px;border-radius:12px;transition:transform .2s,filter .2s}
+.buyer-browse-button:hover{filter:brightness(1.06)}
+@media(max-width:640px){
+ .buyer-workspace{padding:20px 13px 88px}
+ .buyer-workspace-heading{min-height:0;padding:23px 19px;border-radius:21px}
+ .buyer-workspace-heading:after{width:190px;height:190px;inset-inline-end:-90px;top:-75px}
+ .buyer-workspace-heading h1{font-size:29px}
+ .buyer-workspace-heading p{font-size:13px}
+ .buyer-profile-button{width:100%}
+ .buyer-section-heading{margin-top:25px}
+ .buyer-section-heading h2{font-size:17px}
+ .buyer-saved-card{gap:10px;padding:10px;border-radius:15px}
+ .buyer-saved-image{width:72px;height:72px;flex-basis:72px}
+ .buyer-inquiries-panel{min-height:220px;padding:14px;border-radius:16px}
+ .buyer-inquiries-panel .workspace-inquiry{padding:14px}
+}
