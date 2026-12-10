@@ -15,7 +15,9 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "7.4.3",
+    "@capacitor/browser": "7.4.3"
   },
   "devDependencies": {
     "@types/qrcode": "1.5.5",
