@@ -354,7 +354,8 @@ export default function App() {
 
   // Return from Google's external sign-in tab to Android and restore the Supabase session.
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !supabase) return;
+    const authClient = supabase;
+    if (!Capacitor.isNativePlatform() || !authClient) return;
     let active = true;
     let listener: { remove: () => Promise<void> } | undefined;
 
@@ -367,13 +368,13 @@ export default function App() {
         if (errorMessage) throw new Error(errorMessage);
         const code = callback.searchParams.get("code");
         if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(url);
+          const { error } = await authClient.auth.exchangeCodeForSession(url);
           if (error) throw error;
         } else {
           const access_token = fragment.get("access_token") || callback.searchParams.get("access_token");
           const refresh_token = fragment.get("refresh_token") || callback.searchParams.get("refresh_token");
           if (!access_token || !refresh_token) throw new Error("Google callback did not contain a Supabase session.");
-          const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+          const { error } = await authClient.auth.setSession({ access_token, refresh_token });
           if (error) throw error;
         }
         await Browser.close();
