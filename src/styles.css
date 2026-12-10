@@ -8287,3 +8287,26 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
  .madar-trader-qr-grid{grid-template-columns:1fr}
  .madar-trader-qr-grid>div{max-width:240px;margin-inline:auto}
 }
+
+
+/* Print-friendly trader QR cards: white paper, minimal ink coverage. */
+.madar-trader-qr-grid>div{
+  background:#fff !important;
+  color:#18352d !important;
+  border:1px solid #d8c69f !important;
+  box-shadow:0 2px 8px rgba(20,35,28,.06) !important;
+}
+.madar-trader-qr-grid img{
+  background:#fff !important;
+  border:1px solid #e6ddca !important;
+  box-shadow:none !important;
+  aspect-ratio:760/920 !important;
+}
+.madar-trader-qr-grid strong{color:#18352d !important}
+.madar-trader-qr-grid small{color:#59665f !important}
+.madar-trader-qr-grid a{
+  background:#f1e4c9 !important;
+  color:#18352d !important;
+  border:1px solid #c9a96e !important;
+  box-shadow:none !important;
+}
