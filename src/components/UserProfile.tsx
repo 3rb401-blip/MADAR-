@@ -54,7 +54,12 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
     brandLogo.src = "/madar-icon.svg?v=6";
   });
 
-  ctx.drawImage(brandLogo, 310, 48, 140, 66);
+  // The supplied logo is white/gold, so give it a dark-green plaque for contrast.
+  ctx.fillStyle = "#102f2b";
+  ctx.beginPath();
+  ctx.roundRect(286, 38, 188, 88, 16);
+  ctx.fill();
+  ctx.drawImage(brandLogo, 300, 49, 160, 66);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#102f2b";
@@ -113,13 +118,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fill();
   ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
-  // Small centered brand mark; H-level error correction and a clear quiet zone
-  // keep the QR readable while retaining the requested MADAR emblem.
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.roundRect(347, 620, 66, 50, 8);
-  ctx.fill();
-  ctx.drawImage(brandLogo, 353, 631, 54, 28);
+  // Keep the QR modules completely unobstructed for reliable scanning.
 
   // Trader code is repeated below the QR for easy reading and copying.
   ctx.fillStyle = "#f8f7f3";
