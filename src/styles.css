@@ -1629,6 +1629,10 @@ a {
   object-position: center;
   flex: 0 0 auto;
   margin: 0;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #102f2b;
 }
 
 .brand-copy {
