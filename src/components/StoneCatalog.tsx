@@ -137,7 +137,7 @@ const translations = {
     contactError: "تعذر عرض بيانات التاجر. حاول مرة أخرى.",
     inquiry: "إرسال استفسار", inquiryMessage: "اكتب استفسارك للتاجر", inquiryQuantity: "الكمية المطلوبة", sendInquiry: "إرسال الاستفسار", cancelInquiry: "إلغاء", inquirySent: "تم إرسال استفسارك للتاجر.", inquiryLogin: "سجّل الدخول بحساب مشتري لإرسال استفسار.", inquiryError: "تعذر إرسال الاستفسار. حاول مرة أخرى.",
     whatsapp: "تواصل عبر واتساب",
-    saveOffer: "حفظ العرض", removeSaved: "إزالة من المحفوظات", signInSave: "سجّل الدخول لحفظ العروض.", compare: "مقارنة", compareSelected: "قارن المنتجات جنبًا إلى جنب", compareLimit: "يمكن مقارنة 3 منتجات كحد أقصى.", removeCompare: "إزالة من المقارنة", clearCompare: "مسح المقارنة", compareEmpty: "اختر منتجًا آخر لإكمال المقارنة.", compareSearch: "ابحث عن منتج آخر بالاسم أو الخامة...", addCompare: "إضافة للمقارنة", compareSelectedCount: "المنتجات المختارة",
+    saveOffer: "حفظ العرض", removeSaved: "إزالة من المحفوظات", signInSave: "سجّل الدخول لحفظ العروض.", compare: "مقارنة", compareSelected: "قارن المنتجات جنبًا إلى جنب", compareLimit: "المقارنة متاحة بين منتجين فقط.", removeCompare: "إزالة من المقارنة", clearCompare: "مسح المقارنة", compareEmpty: "اختر المنتج الثاني لإكمال المقارنة.", compareSearch: "ابحث عن منتج آخر بالاسم أو الخامة...", addCompare: "إضافة للمقارنة", compareSelectedCount: "المنتجان المختاران", compareFirstPrompt: "تم اختيار المنتج الأول. ارجع للسوق واختر المنتج الثاني للمقارنة.", compareSecondPrompt: "اختر منتجًا مختلفًا عن المنتج الأول.", comparePageTitle: "مقارنة المنتجات", compareBackMarket: "العودة إلى السوق", compareChangeSecond: "تغيير المنتج الثاني", compareDifference: "الاختلافات بين المنتجين",
   },
   EN: {
     eyebrow: "MADAR STONE CATALOG",
@@ -201,7 +201,7 @@ const translations = {
     contactError: "Unable to load trader details. Please try again.",
     inquiry: "Send inquiry", inquiryMessage: "Write your inquiry to the trader", inquiryQuantity: "Requested quantity", sendInquiry: "Send inquiry", cancelInquiry: "Cancel", inquirySent: "Your inquiry was sent to the trader.", inquiryLogin: "Sign in with a buyer account to send an inquiry.", inquiryError: "Unable to send inquiry. Please try again.",
     whatsapp: "Contact on WhatsApp",
-    saveOffer: "Save offer", removeSaved: "Remove saved offer", signInSave: "Sign in to save offers.", compare: "Compare", compareSelected: "Compare products side by side", compareLimit: "You can compare up to 3 products.", removeCompare: "Remove from comparison", clearCompare: "Clear comparison", compareEmpty: "Choose another product to complete the comparison.", compareSearch: "Search another product by name or material...", addCompare: "Add to comparison", compareSelectedCount: "Selected products",
+    saveOffer: "Save offer", removeSaved: "Remove saved offer", signInSave: "Sign in to save offers.", compare: "Compare", compareSelected: "Compare products side by side", compareLimit: "You can compare exactly two products.", removeCompare: "Remove from comparison", clearCompare: "Clear comparison", compareEmpty: "Choose the second product to complete the comparison.", compareSearch: "Search another product by name or material...", addCompare: "Add to comparison", compareSelectedCount: "Selected products", compareFirstPrompt: "First product selected. Return to the marketplace and choose the second product.", compareSecondPrompt: "Choose a different product from the first one.", comparePageTitle: "Product comparison", compareBackMarket: "Back to marketplace", compareChangeSecond: "Change second product", compareDifference: "Differences between products",
   },
 };
 
@@ -394,6 +394,16 @@ function getDimensionValues(stone: Stone, offers: Listing[]): string[] {
   return uniqueValues([...specValues, ...offers.map((offer) => offer.dimensions)]);
 }
 
+function getLocalizedAvailability(value: string | null | undefined, language: Language): string {
+  if (!value) return language === "AR" ? "غير محدد" : "Not specified";
+  if (language === "EN") return value;
+  const normalized = value.trim().toLocaleLowerCase().replace(/[\s_-]+/g, " ");
+  if (["available", "in stock", "instock", "yes", "active", "متوفر", "متاحة", "متاح"].includes(normalized)) return "متوفر";
+  if (["unavailable", "out of stock", "outofstock", "sold out", "no", "نفد المخزون", "غير متوفر", "غير متاحة", "غير متاح"].includes(normalized)) return "غير متوفر";
+  if (["on request", "upon request", "contact for availability", "حسب الطلب", "عند الطلب"].includes(normalized)) return "حسب الطلب";
+  return value;
+}
+
 export default function StoneCatalog({
   language,
   initialSearch = "",
@@ -446,8 +456,13 @@ export default function StoneCatalog({
     setShowSavedOnly(savedOnly);
   }, [savedOnly]);
   const [compareListings, setCompareListings] = useState<Listing[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
-  const [compareSearch, setCompareSearch] = useState("");
+  const [comparePage, setComparePage] = useState(false);
+
+  useEffect(() => {
+    const syncComparisonRoute = () => setComparePage(window.location.pathname === "/compare");
+    window.addEventListener("popstate", syncComparisonRoute);
+    return () => window.removeEventListener("popstate", syncComparisonRoute);
+  }, []);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -782,15 +797,23 @@ export default function StoneCatalog({
   function toggleCompare(offer: Listing) {
     if (compareListings.some(item => item.id === offer.id)) {
       setCompareListings(current => current.filter(item => item.id !== offer.id));
+      if (comparePage) { setComparePage(false); window.history.pushState({}, "", "/market"); }
       return;
     }
-    if (compareListings.length >= 3) {
-      setFavoriteNotice(t.compareLimit);
+    if (compareListings.length === 0) {
+      setCompareListings([offer]);
+      setFavoriteNotice(t.compareFirstPrompt);
       return;
     }
-    setCompareListings(current => [...current, offer]);
-    setCompareSearch("");
-    setCompareOpen(true);
+    if (compareListings.length === 1) {
+      if (compareListings[0].id === offer.id) { setFavoriteNotice(t.compareSecondPrompt); return; }
+      setCompareListings([compareListings[0], offer]);
+      setComparePage(true);
+      window.history.pushState({}, "", "/compare");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setFavoriteNotice(t.compareLimit);
   }
 
   async function sendInquiry() {
@@ -874,6 +897,56 @@ export default function StoneCatalog({
           </button>
         </div>
       </section>
+    );
+  }
+
+  if (comparePage && compareListings.length === 2) {
+    const comparisonRows = [
+      { label: t.price, value: (item: Listing) => formatListingPrice(item.price, item.currency, item.unit, language) },
+      { label: isArabic ? "نوع الخامة" : "Material", value: (item: Listing) => item.material_type || t.notSpecified },
+      { label: isArabic ? "اللون" : "Color", value: (item: Listing) => item.color || t.notSpecified },
+      { label: isArabic ? "النقشة" : "Pattern", value: (item: Listing) => item.pattern || t.notSpecified },
+      { label: t.origin, value: (item: Listing) => getLocalizedOrigin(item.origin, language) || t.notSpecified },
+      { label: isArabic ? "الفرز" : "Grade", value: (item: Listing) => item.grade || t.notSpecified },
+      { label: t.offerFinish, value: (item: Listing) => item.finish || t.notSpecified },
+      { label: t.thickness, value: (item: Listing) => item.thickness_cm ? String(item.thickness_cm) + (isArabic ? " سم" : " cm") : t.notSpecified },
+      { label: t.offerDimensions, value: (item: Listing) => item.dimensions || t.notSpecified },
+      { label: t.quantity, value: (item: Listing) => item.quantity == null ? t.notSpecified : String(item.quantity) },
+      { label: t.availability, value: (item: Listing) => getLocalizedAvailability(item.availability, language) },
+    ];
+    return (
+      <main className="stone-comparison-page" dir={isArabic ? "rtl" : "ltr"}>
+        <div className="stone-comparison-shell">
+          <header className="stone-comparison-header">
+            <button type="button" className="stone-comparison-back" onClick={() => { setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><ArrowLeft size={17}/>{t.compareBackMarket}</button>
+            <span className="stone-comparison-brand">MADAR <i/> {t.compare}</span>
+          </header>
+          <section className="stone-comparison-intro">
+            <span className="catalog-eyebrow">MADAR / PRODUCT INTELLIGENCE</span>
+            <h1>{t.comparePageTitle}</h1>
+            <p>{t.compareSelectedCount}: 2 / 2 · {isArabic ? "قارن المواصفات والأسعار والاختلافات قبل اتخاذ قرارك." : "Compare specifications, prices and differences before deciding."}</p>
+          </section>
+          <section className="stone-comparison-products">
+            {compareListings.map((item,index) => (
+              <article className="stone-comparison-product" key={item.id}>
+                <div className="stone-comparison-product-image"><MadarImageFallback src={item.image_url || (item.image_urls?.[0] ?? null)} variant="product" alt={item.title}/><span>{isArabic ? (index===0 ? "المنتج الأول" : "المنتج الثاني") : (index===0 ? "PRODUCT ONE" : "PRODUCT TWO")}</span></div>
+                <div className="stone-comparison-product-copy"><h2>{item.material_name || item.title}</h2><p>{[item.material_type,item.finish,item.origin].filter(Boolean).join(" · ") || t.notSpecified}</p><strong>{formatListingPrice(item.price,item.currency,item.unit,language)}</strong><small>{getLocalizedAvailability(item.availability,language)}</small></div>
+              </article>
+            ))}
+          </section>
+          <section className="stone-comparison-specs">
+            <div className="stone-comparison-section-title"><div><span className="catalog-eyebrow">SIDE BY SIDE</span><h2>{t.compareDifference}</h2></div><span>02 / 02</span></div>
+            <div className="stone-comparison-table">
+              <div className="stone-comparison-labels"><strong>{isArabic ? "المواصفة" : "SPECIFICATION"}</strong>{comparisonRows.map(row=><span key={row.label}>{row.label}</span>)}</div>
+              {compareListings.map(item => <div className="stone-comparison-values" key={item.id}><strong>{item.material_name || item.title}</strong>{comparisonRows.map(row=><span key={row.label}>{row.value(item)}</span>)}</div>)}
+            </div>
+          </section>
+          <footer className="stone-comparison-footer">
+            <button type="button" className="stone-comparison-secondary" onClick={() => { setCompareListings([compareListings[0]]); setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t.compareChangeSecond}</button>
+            <button type="button" className="stone-comparison-primary" onClick={() => { setCompareListings([]); setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t.clearCompare}</button>
+          </footer>
+        </div>
+      </main>
     );
   }
 
@@ -1020,10 +1093,10 @@ export default function StoneCatalog({
         {canUseBuyerFeatures && !savedOnly && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
       {compareListings.length > 0 && <div className="stone-compare-bar">
-        <span><GitCompareArrows size={17}/>{compareListings.length}/3 {t.compare}</span>
+        <span><GitCompareArrows size={17}/>{compareListings.length}/2 {t.compare}</span>
         <div>{compareListings.map(item=><span key={item.id}>{item.title}</span>)}</div>
-        <button type="button" disabled={compareListings.length < 2} onClick={()=>setCompareOpen(true)}>{t.compareSelected}</button>
-        <button type="button" className="stone-compare-clear" onClick={()=>setCompareListings([])}>{t.clearCompare}</button>
+        <span className="stone-compare-hint">{compareListings.length === 1 ? t.compareFirstPrompt : t.compareSelected}</span>
+        <button type="button" className="stone-compare-clear" onClick={()=>{setCompareListings([]);setComparePage(false);if(window.location.pathname==="/compare")window.history.pushState({}, "", "/market");}}>{t.clearCompare}</button>
       </div>}
 
       <div className="stone-grid">
@@ -1099,6 +1172,7 @@ export default function StoneCatalog({
                   <span className="stone-offers-label">
                     {offers.length ? `${offers.length} ${t.offers}` : t.noOffers}
                   </span>
+                  {isBuyMode && offers[0] && <button type="button" className={compareListings.some(item=>item.id===offers[0].id)?"stone-card-compare is-compared":"stone-card-compare"} onClick={()=>toggleCompare(offers[0])}><GitCompareArrows size={14}/>{compareListings.some(item=>item.id===offers[0].id)?t.removeCompare:t.compare}</button>}
                   <button
                     type="button"
                     className="stone-details-button"
@@ -1139,14 +1213,6 @@ export default function StoneCatalog({
         </div>
       )}
       {favoriteNotice && <div className="stone-catalog-notice" role="status">{favoriteNotice}<button type="button" onClick={()=>setFavoriteNotice("")}><X size={14}/></button></div>}
-      {compareOpen && <div className="stone-modal-overlay" onClick={()=>setCompareOpen(false)} role="presentation"><div className="stone-compare-modal" role="dialog" aria-modal="true" aria-label={t.compare} onClick={event=>event.stopPropagation()}>
-        <div className="stone-modal-header"><div><span className="catalog-eyebrow">MADAR / {t.compare}</span><h2>{t.compareSelected}</h2><p className="stone-compare-count">{t.compareSelectedCount}: {compareListings.length}/3</p></div><button type="button" className="stone-modal-close" onClick={()=>setCompareOpen(false)} aria-label={t.close}><X size={20}/></button></div>
-        <div className="stone-compare-picker"><label htmlFor="stone-compare-search"><Search size={17}/><input id="stone-compare-search" type="search" value={compareSearch} onChange={event=>setCompareSearch(event.target.value)} placeholder={t.compareSearch}/></label>
-          <div className="stone-compare-candidates">{listings.filter(item=>!compareListings.some(selected=>selected.id===item.id)).filter(item=>{const query=compareSearch.trim().toLocaleLowerCase();return !query||[item.title,item.material_name,item.material_type,item.color,item.origin,item.grade].some(value=>String(value||"").toLocaleLowerCase().includes(query));}).slice(0,8).map(item=><button type="button" className="stone-compare-candidate" key={item.id} disabled={compareListings.length>=3} onClick={()=>toggleCompare(item)}><MadarImageFallback src={item.image_url||null} variant="product" alt={item.title}/><span><strong>{item.material_name||item.title}</strong><small>{[item.material_type,item.finish,item.origin].filter(Boolean).join(" · ")||t.notSpecified}</small><small>{formatListingPrice(item.price,item.currency,item.unit,language)}</small></span><Plus size={18}/></button>)}</div>
-          {listings.length<=compareListings.length&&<p className="stone-modal-empty">{t.compareEmpty}</p>}
-        </div>
-        {compareListings.length<2?<p className="stone-modal-empty">{t.compareEmpty}</p>:<div className="stone-compare-table"><div className="stone-compare-labels"><strong>{isArabic?"المنتج":"Product"}</strong>{[t.price,isArabic?"نوع الخامة":"Material",isArabic?"اللون":"Color",isArabic?"النقشة":"Pattern",t.origin,isArabic?"الفرز":"Grade",t.offerFinish,t.thickness,t.offerDimensions,t.quantity,t.availability,isArabic?"إدارة":"Actions"].map(label=><span key={label}>{label}</span>)}</div>{compareListings.map(item=><div className="stone-compare-column" key={item.id}><strong>{item.material_name||item.title}</strong><span>{formatListingPrice(item.price,item.currency,item.unit,language)}</span><span>{item.material_type||t.notSpecified}</span><span>{item.color||t.notSpecified}</span><span>{item.pattern||t.notSpecified}</span><span>{getLocalizedOrigin(item.origin,language)||t.notSpecified}</span><span>{item.grade||t.notSpecified}</span><span>{item.finish||t.notSpecified}</span><span>{item.thickness_cm?String(item.thickness_cm)+" cm":t.notSpecified}</span><span>{item.dimensions||t.notSpecified}</span><span>{item.quantity??t.notSpecified}</span><span>{item.availability||t.notSpecified}</span><button type="button" onClick={()=>toggleCompare(item)}>{t.removeCompare}</button></div>)}</div>}
-      </div></div>}
       {selectedStone && (
         <div className="stone-modal-overlay" onClick={() => setSelectedStone(null)} role="presentation">
           <div
@@ -1258,7 +1324,7 @@ export default function StoneCatalog({
                               <span>{t.price}: {formatListingPrice(offer.price, offer.currency, offer.unit, language)}</span>
                               {offer.quantity !== null && <span>{t.quantity}: {Number(offer.quantity).toLocaleString(isArabic ? "ar-EG" : "en-US")} {offer.unit || ""}</span>}
                               <span>{t.thickness}: {offer.thickness_cm ? `${Number(offer.thickness_cm).toLocaleString(isArabic ? "ar-EG" : "en-US")} سم` : t.notSpecified}</span><span>{t.offerDimensions}: {offer.dimensions || t.notSpecified}</span>
-                              <span>{t.availability}: {offer.availability || t.notSpecified}</span>
+                              <span>{t.availability}: {getLocalizedAvailability(offer.availability, language)}</span>
                               {offer.seller_id && (
                                 <div className="stone-seller-contact">
                                   <button type="button" className="stone-contact-button" disabled={contactLoading[offer.seller_id]} onClick={() => void revealSellerContact(offer.seller_id!)}>
