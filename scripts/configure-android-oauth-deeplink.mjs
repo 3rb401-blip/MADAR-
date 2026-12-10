@@ -8,7 +8,7 @@ if (manifest.includes('android:scheme="com.madar.marketplace"')) {
   process.exit(0);
 }
 
-const activity = /(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\\s\\S]*?)(<\\/activity>)/;
+const activity = /(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\s\S]*?)(<\/activity>)/;
 if (!activity.test(manifest)) {
   throw new Error("Could not find MainActivity in AndroidManifest.xml; refusing to modify an unknown activity.");
 }
