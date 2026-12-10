@@ -38,7 +38,7 @@ function formatQrPhone(phone: string): string {
   return normalized || "";
 }
 
-async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderCode: string, traderPhone: string): Promise<string> {
+async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderCode: string, traderPhone: string, traderName: string, businessName: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
     width: 520, margin: 4, errorCorrectionLevel: "H",
@@ -48,7 +48,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   // Printer-friendly white trader card.
   const canvas = document.createElement("canvas");
   canvas.width = 760;
-  canvas.height = 1040;
+  canvas.height = 1160;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
 
@@ -56,10 +56,10 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillRect(0, 0, 760, 1040);
   ctx.strokeStyle = "#c9a96e";
   ctx.lineWidth = 3;
-  ctx.strokeRect(18, 18, 724, 1004);
+  ctx.strokeRect(18, 18, 724, 1124);
   ctx.strokeStyle = "#e8dfcd";
   ctx.lineWidth = 1;
-  ctx.strokeRect(30, 30, 700, 980);
+  ctx.strokeRect(30, 30, 700, 1100);
 
   const brandLogo = new Image();
   await new Promise<void>((resolve, reject) => {
@@ -89,28 +89,49 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillStyle = "#26352f";
   ctx.font = "bold 21px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillText(ar ? "بطاقة التاجر" : "TRADER CARD", 380, 222);
+  ctx.fillText(ar ? "بطاقة التاجر" : "TRADER CARD", 380, 218);
 
-  // Two balanced information cards: contact and trader identity.
+  // A clear merchant identity header gives every printed QR card its owner.
+  const displayBusinessName = (businessName || traderName || "").trim();
+  const displayTraderName = (traderName || "").trim();
+  ctx.fillStyle = "#fbfaf7";
+  ctx.strokeStyle = "#e7dfd0";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(58, 234, 644, 116, 14); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.direction = ar ? "rtl" : "ltr";
+  ctx.fillStyle = "#94713b";
+  ctx.font = "bold 14px Arial, sans-serif";
+  ctx.fillText(ar ? "اسم التاجر / المعرض" : "TRADER / BUSINESS NAME", 380, 263);
+  ctx.fillStyle = "#18352d";
+  ctx.font = "bold 27px Arial, sans-serif";
+  ctx.fillText(displayBusinessName || (ar ? "اسم التاجر" : "Trader name"), 380, 302, 590);
+  if (displayTraderName && displayBusinessName && displayTraderName !== displayBusinessName) {
+    ctx.fillStyle = "#66736c";
+    ctx.font = "14px Arial, sans-serif";
+    ctx.fillText((ar ? "بواسطة: " : "Managed by: ") + displayTraderName, 380, 330, 590);
+  }
+
+  // Balanced contact and trader-code panels follow the merchant identity.
   const phoneLabel = ar ? "رقم التليفون" : "PHONE";
   const traderLabel = ar ? "كود التاجر" : "TRADER CODE";
   ctx.fillStyle = "#fbfaf7";
   ctx.strokeStyle = "#e7dfd0";
   ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.roundRect(58, 232, 310, 112, 13); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(392, 232, 310, 112, 13); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(58, 366, 310, 104, 13); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(392, 366, 310, 104, 13); ctx.fill(); ctx.stroke();
   ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 15px Arial, sans-serif";
-  ctx.fillText(phoneLabel, 213, 265);
-  ctx.fillText(traderLabel, 547, 265);
+  ctx.fillText(phoneLabel, 213, 399);
+  ctx.fillText(traderLabel, 547, 399);
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 19px Arial, sans-serif";
   ctx.direction = "ltr";
   const formattedPhone = formatQrPhone(traderPhone);
-  ctx.fillText(formattedPhone || (ar ? "غير مضاف" : "Not provided"), 213, 308, 280);
-  ctx.fillText(traderCode || "—", 547, 308, 280);
+  ctx.fillText(formattedPhone || (ar ? "غير مضاف" : "Not provided"), 213, 438, 280);
+  ctx.fillText(traderCode || "—", 547, 438, 280);
 
   ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
@@ -119,12 +140,12 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لفتح معرض الأحجار")
        : (kind === "profile" ? "SCAN TO VIEW TRADER PROFILE" : "SCAN TO OPEN STONE GALLERY"),
-    380, 393, 680
+    380, 516, 680
   );
 
   const qrSize = 440;
   const qrX = (760 - qrSize) / 2;
-  const qrY = 416;
+  const qrY = 538;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.roundRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 16);
@@ -138,17 +159,17 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillStyle = "#f8f7f3";
   ctx.strokeStyle = "#d8c69f";
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(58, 872, 644, 82, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(58, 994, 644, 82, 12); ctx.fill(); ctx.stroke();
   ctx.textAlign = "right";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 16px Arial, sans-serif";
-  ctx.fillText(ar ? "رابط المنصة" : "PLATFORM WEBSITE", 670, 903);
+  ctx.fillText(ar ? "رابط المنصة" : "PLATFORM WEBSITE", 670, 1025);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(platformUrl, 380, 937, 590);
+  ctx.fillText(platformUrl, 380, 1059, 590);
 
   return canvas.toDataURL("image/png");
 }
@@ -273,8 +294,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      createBrandedQr(profileUrl, "profile", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
-      createBrandedQr(galleryUrl, "gallery", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided")),
+      createBrandedQr(profileUrl, "profile", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided"), name, businessName),
+      createBrandedQr(galleryUrl, "gallery", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided"), name, businessName),
     ]).then(([accountCode, galleryCode]) => {
       if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
     }).catch((qrError) => {
