@@ -983,7 +983,7 @@ export default function App() {
 
           {installPrompt && !appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span></button>}
 
-          <div className="header-actions">\n            <button className={"header-messages-button "+(page==="messages"?"active":"")} type="button" onClick={()=>navigateTo("/messages")} aria-label={isArabic?"المحادثات قريبًا":"Messages coming soon"} title={isArabic?"المحادثات قريبًا":"Messages coming soon"}><MessageCircle size={18}/><span>{isArabic?"المحادثات قريبًا":"Messages soon"}</span></button>
+          <div className="header-actions">\n
             <button
               className="theme-button"
               onClick={() =>
@@ -1452,7 +1452,7 @@ export default function App() {
           <span className="madar-bottom-nav-icon"><Bell size={20} strokeWidth={page === "notifications" ? 2.4 : 1.9}/>{unreadNotifications > 0 && <i>{unreadNotifications > 99 ? "99+" : unreadNotifications}</i>}</span><span>{isArabic ? "الإشعارات" : "Alerts"}</span>
         </button>
         <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
-          <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/><span>{isArabic ? "حسابي" : "Account"}</span>
+          {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
       </nav>
 
