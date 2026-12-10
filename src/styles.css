@@ -8422,10 +8422,7 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   z-index: auto !important;
 }
 
-.madar-app > main > * {
-  position: static !important;
-  z-index: auto !important;
-}
+/* Let homepage sections keep their own positioning so hero artwork and layered backgrounds stay anchored correctly. */
 /* Keep product specification labels visually separated on published catalog cards. */
 .stone-catalog .stone-card-brief {
   display: grid;
