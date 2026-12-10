@@ -97,13 +97,13 @@ jobs:
           MADAR_ANDROID_KEY_PASSWORD: ${{ secrets.MADAR_ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$MADAR_ANDROID_KEYSTORE_BASE64" ] && [ -n "$MADAR_ANDROID_STORE_PASSWORD" ] && [ -n "$MADAR_ANDROID_KEY_PASSWORD" ]; then
-            echo "$MADAR_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/madar-upload-new.p12
+            echo "$MADAR_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/madar-final.p12
             cat >> android/app/build.gradle <<'EOF'
 
           android {
               signingConfigs {
                   madar {
-                      storeFile file("madar-upload-new.p12")
+                      storeFile file("madar-final.p12")
                       storeType "PKCS12"
                       storePassword System.getenv("MADAR_ANDROID_STORE_PASSWORD")
                       keyAlias "madar-upload"
