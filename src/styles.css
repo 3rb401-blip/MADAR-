@@ -8627,3 +8627,29 @@ body:has(.madar-account-switcher-backdrop){
   }
   .madar-account-switcher-backdrop .madar-account-switcher-panel{border-radius:18px}
 }
+
+
+/* Dedicated product editor: prevent the mobile bottom bar from covering form fields/actions. */
+@media(max-width:760px){
+  body:has(.trader-create-route) .madar-bottom-nav,
+  .madar-app:has(.trader-create-route) .madar-bottom-nav{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  body:has(.trader-create-route) .madar-app{
+    padding-bottom:0!important;
+  }
+  .trader-create-route{
+    min-height:100dvh;
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+    scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
+  }
+  .trader-workspace-standalone{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .trader-workspace-standalone .workspace-listing-step-actions{
+    position:static!important;
+    margin-bottom:12px;
+  }
+}
