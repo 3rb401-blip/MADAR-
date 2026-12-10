@@ -7742,7 +7742,7 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
 @media (max-width: 760px) {
   .header-install-button {
     top: 15px;
-    inset-inline-end: 9px;
+    inset-inline-end: 60px;
     transform: none;
     min-height: 35px;
     padding: 0 9px;
