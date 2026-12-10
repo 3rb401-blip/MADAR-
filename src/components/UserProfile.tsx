@@ -351,7 +351,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <p>{ar ? "تحكّم في هويتك، وبياناتك، وحضورك داخل إمبراطورية الأحجار." : "Manage your identity, details and presence across the Empire of Stones."}</p>
       </div>
       <div className="madar-account-completion" aria-label={ar ? "اكتمال الملف الشخصي" : "Profile completion"}>
-        <div className="madar-account-completion-ring"><strong>{completionPercent}%</strong><span>{ar ? "اكتمال الملف" : "PROFILE"}</span></div>
+        <div className="madar-account-completion-ring" style={{ background: `conic-gradient(#e5c48b ${completionPercent * 3.6}deg, rgba(255,255,255,.17) 0deg)` }}><strong>{completionPercent}%</strong><span>{ar ? "اكتمال الملف" : "PROFILE"}</span></div>
         <div className="madar-account-completion-copy"><strong>{ar ? "قوة الملف الشخصي" : "Profile strength"}</strong><span>{ar ? "كل معلومة مكتملة تساعد العملاء على الثقة في حسابك." : "A complete profile helps customers trust your business."}</span><small>{completionDone} / {completionItems.length} {ar ? "بيانات مكتملة" : "details completed"}</small><div className="madar-account-progress"><i style={{ width: `${completionPercent}%` }} /></div></div>
       </div>
     </header>}
