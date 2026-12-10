@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -1161,7 +1162,7 @@ export default function App() {
                   <span>{isArabic ? "تبديل الحساب" : "Switch account"}</span>
                   <span className="madar-account-count">{knownGoogleAccounts.length || 1}</span>
                 </button>
-                {accountSwitcherOpen && (
+                {accountSwitcherOpen && createPortal(
                   <div className="madar-account-switcher-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setAccountSwitcherOpen(false); }}>
                     <div className="madar-account-switcher-panel" role="dialog" aria-modal="true" aria-label={isArabic ? "تبديل الحسابات" : "Switch accounts"} dir={isArabic ? "rtl" : "ltr"} onMouseDown={(event) => event.stopPropagation()}>
                     <div className="madar-account-switcher-heading">
@@ -1187,7 +1188,8 @@ export default function App() {
                     </button>
                     <p className="madar-account-switcher-note">{isArabic ? "لا نحفظ كلمات المرور أو رموز الدخول على هذا الجهاز." : "Passwords and sign-in tokens are never stored here."}</p>
                     </div>
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
             )}
