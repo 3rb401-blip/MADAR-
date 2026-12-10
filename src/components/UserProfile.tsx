@@ -51,30 +51,30 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   await new Promise<void>((resolve, reject) => {
     brandLogo.onload = () => resolve();
     brandLogo.onerror = () => reject(new Error("Could not load MADAR logo"));
-    brandLogo.src = "/madar-icon.svg?v=6";
+    brandLogo.src = "/madar-icon.svg?v=7";
   });
 
   // The supplied logo is white/gold, so give it a dark-green plaque for contrast.
   ctx.fillStyle = "#102f2b";
   ctx.beginPath();
-  ctx.roundRect(286, 38, 188, 88, 16);
+  ctx.roundRect(250, 26, 260, 132, 18);
   ctx.fill();
-  ctx.drawImage(brandLogo, 300, 49, 160, 66);
+  ctx.drawImage(brandLogo, 265, 36, 230, 108);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#102f2b";
   ctx.font = "bold 34px Arial, sans-serif";
-  ctx.fillText("MADAR", 380, 145);
+  ctx.fillText("MADAR", 380, 180);
   ctx.fillStyle = "#a77d39";
   ctx.font = "bold 15px Arial, sans-serif";
   ctx.letterSpacing = "1.4px";
-  ctx.fillText("EMPIRE OF STONES", 380, 171);
+  ctx.fillText("EMPIRE OF STONES", 380, 204);
   ctx.letterSpacing = "0px";
 
   ctx.fillStyle = "#26352f";
   ctx.font = "bold 22px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillText(ar ? "بيانات التاجر" : "TRADER DETAILS", 380, 222);
+  ctx.fillText(ar ? "بيانات التاجر" : "TRADER DETAILS", 380, 248);
 
   // Two clear information fields above the QR.
   const phoneLabel = ar ? "رقم التليفون" : "PHONE NUMBER";
@@ -82,22 +82,24 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillStyle = "#f8f7f3";
   ctx.strokeStyle = "#e4dccb";
   ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(58, 250, 644, 112, 14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(58, 276, 644, 112, 14); ctx.fill(); ctx.stroke();
   ctx.textAlign = "right";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 15px Arial, sans-serif";
-  ctx.fillText(traderLabel, 675, 282);
+  ctx.fillText(traderLabel, 675, 308);
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(traderCode || "—", 675, 316, 570);
+  ctx.fillText(traderCode || "—", 675, 342, 570);
   ctx.textAlign = "left";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 15px Arial, sans-serif";
-  ctx.fillText(phoneLabel, 85, 282);
+  ctx.fillText(phoneLabel, 85, 308);
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 18px Arial, sans-serif";
-  ctx.fillText(traderPhone || (ar ? "غير مضاف" : "Not provided"), 85, 316, 270);
+  ctx.direction = "ltr";
+  ctx.textAlign = "left";
+  ctx.fillText(traderPhone || (ar ? "غير مضاف" : "Not provided"), 85, 342, 270);
 
   ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
