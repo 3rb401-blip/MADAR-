@@ -18,7 +18,9 @@ export default function AdminDashboard({language}:{language:Language}){
  const [tab,setTab]=useState<"listings"|"services"|"reviews"|"reports"|"categories"|"stones"|"accounts">("listings");
  const [listings,setListings]=useState<Listing[]>([]),[reviews,setReviews]=useState<Review[]>([]),[reports,setReports]=useState<Report[]>([]),[accounts,setAccounts]=useState<Account[]>([]);
  const [accountSearch,setAccountSearch]=useState("");
- const [accountToDelete,setAccountToDelete]=useState<Account|null>(null);\n const [accountToEdit,setAccountToEdit]=useState<Account|null>(null);\n const [accountDraft,setAccountDraft]=useState({full_name:"",phone:"",governorate:"",city:"",bio:"",website:"",business_name:"",business_description:"",business_type:"",factory_name:"",country:""});
+ const [accountToDelete,setAccountToDelete]=useState<Account|null>(null);
+ const [accountToEdit,setAccountToEdit]=useState<Account|null>(null);
+ const [accountDraft,setAccountDraft]=useState({full_name:"",phone:"",governorate:"",city:"",bio:"",website:"",business_name:"",business_description:"",business_type:"",factory_name:"",country:""});
  const [adminId,setAdminId]=useState("");
 
  const load=useCallback(async()=>{
@@ -65,7 +67,8 @@ export default function AdminDashboard({language}:{language:Language}){
    setAccountToEdit(null);setNotice(t.success);await load();
   }finally{setBusy(false);}
  }
-\n async function deleteAccount(account:Account){
+
+ async function deleteAccount(account:Account){
   if(!supabase)return;
   setBusy(true);setError("");setNotice("");
   try{
