@@ -328,6 +328,9 @@ export default function App() {
     return window.matchMedia?.("(display-mode: standalone)").matches === true || nav.standalone === true;
   });
   const [search, setSearch] = useState("");
+  const [traderCodeInput, setTraderCodeInput] = useState("");
+  const [traderCodeBusy, setTraderCodeBusy] = useState(false);
+  const [traderCodeError, setTraderCodeError] = useState("");
   const [searchTarget, setSearchTarget] = useState<"market" | "traders">(() => getCurrentPage() === "traders" ? "traders" : "market");
   const [language, setLanguage] = useState<Language>(() => {
     try {
@@ -869,6 +872,33 @@ export default function App() {
     navigateTo(target === "traders" ? "/traders" : "/market");
   }
 
+  async function handleTraderCodeChange(value: string) {
+    const digits = value.replace(/\\D/g, "").slice(0, 12);
+    setTraderCodeInput(digits);
+    setTraderCodeError("");
+    if (digits.length !== 12 || traderCodeBusy || !supabase) return;
+    setTraderCodeBusy(true);
+    try {
+      const { data, error } = await supabase
+        .from("hf_public_profiles")
+        .select("user_id, account_type")
+        .eq("trader_code", digits)
+        .eq("account_type", "trader")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.user_id) {
+        setTraderCodeError(isArabic ? "الكود غير صحيح أو غير مرتبط بحساب تاجر." : "This code is invalid or is not linked to a trader account.");
+        return;
+      }
+      navigateTo("/profile/" + data.user_id);
+    } catch (error) {
+      console.error("MADAR trader code lookup failed:", error);
+      setTraderCodeError(isArabic ? "تعذر فتح حساب التاجر. حاول مرة أخرى." : "Could not open the trader profile. Please try again.");
+    } finally {
+      setTraderCodeBusy(false);
+    }
+  }
+
   function handleSearch() {
     navigateTo(searchTarget === "traders" ? "/traders" : "/market");
   }
@@ -1245,6 +1275,30 @@ export default function App() {
                 <div className="hero-note">
                   <ShieldCheck size={17} />
                   {t.heroNote}
+                </div>
+
+                <div className="madar-trader-code-entry" dir={isArabic ? "rtl" : "ltr"}>
+                  <div className="madar-trader-code-entry-copy">
+                    <strong>{isArabic ? "لديك كود تاجر؟" : "Have a trader code?"}</strong>
+                    <span>{isArabic ? "أدخل الكود المكوّن من 12 رقمًا لفتح صفحة التاجر مباشرة." : "Enter the 12-digit code to open the trader profile instantly."}</span>
+                  </div>
+                  <div className="madar-trader-code-entry-field">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={12}
+                      dir="ltr"
+                      value={traderCodeInput}
+                      aria-label={isArabic ? "كود التاجر المكون من 12 رقمًا" : "12-digit trader code"}
+                      placeholder="••••••••••••"
+                      onChange={(event) => void handleTraderCodeChange(event.target.value)}
+                      disabled={traderCodeBusy}
+                    />
+                    <span className="madar-trader-code-counter">{traderCodeInput.length}/12</span>
+                  </div>
+                  {traderCodeBusy && <small className="madar-trader-code-status">{isArabic ? "جارٍ فتح صفحة التاجر…" : "Opening trader profile…"}</small>}
+                  {traderCodeError && <small className="madar-trader-code-error" role="alert">{traderCodeError}</small>}
                 </div>
               </div>
 
