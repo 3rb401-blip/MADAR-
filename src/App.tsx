@@ -359,7 +359,8 @@ export default function App() {
   const [dashboardFocusListingForm, setDashboardFocusListingForm] = useState(false);
   const [dashboardListingRequest, setDashboardListingRequest] = useState(0);
   const [messageTraderId, setMessageTraderId] = useState<string | null>(null);
-  const [unreadNotifications, setUnreadNotifications] = useState(0);\n  const [notificationListingId, setNotificationListingId] = useState<number | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [notificationListingId, setNotificationListingId] = useState<number | null>(null);
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletePhrase, setDeletePhrase] = useState("");
