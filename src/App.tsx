@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
@@ -29,6 +30,7 @@ import {
   LayoutDashboard,
   Heart,
   Download,
+  QrCode,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -323,6 +325,8 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [platformQrDataUrl, setPlatformQrDataUrl] = useState("");
   const [appInstalled, setAppInstalled] = useState(() => {
     const nav = navigator as Navigator & { standalone?: boolean };
     return window.matchMedia?.("(display-mode: standalone)").matches === true || nav.standalone === true;
@@ -397,6 +401,62 @@ export default function App() {
       window.removeEventListener("appinstalled", handleInstalled);
     };
   }, []);
+
+  useEffect(() => {
+    if (!qrModalOpen) return;
+    let cancelled = false;
+    const createPlatformQr = async () => {
+      try {
+        const canvas = document.createElement("canvas");
+        await QRCode.toCanvas(canvas, window.location.origin + "/", {
+          width: 640,
+          margin: 2,
+          errorCorrectionLevel: "H",
+          color: { dark: "#171713", light: "#FFFFFF" },
+        });
+        const context = canvas.getContext("2d");
+        if (context) {
+          const logo = new Image();
+          logo.src = LOGO_URL;
+          try {
+            await new Promise<void>((resolve, reject) => {
+              logo.onload = () => resolve();
+              logo.onerror = () => reject(new Error("MADAR logo could not be loaded"));
+            });
+            const size = 116;
+            const x = (canvas.width - size) / 2;
+            const y = (canvas.height - size) / 2;
+            context.fillStyle = "#FFFFFF";
+            context.beginPath();
+            context.arc(canvas.width / 2, canvas.height / 2, size / 2 + 13, 0, Math.PI * 2);
+            context.fill();
+            context.drawImage(logo, x, y, size, size);
+          } catch {
+            // Keep a fully scannable QR if the optional center logo cannot load.
+          }
+        }
+        if (!cancelled) setPlatformQrDataUrl(canvas.toDataURL("image/png"));
+      } catch (error) {
+        console.error("MADAR platform QR generation failed:", error);
+      }
+    };
+    void createPlatformQr();
+    return () => { cancelled = true; };
+  }, [qrModalOpen]);
+
+  useEffect(() => {
+    if (!qrModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setQrModalOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [qrModalOpen]);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -1029,7 +1089,16 @@ export default function App() {
             </button>
           </form>
 
-          {installPrompt && !appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span></button>}
+          {installPrompt && !appInstalled && (
+            <div className="header-install-group">
+              <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}>
+                <Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span>
+              </button>
+              <button className="header-qr-button" type="button" onClick={() => setQrModalOpen(true)} aria-label={isArabic ? "عرض رمز QR للمنصة" : "Show platform QR code"} title={isArabic ? "رمز QR للمنصة" : "Platform QR code"}>
+                <QrCode size={19} strokeWidth={2.1} />
+              </button>
+            </div>
+          )}
 
           <div className="header-actions">
             <button
@@ -1506,6 +1575,34 @@ export default function App() {
         </button>
       </nav>
 
+
+      {qrModalOpen && (
+        <div className="madar-platform-qr-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setQrModalOpen(false); }}>
+          <section className="madar-platform-qr-modal" role="dialog" aria-modal="true" aria-labelledby="madar-platform-qr-title" dir={isArabic ? "rtl" : "ltr"}>
+            <button className="madar-platform-qr-close" type="button" onClick={() => setQrModalOpen(false)} aria-label={isArabic ? "إغلاق" : "Close"}><X size={20}/></button>
+            <div className="madar-platform-qr-brand">
+              <img src={LOGO_URL} alt="MADAR"/>
+              <div><strong>MADAR</strong><span>إمبراطورية الأحجار</span><small>EMPIRE OF STONES</small></div>
+            </div>
+            <span className="madar-platform-qr-eyebrow">{isArabic ? "شارك عالم MADAR" : "SHARE THE WORLD OF MADAR"}</span>
+            <h2 id="madar-platform-qr-title">{isArabic ? "امسح الرمز وافتح المنصة فورًا" : "Scan to open MADAR instantly"}</h2>
+            <p className="madar-platform-qr-description">{isArabic ? "وجّه كاميرا هاتفك إلى الرمز لزيارة المنصة مباشرة." : "Point your phone camera at the code to visit the platform."}</p>
+            <div className="madar-platform-qr-image-wrap">
+              {platformQrDataUrl ? <img className="madar-platform-qr-image" src={platformQrDataUrl} alt={isArabic ? "رمز QR لفتح منصة MADAR" : "QR code to open MADAR"}/> : <div className="madar-platform-qr-loading"><QrCode size={42}/><span>{isArabic ? "جارٍ تجهيز الرمز..." : "Preparing your QR code..."}</span></div>}
+            </div>
+            <a className="madar-platform-qr-url" href={window.location.origin + "/"} target="_blank" rel="noreferrer">{window.location.origin}</a>
+            <div className="madar-platform-qr-actions">
+              <a className="madar-platform-qr-download" href={platformQrDataUrl || undefined} download="MADAR-Platform-QR.png" aria-disabled={!platformQrDataUrl} onClick={(event) => { if (!platformQrDataUrl) event.preventDefault(); }}>
+                <Download size={17}/>{isArabic ? "تحميل رمز QR" : "Download QR code"}
+              </a>
+              <button className="madar-platform-qr-copy" type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.origin + "/").catch(() => undefined); }}>
+                {isArabic ? "نسخ الرابط" : "Copy link"}
+              </button>
+            </div>
+            <small className="madar-platform-qr-footnote">{isArabic ? "MADAR — إمبراطورية الأحجار" : "MADAR — Empire of Stones"}</small>
+          </section>
+        </div>
+      )}
 
       {signOutErrorOpen && (
         <div className="madar-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSignOutErrorOpen(false); }}>
