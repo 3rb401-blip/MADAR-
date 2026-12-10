@@ -7649,3 +7649,24 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
  .admin-account-card .admin-actions{grid-template-columns:1fr}
  .admin-account-card .admin-actions button.danger{grid-column:auto}
 }
+
+
+/* Admin product moderation workspace */
+.admin-listings-panel .admin-account-toolbar .admin-panel{display:flex;gap:10px;flex-wrap:wrap}
+.admin-listings-panel .admin-account-toolbar input{min-width:min(320px,65vw)}
+.admin-listings-panel .admin-account-toolbar select{min-width:145px}
+.admin-listing-card{align-items:center;gap:16px}
+.admin-listing-info{display:flex;align-items:center;gap:13px;min-width:0;flex:1}
+.admin-listing-info>img{width:76px;height:68px;object-fit:cover;border-radius:12px;background:var(--surface-secondary,#eee);flex:none}
+.admin-listing-info>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-listing-info strong{overflow-wrap:anywhere}
+.admin-listing-info small{overflow-wrap:anywhere;opacity:.75}
+.admin-listing-status{display:inline-flex;align-self:flex-start;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(120,120,120,.12)}
+.admin-listing-status.status-active{background:rgba(28,160,105,.13);color:#16845a}
+.admin-listing-status.status-pending{background:rgba(210,150,35,.15);color:#a56c08}
+.admin-listing-status.status-paused,.admin-listing-status.status-rejected{background:rgba(190,65,65,.12);color:#b23c3c}
+.admin-listing-card .admin-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.admin-listing-edit-dialog{display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.admin-listing-edit-dialog label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650}
+.admin-listing-edit-dialog input{width:100%;min-height:42px;border:1px solid var(--border-color,rgba(128,128,128,.3));border-radius:10px;padding:9px 12px;background:var(--input-bg,transparent);color:inherit}
+@media(max-width:720px){.admin-listing-card{align-items:stretch;flex-direction:column}.admin-listing-card .admin-actions{justify-content:flex-start}.admin-listing-info>img{width:64px;height:64px}.admin-listings-panel .admin-account-toolbar .admin-panel{width:100%}.admin-listings-panel .admin-account-toolbar input{min-width:0;width:100%}.admin-listings-panel .admin-account-toolbar select{width:100%}}
