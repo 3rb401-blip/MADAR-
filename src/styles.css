@@ -8329,7 +8329,7 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   width:100% !important;
   max-width:236px !important;
   height:auto !important;
-  aspect-ratio:760/1040 !important;
+  aspect-ratio:760/1160 !important;
   object-fit:contain !important;
   background:#fff !important;
   border:1px solid #e6ddca !important;
@@ -8399,3 +8399,19 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 .madar-platform-qr-footnote{margin-top:16px;color:rgba(232,214,174,.55);font-size:9px;letter-spacing:.5px}
 @media(max-width:760px){.header-install-group{gap:6px}.header-qr-button{width:38px;height:38px;min-width:38px}.madar-platform-qr-modal{padding:25px 19px 19px;border-radius:22px}.madar-platform-qr-image-wrap{width:min(68vw,250px)}}
 @media(max-width:380px){.header-install-group{gap:4px}.header-qr-button{width:35px;height:35px;min-width:35px}}
+
+
+/* Final merchant QR presentation: aligned, airy and print-first. */
+.madar-trader-share{background:#fff !important;color:#18352d !important;border:1px solid #e5dccb !important;box-shadow:0 5px 22px rgba(24,53,45,.055) !important}
+.madar-trader-share-heading{color:#18352d !important;border-bottom:1px solid #e9e2d6 !important}
+.madar-trader-share-heading h3{color:#18352d !important}
+.madar-trader-share-links>div{background:#fff !important;border:1px solid #e8dfd0 !important;box-shadow:none !important}
+.madar-trader-share-links>div>strong{color:#18352d !important}
+.madar-trader-share-links code{color:#58665f !important}
+.madar-trader-qr-grid{align-items:stretch !important;justify-content:center !important;gap:16px !important}
+.madar-trader-qr-grid>div{display:flex !important;flex-direction:column !important;align-items:center !important;text-align:center !important;gap:10px !important;min-height:100% !important;background:#fff !important;border:1px solid #dfd2b9 !important;border-radius:16px !important;box-shadow:0 4px 14px rgba(24,53,45,.055) !important}
+.madar-trader-qr-grid img{width:100% !important;max-width:236px !important;aspect-ratio:760/1160 !important;object-fit:contain !important;background:#fff !important;border:1px solid #eee8dc !important;border-radius:9px !important;box-shadow:none !important}
+.madar-trader-qr-grid strong{color:#18352d !important;font-size:14px !important;line-height:1.5 !important}
+.madar-trader-qr-grid small{color:#657169 !important;min-height:48px !important;line-height:1.7 !important}
+.madar-trader-qr-grid a{width:100% !important;max-width:236px !important;min-height:40px !important;display:flex !important;align-items:center !important;justify-content:center !important;background:#f4ead7 !important;color:#18352d !important;border:1px solid #c9a96e !important;border-radius:10px !important;box-shadow:none !important}
+@media(max-width:600px){.madar-trader-share{padding:14px !important}.madar-trader-qr-grid{grid-template-columns:1fr !important;gap:14px !important}.madar-trader-qr-grid>div{width:min(100%,320px) !important;max-width:320px !important;margin-inline:auto !important;padding:13px !important}.madar-trader-qr-grid img{max-width:236px !important}.madar-trader-qr-grid small{min-height:0 !important}}
