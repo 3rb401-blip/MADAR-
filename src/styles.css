@@ -8458,3 +8458,23 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 .stone-compare-labels,.stone-compare-column{grid-template-rows:repeat(13,minmax(46px,auto))}
 .stone-compare-column button{cursor:pointer;color:var(--gold-light);font-weight:700}
 @media(max-width:600px){.stone-compare-candidates{grid-template-columns:1fr}.stone-compare-modal{width:calc(100% - 14px);max-height:calc(100dvh - 24px);padding:14px}.stone-compare-table{grid-template-columns:105px repeat(3,minmax(135px,1fr))}}
+
+/* Keep product specification labels visually separated on published catalog cards. */
+.stone-catalog .stone-card-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stone-catalog .stone-card-brief > span {
+  display: block;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
