@@ -901,7 +901,6 @@ export default function App() {
 
       <header className="header">
         <div className="header-inner">
-          {!appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={16} /><span>{isArabic ? "ثبّت MADAR" : "Install MADAR"}</span></button>}
           <button
             className="mobile-menu-button"
             onClick={() => setMenuOpen((v) => !v)}
@@ -982,6 +981,7 @@ export default function App() {
           </form>
 
           <div className="header-actions">
+          {!appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={16} /><span>{isArabic ? "ثبّت MADAR" : "Install MADAR"}</span></button>}
             <button
               className="theme-button"
               onClick={() =>
