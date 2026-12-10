@@ -31,17 +31,10 @@ function formatQrPhone(phone: string): string {
     const index = arabic.indexOf(digit);
     return String(index >= 0 ? index : persian.indexOf(digit));
   }).trim();
-  const digits = normalized.replace(/\\D/g, "");
-  // Display Egyptian mobile numbers in familiar, readable groups.
-  if (/^01[0125]\\d{8}$/.test(digits)) {
-    return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7)}`;
-  }
-  if (/^201[0125]\\d{8}$/.test(digits)) {
-    return `+20 ${digits.slice(2, 4)} ${digits.slice(4, 8)} ${digits.slice(8)}`;
-  }
-  if (/^00201[0125]\\d{8}$/.test(digits)) {
-    return `+20 ${digits.slice(4, 6)} ${digits.slice(6, 10)} ${digits.slice(10)}`;
-  }
+  const digits = normalized.replace(/\D/g, "");
+  if (/^01[0125]\d{8}$/.test(digits)) return digits.slice(0, 3) + " " + digits.slice(3, 7) + " " + digits.slice(7);
+  if (/^201[0125]\d{8}$/.test(digits)) return "+20 " + digits.slice(2, 4) + " " + digits.slice(4, 8) + " " + digits.slice(8);
+  if (/^00201[0125]\d{8}$/.test(digits)) return "+20 " + digits.slice(4, 6) + " " + digits.slice(6, 10) + " " + digits.slice(10);
   return normalized || "";
 }
 
@@ -75,49 +68,44 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
     brandLogo.src = "/madar-icon-dark.svg?v=1";
   });
 
-  // White printable card uses the dark logo variant; no colored plaque.
-  ctx.drawImage(brandLogo, 265, 36, 230, 108);
+  // Compact brand header with generous breathing room.
+  ctx.drawImage(brandLogo, 315, 34, 130, 61);
   ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#102f2b";
-  ctx.font = "bold 34px Arial, sans-serif";
-  ctx.fillText("MADAR", 380, 180);
+  ctx.font = "bold 31px Arial, sans-serif";
+  ctx.fillText("MADAR", 380, 132);
   ctx.fillStyle = "#a77d39";
-  ctx.font = "bold 15px Arial, sans-serif";
-  ctx.letterSpacing = "1.4px";
-  ctx.fillText("EMPIRE OF STONES", 380, 204);
+  ctx.font = "bold 13px Arial, sans-serif";
+  ctx.letterSpacing = "1.8px";
+  ctx.fillText("EMPIRE OF STONES", 380, 154);
   ctx.letterSpacing = "0px";
 
   ctx.fillStyle = "#26352f";
   ctx.font = "bold 22px Arial, sans-serif";
   ctx.direction = ar ? "rtl" : "ltr";
-  ctx.fillText(ar ? "بيانات التاجر" : "TRADER DETAILS", 380, 248);
+  ctx.fillText(ar ? "بطاقة التاجر" : "TRADER CARD", 380, 207);
 
-  // Two clear information fields above the QR.
-  const phoneLabel = ar ? "رقم التليفون" : "PHONE NUMBER";
-  const traderLabel = ar ? "رقم التاجر" : "TRADER NUMBER";
-  ctx.fillStyle = "#f8f7f3";
-  ctx.strokeStyle = "#e4dccb";
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(58, 276, 644, 112, 14); ctx.fill(); ctx.stroke();
-  ctx.textAlign = "right";
+  // Two balanced information cards: contact and trader identity.
+  const phoneLabel = ar ? "رقم التليفون" : "PHONE";
+  const traderLabel = ar ? "رقم التاجر" : "TRADER ID";
+  ctx.fillStyle = "#fbfaf7";
+  ctx.strokeStyle = "#e7dfd0";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(58, 232, 310, 112, 13); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(392, 232, 310, 112, 13); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 15px Arial, sans-serif";
-  ctx.fillText(traderLabel, 675, 308);
+  ctx.fillText(phoneLabel, 213, 265);
+  ctx.fillText(traderLabel, 547, 265);
   ctx.fillStyle = "#18352d";
-  ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(traderCode || "—", 675, 342, 570);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#94713b";
-  ctx.font = "bold 15px Arial, sans-serif";
-  ctx.fillText(phoneLabel, 85, 308);
-  ctx.fillStyle = "#18352d";
-  ctx.font = "bold 18px Arial, sans-serif";
+  ctx.font = "bold 19px Arial, sans-serif";
   ctx.direction = "ltr";
-  ctx.textAlign = "left";
   const formattedPhone = formatQrPhone(traderPhone);
-  ctx.fillText(formattedPhone || (ar ? "غير مضاف" : "Not provided"), 85, 342, 270);
+  ctx.fillText(formattedPhone || (ar ? "غير مضاف" : "Not provided"), 213, 308, 280);
+  ctx.fillText(traderCode || "—", 547, 308, 280);
 
   ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
@@ -126,12 +114,12 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillText(
     ar ? (kind === "profile" ? "امسح الرمز لزيارة حساب التاجر" : "امسح الرمز لفتح معرض الأحجار")
        : (kind === "profile" ? "SCAN TO VIEW TRADER PROFILE" : "SCAN TO OPEN STONE GALLERY"),
-    380, 405, 680
+    380, 382, 680
   );
 
   const qrSize = 440;
   const qrX = (760 - qrSize) / 2;
-  const qrY = 430;
+  const qrY = 405;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.roundRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 16);
@@ -144,17 +132,17 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.fillStyle = "#f8f7f3";
   ctx.strokeStyle = "#d8c69f";
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(58, 900, 644, 74, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(58, 872, 644, 82, 12); ctx.fill(); ctx.stroke();
   ctx.textAlign = "right";
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 16px Arial, sans-serif";
-  ctx.fillText(ar ? "كود التاجر" : "TRADER CODE", 670, 928);
+  ctx.fillText(ar ? "كود التاجر" : "TRADER CODE", 670, 903);
   ctx.textAlign = "left";
   ctx.direction = "ltr";
   ctx.fillStyle = "#18352d";
   ctx.font = "bold 24px Arial, sans-serif";
-  ctx.fillText(traderCode || "—", 88, 954, 550);
+  ctx.fillText(traderCode || "—", 88, 937, 550);
 
   return canvas.toDataURL("image/png");
 }
