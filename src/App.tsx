@@ -1444,7 +1444,7 @@ export default function App() {
                   <span className="madar-ad-art-label">YOUR BRAND</span>
                   <span className="madar-ad-art-line" />
                   <span className="madar-ad-art-line short" />
-                  <span className="madar-ad-art-mark">M</span>
+                  
                 </span>
                 <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
               </div>
