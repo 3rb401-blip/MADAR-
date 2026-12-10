@@ -93,7 +93,7 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
 
   // Two balanced information cards: contact and trader identity.
   const phoneLabel = ar ? "رقم التليفون" : "PHONE";
-  const traderLabel = ar ? "رقم التاجر" : "TRADER ID";
+  const traderLabel = ar ? "كود التاجر" : "TRADER CODE";
   ctx.fillStyle = "#fbfaf7";
   ctx.strokeStyle = "#e7dfd0";
   ctx.lineWidth = 1.2;
@@ -133,7 +133,8 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
 
   // Keep the QR modules completely unobstructed for reliable scanning.
 
-  // Trader code is repeated below the QR for easy reading and copying.
+  // Platform website address replaces the repeated trader code at the bottom.
+  const platformUrl = window.location.origin;
   ctx.fillStyle = "#f8f7f3";
   ctx.strokeStyle = "#d8c69f";
   ctx.lineWidth = 1.5;
@@ -142,12 +143,12 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.direction = ar ? "rtl" : "ltr";
   ctx.fillStyle = "#94713b";
   ctx.font = "bold 16px Arial, sans-serif";
-  ctx.fillText(ar ? "كود التاجر" : "TRADER CODE", 670, 903);
-  ctx.textAlign = "left";
+  ctx.fillText(ar ? "رابط المنصة" : "PLATFORM WEBSITE", 670, 903);
+  ctx.textAlign = "center";
   ctx.direction = "ltr";
   ctx.fillStyle = "#18352d";
-  ctx.font = "bold 24px Arial, sans-serif";
-  ctx.fillText(traderCode || "—", 88, 937, 550);
+  ctx.font = "bold 20px Arial, sans-serif";
+  ctx.fillText(platformUrl, 380, 937, 590);
 
   return canvas.toDataURL("image/png");
 }
