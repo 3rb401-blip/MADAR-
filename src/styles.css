@@ -8039,3 +8039,25 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
     padding: 9px;
   }
 }
+
+
+/* Permanent trader ID — public profile and QR/share area */
+.madar-public-trader-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;min-width:0}
+.madar-trader-code-chip{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:5px 11px;border:1px solid var(--border-strong);border-radius:11px;background:color-mix(in srgb,var(--gold) 10%,var(--surface));}
+.madar-trader-code-chip>span{color:var(--muted);font-size:10px;font-weight:750}
+.madar-trader-code-chip>strong{color:var(--gold-light);font-size:13px;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.madar-trader-code-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--border-strong);border-radius:14px;background:linear-gradient(125deg,color-mix(in srgb,var(--gold) 10%,var(--surface)),var(--surface-2))}
+.madar-trader-code-panel>div{display:grid;gap:4px;min-width:0}
+.madar-trader-code-panel small{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.08em}
+.madar-trader-code-panel strong{color:var(--gold-light);font-size:clamp(20px,3vw,25px);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.madar-trader-code-panel span{color:var(--muted);font-size:11px}
+.madar-trader-code-panel button{flex:none}
+@media(max-width:600px){
+ .madar-public-profile-title-row{align-items:flex-start}
+ .madar-public-trader-actions{justify-content:flex-start;width:100%}
+ .madar-trader-code-chip{min-height:34px;padding:4px 8px}
+ .madar-trader-code-panel{align-items:flex-start;padding:12px;gap:9px}
+ .madar-trader-code-panel strong{font-size:20px}
+ .madar-trader-code-panel span{font-size:10px}
+ .madar-trader-code-panel button{min-height:36px;padding:0 9px;font-size:10px}
+}
