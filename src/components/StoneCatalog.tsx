@@ -224,9 +224,72 @@ function getSpecificationLabel(key: string, language: Language): string {
   const labels: Record<string, { AR: string; EN: string }> = {
     geological_classification: { AR: "التصنيف الجيولوجي", EN: "Geological classification" },
     grade: { AR: "الفرز", EN: "Grade" },
-    format: { AR: "الصنف", EN: "Type" },
+    format: { AR: "الصنف", EN: "Format" },
+    material_type: { AR: "نوع الخامة", EN: "Material type" },
+    color: { AR: "اللون", EN: "Color" },
+    colors: { AR: "الألوان", EN: "Colors" },
+    pattern: { AR: "النقشة", EN: "Pattern" },
+    origin: { AR: "بلد المنشأ", EN: "Country of origin" },
+    origin_country: { AR: "بلد المنشأ", EN: "Country of origin" },
+    finish: { AR: "التشطيب", EN: "Finish" },
+    dimensions: { AR: "الأبعاد", EN: "Dimensions" },
+    thickness: { AR: "السُمك", EN: "Thickness" },
+    thickness_cm: { AR: "السُمك", EN: "Thickness" },
+    thickness_mm: { AR: "السُمك", EN: "Thickness" },
   };
-  return labels[key.toLowerCase()]?.[language] ?? key;
+  const normalized = key.trim().toLowerCase();
+  if (labels[normalized]) return labels[normalized][language];
+  const readable = normalized.replace(/[_-]+/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return language === "AR" ? "مواصفة" : readable || key;
+}
+
+function getLocalizedValue(value: unknown, language: Language): string {
+  const raw = getDisplayValue(value);
+  if (!raw) return "";
+  const dictionary: Record<string, { AR: string; EN: string }> = {
+    egyptian: { AR: "مصري", EN: "Egyptian" },
+    egypt: { AR: "مصر", EN: "Egypt" },
+    egyptian marble: { AR: "رخام مصري", EN: "Egyptian marble" },
+    egyptian granite: { AR: "جرانيت مصري", EN: "Egyptian granite" },
+    imported: { AR: "مستورد", EN: "Imported" },
+    natural: { AR: "طبيعي", EN: "Natural" },
+    polished: { AR: "لامع", EN: "Polished" },
+    honed: { AR: "مطفي", EN: "Honed" },
+    brushed: { AR: "مُفرّش", EN: "Brushed" },
+    leather: { AR: "جلدي", EN: "Leather" },
+    slabs: { AR: "ألواح", EN: "Slabs" },
+    tiles: { AR: "بلاطات", EN: "Tiles" },
+    blocks: { AR: "بلوكات", EN: "Blocks" },
+  };
+  return raw.split(/(،|,|\\s+\\/\\s+)/).map((part) => {
+    const key = part.trim().toLowerCase();
+    return dictionary[key]?.[language] ?? part;
+  }).join("");
+}
+
+function getLocalizedOrigin(origin: string | null | undefined, language: Language): string {
+  if (!origin) return "";
+  const normalized = origin.trim().toLowerCase();
+  const countries: Record<string, { AR: string; EN: string }> = {
+    egyptian: { AR: "مصر", EN: "Egypt" },
+    egypt: { AR: "مصر", EN: "Egypt" },
+    مصر: { AR: "مصر", EN: "Egypt" },
+    turkey: { AR: "تركيا", EN: "Turkey" },
+    turkish: { AR: "تركيا", EN: "Turkey" },
+    italy: { AR: "إيطاليا", EN: "Italy" },
+    italian: { AR: "إيطاليا", EN: "Italy" },
+    spain: { AR: "إسبانيا", EN: "Spain" },
+    spanish: { AR: "إسبانيا", EN: "Spain" },
+    greece: { AR: "اليونان", EN: "Greece" },
+    greek: { AR: "اليونان", EN: "Greece" },
+    india: { AR: "الهند", EN: "India" },
+    indian: { AR: "الهند", EN: "India" },
+    china: { AR: "الصين", EN: "China" },
+    chinese: { AR: "الصين", EN: "China" },
+    brazil: { AR: "البرازيل", EN: "Brazil" },
+    brazilian: { AR: "البرازيل", EN: "Brazil" },
+  };
+  return countries[normalized]?.[language] ?? origin;
 }
 
 function getDisplayValue(value: unknown): string {
@@ -991,19 +1054,19 @@ export default function StoneCatalog({
                 {stone.origin_country && (
                   <div className="stone-detail">
                     <MapPin size={15} />
-                    <span>{t.originLabel}: {stone.origin_country}</span>
+                    <span>{t.originLabel}: {getLocalizedOrigin(stone.origin_country, language)}</span>
                   </div>
                 )}
                 {getStoneSpecList(stone, ["colors", "color", "لون"]).length > 0 && (
                   <div className="stone-detail">
                     <span className="stone-detail-dot" />
-                    <span>{isArabic ? "الألوان" : "Colours"}: {getStoneSpecList(stone, ["colors", "color", "لون"]).join("، ")}</span>
+                    <span>{isArabic ? "الألوان" : "Colours"}: {getStoneSpecList(stone, ["colors", "color", "لون"]).map((value) => getLocalizedValue(value, language)).join("، ")}</span>
                   </div>
                 )}
                 {getStoneSpecList(stone, ["formats", "format", "shape", "شكل"]).length > 0 && (
                   <div className="stone-detail stone-format-detail">
                     <Layers3 size={15} />
-                    <span>{isArabic ? "الأشكال" : "Formats"}: {getStoneSpecList(stone, ["formats", "format", "shape", "شكل"]).join("، ")}</span>
+                    <span>{isArabic ? "الأشكال" : "Formats"}: {getStoneSpecList(stone, ["formats", "format", "shape", "شكل"]).map((value) => getLocalizedValue(value, language)).join("، ")}</span>
                   </div>
                 )}
 
@@ -1011,7 +1074,7 @@ export default function StoneCatalog({
                   <div className="stone-detail">
                     <Layers3 size={15} />
                     <span>
-                      {t.finishes}: {stone.finishes.slice(0, 3).join("، ")}
+                      {t.finishes}: {stone.finishes.slice(0, 3).map((value) => getLocalizedValue(value, language)).join("، ")}
                       {stone.finishes.length > 3 ? "..." : ""}
                     </span>
                   </div>
@@ -1020,7 +1083,7 @@ export default function StoneCatalog({
                 {specifications.length > 0 && (
                   <div className="stone-card-brief">
                     {specifications.slice(0, 2).map((item) => (
-                      <span key={item.key}>{item.key}: {item.value}</span>
+                      <span key={item.key}>{getSpecificationLabel(item.key, language)}: {getLocalizedValue(item.value, language)}</span>
                     ))}
                   </div>
                 )}
@@ -1118,7 +1181,7 @@ export default function StoneCatalog({
                     {selectedStone.origin_country && (
                       <div className="stone-detail">
                         <MapPin size={16} />
-                        <span>{t.originLabel}: {selectedStone.origin_country}</span>
+                        <span>{t.originLabel}: {getLocalizedOrigin(selectedStone.origin_country, language)}</span>
                       </div>
                     )}
 
