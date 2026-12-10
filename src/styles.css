@@ -8654,3 +8654,18 @@ body:has(.madar-account-switcher-backdrop){
     margin-bottom:12px;
   }
 }
+
+
+/* MADAR FIX: keep the primary header above all scrolling page content. */
+.madar-app > .header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10000 !important;
+  isolation: isolate;
+  background: var(--header);
+  opacity: 1;
+}
+.madar-app > .header,
+.madar-app > .header * {
+  backface-visibility: visible;
+}
