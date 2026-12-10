@@ -7710,3 +7710,53 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
  .admin-account-edit-fields { grid-template-columns:1fr; }
  .admin-account-edit-fields label.wide { grid-column:auto; }
 }
+
+
+/* MADAR PWA install action in the header */
+.header-inner { position: relative; }
+.header-install-button {
+  position: absolute;
+  inset-inline-end: clamp(10px, 2vw, 26px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--border));
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #17130c;
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+  box-shadow: 0 5px 18px rgba(201,164,92,.18);
+  cursor: pointer;
+  transition: transform .2s ease, filter .2s ease;
+}
+.header-install-button:hover { filter: brightness(1.07); }
+.header-install-button:active { transform: translateY(-50%) scale(.97); }
+@media (max-width: 760px) {
+  .header-install-button {
+    top: 15px;
+    inset-inline-end: 9px;
+    transform: none;
+    min-height: 35px;
+    padding: 0 9px;
+    gap: 5px;
+    border-radius: 9px;
+    font-size: 10px;
+  }
+  .header-install-button svg { width: 14px; height: 14px; }
+  .header-install-button:active { transform: scale(.97); }
+}
+@media (max-width: 380px) {
+  .header-install-button {
+    min-height: 33px;
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+}
