@@ -305,7 +305,7 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
     >
       <img
         className="brand-logo"
-        src={theme === "light" ? "/madar-icon-light.svg?v=5" : LOGO_URL}
+        src={LOGO_URL + "?v=6"}
         alt="MADAR - Empire of Stones"
       />
 
