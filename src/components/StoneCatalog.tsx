@@ -891,6 +891,7 @@ export default function StoneCatalog({
               ))}
             </select>}
 
+            {!isBuyMode && <>
             <select value={color} onChange={(event) => setColor(event.target.value)} aria-label={t.color}>
               <option value="all">{t.allColors}</option>
               {colors.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -920,6 +921,8 @@ export default function StoneCatalog({
               <option value="all">{t.allDimensions}</option>
               {dimensions.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
+            </>}
+
           </div>
         )}
 
