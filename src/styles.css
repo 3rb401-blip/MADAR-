@@ -8425,10 +8425,6 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   position: relative;
   z-index: 31 !important;
 }
-
-
-/* MADAR product comparison picker */
-
 /* Keep product specification labels visually separated on published catalog cards. */
 .stone-catalog .stone-card-brief {
   display: grid;
