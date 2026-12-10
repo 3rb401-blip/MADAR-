@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck, PackagePlus, Trash2 } from "lucide-react";
+import { Camera, Save, UserRound, BadgeCheck, Building2, MessageCircle, Copy, QrCode, Images, ShieldCheck, PackagePlus, Trash2, Phone } from "lucide-react";
 import QRCode from "qrcode";
 import { supabase } from "../lib/supabase";
 import TraderReviews from "./TraderReviews";
