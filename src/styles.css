@@ -7964,3 +7964,13 @@ body:has(.stone-inquiry-modal) .madar-support{visibility:hidden!important;pointe
  .admin-listing-price{text-align:start}
  .admin-listing-photo-label{display:none}
 }
+
+
+/* Header messaging shortcut and public trader WhatsApp action */
+.header-messages-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 11px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);font:inherit;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.header-messages-button:hover,.header-messages-button.active{border-color:color-mix(in srgb,var(--gold) 55%,var(--border));background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--gold-light)}
+.madar-public-profile-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 10px}
+.madar-public-profile-title-row h2{margin:0;min-width:0}
+.madar-profile-whatsapp-top{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid rgba(37,211,102,.45);border-radius:12px;background:rgba(37,211,102,.12);color:#25b95d;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.madar-profile-whatsapp-top:hover{transform:translateY(-2px);background:rgba(37,211,102,.19);box-shadow:0 8px 20px rgba(37,211,102,.12)}
+@media(max-width:600px){.header-messages-button{width:38px;min-width:38px;padding:0}.header-messages-button span{display:none}.madar-public-profile-title-row{align-items:center;gap:8px}.madar-public-profile-title-row h2{font-size:clamp(17px,5vw,22px)}.madar-profile-whatsapp-top{min-height:36px;padding:0 10px;font-size:10px}}
