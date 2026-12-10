@@ -100,6 +100,14 @@ jobs:
         run: |
           if [ -n "$MADAR_ANDROID_KEYSTORE_BASE64" ] && [ -n "$MADAR_ANDROID_STORE_PASSWORD" ] && [ -n "$MADAR_ANDROID_KEY_PASSWORD" ]; then
             echo "$MADAR_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/madar-final.p12
+            if keytool -list -keystore android/app/madar-final.p12 -storetype PKCS12 -storepass "$MADAR_ANDROID_STORE_PASSWORD" -alias madar-upload >/dev/null 2>&1; then
+              echo "PKCS12 keystore and madar-upload alias validated."
+            else
+              echo "Release keystore could not be opened or alias madar-upload was not found; using preview build."
+              rm -f android/app/madar-final.p12
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             cat >> android/app/build.gradle <<'EOF'
 
           android {
@@ -154,21 +162,21 @@ jobs:
           replacesArtifacts: true
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify Release APK signature
-        if: steps.signing.outputs.ready == 'true'
+        if: steps.signing.outputs.ready == 'true' && steps.release_apk.outcome == 'success'
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
           apksigner verify --verbose "$APK"
           apksigner verify --print-certs "$APK"
       - name: Upload MADAR Release APK
-        if: steps.signing.outputs.ready == 'true'
+        if: steps.signing.outputs.ready == 'true' && steps.release_apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: MADAR-Android-Release
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
       - name: Publish signed Release APK
-        if: steps.signing.outputs.ready == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: steps.signing.outputs.ready == 'true' && steps.release_apk.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: android-latest
