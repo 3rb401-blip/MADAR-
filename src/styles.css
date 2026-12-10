@@ -8417,7 +8417,7 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 @media(max-width:600px){.madar-trader-share{padding:14px !important}.madar-trader-qr-grid{grid-template-columns:1fr !important;gap:14px !important}.madar-trader-qr-grid>div{width:min(100%,320px) !important;max-width:320px !important;margin-inline:auto !important;padding:13px !important}.madar-trader-qr-grid img{max-width:236px !important}.madar-trader-qr-grid small{min-height:0 !important}}
 
 
-/* MADAR: keep the top bar sticky, but let product pages scroll over it. */
+/* MADAR: product page layer stays above the sticky top bar. */
 .madar-app > .announcement {
   position: relative;
   z-index: 1 !important;
@@ -8432,10 +8432,10 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 
 .madar-app > main {
   position: relative;
-  z-index: 20 !important;
+  z-index: 30 !important;
 }
 
 .madar-app > main > * {
   position: relative;
-  z-index: 1;
+  z-index: 31 !important;
 }
