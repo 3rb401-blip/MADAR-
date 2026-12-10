@@ -8439,3 +8439,22 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   position: relative;
   z-index: 31 !important;
 }
+
+
+/* MADAR product comparison picker */
+.stone-compare-count{margin:5px 0 0;color:var(--muted);font-size:12px}
+.stone-compare-picker{margin:14px 0 18px}
+.stone-compare-picker>label{display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid var(--border-strong);border-radius:11px;background:var(--input);color:var(--gold);min-height:48px}
+.stone-compare-picker>label input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px}
+.stone-compare-candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.stone-compare-candidate{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);text-align:start;font:inherit;cursor:pointer}
+.stone-compare-candidate>div,.stone-compare-candidate>img{width:58px;height:54px;flex:0 0 58px;overflow:hidden;border-radius:7px;object-fit:cover}
+.stone-compare-candidate>span{display:grid;gap:3px;flex:1;min-width:0}
+.stone-compare-candidate strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.stone-compare-candidate small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+.stone-compare-candidate>svg{flex:0 0 auto;color:var(--gold)}
+.stone-compare-candidate:disabled{opacity:.4;cursor:not-allowed}
+.stone-compare-table{grid-template-columns:125px repeat(3,minmax(145px,1fr));overflow-x:auto}
+.stone-compare-labels,.stone-compare-column{grid-template-rows:repeat(13,minmax(46px,auto))}
+.stone-compare-column button{cursor:pointer;color:var(--gold-light);font-weight:700}
+@media(max-width:600px){.stone-compare-candidates{grid-template-columns:1fr}.stone-compare-modal{width:calc(100% - 14px);max-height:calc(100dvh - 24px);padding:14px}.stone-compare-table{grid-template-columns:105px repeat(3,minmax(135px,1fr))}}
