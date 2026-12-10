@@ -52,7 +52,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-const LOGO_URL = "/madar-icon.svg";
+const LOGO_URL = "/madar-icon.svg?v=5";
 
 const heroSlides = [
   {
@@ -305,7 +305,7 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
     >
       <img
         className="brand-logo"
-        src={theme === "light" ? "/madar-icon-light.svg" : LOGO_URL}
+        src={theme === "light" ? "/madar-icon-light.svg?v=5" : LOGO_URL}
         alt="MADAR - Empire of Stones"
       />
 
