@@ -6564,63 +6564,11 @@ html[data-theme="dark"] .madar-app .hero-arrow {
 .stone-offer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}
 .stone-offer-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .stone-offer-action.is-saved{color:#c66b78;border-color:rgba(198,107,120,.55);background:rgba(198,107,120,.08)}
-.stone-offer-action.is-compared{color:var(--gold-light);background:rgba(201,164,92,.12)}
 .stone-offer-action:disabled{opacity:.5;cursor:wait}
-.stone-compare-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-2)}
-.stone-compare-bar>span{display:inline-flex;align-items:center;gap:7px;font-weight:800}
-.stone-compare-bar>div{display:flex;gap:7px;flex:1;flex-wrap:wrap}
-.stone-compare-bar>div span{padding:5px 8px;border-radius:7px;background:var(--surface-3);font-size:11px}
-.stone-compare-bar button{border:0;border-radius:8px;padding:8px 11px;background:var(--gold);color:#17130c;font:inherit;font-size:11px;font-weight:800}
-.stone-compare-bar button:disabled{opacity:.45}
-.stone-compare-bar .stone-compare-clear{background:transparent;color:var(--text);border:1px solid var(--border)}
-.stone-compare-modal{position:relative;width:min(980px,calc(100% - 24px));max-height:88vh;overflow:auto;padding:22px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 25px 80px rgba(0,0,0,.5)}
-.stone-card-compare{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:9px;background:rgba(190,153,83,.09);color:var(--gold-light);font:inherit;font-size:11px;font-weight:800}
-.stone-card-compare.is-compared{background:rgba(190,153,83,.18);border-color:var(--gold)}
-.stone-compare-hint{font-size:11px;line-height:1.7;color:var(--text-muted)}
-.stone-comparison-page{position:fixed;inset:0;z-index:50000;overflow:auto;background:var(--page);color:var(--text);padding:0 16px max(28px,env(safe-area-inset-bottom,0px))}
-.stone-comparison-shell{width:min(1180px,100%);margin:0 auto}
-.stone-comparison-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
-.stone-comparison-back{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:750}
-.stone-comparison-brand{display:inline-flex;align-items:center;gap:10px;color:var(--gold-light);font-size:12px;font-weight:900;letter-spacing:1.5px}
-.stone-comparison-brand i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
-.stone-comparison-intro{text-align:center;padding:clamp(30px,5vw,58px) 10px 30px}
-.stone-comparison-intro h1{margin:14px 0 8px;font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.7px}
-.stone-comparison-intro p{margin:0;color:var(--text-muted);font-size:13px;line-height:1.9}
-.stone-comparison-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:32px}
-.stone-comparison-product{display:flex;align-items:center;gap:16px;min-width:0;padding:14px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,var(--surface),var(--surface-2));box-shadow:var(--shadow)}
-.stone-comparison-product-image{position:relative;flex:0 0 128px;width:128px;height:112px;overflow:hidden;border-radius:12px;background:var(--surface-2)}
-.stone-comparison-product-image img{width:100%;height:100%;object-fit:cover}
-.stone-comparison-product-image>span{position:absolute;inset:auto 7px 7px;padding:5px 7px;border-radius:6px;background:rgba(0,0,0,.68);color:white;font-size:9px;font-weight:850;letter-spacing:.7px;text-align:center}
-.stone-comparison-product-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
-.stone-comparison-product-copy h2{margin:0;font-size:17px;line-height:1.5;font-weight:850;overflow-wrap:anywhere}
-.stone-comparison-product-copy p{margin:0;color:var(--text-muted);font-size:11px;line-height:1.7}
-.stone-comparison-product-copy strong{color:var(--gold-light);font-size:16px;font-weight:900}
-.stone-comparison-product-copy small{font-size:11px;color:var(--text-muted)}
-.stone-comparison-specs{padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
-.stone-comparison-section-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
-.stone-comparison-section-title h2{margin:8px 0 0;font-size:21px;font-weight:900}
-.stone-comparison-section-title>span{color:var(--gold-light);font-size:11px;font-weight:900;letter-spacing:1px}
-.stone-comparison-table{display:grid;grid-template-columns:minmax(110px,.72fr) repeat(2,minmax(0,1fr));overflow:hidden;border:1px solid var(--border);border-radius:12px}
-.stone-comparison-labels,.stone-comparison-values{display:grid;grid-template-rows:repeat(12,minmax(48px,auto));min-width:0}
-.stone-comparison-labels{background:var(--surface-2)}
-.stone-comparison-labels>*,.stone-comparison-values>*{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.stone-comparison-labels strong,.stone-comparison-values strong{font-size:12px;font-weight:900}
-.stone-comparison-values strong{color:var(--gold-light)}
-.stone-comparison-footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:24px 0}
-.stone-comparison-footer button{min-height:46px;padding:0 18px;border-radius:11px;font:inherit;font-size:12px;font-weight:850}
-.stone-comparison-secondary{border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
-.stone-comparison-primary{border:1px solid var(--gold);background:var(--gold);color:#171713}
-@media(max-width:680px){.stone-comparison-page{padding-inline:12px}.stone-comparison-products{grid-template-columns:1fr;gap:10px}.stone-comparison-product{padding:10px;gap:11px}.stone-comparison-product-image{flex-basis:104px;width:104px;height:98px}.stone-comparison-product-copy h2{font-size:14px}.stone-comparison-specs{padding:12px}.stone-comparison-table{grid-template-columns:92px repeat(2,minmax(145px,1fr));overflow-x:auto}.stone-comparison-labels,.stone-comparison-values{grid-template-rows:repeat(12,minmax(50px,auto))}.stone-comparison-labels>*,.stone-comparison-values>*{padding:8px;font-size:11px}.stone-comparison-section-title h2{font-size:18px}.stone-comparison-footer>*{flex:1 1 145px}}
 
-.stone-compare-table{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.stone-compare-labels,.stone-compare-column{display:grid;grid-template-rows:repeat(8,minmax(48px,auto));min-width:0}
-.stone-compare-labels>* ,.stone-compare-column>*{display:flex;align-items:center;padding:9px;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere}
-.stone-compare-labels{background:var(--surface-2)}
-.stone-compare-column strong{color:var(--gold-light);font-size:13px}
-.stone-compare-column button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px}
 .stone-catalog-notice{position:fixed;z-index:1200;bottom:22px;inset-inline:18px;margin-inline:auto;width:max-content;max-width:calc(100% - 36px);display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-size:12px}
 .stone-catalog-notice button{display:grid;place-items:center;border:0;background:transparent;color:inherit}
-@media(max-width:680px){.stone-compare-bar{align-items:stretch}.stone-compare-bar>div{flex-basis:100%}.stone-modal-offer{align-items:flex-start;flex-direction:column}.stone-modal-offer-media{max-width:100%}.stone-compare-modal{padding:14px}}
+@media(max-width:680px){.stone-modal-offer{align-items:flex-start;flex-direction:column}.stone-modal-offer-media{max-width:100%}}
 
 .stone-saved-filter{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:11px;font-weight:700}.stone-saved-filter.is-active{border-color:var(--border-strong);background:var(--surface-2);color:var(--gold-light)}
 
@@ -8480,22 +8428,6 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 
 
 /* MADAR product comparison picker */
-.stone-compare-count{margin:5px 0 0;color:var(--muted);font-size:12px}
-.stone-compare-picker{margin:14px 0 18px}
-.stone-compare-picker>label{display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid var(--border-strong);border-radius:11px;background:var(--input);color:var(--gold);min-height:48px}
-.stone-compare-picker>label input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px}
-.stone-compare-candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
-.stone-compare-candidate{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);text-align:start;font:inherit;cursor:pointer}
-.stone-compare-candidate>div,.stone-compare-candidate>img{width:58px;height:54px;flex:0 0 58px;overflow:hidden;border-radius:7px;object-fit:cover}
-.stone-compare-candidate>span{display:grid;gap:3px;flex:1;min-width:0}
-.stone-compare-candidate strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.stone-compare-candidate small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
-.stone-compare-candidate>svg{flex:0 0 auto;color:var(--gold)}
-.stone-compare-candidate:disabled{opacity:.4;cursor:not-allowed}
-.stone-compare-table{grid-template-columns:125px repeat(3,minmax(145px,1fr));overflow-x:auto}
-.stone-compare-labels,.stone-compare-column{grid-template-rows:repeat(13,minmax(46px,auto))}
-.stone-compare-column button{cursor:pointer;color:var(--gold-light);font-weight:700}
-@media(max-width:600px){.stone-compare-candidates{grid-template-columns:1fr}.stone-compare-modal{width:calc(100% - 14px);max-height:calc(100dvh - 24px);padding:14px}.stone-compare-table{grid-template-columns:105px repeat(3,minmax(135px,1fr))}}
 
 /* Keep product specification labels visually separated on published catalog cards. */
 .stone-catalog .stone-card-brief {
@@ -8517,70 +8449,6 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   word-break: normal;
 }
 
-
-/* MADAR two-item comparison flow — persistent marketplace dock and clear differences. */
-.stone-catalog:has(.stone-compare-bar){padding-bottom:180px}
-.stone-compare-bar{
-  position:fixed;
-  z-index:1100;
-  left:50%;
-  bottom:22px;
-  transform:translateX(-50%);
-  width:min(1180px,calc(100% - 28px));
-  margin:0;
-  padding:13px 16px;
-  border-color:rgba(201,164,92,.55);
-  background:color-mix(in srgb,var(--surface) 94%,transparent);
-  box-shadow:0 16px 48px rgba(0,0,0,.28);
-  backdrop-filter:blur(16px);
-}
-.stone-compare-bar>div{min-width:180px}
-.stone-compare-bar>div span{line-height:1.6;overflow-wrap:anywhere}
-.stone-compare-bar .stone-compare-next{
-  border:1px solid var(--gold);
-  background:var(--gold);
-  color:#17130c;
-  white-space:nowrap;
-}
-.stone-comparison-product-copy{align-items:flex-start}
-.stone-comparison-replace{
-  min-height:34px;
-  margin-top:4px;
-  padding:0 11px;
-  border:1px solid var(--border-strong);
-  border-radius:8px;
-  background:var(--surface-2);
-  color:var(--gold-light);
-  font:inherit;
-  font-size:11px;
-  font-weight:800;
-  cursor:pointer;
-}
-.stone-comparison-values>span.is-different{
-  background:rgba(201,164,92,.12);
-  color:var(--gold-light);
-  font-weight:850;
-}
-.stone-comparison-values>span:not(.is-different){color:var(--text)}
-@media(max-width:760px){
-  .stone-catalog:has(.stone-compare-bar){padding-bottom:220px}
-  .stone-compare-bar{
-    bottom:calc(82px + env(safe-area-inset-bottom,0px));
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    gap:8px 10px;
-    width:calc(100% - 20px);
-    padding:11px;
-    border-radius:14px;
-  }
-  .stone-compare-bar>span:first-child{font-size:12px}
-  .stone-compare-bar>div{grid-column:1/-1;min-width:0;flex-basis:100%}
-  .stone-compare-bar>div span{font-size:10px}
-  .stone-compare-bar .stone-compare-hint{grid-column:1/-1;font-size:10px}
-  .stone-compare-bar button{min-height:38px;padding:7px 9px;font-size:10px}
-  .stone-comparison-product-copy{min-width:0}
-  .stone-comparison-replace{max-width:100%;white-space:normal}
-}
 
 /* Restore visible, high-contrast copy-link actions in trader profile and gallery. */
 .madar-trader-share-links button.secondary-button,
