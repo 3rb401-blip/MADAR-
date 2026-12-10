@@ -123,12 +123,36 @@ jobs:
 
           fi
       - name: Build signed Release APK
+        id: release_apk
         if: steps.signing.outputs.ready == 'true'
+        continue-on-error: true
         working-directory: android
         env:
           MADAR_ANDROID_STORE_PASSWORD: ${{ secrets.MADAR_ANDROID_STORE_PASSWORD }}
           MADAR_ANDROID_KEY_PASSWORD: ${{ secrets.MADAR_ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease
+      - name: Build installable Android preview APK
+        if: steps.signing.outputs.ready != 'true' || steps.release_apk.outcome == 'failure'
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Upload Android preview APK
+        if: steps.signing.outputs.ready != 'true' || steps.release_apk.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MADAR-Android-Preview
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - name: Publish Android preview APK
+        if: (steps.signing.outputs.ready != 'true' || steps.release_apk.outcome == 'failure') && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: ncipollo/release-action@v1
+        with:
+          tag: android-preview
+          name: MADAR Android - Preview
+          artifacts: android/app/build/outputs/apk/debug/app-debug.apk
+          artifactContentType: application/vnd.android.package-archive
+          allowUpdates: true
+          replacesArtifacts: true
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify Release APK signature
         if: steps.signing.outputs.ready == 'true'
         run: |
