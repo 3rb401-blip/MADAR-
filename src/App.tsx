@@ -28,6 +28,7 @@ import {
   Store,
   LayoutDashboard,
   Heart,
+  Download,
 } from "lucide-react";
 
 import StoneCatalog from "./components/StoneCatalog";
@@ -45,6 +46,11 @@ type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
 type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "messages" | "notifications";
 type Theme = "dark" | "light";
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 const LOGO_URL = "/madar-icon.svg";
 
@@ -316,6 +322,11 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [appInstalled, setAppInstalled] = useState(() => {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    return window.matchMedia?.("(display-mode: standalone)").matches === true || nav.standalone === true;
+  });
   const [search, setSearch] = useState("");
   const [searchTarget, setSearchTarget] = useState<"market" | "traders">(() => getCurrentPage() === "traders" ? "traders" : "market");
   const [language, setLanguage] = useState<Language>(() => {
@@ -367,6 +378,23 @@ export default function App() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [signOutErrorOpen, setSignOutErrorOpen] = useState(false);
+
+  useEffect(() => {
+    const handleInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const handleInstalled = () => {
+      setAppInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", handleInstallPrompt);
+    window.addEventListener("appinstalled", handleInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
 
   const t = translations[language];
   const isArabic = language === "AR";
@@ -845,6 +873,19 @@ export default function App() {
     navigateTo(searchTarget === "traders" ? "/traders" : "/market");
   }
 
+  async function handleInstallApp() {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") setAppInstalled(true);
+      setInstallPrompt(null);
+      return;
+    }
+    window.alert(isArabic
+      ? "لتثبيت MADAR: افتح قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»." 
+      : "To install MADAR, open your browser menu (⋮) and choose “Add to Home screen” or “Install app”.");
+  }
+
 
 
   return (
@@ -860,6 +901,7 @@ export default function App() {
 
       <header className="header">
         <div className="header-inner">
+          {!appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={16} /><span>{isArabic ? "ثبّت MADAR" : "Install MADAR"}</span></button>}
           <button
             className="mobile-menu-button"
             onClick={() => setMenuOpen((v) => !v)}
