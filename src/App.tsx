@@ -983,7 +983,7 @@ export default function App() {
 
           {installPrompt && !appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span></button>}
 
-          <div className="header-actions">
+          <div className="header-actions">\n            <button className={"header-messages-button "+(page==="messages"?"active":"")} type="button" onClick={()=>navigateTo("/messages")} aria-label={isArabic?"المحادثات قريبًا":"Messages coming soon"} title={isArabic?"المحادثات قريبًا":"Messages coming soon"}><MessageCircle size={18}/><span>{isArabic?"المحادثات قريبًا":"Messages soon"}</span></button>
             <button
               className="theme-button"
               onClick={() =>
