@@ -8403,27 +8403,28 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
 @media(max-width:600px){.madar-trader-share{padding:14px !important}.madar-trader-qr-grid{grid-template-columns:1fr !important;gap:14px !important}.madar-trader-qr-grid>div{width:min(100%,320px) !important;max-width:320px !important;margin-inline:auto !important;padding:13px !important}.madar-trader-qr-grid img{max-width:236px !important}.madar-trader-qr-grid small{min-height:0 !important}}
 
 
-/* MADAR: product page layer stays above the sticky top bar. */
+/* MADAR: keep the announcement and top header in normal document flow.
+   The entire page, including the top bar, scrolls as one continuous surface. */
 .madar-app > .announcement {
   position: relative;
-  z-index: 1 !important;
+  z-index: auto !important;
 }
 
 .madar-app > .header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1 !important;
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
   background: var(--header);
 }
 
 .madar-app > main {
-  position: relative;
-  z-index: 30 !important;
+  position: static !important;
+  z-index: auto !important;
 }
 
 .madar-app > main > * {
-  position: relative;
-  z-index: 31 !important;
+  position: static !important;
+  z-index: auto !important;
 }
 /* Keep product specification labels visually separated on published catalog cards. */
 .stone-catalog .stone-card-brief {
