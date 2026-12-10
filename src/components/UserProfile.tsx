@@ -24,6 +24,27 @@ type Profile = {
 };
 
 
+function formatQrPhone(phone: string): string {
+  const normalized = (phone || "").replace(/[٠-٩۰-۹]/g, (digit) => {
+    const arabic = "٠١٢٣٤٥٦٧٨٩";
+    const persian = "۰۱۲۳۴۵۶۷۸۹";
+    const index = arabic.indexOf(digit);
+    return String(index >= 0 ? index : persian.indexOf(digit));
+  }).trim();
+  const digits = normalized.replace(/\\D/g, "");
+  // Display Egyptian mobile numbers in familiar, readable groups.
+  if (/^01[0125]\\d{8}$/.test(digits)) {
+    return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7)}`;
+  }
+  if (/^201[0125]\\d{8}$/.test(digits)) {
+    return `+20 ${digits.slice(2, 4)} ${digits.slice(4, 8)} ${digits.slice(8)}`;
+  }
+  if (/^00201[0125]\\d{8}$/.test(digits)) {
+    return `+20 ${digits.slice(4, 6)} ${digits.slice(6, 10)} ${digits.slice(10)}`;
+  }
+  return normalized || "";
+}
+
 async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: boolean, traderCode: string, traderPhone: string): Promise<string> {
   const qrCanvas = document.createElement("canvas");
   await QRCode.toCanvas(qrCanvas, value, {
@@ -95,7 +116,8 @@ async function createBrandedQr(value: string, kind: "profile" | "gallery", ar: b
   ctx.font = "bold 18px Arial, sans-serif";
   ctx.direction = "ltr";
   ctx.textAlign = "left";
-  ctx.fillText(traderPhone || (ar ? "غير مضاف" : "Not provided"), 85, 342, 270);
+  const formattedPhone = formatQrPhone(traderPhone);
+  ctx.fillText(formattedPhone || (ar ? "غير مضاف" : "Not provided"), 85, 342, 270);
 
   ctx.textAlign = "center";
   ctx.direction = ar ? "rtl" : "ltr";
