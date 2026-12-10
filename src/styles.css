@@ -8310,3 +8310,43 @@ body:has(.admin-listing-backdrop) .madar-support{display:none !important}
   border:1px solid #c9a96e !important;
   box-shadow:none !important;
 }
+
+
+/* Refined white trader QR cards: clean hierarchy and low-ink printing. */
+.madar-trader-qr-grid{gap:14px !important;align-items:stretch}
+.madar-trader-qr-grid>div{
+  width:min(100%,270px) !important;
+  padding:12px !important;
+  gap:9px !important;
+  background:#fff !important;
+  color:#18352d !important;
+  border:1px solid #d8c69f !important;
+  border-radius:16px !important;
+  box-shadow:0 3px 12px rgba(20,35,28,.055) !important;
+}
+.madar-trader-qr-grid img{
+  display:block !important;
+  width:100% !important;
+  max-width:236px !important;
+  height:auto !important;
+  aspect-ratio:760/1040 !important;
+  object-fit:contain !important;
+  background:#fff !important;
+  border:1px solid #e6ddca !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+}
+.madar-trader-qr-grid strong{color:#18352d !important;font-size:14px !important}
+.madar-trader-qr-grid small{color:#59665f !important;min-height:36px !important}
+.madar-trader-qr-grid a{
+  min-height:38px !important;
+  background:#f3ead8 !important;
+  color:#18352d !important;
+  border:1px solid #c9a96e !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+}
+@media(max-width:600px){
+  .madar-trader-qr-grid{grid-template-columns:1fr !important}
+  .madar-trader-qr-grid>div{max-width:290px !important;margin-inline:auto !important}
+}
