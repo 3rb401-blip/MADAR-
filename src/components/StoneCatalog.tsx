@@ -354,6 +354,9 @@ export default function StoneCatalog({
   const [finish, setFinish] = useState("all");
   const [thickness, setThickness] = useState("all");
   const [dimension, setDimension] = useState("all");
+  const [sellerRating, setSellerRating] = useState("all");
+  const [priceRange, setPriceRange] = useState("all");
+  const [sellerRatings, setSellerRatings] = useState<Record<string, { average: number; count: number }>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedStone, setSelectedStone] = useState<Stone | null>(null);
   const [loading, setLoading] = useState(true);
@@ -546,6 +549,19 @@ export default function StoneCatalog({
     isArabic ? stone.name_ar : stone.name_en || stone.name_ar,
   [isArabic]);
 
+  useEffect(() => {
+    let active = true;
+    const sellerIds = Array.from(new Set(listings.map((listing) => listing.seller_id).filter((id): id is string => Boolean(id))));
+    if (!supabase || sellerIds.length === 0) { setSellerRatings({}); return; }
+    void Promise.all(sellerIds.map(async (sellerId) => {
+      const { data, error: ratingError } = await supabase!.rpc("hf_seller_rating_summary", { p_seller: sellerId });
+      if (ratingError) return [sellerId, { average: 0, count: 0 }] as const;
+      const summary = data?.[0];
+      return [sellerId, { average: Number(summary?.avg_rating ?? 0), count: Number(summary?.review_count ?? 0) }] as const;
+    })).then((rows) => { if (active) setSellerRatings(Object.fromEntries(rows)); });
+    return () => { active = false; };
+  }, [listings]);
+
   const colors = useMemo(() => uniqueValues(stones.flatMap((stone) => getStoneSpecList(stone, ["color", "لون"]))), [stones]);
   const formats = useMemo(() => uniqueValues(stones.flatMap((stone) => getStoneSpecList(stone, ["format", "formats", "shape", "شكل"]))), [stones]);
 
@@ -602,6 +618,9 @@ export default function StoneCatalog({
       const dimensionMatch =
         dimension === "all" ||
         getDimensionValues(stone, offers).includes(dimension);
+      const sellerIds = offers.map((offer) => offer.seller_id).filter((id): id is string => Boolean(id));
+      const ratingMatch = sellerRating === "all" || sellerIds.some((id) => { const rating = sellerRatings[id]; return rating && rating.count > 0 && rating.average >= Number(sellerRating); });
+      const priceMatch = priceRange === "all" || offers.some((offer) => { const price = Number(offer.price); if (!Number.isFinite(price) || price <= 0) return false; if (priceRange === "under1000") return price < 1000; if (priceRange === "1000to5000") return price >= 1000 && price <= 5000; if (priceRange === "5000to10000") return price > 5000 && price <= 10000; return price > 10000; });
 
       const searchableText = [
         stone.name_ar,
@@ -634,12 +653,13 @@ export default function StoneCatalog({
         finishMatch &&
         thicknessMatch &&
         dimensionMatch &&
+        (!isBuyMode || (ratingMatch && priceMatch)) &&
         (!query || searchableText.includes(query))
       );
     });
   }, [
     stones, getOffers, search, category, family, color, format, origin, finish,
-    thickness, dimension, isBuyMode, showSavedOnly, favoriteListingIds,
+    thickness, dimension, sellerRating, priceRange, sellerRatings, isBuyMode, showSavedOnly, favoriteListingIds,
   ]);
 
   async function revealSellerContact(sellerId: string) {
@@ -738,6 +758,8 @@ export default function StoneCatalog({
     setFinish("all");
     setThickness("all");
     setDimension("all");
+    setSellerRating("all");
+    setPriceRange("all");
     setShowSavedOnly(false);
   }
 
@@ -747,7 +769,7 @@ export default function StoneCatalog({
     origin !== "all" ||
     finish !== "all" ||
     thickness !== "all" ||
-    dimension !== "all";
+    dimension !== "all" || sellerRating !== "all" || priceRange !== "all";
 
   if (loading) {
     return (
@@ -845,6 +867,21 @@ export default function StoneCatalog({
 
         {filtersOpen && (
           <div className="catalog-filters">
+            {isBuyMode && <>
+              <select value={sellerRating} onChange={(event) => setSellerRating(event.target.value)} aria-label={isArabic ? "تقييم التجار" : "Trader rating"}>
+                <option value="all">{isArabic ? "كل تقييمات التجار" : "All trader ratings"}</option>
+                <option value="4.5">{isArabic ? "4.5 نجمة فأعلى" : "4.5 stars & up"}</option>
+                <option value="4">{isArabic ? "4 نجوم فأعلى" : "4 stars & up"}</option>
+                <option value="3">{isArabic ? "3 نجوم فأعلى" : "3 stars & up"}</option>
+              </select>
+              <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} aria-label={isArabic ? "السعر" : "Price"}>
+                <option value="all">{isArabic ? "كل الأسعار" : "All prices"}</option>
+                <option value="under1000">{isArabic ? "أقل من 1,000" : "Under 1,000"}</option>
+                <option value="1000to5000">{isArabic ? "من 1,000 إلى 5,000" : "1,000–5,000"}</option>
+                <option value="5000to10000">{isArabic ? "من 5,000 إلى 10,000" : "5,000–10,000"}</option>
+                <option value="over10000">{isArabic ? "أكثر من 10,000" : "Over 10,000"}</option>
+              </select>
+            </>}
             {!isBuyMode && <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t.category}>
               <option value="all">{t.allCategories}</option>
               {categories.map((item) => (
