@@ -404,10 +404,10 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         <div className="madar-profile-main-heading"><div><span className="eyebrow">MADAR / {ar ? "الملف الشخصي" : "PROFILE"}</span><h2>{own ? (ar ? "إدارة حسابك" : "Account settings") : (ar ? "الملف العام" : "Public profile")}</h2></div>{profile?.is_verified && <span className="madar-profile-verified"><BadgeCheck size={16}/>{ar ? "حساب موثّق" : "Verified account"}</span>}</div>
         {error && <p className="madar-profile-notice madar-profile-error" role="alert">{error}</p>}
         {!own ? <>
-          <h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>
+          <div className="madar-public-profile-title-row"><h2>{profile?.business_name || name || (ar ? "ملف العضو" : "Member profile")}</h2>{profile?.account_type === "trader" && whatsappHref() && <a className="madar-profile-whatsapp-top" href={whatsappHref()} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/><span>{ar ? "واتساب التاجر" : "Trader WhatsApp"}</span></a>}</div>
           <p className="madar-profile-bio">{profile?.business_description || bio || (ar ? "لم يضف العضو نبذة تعريفية بعد." : "No public description yet.")}</p>
           {(city || governorate) && <p className="madar-profile-bio">{[city, governorate].filter(Boolean).join("، ")}</p>}
-          {profile?.account_type === "trader" && !own && <div className="madar-profile-actions"><button className="primary-button is-coming-soon" type="button" disabled aria-label={ar ? "المحادثات قريبًا" : "Messaging coming soon"}><MessageCircle size={17}/>{ar ? "المحادثات قريبًا" : "Messaging soon"}</button></div>}
+          
         </> : <>
           {!editing ? <>
             <p className="madar-profile-bio">{bio || (ar ? "لم تضف نبذة تعريفية بعد." : "No biography added yet.")}</p>
