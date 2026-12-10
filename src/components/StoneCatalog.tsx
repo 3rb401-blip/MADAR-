@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart, GitCompareArrows,
-  ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy,
+  ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy, Plus,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import MerchantReviews from "./MerchantReviews";
