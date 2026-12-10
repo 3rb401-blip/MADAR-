@@ -930,7 +930,7 @@ export default function StoneCatalog({
       <main className="stone-comparison-page" dir={isArabic ? "rtl" : "ltr"}>
         <div className="stone-comparison-shell">
           <header className="stone-comparison-header">
-            <button type="button" className="stone-comparison-back" onClick={() => { setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><ArrowLeft size={17}/>{t.compareBackMarket}</button>
+            <button type="button" className="stone-comparison-back" onClick={() => { setComparePage(false); window.history.pushState({}, "", "/market"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><ChevronLeft size={17}/>{t.compareBackMarket}</button>
             <span className="stone-comparison-brand">MADAR <i/> {t.compare}</span>
           </header>
           <section className="stone-comparison-intro">
