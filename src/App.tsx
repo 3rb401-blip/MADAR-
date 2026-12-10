@@ -1,5 +1,8 @@
 
 import { useEffect, useState } from "react";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
 import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
@@ -348,6 +351,53 @@ export default function App() {
 
   const t = translations[language];
   const isArabic = language === "AR";
+
+  // Return from Google's external sign-in tab to Android and restore the Supabase session.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !supabase) return;
+    let active = true;
+    let listener: { remove: () => Promise<void> } | undefined;
+
+    const handleOAuthCallback = async (url: string) => {
+      try {
+        const callback = new URL(url);
+        if (callback.protocol !== "com.madar.marketplace:" || callback.hostname !== "login-callback") return;
+        const fragment = new URLSearchParams(callback.hash.replace(/^#/, ""));
+        const errorMessage = fragment.get("error_description") || callback.searchParams.get("error_description");
+        if (errorMessage) throw new Error(errorMessage);
+        const code = callback.searchParams.get("code");
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(url);
+          if (error) throw error;
+        } else {
+          const access_token = fragment.get("access_token") || callback.searchParams.get("access_token");
+          const refresh_token = fragment.get("refresh_token") || callback.searchParams.get("refresh_token");
+          if (!access_token || !refresh_token) throw new Error("Google callback did not contain a Supabase session.");
+          const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+          if (error) throw error;
+        }
+        await Browser.close();
+      } catch (error) {
+        console.error("MADAR Android Google callback failed:", error);
+      }
+    };
+
+    void CapacitorApp.addListener("appUrlOpen", ({ url }) => {
+      if (active) void handleOAuthCallback(url);
+    }).then((handle) => {
+      listener = handle;
+      if (!active) void handle.remove();
+    }).catch((error) => console.error("MADAR deep-link listener failed:", error));
+
+    void CapacitorApp.getLaunchUrl().then((launch) => {
+      if (active && launch?.url) return handleOAuthCallback(launch.url);
+    }).catch((error) => console.error("MADAR launch URL check failed:", error));
+
+    return () => {
+      active = false;
+      if (listener) void listener.remove();
+    };
+  }, []);
 
   // Restore Supabase session safely and prevent stale session updates.
   useEffect(() => {
@@ -702,14 +752,17 @@ export default function App() {
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
       }
-      const { error } = await supabase.auth.signInWithOAuth({
+      const isNative = Capacitor.isNativePlatform();
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: isNative ? "com.madar.marketplace://login-callback" : window.location.origin,
+          skipBrowserRedirect: isNative,
           queryParams: { prompt: "select_account", ...(targetEmail ? { login_hint: targetEmail } : {}) },
         },
       });
       if (error) throw error;
+      if (isNative && data.url) await Browser.open({ url: data.url });
     } catch (error) {
       console.error("MADAR account switch failed:", error);
       setAccountSwitchBusy(false);
