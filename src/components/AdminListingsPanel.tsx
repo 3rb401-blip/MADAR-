@@ -9,7 +9,7 @@ export default function AdminListingsPanel({listings,language,onRefresh}:Props){
  const [search,setSearch]=useState(""),[status,setStatus]=useState("all"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [editing,setEditing]=useState<Listing|null>(null),[removeTarget,setRemoveTarget]=useState<Listing|null>(null),[title,setTitle]=useState(""),[price,setPrice]=useState(""),[currency,setCurrency]=useState("EGP"),[unit,setUnit]=useState("");
  const visible=useMemo(()=>listings.filter(x=>(status==="all"||x.status===status)&&[x.title,String(x.id),x.seller_id,x.description||""].join(" ").toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[listings,status,search]);
- async function run(item:Listing,action:"approve"|"pause"|"remove"|"edit"|"sold"){
+ async function run(item:Listing,action:"approve"|"pause"|"resume"|"remove"|"edit"|"sold"){
   if(!supabase)return;setBusy(true);setError("");setNotice("");
   const args:any={p_listing_id:item.id,p_action:action};
   if(action==="edit"){const clean=title.trim(),amount=price.trim()===""?null:Number(price);if(!clean||clean.length>160||(amount!==null&&(!Number.isFinite(amount)||amount<0))){setBusy(false);setError(t.failed);return;}args.p_title=clean;args.p_price=amount;args.p_currency=currency.trim()||"EGP";args.p_unit=unit.trim()||null;}
