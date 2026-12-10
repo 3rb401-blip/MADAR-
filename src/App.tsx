@@ -874,16 +874,17 @@ export default function App() {
   }
 
   async function handleInstallApp() {
-    if (installPrompt) {
+    if (!installPrompt || appInstalled) return;
+    try {
       await installPrompt.prompt();
       const choice = await installPrompt.userChoice;
       if (choice.outcome === "accepted") setAppInstalled(true);
+    } catch (error) {
+      console.error("MADAR app installation failed:", error);
+    } finally {
+      // A browser install prompt can only be used once.
       setInstallPrompt(null);
-      return;
     }
-    window.alert(isArabic
-      ? "لتثبيت MADAR: افتح قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»." 
-      : "To install MADAR, open your browser menu (⋮) and choose “Add to Home screen” or “Install app”.");
   }
 
 
@@ -980,7 +981,7 @@ export default function App() {
             </button>
           </form>
 
-          {!appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span></button>}
+          {installPrompt && !appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}><Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span></button>}
 
           <div className="header-actions">
             <button
