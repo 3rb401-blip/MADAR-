@@ -41,7 +41,6 @@ import GoogleProfileSetup from "./components/GoogleProfileSetup";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
-import { supabase } from "./lib/supabase";
 import UserProfile from "./components/UserProfile";
 import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
