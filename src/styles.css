@@ -9121,3 +9121,62 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
     margin-inline: 0;
   }
 }
+
+
+/* Final mobile correction for the admin route: remove the inherited page gutter
+   that was leaving the external-ad form shifted to the right on narrow screens. */
+@media (max-width: 760px) {
+  html:has(.admin-console),
+  body:has(.admin-console),
+  #root:has(.admin-console),
+  .madar-app:has(.admin-console) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-inline: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  .madar-app:has(.admin-console) > main,
+  .madar-app:has(.admin-console) main:has(.admin-console),
+  .madar-app:has(.admin-console) .catalog-page:has(.admin-console) {
+    display: block !important;
+    position: relative !important;
+    inset-inline: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    transform: none !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .madar-app:has(.admin-console) .admin-console {
+    position: relative !important;
+    inset-inline: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding-inline: 12px !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-console .admin-ads-panel,
+  .admin-console .admin-ad-form-heading,
+  .admin-console .admin-ad-editor,
+  .admin-console .admin-ad-date-field,
+  .admin-console .admin-ad-image-field,
+  .admin-console .admin-ad-list {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
