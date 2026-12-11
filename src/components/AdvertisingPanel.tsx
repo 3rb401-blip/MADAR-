@@ -13,7 +13,7 @@ export default function AdvertisingPanel({language}:Props){
  const ar=language==="AR",t=words[language];
  const [items,setItems]=useState<Ad[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [editing,setEditing]=useState<Ad|null>(null),[formOpen,setFormOpen]=useState(false);
- const [title,setTitle]=useState(""),[image,setImage]=useState(""),[url,setUrl]=useState(""),[start,setStart]=useState(""),[end,setEnd]=useState(""),[active,setActive]=useState(true);
+ const [title,setTitle]=useState(""),[image,setImage]=useState(""),[url,setUrl]=useState(""),[start,setStart]=useState(""),[end,setEnd]=useState(""),[active,setActive]=useState(true),[uploading,setUploading]=useState(false);
  async function load(){
   if(!supabase){setError(t.failed);setLoading(false);return;}
   setLoading(true);
@@ -27,6 +27,20 @@ export default function AdvertisingPanel({language}:Props){
   setStart(item?.starts_at?new Date(item.starts_at).toISOString().slice(0,16):"");
   setEnd(item?.ends_at?new Date(item.ends_at).toISOString().slice(0,16):"");
   setActive(item?.is_active??true);setError("");setNotice("");setFormOpen(true);
+ }
+ async function uploadImage(file:File){
+  if(!supabase)return;
+  if(!file.type.startsWith("image/")||file.size>8*1024*1024){setError(ar?"اختر صورة لا يتجاوز حجمها 8 ميجابايت.":"Choose an image no larger than 8 MB.");return;}
+  setUploading(true);setError("");
+  try{
+   const {data:signature,error:signError}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"sign_ad"}});
+   if(signError||!signature?.signature)throw new Error(signError?.message||"Could not prepare secure image upload.");
+   const form=new FormData();form.append("file",file);form.append("api_key",signature.api_key);form.append("timestamp",String(signature.timestamp));form.append("folder",signature.folder);form.append("public_id",signature.public_id);form.append("signature",signature.signature);
+   const response=await fetch(`https://api.cloudinary.com/v1_1/${signature.cloud_name}/image/upload`,{method:"POST",body:form});
+   const result=await response.json();if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"Image upload failed.");
+   setImage(result.secure_url);
+  }catch(uploadError){console.error("MADAR ad image upload",uploadError);setError(ar?"تعذر رفع الصورة. تحقق من إعدادات Cloudinary.":"Image upload failed. Check Cloudinary configuration.");}
+  finally{setUploading(false);}
  }
  async function save(){
   if(!supabase)return;
@@ -68,13 +82,13 @@ export default function AdvertisingPanel({language}:Props){
    <header style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div><span className="madar-confirm-eyebrow">MADAR / ADVERTISING</span><h2>{editing?t.edit:t.add}</h2></div><button className="admin-listing-close" onClick={()=>setFormOpen(false)}><X size={20}/></button></header>
    <div style={{display:"grid",gap:13,marginTop:16}}>
     <label style={field}>{t.name}<input style={input} maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} /></label>
-    <label style={field}>{t.image}<input style={input} type="url" placeholder="https://…" value={image} onChange={e=>setImage(e.target.value)} /></label>
+    <label style={field}>{t.image}<input style={input} type="url" placeholder="https://…" value={image} onChange={e=>setImage(e.target.value)} /><span style={{fontSize:12,color:"var(--muted)"}}>{ar?"أو ارفع صورة من جهازك (حتى 8 ميجابايت)":"Or upload an image from your device (up to 8 MB)"}</span><input type="file" accept="image/*" disabled={uploading||busy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadImage(file);e.currentTarget.value="";}} />{uploading&&<small><Loader2 className="workspace-spin" size={14}/> {ar?"جارٍ رفع الصورة…":"Uploading image…"}</small>}</label>
     <label style={field}>{t.link}<input style={input} type="url" placeholder="https://…" value={url} onChange={e=>setUrl(e.target.value)} /></label>
     <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}><label style={field}><CalendarDays size={15}/>{t.start}<input style={input} type="datetime-local" value={start} onChange={e=>setStart(e.target.value)} /></label><label style={field}><CalendarDays size={15}/>{t.end}<input style={input} type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)} /></label></div>
     <label style={{display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>{t.active}</label>
     {image.startsWith("https://")&&<div><small>{t.preview}</small><img src={image} alt="" style={{display:"block",width:"100%",maxHeight:180,objectFit:"contain",borderRadius:12,marginTop:7,background:"var(--surface-2)"}}/></div>}
    </div>
-   <div className="madar-confirm-actions"><button className="madar-confirm-cancel" disabled={busy} onClick={()=>setFormOpen(false)}>{t.cancel}</button><button className="madar-confirm-delete" disabled={busy} onClick={()=>void save()}>{busy?<Loader2 className="workspace-spin" size={16}/>:<ImagePlus size={15}/ >}{busy?t.saving:t.save}</button></div>
+   <div className="madar-confirm-actions"><button className="madar-confirm-cancel" disabled={busy} onClick={()=>setFormOpen(false)}>{t.cancel}</button><button className="madar-confirm-delete" disabled={busy||uploading} onClick={()=>void save()}>{busy?<Loader2 className="workspace-spin" size={16}/>:<ImagePlus size={15}/ >}{busy?t.saving:t.save}</button></div>
   </section></div>}
  </section>;
 }
