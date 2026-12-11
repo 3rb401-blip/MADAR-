@@ -1,4 +1,30 @@
 
+/* MADAR advertisement type selection and branded scheduling form */
+.admin-ad-type-picker{margin:18px 0 22px;padding:22px;border:1px solid rgba(190,151,77,.28);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(249,246,239,.96));box-shadow:0 12px 34px rgba(31,39,49,.055)}
+.admin-ad-type-heading,.admin-ad-form-heading{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.admin-ad-type-heading strong,.admin-ad-form-heading strong{color:#24313d;font-size:16px;font-weight:800}
+.admin-ad-type-heading small,.admin-ad-form-heading small{color:#77818b;font-size:12px;line-height:1.7}
+.admin-ad-type-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-ad-type-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:150px;padding:18px;border:1px solid rgba(190,151,77,.25);border-radius:16px;background:#fff;color:#293744;text-align:start;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.admin-ad-type-card:hover{border-color:#b99552;transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,39,49,.08)}
+.admin-ad-type-card strong{font-size:14px;font-weight:800}
+.admin-ad-type-card small{color:#77818b;font-size:12px;line-height:1.65}
+.admin-ad-type-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f8f0df,#eee0c2);color:#9b7738}
+.admin-ad-form-heading{flex-direction:row;align-items:center;justify-content:space-between;padding:15px 18px;margin:16px 0 0;border:1px solid rgba(190,151,77,.25);border-radius:16px 16px 0 0;background:linear-gradient(110deg,#fbf8f0,#fff)}
+.admin-ad-form-heading>div{display:flex;flex-direction:column;gap:5px}
+.admin-ad-form-heading .admin-ad-cancel{white-space:nowrap}
+.admin-ad-editor{padding:20px;border:1px solid rgba(190,151,77,.22);border-radius:0 0 18px 18px;background:#fff}
+.admin-ad-editor label:not(.admin-ad-image-picker){color:#34414d;font-weight:700}
+.admin-ad-editor input:not([type=file]):not([type=checkbox]),.admin-ad-editor select{width:100%;min-height:46px;padding:11px 13px;border:1px solid #e4e0d7;border-radius:11px;background:#fff;color:#293744;outline:none;transition:border-color .2s,box-shadow .2s}
+.admin-ad-editor input:focus,.admin-ad-editor select:focus{border-color:#b99552;box-shadow:0 0 0 3px rgba(185,149,82,.13)}
+.admin-ad-date-field{display:flex;flex-direction:column;gap:9px;padding:15px 16px;border:1px solid rgba(190,151,77,.25);border-radius:14px;background:linear-gradient(135deg,#fffefa,#f8f5ed)}
+.admin-ad-date-field>span{display:flex;align-items:center;gap:8px;color:#8f6d32;font-weight:800}
+.admin-ad-date-field input[type=datetime-local]{color-scheme:light;font-family:inherit;font-weight:600}
+.admin-ad-date-field small{color:#7d858d;font-size:11px;line-height:1.65}
+[dir=rtl] .admin-ad-type-card{text-align:right}
+@media(max-width:640px){.admin-ad-type-picker{padding:15px}.admin-ad-type-options{grid-template-columns:1fr}.admin-ad-type-card{min-height:unset}.admin-ad-form-heading{align-items:flex-start;flex-direction:column}.admin-ad-editor{padding:14px}}
+
+
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
 
 :root,
