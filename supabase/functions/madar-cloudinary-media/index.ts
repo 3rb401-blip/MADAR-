@@ -58,6 +58,7 @@ Deno.serve(async (request: Request) => {
       return json({ cloud_name: cloudName, api_key: apiKey, timestamp, folder, public_id: publicId, signature });
     }
     if (body?.action === "delete_ad") {
+      const timestamp = Math.floor(Date.now() / 1000);
       const { data: adminRow, error: adminError } = await admin.from("hf_admins").select("user_id").eq("user_id", user.id).maybeSingle();
       if (adminError || !adminRow) return json({ error: "Administrator access required" }, 403);
       if (!Array.isArray(body.urls) || body.urls.length > 10) return json({ error: "Invalid media list" }, 400);
