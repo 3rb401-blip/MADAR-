@@ -1263,6 +1263,7 @@ export default function StoneCatalog({
                                 </div>
                               )}
                               <div className="stone-offer-actions">
+                                <a className="stone-offer-action" href={`/product/${offer.id}`} onClick={(event) => event.stopPropagation()}>{isArabic ? "صفحة المنتج" : "Product page"}</a>
                                 {canUseBuyerFeatures && <button type="button" className={favoriteListingIds.includes(offer.id)?"stone-offer-action is-saved":"stone-offer-action"} disabled={favoriteBusyIds.includes(offer.id)} onClick={()=>void toggleFavorite(offer)}><Heart size={14} fill={favoriteListingIds.includes(offer.id)?"currentColor":"none"}/>{favoriteListingIds.includes(offer.id)?t.removeSaved:t.saveOffer}</button>}
                                 {canUseBuyerFeatures && offer.seller_id && <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>{t.inquiry}</button>}
                               </div>
