@@ -9598,3 +9598,32 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
     order: 3 !important;
   }
 }
+
+
+/* Final mobile header correction: reserve adjacent RTL grid columns for menu and brand. */
+@media (max-width:760px){
+  .header .header-inner{
+    display:grid!important;
+    grid-template-columns:auto auto minmax(0,1fr) auto!important;
+    grid-template-areas:
+      "menu brand spacer install"
+      "actions actions actions actions"
+      "search search search search"
+      "nav nav nav nav"!important;
+    align-items:center!important;
+  }
+  .header .mobile-menu-button{
+    grid-area:menu!important;
+    justify-self:start!important;
+  }
+  .header .brand{
+    grid-area:brand!important;
+    justify-self:start!important;
+    width:max-content!important;
+    max-width:145px!important;
+  }
+  .header .header-install-group{
+    grid-area:install!important;
+    justify-self:end!important;
+  }
+}
