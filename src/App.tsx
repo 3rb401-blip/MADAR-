@@ -411,10 +411,11 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     const loadHomeAdvertisement = async () => {
       const now = new Date().toISOString();
-      const { data, error } = await supabase.from("hf_advertisements")
+      const { data, error } = await client.from("hf_advertisements")
         .select("title,image_url,target_url")
         .eq("placement","home_featured").eq("is_active",true)
         .or(`starts_at.is.null,starts_at.lte.${now}`)
