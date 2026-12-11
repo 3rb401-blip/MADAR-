@@ -388,10 +388,11 @@ export default function App() {
   const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);
 
   useEffect(() => {
-    if (page !== "home" || !supabase) return;
+    const client = supabase;
+    if (page !== "home" || !client) return;
     let cancelled = false;
     const loadHomepageAdvertisement = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("hf_advertisements")
         .select("title,image_url,target_url,starts_at,ends_at")
         .eq("placement", "home_featured")
@@ -413,7 +414,7 @@ export default function App() {
       );
     };
     void loadHomepageAdvertisement();
-    const channel = supabase
+    const channel = client
       .channel("madar-homepage-advertisements")
       .on("postgres_changes", { event: "*", schema: "public", table: "hf_advertisements" }, () => {
         void loadHomepageAdvertisement();
@@ -428,7 +429,7 @@ export default function App() {
       cancelled = true;
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
-      void supabase.removeChannel(channel);
+      void client.removeChannel(channel);
     };
   }, [page]);
   const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
