@@ -8701,3 +8701,68 @@ html, body {
   margin-block-start: 0 !important;
   inset-block-start: 0 !important;
 }
+
+/* Desktop / installed-app header: give search its own clear space instead of
+   allowing the action cluster to overlap it at laptop and app-window widths. */
+@media (min-width: 761px) and (max-width: 1450px) {
+  .madar-app > .header > .header-inner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    row-gap: 10px;
+  }
+  .madar-app > .header .header-search {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .madar-app > .header .header-actions {
+    order: 4;
+    margin-inline-start: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .madar-app > .header .header-install-group { order: 3; }
+  .madar-app > .header .navigation { min-width: 0; }
+}
+
+/* Admin workspace: keep management panels usable in desktop app windows too. */
+.admin-console {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.admin-console *,
+.admin-console *::before,
+.admin-console *::after {
+  box-sizing: border-box;
+}
+.admin-heading,
+.admin-overview,
+.admin-tabs,
+.admin-account-panel,
+.admin-list,
+.admin-list article {
+  min-width: 0;
+}
+.admin-tabs {
+  flex-wrap: wrap;
+}
+.admin-list article {
+  gap: 16px;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .admin-console { width: calc(100% - 32px); }
+  .admin-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-list article { align-items: flex-start; flex-direction: column; }
+  .admin-actions { width: 100%; justify-content: flex-start; }
+}
+
