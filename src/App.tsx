@@ -384,7 +384,7 @@ export default function App() {
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(0);\n  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);\n\n  useEffect(() => {\n    let cancelled = false;\n    const loadHomepageAdvertisement = async () => {\n      if (!supabase) return;\n      const { data, error } = await supabase.from("hf_advertisements").select("title,image_url,target_url,starts_at,ends_at").eq("placement","home_featured").eq("is_active",true).order("created_at",{ascending:false}).limit(20);\n      if (error || cancelled) return;\n      const now = Date.now();\n      const current = (data ?? []).find(ad => (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) && (!ad.ends_at || new Date(ad.ends_at).getTime() > now));\n      if (current && !cancelled) setHomepageAdvertisement({title:current.title,image_url:current.image_url,target_url:current.target_url});\n    };\n    void loadHomepageAdvertisement();\n    return () => { cancelled = true; };\n  }, []);
   const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
@@ -1463,37 +1463,43 @@ export default function App() {
 
             </section>
 
-            <section className="madar-ad-space" aria-labelledby="madar-ad-title">
-              <div className="madar-ad-copy">
-                <span className="madar-ad-eyebrow">
-                  <span className="madar-ad-status-dot" />
-                  {isArabic ? "مساحة إعلانية مميزة" : "FEATURED ADVERTISING SPACE"}
-                </span>
-                <h2 id="madar-ad-title">
-                  {isArabic ? "ضع إعلانك هنا" : "Place your ad here"}
-                </h2>
-                <p>
-                  {isArabic
-                    ? "اعرض علامتك التجارية أمام جمهور MADAR، وعرّف المهتمين بخدماتك ومنتجاتك من خلال مساحة إعلانية أنيقة داخل المنصة."
-                    : "Put your brand in front of the MADAR audience with a premium advertising space inside the platform."}
-                </p>
-                <div className="madar-ad-footer">
-                  <span>{isArabic ? "للشركات والعلامات التجارية" : "For companies and brands"}</span>
-                  <span className="madar-ad-separator" />
-                  <span>{isArabic ? "تصميم متناسق مع هوية MADAR" : "Designed for the MADAR experience"}</span>
-                </div>
-              </div>
-              <div className="madar-ad-art" aria-hidden="true">
-                <span className="madar-ad-art-ring madar-ad-art-ring-one" />
-                <span className="madar-ad-art-ring madar-ad-art-ring-two" />
-                <span className="madar-ad-art-frame">
-                  <span className="madar-ad-art-label">YOUR BRAND</span>
-                  <span className="madar-ad-art-line" />
-                  <span className="madar-ad-art-line short" />
-                  
-                </span>
-                <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
-              </div>
+            <section className={`madar-ad-space ${homepageAdvertisement ? "has-live-ad" : ""}`} aria-labelledby="madar-ad-title">
+              {homepageAdvertisement ? (
+                <a className="madar-live-ad" href={homepageAdvertisement.target_url} target="_blank" rel="noopener noreferrer" aria-label={homepageAdvertisement.title}>
+                  <img src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" />
+                  <span className="madar-live-ad-copy">
+                    <span className="madar-ad-eyebrow"><span className="madar-ad-status-dot" />{isArabic ? "إعلان مميز" : "FEATURED ADVERTISEMENT"}</span>
+                    <strong id="madar-ad-title">{homepageAdvertisement.title}</strong>
+                    <span>{isArabic ? "اضغط لمعرفة المزيد" : "Click to learn more"}</span>
+                  </span>
+                </a>
+              ) : (
+                <>
+                  <div className="madar-ad-copy">
+                    <span className="madar-ad-eyebrow">
+                      <span className="madar-ad-status-dot" />
+                      {isArabic ? "مساحة إعلانية مميزة" : "FEATURED ADVERTISING SPACE"}
+                    </span>
+                    <h2 id="madar-ad-title">{isArabic ? "ضع إعلانك هنا" : "Place your ad here"}</h2>
+                    <p>{isArabic ? "اعرض علامتك التجارية أمام جمهور MADAR، وعرّف المهتمين بخدماتك ومنتجاتك من خلال مساحة إعلانية أنيقة داخل المنصة." : "Put your brand in front of the MADAR audience with a premium advertising space inside the platform."}</p>
+                    <div className="madar-ad-footer">
+                      <span>{isArabic ? "للشركات والعلامات التجارية" : "For companies and brands"}</span>
+                      <span className="madar-ad-separator" />
+                      <span>{isArabic ? "تصميم متناسق مع هوية MADAR" : "Designed for the MADAR experience"}</span>
+                    </div>
+                  </div>
+                  <div className="madar-ad-art" aria-hidden="true">
+                    <span className="madar-ad-art-ring madar-ad-art-ring-one" />
+                    <span className="madar-ad-art-ring madar-ad-art-ring-two" />
+                    <span className="madar-ad-art-frame">
+                      <span className="madar-ad-art-label">YOUR BRAND</span>
+                      <span className="madar-ad-art-line" />
+                      <span className="madar-ad-art-line short" />
+                    </span>
+                    <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
+                  </div>
+                </>
+              )}
             </section>
 
             <MarketHighlights
