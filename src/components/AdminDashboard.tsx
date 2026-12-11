@@ -22,7 +22,8 @@ export default function AdminDashboard({language}:{language:Language}){
  const [reviewToDelete,setReviewToDelete]=useState<Review|null>(null);
  const [accountToEdit,setAccountToEdit]=useState<Account|null>(null);
  const [accountDraft,setAccountDraft]=useState({full_name:"",phone:"",governorate:"",city:"",bio:"",website:"",business_name:"",business_description:"",business_type:"",factory_name:"",country:""});
- const [adminId,setAdminId]=useState("");const [isSuperAdmin,setIsSuperAdmin]=useState(false);\n const [adEditing,setAdEditing]=useState<string|null>(null);const [adDraft,setAdDraft]=useState({title:"",image_url:"",target_url:"",starts_at:"",ends_at:"",is_active:true});
+ const [adminId,setAdminId]=useState("");const [isSuperAdmin,setIsSuperAdmin]=useState(false);
+ const [adEditing,setAdEditing]=useState<string|null>(null);const [adDraft,setAdDraft]=useState({title:"",image_url:"",target_url:"",starts_at:"",ends_at:"",is_active:true});
 
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);setError(t.failed);return;}setLoading(true);setError("");
