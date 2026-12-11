@@ -1,12 +1,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart,
+  Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart, Share2,
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy, Plus,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import MerchantReviews from "./MerchantReviews";
 import MadarImageFallback from "./MadarImageFallback";
+import ShareDialog from "./ShareDialog";
 
 type Language = "AR" | "EN";
 type CatalogMode = "buy" | "explore";
@@ -433,6 +434,7 @@ export default function StoneCatalog({
   const [sellerRatings, setSellerRatings] = useState<Record<string, { average: number; count: number }>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedStone, setSelectedStone] = useState<Stone | null>(null);
+  const [shareTarget, setShareTarget] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sellerContacts, setSellerContacts] = useState<Record<string, SellerContact>>({});
@@ -1264,6 +1266,7 @@ export default function StoneCatalog({
                               )}
                               <div className="stone-offer-actions">
                                 <a className="stone-offer-action" href={`/product/${offer.id}`} onClick={(event) => event.stopPropagation()}>{isArabic ? "صفحة المنتج" : "Product page"}</a>
+                                <button type="button" className="stone-offer-action stone-offer-share" onClick={(event)=>{event.stopPropagation();setShareTarget(offer);}}><Share2 size={14}/>{isArabic?"مشاركة":"Share"}</button>
                                 {canUseBuyerFeatures && <button type="button" className={favoriteListingIds.includes(offer.id)?"stone-offer-action is-saved":"stone-offer-action"} disabled={favoriteBusyIds.includes(offer.id)} onClick={()=>void toggleFavorite(offer)}><Heart size={14} fill={favoriteListingIds.includes(offer.id)?"currentColor":"none"}/>{favoriteListingIds.includes(offer.id)?t.removeSaved:t.saveOffer}</button>}
                                 {canUseBuyerFeatures && offer.seller_id && <button type="button" className="stone-inquiry-open" onClick={() => { setInquiryTarget(offer); setInquiryNotice(""); }}>{t.inquiry}</button>}
                               </div>
@@ -1287,4 +1290,6 @@ export default function StoneCatalog({
       )}
     </section>
   );
+    {shareTarget && <ShareDialog open={!!shareTarget} onClose={()=>setShareTarget(null)} title={shareTarget.title} url={`/product/${shareTarget.id}`} image={shareTarget.image_url} language={language}/>}
+
 }
