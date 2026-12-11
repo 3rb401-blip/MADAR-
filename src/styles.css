@@ -8799,3 +8799,21 @@ html, body {
  .madar-live-ad-copy{padding:18px}
 }
 
+
+/* MADAR-branded advertisement editor controls */
+.admin-ad-date-field{position:relative;padding:13px;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--border));border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--gold) 8%,var(--surface)),var(--surface-2));}
+.admin-ad-date-field>span{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:850;font-size:13px}
+.admin-ad-date-field>span svg{color:var(--gold)}
+.admin-ad-date-field input[type=datetime-local]{margin-top:8px;border-color:color-mix(in srgb,var(--gold) 35%,var(--border-strong));accent-color:var(--gold)}
+.admin-ad-date-field small,.admin-ad-image-picker small{color:var(--muted);font-size:11px;line-height:1.7}
+.admin-ad-image-field{display:grid;align-content:start;gap:8px;min-width:0}
+.admin-ad-field-label{color:var(--muted);font-size:12px;font-weight:750}
+.admin-ad-image-picker{display:grid;gap:8px;cursor:pointer}
+.admin-ad-image-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.admin-ad-image-picker-button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 14px;border:1px dashed var(--gold);border-radius:11px;background:color-mix(in srgb,var(--gold) 8%,var(--surface));color:var(--text);font-weight:800}
+.admin-ad-image-picker-button svg{color:var(--gold)}
+.admin-ad-image-preview{position:relative;width:100%;max-width:260px;height:130px;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.admin-ad-image-preview img{width:100%;height:100%;object-fit:cover}
+.admin-ad-image-preview button{position:absolute;top:7px;inset-inline-end:7px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#17130c;color:#fff;cursor:pointer}
+.admin-ad-date-field input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;filter:sepia(1) saturate(3) hue-rotate(2deg)}
+@media(max-width:720px){.admin-ad-image-preview{max-width:100%}.admin-ad-date-field{padding:11px}}
