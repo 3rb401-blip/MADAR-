@@ -9579,3 +9579,22 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
   .header .header-install-button{min-height:35px!important;padding-inline:7px!important;font-size:9px!important}
   .header .header-actions{gap:6px!important}
 }
+
+
+/* Mobile header: keep the hamburger and MADAR logo together, not centered apart. */
+@media (max-width: 760px) {
+  .header .mobile-menu-button {
+    order: 1 !important;
+    flex: 0 0 38px;
+  }
+  .header .brand {
+    order: 2 !important;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 145px;
+    margin: 0 !important;
+  }
+  .header .header-actions {
+    order: 3 !important;
+  }
+}
