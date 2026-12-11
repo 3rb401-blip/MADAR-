@@ -8945,3 +8945,29 @@ html, body {
     pointer-events: none !important;
   }
 }
+
+
+/* MADAR admin console polish: consistent review controls, compact mobile navigation and readable action groups. */
+.admin-console{max-width:1360px;margin-inline:auto;}
+.admin-console .admin-heading{align-items:center;gap:18px;}
+.admin-console .admin-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:4px 2px 10px;}
+.admin-console .admin-tabs>button{flex:0 0 auto;white-space:nowrap;}
+.admin-reviews-panel .admin-account-toolbar{align-items:center;gap:14px;}
+.admin-reviews-panel .admin-panel{display:flex;gap:9px;flex-wrap:wrap;min-width:min(100%,320px);}
+.admin-reviews-panel .admin-panel input,.admin-reviews-panel .admin-panel select{min-width:0;}
+.admin-review-card{align-items:center;gap:16px;}
+.admin-review-content{display:grid;gap:7px;min-width:0;flex:1;}
+.admin-review-content strong{overflow-wrap:anywhere;line-height:1.7;}
+.admin-review-content small{color:var(--muted);font-size:11px;}
+.admin-console button:focus-visible,.admin-console input:focus-visible,.admin-console select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+@media(max-width:760px){
+ .admin-console .admin-heading{align-items:stretch;flex-direction:column;}
+ .admin-console .admin-refresh-button{align-self:stretch;justify-content:center;}
+ .admin-console .admin-overview{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .admin-console .admin-tabs{margin-inline:-4px;padding-inline:4px;}
+ .admin-reviews-panel .admin-account-toolbar{align-items:stretch;flex-direction:column;}
+ .admin-reviews-panel .admin-panel{display:grid;grid-template-columns:1fr;min-width:0;width:100%;}
+ .admin-review-card{align-items:stretch;flex-direction:column;}
+ .admin-review-card .admin-actions{width:100%;}
+ .admin-review-card .admin-actions button{flex:1 1 auto;}
+}
