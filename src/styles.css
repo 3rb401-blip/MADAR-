@@ -8843,3 +8843,45 @@ html, body {
 .admin-ad-image-preview button{position:absolute;top:7px;inset-inline-end:7px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#17130c;color:#fff;cursor:pointer}
 .admin-ad-date-field input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;filter:sepia(1) saturate(3) hue-rotate(2deg)}
 @media(max-width:720px){.admin-ad-image-preview{max-width:100%}.admin-ad-date-field{padding:11px}}
+
+
+/* Refined MADAR advertisement editor — consistent dark/gold controls on mobile and desktop. */
+.admin-ads-panel .admin-ad-form-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;margin:0 0 12px;border:1px solid rgba(201,169,110,.35);border-radius:16px;background:linear-gradient(135deg,rgba(201,169,110,.13),rgba(24,53,45,.22));}
+.admin-ads-panel .admin-ad-form-heading strong{display:block;color:var(--text);font-size:16px;font-weight:900;line-height:1.5}
+.admin-ads-panel .admin-ad-form-heading small{display:block;margin-top:5px;color:var(--muted);line-height:1.7}
+.admin-ad-form-heading .admin-ad-cancel,.admin-ad-editor .admin-actions .admin-ad-cancel{min-height:42px;padding:9px 15px;border:1px solid rgba(201,169,110,.48);border-radius:11px;background:rgba(201,169,110,.10);color:var(--text);font:inherit;font-weight:800}
+.admin-ad-editor{gap:16px;padding:20px;border:1px solid rgba(201,169,110,.28);border-radius:18px;background:linear-gradient(155deg,rgba(201,169,110,.075),rgba(16,27,23,.96) 36%);box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.admin-ad-editor>label,.admin-ad-trader-field{gap:9px;color:var(--text);font-size:13px;font-weight:800}
+.admin-ad-field-label,.admin-ad-editor>label:not(.admin-ad-active){color:#d8c39a;font-size:13px;font-weight:850}
+.admin-ad-editor input:not([type=checkbox]),.admin-ad-editor textarea{min-height:50px;padding:12px 15px;border:1px solid rgba(201,169,110,.38);border-radius:13px;background:#17251f;color:#f7f2e8;font:inherit;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.admin-ad-editor input:not([type=checkbox])::placeholder{color:#a8aaa2;opacity:1}
+.admin-ad-editor input:not([type=checkbox]):focus{outline:2px solid rgba(201,169,110,.35);outline-offset:1px;border-color:#c9a96e}
+.admin-ad-trader-field{display:grid;min-width:0}
+.admin-ad-trader-picker{position:relative}
+.admin-ad-trader-trigger{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:1px solid rgba(201,169,110,.42);border-radius:13px;background:#17251f;color:#f7f2e8;text-align:start;font:inherit;font-weight:750;cursor:pointer}
+.admin-ad-chevron{color:#d8b879;font-size:23px;line-height:1}
+.admin-ad-trader-menu{position:absolute;z-index:30;inset-inline:0;top:calc(100% + 7px);max-height:260px;overflow:auto;padding:6px;border:1px solid rgba(201,169,110,.42);border-radius:14px;background:#17251f;box-shadow:0 16px 36px rgba(0,0,0,.42)}
+.admin-ad-trader-menu button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#f7f2e8;text-align:start;font:inherit;cursor:pointer}
+.admin-ad-trader-menu button:hover,.admin-ad-trader-menu button[aria-selected=true]{background:rgba(201,169,110,.15);color:#f0d8a7}
+.admin-ad-trader-check{color:#d9b879;font-weight:900}
+.admin-ad-trader-menu p{margin:12px;color:#c5bda9}
+.admin-ad-date-field{background:rgba(201,169,110,.065);border-color:rgba(201,169,110,.32)}
+.admin-ad-date-field>span{color:#ead8b4}
+.admin-ad-date-field input[type=datetime-local]{color-scheme:light;min-height:50px;background:#17251f;color:#f7f2e8}
+.admin-ad-date-field input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.85) sepia(.5) saturate(2.5)}
+.admin-ad-image-picker-button{min-height:54px;border-radius:13px;background:rgba(201,169,110,.09);color:#f3e5c8}
+.admin-ad-active{color:#ead8b4!important}
+.admin-ad-editor input[type=checkbox]{width:19px;height:19px;accent-color:#c9a96e}
+.admin-ad-editor .admin-actions{gap:10px;padding-top:6px}
+.admin-ad-editor .admin-actions button{min-height:48px;border-radius:12px;font-size:14px}
+.admin-ad-type-card{min-height:145px;border:1px solid rgba(201,169,110,.34);background:linear-gradient(145deg,rgba(201,169,110,.10),rgba(20,34,28,.94));color:var(--text)}
+.admin-ad-type-card strong{color:#f1e5ce}
+.admin-ad-type-card small{color:#c0b8a8;line-height:1.7}
+.admin-ad-type-icon{background:rgba(201,169,110,.12);color:#d9b879}
+@media(max-width:720px){
+ .admin-ads-panel .admin-ad-form-heading{align-items:stretch;flex-direction:column;padding:15px}
+ .admin-ad-editor{padding:15px;gap:15px}
+ .admin-ad-editor .admin-actions{display:grid;grid-template-columns:1fr}
+ .admin-ad-editor .admin-actions button{width:100%}
+ .admin-ad-trader-menu{max-height:220px}
+}
