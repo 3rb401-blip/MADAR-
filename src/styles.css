@@ -9056,3 +9056,68 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
   color: var(--muted);
   opacity: 1;
 }
+
+
+/* Fix horizontal drift in the external-ad editor on narrow screens */
+.admin-console {
+  width: min(100%, 1240px);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-inline: 16px;
+  overflow-x: clip;
+}
+.admin-console .admin-account-panel,
+.admin-console .admin-ads-panel,
+.admin-console .admin-ad-type-picker,
+.admin-console .admin-ad-form-heading,
+.admin-console .admin-ad-editor,
+.admin-console .admin-ad-list,
+.admin-console .admin-ad-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.admin-console .admin-ad-type-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+.admin-console .admin-ad-editor label,
+.admin-console .admin-ad-date-field,
+.admin-console .admin-ad-image-field,
+.admin-console .admin-ad-trader-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-console .admin-ad-editor input:not([type="file"]),
+.admin-console .admin-ad-editor select,
+.admin-console .admin-ad-editor textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.admin-console .admin-ad-card > * {
+  min-width: 0;
+}
+.admin-console .admin-ad-card a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .admin-console {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 12px;
+    margin-inline: 0;
+  }
+  .admin-console .admin-ad-type-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-console .admin-ad-form-heading,
+  .admin-console .admin-ad-editor,
+  .admin-console .admin-ad-type-picker {
+    margin-inline: 0;
+  }
+}
