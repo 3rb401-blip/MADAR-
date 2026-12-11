@@ -1482,9 +1482,9 @@ export default function App() {
             </section>
 
             {homeAdvertisement ? (
-              <section className="madar-ad-space madar-ad-live" aria-label={homeAdvertisement.title}>
-                <a href={homeAdvertisement.target_url} target="_blank" rel="noopener noreferrer sponsored" className="madar-ad-live-link">
-                  <img src={homeAdvertisement.image_url} alt={homeAdvertisement.title} loading="lazy" />
+              <section className="madar-ad-space madar-ad-live" aria-label={homeAdvertisement.title} style={{padding:0,overflow:"hidden"}}>
+                <a href={homeAdvertisement.target_url} target="_blank" rel="noopener noreferrer sponsored" className="madar-ad-live-link" style={{display:"block",position:"relative",width:"100%",height:"100%"}}>
+                  <img src={homeAdvertisement.image_url} alt={homeAdvertisement.title} loading="lazy" style={{display:"block",width:"100%",maxHeight:260,objectFit:"cover"}} />
                   <span className="madar-ad-live-caption">{homeAdvertisement.title}</span>
                 </a>
               </section>
