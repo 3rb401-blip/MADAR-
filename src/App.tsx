@@ -1184,13 +1184,14 @@ export default function App() {
             </button>
           </form>
 
+          <button className="header-qr-button" type="button" onClick={() => setQrModalOpen(true)} aria-label={isArabic ? "عرض رمز QR للمنصة" : "Show platform QR code"} title={isArabic ? "رمز QR للمنصة" : "Platform QR code"}>
+            <QrCode size={19} strokeWidth={2.1} />
+          </button>
+
           {installPrompt && !appInstalled && (
             <div className="header-install-group">
               <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}>
                 <Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span>
-              </button>
-              <button className="header-qr-button" type="button" onClick={() => setQrModalOpen(true)} aria-label={isArabic ? "عرض رمز QR للمنصة" : "Show platform QR code"} title={isArabic ? "رمز QR للمنصة" : "Platform QR code"}>
-                <QrCode size={19} strokeWidth={2.1} />
               </button>
             </div>
           )}
