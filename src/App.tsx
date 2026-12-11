@@ -384,7 +384,22 @@ export default function App() {
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
-  const [activeSlide, setActiveSlide] = useState(0);\n  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);\n\n  useEffect(() => {\n    let cancelled = false;\n    const loadHomepageAdvertisement = async () => {\n      if (!supabase) return;\n      const { data, error } = await supabase.from("hf_advertisements").select("title,image_url,target_url,starts_at,ends_at").eq("placement","home_featured").eq("is_active",true).order("created_at",{ascending:false}).limit(20);\n      if (error || cancelled) return;\n      const now = Date.now();\n      const current = (data ?? []).find(ad => (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) && (!ad.ends_at || new Date(ad.ends_at).getTime() > now));\n      if (current && !cancelled) setHomepageAdvertisement({title:current.title,image_url:current.image_url,target_url:current.target_url});\n    };\n    void loadHomepageAdvertisement();\n    return () => { cancelled = true; };\n  }, []);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadHomepageAdvertisement = async () => {
+      if (!supabase) return;
+      const { data, error } = await supabase.from("hf_advertisements").select("title,image_url,target_url,starts_at,ends_at").eq("placement","home_featured").eq("is_active",true).order("created_at",{ascending:false}).limit(20);
+      if (error || cancelled) return;
+      const now = Date.now();
+      const current = (data ?? []).find(ad => (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) && (!ad.ends_at || new Date(ad.ends_at).getTime() > now));
+      if (current && !cancelled) setHomepageAdvertisement({title:current.title,image_url:current.image_url,target_url:current.target_url});
+    };
+    void loadHomepageAdvertisement();
+    return () => { cancelled = true; };
+  }, []);
   const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
