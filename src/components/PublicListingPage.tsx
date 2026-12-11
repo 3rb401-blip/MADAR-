@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowRight, MapPin, Store } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import MadarImageFallback from "./MadarImageFallback";
+import ShareDialog from "./ShareDialog";
+import { Share2 } from "lucide-react";
 
 type Language = "AR" | "EN";
 type Listing = {
@@ -27,6 +29,7 @@ export default function PublicListingPage({ language, listingId }: { language: L
   const [seller, setSeller] = useState<Seller | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [shareOpen, setShareOpen] = useState(false);
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -86,6 +89,7 @@ export default function PublicListingPage({ language, listingId }: { language: L
         <span className="catalog-eyebrow">MADAR / {ar ? "تفاصيل العرض" : "PRODUCT DETAILS"}</span>
         <h1 style={{ fontSize: "clamp(26px,4vw,42px)", lineHeight: 1.25, margin: "12px 0" }}>{listing.title}</h1>
         <strong style={{ display: "block", fontSize: 24, margin: "16px 0" }}>{priceText(listing, ar)}</strong>
+        <button type="button" className="madar-product-share-trigger" onClick={()=>setShareOpen(true)}><Share2 size={17}/>{ar?"مشاركة المنتج":"Share product"}</button>
         {listing.description && <p style={{ lineHeight: 1.9, whiteSpace: "pre-wrap" }}>{listing.description}</p>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 10, marginTop: 20 }}>
           {rows.filter((r)=>r[1]).map(([label,value])=><div key={label} style={{ padding: 13, border: "1px solid rgba(150,150,150,.25)", borderRadius: 12 }}><small style={{ display: "block", opacity: .7, marginBottom: 5 }}>{label}</small><strong>{value}</strong></div>)}
@@ -96,5 +100,6 @@ export default function PublicListingPage({ language, listingId }: { language: L
         </a>}
       </div>
     </div>
+    <ShareDialog open={shareOpen} onClose={()=>setShareOpen(false)} title={listing.title} url={`/product/${listing.id}`} image={listing.image_url} language={language}/>
   </article>;
 }
