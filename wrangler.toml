@@ -1,4 +1,5 @@
 name = "madar"
+main = "worker.js"
 compatibility_date = "2026-12-03"
 workers_dev = true
 
@@ -6,4 +7,6 @@ previews = {}
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/sitemap.xml"]
 not_found_handling = "single-page-application"
