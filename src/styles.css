@@ -9496,3 +9496,86 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
   .header .header-search-row .header-search-modes button{padding-inline:5px!important;font-size:9px!important}
   .header .header-search-row .header-search{gap:3px!important;padding-inline:4px!important}
 }
+
+
+/* Final mobile header layout: hamburger stays beside the logo on the top row. */
+@media (max-width:760px){
+  .header .header-inner{
+    position:relative!important;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) auto!important;
+    grid-template-areas:
+      "menu brand install"
+      "actions actions actions"
+      "search search search"
+      "nav nav nav"!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    column-gap:10px!important;
+    row-gap:10px!important;
+    padding:12px 14px!important;
+  }
+  .header .mobile-menu-button{
+    grid-area:menu!important;
+    order:initial!important;
+    position:static!important;
+    justify-self:start!important;
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    margin:0!important;
+  }
+  .header .brand{
+    grid-area:brand!important;
+    order:initial!important;
+    justify-self:end!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+  }
+  .header .header-install-group{
+    grid-area:install!important;
+    order:initial!important;
+    justify-self:end!important;
+    position:static!important;
+    margin:0!important;
+  }
+  .header .header-install-button{
+    position:static!important;
+    transform:none!important;
+    min-height:38px!important;
+    padding-inline:9px!important;
+    font-size:10px!important;
+  }
+  .header .header-actions{
+    grid-area:actions!important;
+    order:initial!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    display:flex!important;
+    justify-content:center!important;
+    flex-wrap:nowrap!important;
+    gap:8px!important;
+  }
+  .header .header-search-row{
+    grid-area:search!important;
+    order:initial!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  .header .navigation{
+    grid-area:nav!important;
+    order:initial!important;
+  }
+}
+@media(max-width:420px){
+  .header .header-inner{column-gap:7px!important;row-gap:9px!important;padding-inline:11px!important}
+  .header .mobile-menu-button{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+  .header .brand-logo{max-width:72px!important}
+  .header .brand-copy strong{font-size:9px!important}
+  .header .header-install-button{min-height:35px!important;padding-inline:7px!important;font-size:9px!important}
+  .header .header-actions{gap:6px!important}
+}
