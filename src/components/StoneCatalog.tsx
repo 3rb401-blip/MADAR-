@@ -1288,8 +1288,7 @@ export default function StoneCatalog({
           </div>
         </div>
       )}
+      {shareTarget && <ShareDialog open={!!shareTarget} onClose={()=>setShareTarget(null)} title={shareTarget.title} url={`/product/${shareTarget.id}`} image={shareTarget.image_url} language={language}/>}
     </section>
   );
-    {shareTarget && <ShareDialog open={!!shareTarget} onClose={()=>setShareTarget(null)} title={shareTarget.title} url={`/product/${shareTarget.id}`} image={shareTarget.image_url} language={language}/>}
-
 }
