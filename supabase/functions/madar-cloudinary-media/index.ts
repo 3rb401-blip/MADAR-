@@ -47,6 +47,44 @@ Deno.serve(async (request: Request) => {
     if (authError || !user) return json({ error: "Invalid session" }, 401);
 
     const body = await request.json();
+    if (body?.action === "sign_ad") {
+      const { data: isAdmin, error: adminError } = await admin.rpc("hf_is_admin", {}, { headers: { Authorization: `Bearer ${token}` } });
+      if (adminError || !isAdmin) return json({ error: "Administrator access required" }, 403);
+      const folder = "madar/advertisements";
+      const timestamp = Math.floor(Date.now() / 1000);
+      const publicId = crypto.randomUUID();
+      const params = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}`;
+      const signature = await sha1(params + apiSecret);
+      return json({ cloud_name: cloudName, api_key: apiKey, timestamp, folder, public_id: publicId, signature });
+    }
+    if (body?.action === "delete_ad") {
+      const { data: isAdmin, error: adminError } = await admin.rpc("hf_is_admin");
+      if (adminError || !isAdmin) return json({ error: "Administrator access required" }, 403);
+      if (!Array.isArray(body.urls) || body.urls.length > 10) return json({ error: "Invalid media list" }, 400);
+      const results: unknown[] = [];
+      for (const rawUrl of body.urls) {
+        if (typeof rawUrl !== "string") continue;
+        let parsed: URL;
+        try { parsed = new URL(rawUrl); } catch { continue; }
+        if (parsed.hostname !== `${cloudName}.res.cloudinary.com`) continue;
+        const marker = "/image/upload/";
+        const markerIndex = parsed.pathname.indexOf(marker);
+        if (markerIndex < 0) continue;
+        const parts = parsed.pathname.slice(markerIndex + marker.length).split("/");
+        if (parts[0]?.match(/^v\\d+$/)) parts.shift();
+        const last = parts.pop() || "";
+        const publicId = [parts.join("/"), last.replace(/\\.[^.]+$/, "")].filter(Boolean).join("/");
+        if (!publicId.startsWith("madar/advertisements/")) continue;
+        const deleteParams = `public_id=${publicId}&timestamp=${timestamp}`;
+        const signature = await sha1(deleteParams + apiSecret);
+        const form = new URLSearchParams({ public_id: publicId, timestamp: String(timestamp), api_key: apiKey, signature });
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, { method: "POST", body: form });
+        const result = await response.json();
+        if (!response.ok || result.result !== "ok" && result.result !== "not found") throw new Error("Cloudinary could not delete the advertisement image.");
+        results.push({ public_id: publicId, result: result.result });
+      }
+      return json({ deleted: results.length, results });
+    }
     const listingId = Number(body?.listing_id);
     const resourceType = body?.resource_type;
     if (!Number.isSafeInteger(listingId) || listingId <= 0) return json({ error: "Invalid listing" }, 400);
