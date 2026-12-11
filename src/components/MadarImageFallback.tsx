@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Gem, Images, Store, UserRound } from "lucide-react";
 
 type FallbackVariant = "product" | "trader" | "gallery" | "profile";
@@ -9,6 +9,7 @@ type MadarImageFallbackProps = {
   variant: FallbackVariant;
   className?: string;
   loading?: "eager" | "lazy";
+  imageStyle?: CSSProperties;
 };
 
 /** Consistent image fallback: a calm person avatar for profiles and branded stone marks for listings. */
@@ -18,11 +19,12 @@ export default function MadarImageFallback({
   variant,
   className = "",
   loading = "lazy",
+  imageStyle,
 }: MadarImageFallbackProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   if (src && !failed) {
-    return <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />;
+    return <img className={className} src={src} alt={alt} loading={loading} style={imageStyle} onError={() => setFailed(true)} />;
   }
 
   const isProfile = variant === "profile";
@@ -35,6 +37,7 @@ export default function MadarImageFallback({
       role="img"
       aria-label={alt || (isProfile ? "Default profile avatar" : label)}
       style={{
+        ...imageStyle,
         display: "grid",
         placeItems: "center",
         position: "relative",
