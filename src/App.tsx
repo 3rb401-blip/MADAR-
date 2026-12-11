@@ -388,18 +388,49 @@ export default function App() {
   const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);
 
   useEffect(() => {
+    if (page !== "home" || !supabase) return;
     let cancelled = false;
     const loadHomepageAdvertisement = async () => {
-      if (!supabase) return;
-      const { data, error } = await supabase.from("hf_advertisements").select("title,image_url,target_url,starts_at,ends_at").eq("placement","home_featured").eq("is_active",true).order("created_at",{ascending:false}).limit(20);
-      if (error || cancelled) return;
+      const { data, error } = await supabase
+        .from("hf_advertisements")
+        .select("title,image_url,target_url,starts_at,ends_at")
+        .eq("placement", "home_featured")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error("MADAR homepage advertisement load failed:", error);
+        return;
+      }
+      if (cancelled) return;
       const now = Date.now();
-      const current = (data ?? []).find(ad => (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) && (!ad.ends_at || new Date(ad.ends_at).getTime() > now));
-      if (current && !cancelled) setHomepageAdvertisement({title:current.title,image_url:current.image_url,target_url:current.target_url});
+      const current = (data ?? []).find((ad) =>
+        (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) &&
+        (!ad.ends_at || new Date(ad.ends_at).getTime() > now)
+      );
+      setHomepageAdvertisement(current
+        ? { title: current.title, image_url: current.image_url, target_url: current.target_url }
+        : null
+      );
     };
     void loadHomepageAdvertisement();
-    return () => { cancelled = true; };
-  }, []);
+    const channel = supabase
+      .channel("madar-homepage-advertisements")
+      .on("postgres_changes", { event: "*", schema: "public", table: "hf_advertisements" }, () => {
+        void loadHomepageAdvertisement();
+      })
+      .subscribe();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadHomepageAdvertisement();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [page]);
   const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
@@ -1481,7 +1512,7 @@ export default function App() {
             <section className={`madar-ad-space ${homepageAdvertisement ? "has-live-ad" : ""}`} aria-labelledby="madar-ad-title">
               {homepageAdvertisement ? (
                 <a className="madar-live-ad" href={homepageAdvertisement.target_url} target="_blank" rel="noopener noreferrer" aria-label={homepageAdvertisement.title}>
-                  <img src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" />
+                  <img src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" onError={() => setHomepageAdvertisement(null)} />
                   <span className="madar-live-ad-copy">
                     <span className="madar-ad-eyebrow"><span className="madar-ad-status-dot" />{isArabic ? "إعلان مميز" : "FEATURED ADVERTISEMENT"}</span>
                     <strong id="madar-ad-title">{homepageAdvertisement.title}</strong>
