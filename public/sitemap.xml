@@ -5,4 +5,22 @@
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://madar.3-r-b-401.workers.dev/product/16</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://madar.3-r-b-401.workers.dev/profile/ad005b5e-59cb-4e90-822e-28ce7d8a53a9</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://madar.3-r-b-401.workers.dev/profile/778dac75-f27b-49d2-b4ca-db3ca50c11da</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
