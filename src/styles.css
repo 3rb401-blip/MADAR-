@@ -8885,3 +8885,63 @@ html, body {
  .admin-ad-editor .admin-actions button{width:100%}
  .admin-ad-trader-menu{max-height:220px}
 }
+
+
+/* MADAR admin mobile layout correction — keep the admin route centered and clear of the fixed navigation. */
+@media (max-width: 760px) {
+  body:has(.admin-console),
+  .madar-app:has(.admin-console) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-bottom: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  .madar-app main:has(.admin-console),
+  .catalog-page:has(.admin-console) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    transform: none !important;
+  }
+
+  .admin-console {
+    display: block;
+    width: calc(100% - 28px) !important;
+    max-width: 1360px;
+    min-width: 0;
+    margin-inline: auto !important;
+    padding: 16px 0 calc(32px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box;
+  }
+
+  .admin-ads-panel,
+  .admin-ad-editor,
+  .admin-ad-date-field,
+  .admin-ad-image-field {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-ad-editor input:not([type=checkbox]),
+  .admin-ad-editor input[type=datetime-local],
+  .admin-ad-editor select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-ad-editor .admin-actions {
+    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.admin-console) .madar-bottom-nav,
+  .madar-app:has(.admin-console) .madar-bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
