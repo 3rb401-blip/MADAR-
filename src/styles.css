@@ -9180,3 +9180,115 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
     max-width: 100% !important;
   }
 }
+
+
+/* Advertisement campaign duration: clear, balanced scheduling controls */
+.admin-ad-schedule {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--border-strong, rgba(190,165,105,.35));
+  border-radius: 18px;
+  background: var(--surface, #1b251f);
+  color: var(--text, #f2ead8);
+}
+.admin-ad-schedule-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.admin-ad-schedule-heading > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.admin-ad-schedule-heading strong {
+  color: var(--gold, #c9ad70);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.admin-ad-schedule-heading small {
+  color: var(--muted, #aaa99f);
+  line-height: 1.7;
+}
+.admin-ad-schedule-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--gold, #c9ad70);
+  background: rgba(190,165,105,.12);
+}
+.admin-ad-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.admin-ad-schedule .admin-ad-date-field {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border, rgba(190,165,105,.28));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--page, #101b16) 55%, transparent);
+  box-sizing: border-box;
+}
+.admin-ad-schedule .admin-ad-date-field > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text, #f2ead8);
+  font-weight: 700;
+}
+.admin-ad-schedule .admin-ad-date-field input[type="datetime-local"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px;
+  border: 1px solid var(--border-strong, rgba(190,165,105,.4));
+  border-radius: 11px;
+  background: var(--input, var(--page, #101b16));
+  color: var(--text, #f2ead8);
+  color-scheme: dark;
+  font: inherit;
+  direction: ltr;
+  text-align: left;
+  box-sizing: border-box;
+}
+.admin-ad-schedule .admin-ad-date-field > small {
+  color: var(--muted, #aaa99f);
+  line-height: 1.6;
+}
+.admin-ad-schedule .admin-ad-date-field .admin-ad-optional {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted, #aaa99f);
+}
+.admin-ad-schedule-summary {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(190,165,105,.1);
+  color: var(--gold, #c9ad70);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (max-width: 600px) {
+  .admin-ad-schedule { padding: 14px; gap: 13px; }
+  .admin-ad-schedule-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .admin-ad-schedule .admin-ad-date-field { padding: 12px; }
+  .admin-ad-schedule-heading strong { font-size: 15px; }
+}
