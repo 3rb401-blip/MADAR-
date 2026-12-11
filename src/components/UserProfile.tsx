@@ -280,6 +280,21 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
 
   const profileUrl = profileId ? `${window.location.origin}/profile/${encodeURIComponent(profileId)}` : "";
   const galleryUrl = profileUrl ? `${profileUrl}#gallery` : "";
+
+  useEffect(() => {
+    if (own || profile?.account_type !== "trader" || !profileId) return;
+    const publicName = businessName || name || (ar ? "تاجر MADAR" : "MADAR trader");
+    const description = (businessDescription || bio || (ar ? "تعرّف على " + publicName + " ومنتجاته المنشورة على منصة MADAR." : "Discover " + publicName + " and published products on MADAR.")).slice(0, 155);
+    document.title = publicName + " | MADAR";
+    let meta = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
+    if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
+    meta.content = description;
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = window.location.origin + "/profile/" + encodeURIComponent(profileId);
+    return () => { document.title = "MADAR — Empire of Stones"; };
+  }, [own, profile?.account_type, profileId, businessName, name, businessDescription, bio, ar]);
+
   // Wait until the public trader listings are rendered before jumping to the
   // showroom section from a shared link or QR scan.
   useEffect(() => {
