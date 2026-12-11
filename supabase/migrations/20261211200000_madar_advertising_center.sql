@@ -28,7 +28,7 @@ create policy hf_ads_public_active_read on public.hf_advertisements
     is_active = true
     and (starts_at is null or starts_at <= now())
     and (ends_at is null or ends_at > now())
-  );
+  ) or public.hf_is_admin();
 
 create or replace function public.hf_admin_save_advertisement(
   p_id uuid,
