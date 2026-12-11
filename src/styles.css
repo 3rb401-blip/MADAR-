@@ -9292,3 +9292,36 @@ html[data-theme="dark"] .admin-console textarea::placeholder {
   .admin-ad-schedule .admin-ad-date-field { padding: 12px; }
   .admin-ad-schedule-heading strong { font-size: 15px; }
 }
+
+
+/* MADAR branded product sharing experience */
+.madar-share-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:18px;background:rgba(5,12,9,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:madarShareFade .18s ease-out}
+.madar-share-dialog{width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;padding:24px;border:1px solid rgba(197,164,99,.34);border-radius:24px;background:var(--surface,#17231d);color:var(--text,#f5f0e5);box-shadow:0 28px 90px rgba(0,0,0,.38);animation:madarShareRise .22s cubic-bezier(.2,.8,.2,1)}
+.madar-share-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.madar-share-header h2{margin:5px 0;font-size:23px;font-weight:850;color:var(--gold,#c8a96a)}
+.madar-share-header p{margin:0;color:var(--muted,#aeb6ae);font-size:13px;line-height:1.7}
+.madar-share-kicker{font-size:10px;letter-spacing:.16em;color:var(--muted,#aeb6ae);font-weight:800}
+.madar-share-header>button{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(190,165,105,.24);border-radius:12px;background:rgba(190,165,105,.08);color:inherit;cursor:pointer}
+.madar-share-preview{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid rgba(190,165,105,.22);border-radius:16px;background:rgba(190,165,105,.07);min-width:0}
+.madar-share-preview img,.madar-share-preview-icon{width:64px;height:64px;flex:0 0 64px;border-radius:12px;object-fit:cover;background:rgba(190,165,105,.12)}
+.madar-share-preview-icon{display:grid;place-items:center;color:var(--gold,#c8a96a)}
+.madar-share-preview>div{display:grid;gap:5px;min-width:0}
+.madar-share-preview strong{overflow-wrap:anywhere;font-size:14px}
+.madar-share-preview small{color:var(--muted,#aeb6ae);font-size:12px}
+.madar-share-label{margin:20px 0 12px;font-size:13px;font-weight:800;color:var(--gold,#c8a96a)}
+.madar-share-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.madar-share-grid a{display:grid;justify-items:center;gap:7px;padding:12px 5px;border:1px solid rgba(190,165,105,.18);border-radius:14px;background:rgba(255,255,255,.025);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,background .18s}
+.madar-share-grid a:hover{transform:translateY(-2px);border-color:rgba(197,164,99,.65);background:rgba(190,165,105,.1)}
+.madar-share-grid a>span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(190,165,105,.12);color:var(--gold,#c8a96a)}
+.madar-share-grid a small{font-size:11px;font-weight:700}
+.madar-share-native{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin-top:15px;border:1px solid rgba(190,165,105,.34);border-radius:13px;background:linear-gradient(110deg,rgba(190,165,105,.17),rgba(190,165,105,.07));color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.madar-share-copy{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 9px 8px 13px;border:1px solid rgba(190,165,105,.2);border-radius:13px;background:rgba(0,0,0,.12);min-width:0}
+.madar-share-copy>span{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:var(--muted,#aeb6ae);font-size:11px}
+.madar-share-copy bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.madar-share-copy button,.madar-product-share-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid rgba(190,165,105,.38);border-radius:11px;background:rgba(190,165,105,.12);color:var(--gold,#c8a96a);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.madar-product-share-trigger{min-height:42px;margin:0 0 12px;padding:10px 16px}
+.madar-share-grid a:focus-visible,.madar-share-dialog button:focus-visible{outline:3px solid rgba(197,164,99,.55);outline-offset:3px}
+@keyframes madarShareFade{from{opacity:0}to{opacity:1}}
+@keyframes madarShareRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.madar-share-backdrop{padding:10px;align-items:end}.madar-share-dialog{width:100%;max-height:90dvh;padding:18px;border-radius:22px 22px 16px 16px}.madar-share-grid{gap:7px}.madar-share-grid a{padding:10px 3px}.madar-share-grid a>span{width:36px;height:36px}.madar-share-header h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.madar-share-backdrop,.madar-share-dialog{animation:none}.madar-share-grid a{transition:none}}
