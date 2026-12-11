@@ -1751,7 +1751,7 @@ export default function App() {
         </div>
       )}
 
-      <CustomerSupportChat language={language} />
+      {page !== "admin" && <CustomerSupportChat language={language} />}
 
       {googleProfileSetupOpen && userId && (
         <GoogleProfileSetup
