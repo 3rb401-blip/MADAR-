@@ -82,7 +82,7 @@ export default function PublicListingPage({ language, listingId }: { language: L
   return <article dir={ar ? "rtl" : "ltr"} style={{ maxWidth: 1080, margin: "0 auto", padding: "24px 16px 64px", color: "var(--text, inherit)" }}>
     <a href="/market" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 20, color: "inherit", textDecoration: "none" }}><ArrowRight size={17}/>{ar ? "العودة إلى السوق" : "Back to marketplace"}</a>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 28, alignItems: "start" }}>
-      <div>{images.length ? <MadarImageFallback src={images[0]} variant="product" alt={listing.title} className="public-listing-image" /> : <div style={{ minHeight: 280, display: "grid", placeItems: "center", background: "rgba(128,128,128,.12)", borderRadius: 18 }}>{ar ? "لا توجد صورة متاحة" : "No image available"}</div>}
+      <div>{images.length ? <MadarImageFallback src={images[0]} variant="product" alt={listing.title} className="public-listing-image" imageStyle={{ width: "100%", height: "clamp(250px, 42vw, 480px)", maxHeight: "480px", objectFit: "contain", borderRadius: 16, background: "var(--surface-2, rgba(128,128,128,.10))" }} /> : <div style={{ minHeight: 280, display: "grid", placeItems: "center", background: "rgba(128,128,128,.12)", borderRadius: 18 }}>{ar ? "لا توجد صورة متاحة" : "No image available"}</div>}
         {images.length > 1 && <div style={{ display: "flex", gap: 10, overflowX: "auto", marginTop: 10 }}>{images.slice(1).map((src,i)=><MadarImageFallback key={i} src={src} variant="gallery" alt={listing.title + " " + (i+2)} />)}</div>}
       </div>
       <div>
