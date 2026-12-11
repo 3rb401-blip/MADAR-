@@ -5,6 +5,7 @@ import {
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy, Plus,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { matchesMadarSearch } from "../lib/search";
 import MerchantReviews from "./MerchantReviews";
 import MadarImageFallback from "./MadarImageFallback";
 import ShareDialog from "./ShareDialog";
@@ -740,7 +741,7 @@ export default function StoneCatalog({
         thicknessMatch &&
         dimensionMatch &&
         (!isBuyMode || (ratingMatch && priceMatch)) &&
-        (!query || searchableText.includes(query))
+        (!query || matchesMadarSearch(query, searchableText))
       );
     });
   }, [
