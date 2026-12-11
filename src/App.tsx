@@ -42,12 +42,13 @@ import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
 import UserProfile from "./components/UserProfile";
+import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
-type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "messages" | "notifications";
+type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "product" | "messages" | "notifications";
 type Theme = "dark" | "light";
 
 type InstallPromptEvent = Event & {
@@ -256,6 +257,7 @@ function getCurrentPage(): Page {
   if (path === "/messages") return "messages";
   if (path === "/notifications") return "notifications";
   if (path === "/profile" || path.startsWith("/profile/")) return "profile";
+  if (path.startsWith("/product/")) return "product";
   return "home";
 }
 
@@ -896,7 +898,7 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/favorites" ? "favorites" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : "home");
+    setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/favorites" ? "favorites" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : path.startsWith("/product/") ? "product" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1245,6 +1247,10 @@ export default function App() {
               <span className="catalog-page-brand">MADAR / {isArabic ? (page === "messages" ? "الرسائل" : "الإشعارات") : (page === "messages" ? "MESSAGES" : "NOTIFICATIONS")}</span>
             </div>
             {page === "messages" ? <div className="madar-coming-soon-wrap"><div className="madar-coming-soon-card"><div className="madar-coming-soon-emblem"><MessageCircle size={28}/></div><span className="madar-coming-soon-kicker">{isArabic ? "تجربة MADAR تتطور" : "THE MADAR EXPERIENCE IS EVOLVING"}</span><h1>{isArabic ? "المحادثات قريبًا" : "Messaging is coming soon"}</h1><p>{isArabic ? "نعمل على إطلاق مساحة تواصل متكاملة تجمع التجار والعملاء داخل مدار. وحتى إطلاقها، يمكنك التواصل مباشرة مع التاجر عبر واتساب من صفحة معرضه." : "We are preparing a dedicated space that brings traders and customers together on MADAR. Until launch, you can contact traders through WhatsApp from their gallery page."}</p><div className="madar-coming-soon-rule"><span/></div><span className="madar-coming-soon-note">{isArabic ? "إمبراطورية الأحجار · MADAR" : "EMPIRE OF STONES · MADAR"}</span></div></div> : <MessagingCenter language={language} userId={userId} isTrader={isTrader} initialTraderId={messageTraderId} initialTab="notifications" onSignIn={() => openAuth("login")} onUnreadCountChange={setUnreadNotifications} onOpenInquiry={() => { setDashboardInitialTab("inquiries"); navigateTo("/dashboard"); }} onOpenListing={(listingId) => { setNotificationListingId(listingId); navigateTo("/market"); }} />}
+          </section>
+        ) : page === "product" ? (
+          <section className="catalog-page">
+            <PublicListingPage language={language} listingId={Number(decodeURIComponent(window.location.pathname.replace(/\/+$/, "").split("/").pop() || ""))} />
           </section>
         ) : page === "profile" ? (
           <section className="catalog-page">
