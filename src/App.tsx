@@ -41,6 +41,7 @@ import GoogleProfileSetup from "./components/GoogleProfileSetup";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
+import { supabase } from "./lib/supabase";
 import UserProfile from "./components/UserProfile";
 import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
@@ -395,6 +396,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminCheckReady, setAdminCheckReady] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
+  const [homeAdvertisement, setHomeAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings" | "inquiries">("profile");
   const [dashboardFocusListingForm, setDashboardFocusListingForm] = useState(false);
   const [dashboardListingRequest, setDashboardListingRequest] = useState(0);
@@ -407,6 +409,23 @@ export default function App() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [signOutErrorOpen, setSignOutErrorOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase) return;
+    const loadHomeAdvertisement = async () => {
+      const now = new Date().toISOString();
+      const { data, error } = await supabase.from("hf_advertisements")
+        .select("title,image_url,target_url")
+        .eq("placement","home_featured").eq("is_active",true)
+        .or(`starts_at.is.null,starts_at.lte.${now}`)
+        .or(`ends_at.is.null,ends_at.gt.${now}`)
+        .order("created_at",{ascending:false}).limit(1).maybeSingle();
+      if (active && !error) setHomeAdvertisement(data);
+    };
+    void loadHomeAdvertisement();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const standaloneQuery = window.matchMedia("(display-mode: standalone)");
@@ -1463,38 +1482,47 @@ export default function App() {
 
             </section>
 
-            <section className="madar-ad-space" aria-labelledby="madar-ad-title">
-              <div className="madar-ad-copy">
-                <span className="madar-ad-eyebrow">
-                  <span className="madar-ad-status-dot" />
-                  {isArabic ? "مساحة إعلانية مميزة" : "FEATURED ADVERTISING SPACE"}
-                </span>
-                <h2 id="madar-ad-title">
-                  {isArabic ? "ضع إعلانك هنا" : "Place your ad here"}
-                </h2>
-                <p>
-                  {isArabic
-                    ? "اعرض علامتك التجارية أمام جمهور MADAR، وعرّف المهتمين بخدماتك ومنتجاتك من خلال مساحة إعلانية أنيقة داخل المنصة."
-                    : "Put your brand in front of the MADAR audience with a premium advertising space inside the platform."}
-                </p>
-                <div className="madar-ad-footer">
-                  <span>{isArabic ? "للشركات والعلامات التجارية" : "For companies and brands"}</span>
-                  <span className="madar-ad-separator" />
-                  <span>{isArabic ? "تصميم متناسق مع هوية MADAR" : "Designed for the MADAR experience"}</span>
+            {homeAdvertisement ? (
+              <section className="madar-ad-space madar-ad-live" aria-label={homeAdvertisement.title}>
+                <a href={homeAdvertisement.target_url} target="_blank" rel="noopener noreferrer sponsored" className="madar-ad-live-link">
+                  <img src={homeAdvertisement.image_url} alt={homeAdvertisement.title} loading="lazy" />
+                  <span className="madar-ad-live-caption">{homeAdvertisement.title}</span>
+                </a>
+              </section>
+            ) : (
+              <section className="madar-ad-space" aria-labelledby="madar-ad-title">
+                <div className="madar-ad-copy">
+                  <span className="madar-ad-eyebrow">
+                    <span className="madar-ad-status-dot" />
+                    {isArabic ? "مساحة إعلانية مميزة" : "FEATURED ADVERTISING SPACE"}
+                  </span>
+                  <h2 id="madar-ad-title">
+                    {isArabic ? "ضع إعلانك هنا" : "Place your ad here"}
+                  </h2>
+                  <p>
+                    {isArabic
+                      ? "اعرض علامتك التجارية أمام جمهور MADAR، وعرّف المهتمين بخدماتك ومنتجاتك من خلال مساحة إعلانية أنيقة داخل المنصة."
+                      : "Put your brand in front of the MADAR audience with a premium advertising space inside the platform."}
+                  </p>
+                  <div className="madar-ad-footer">
+                    <span>{isArabic ? "للشركات والعلامات التجارية" : "For companies and brands"}</span>
+                    <span className="madar-ad-separator" />
+                    <span>{isArabic ? "تصميم متناسق مع هوية MADAR" : "Designed for the MADAR experience"}</span>
+                  </div>
                 </div>
-              </div>
-              <div className="madar-ad-art" aria-hidden="true">
-                <span className="madar-ad-art-ring madar-ad-art-ring-one" />
-                <span className="madar-ad-art-ring madar-ad-art-ring-two" />
-                <span className="madar-ad-art-frame">
-                  <span className="madar-ad-art-label">YOUR BRAND</span>
-                  <span className="madar-ad-art-line" />
-                  <span className="madar-ad-art-line short" />
-                  
-                </span>
-                <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
-              </div>
-            </section>
+                <div className="madar-ad-art" aria-hidden="true">
+                  <span className="madar-ad-art-ring madar-ad-art-ring-one" />
+                  <span className="madar-ad-art-ring madar-ad-art-ring-two" />
+                  <span className="madar-ad-art-frame">
+                    <span className="madar-ad-art-label">YOUR BRAND</span>
+                    <span className="madar-ad-art-line" />
+                    <span className="madar-ad-art-line short" />
+                    
+                  </span>
+                  <span className="madar-ad-art-caption">ADVERTISE WITH MADAR</span>
+                </div>
+              </section>
+            )}
 
             <MarketHighlights
               language={language}
