@@ -9994,3 +9994,42 @@ html[data-theme="light"] .admin-console .admin-ad-date-field>span,
 html[data-theme="light"] .admin-console .admin-ad-schedule-heading strong {
   color: #8B6428;
 }
+
+
+/* Clear account-switching affordance across desktop and mobile. */
+.madar-account-switcher-trigger {
+  min-height: 42px;
+  gap: 8px;
+  padding-inline: 13px;
+  border-color: color-mix(in srgb, var(--gold) 48%, var(--border-strong));
+  background: linear-gradient(135deg, var(--surface), var(--surface-2));
+  box-shadow: 0 2px 9px rgba(80, 57, 20, .08);
+}
+.madar-account-switcher-trigger .madar-account-switcher-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 9px;
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 13%, var(--surface));
+}
+.madar-account-switcher-icon svg:first-child { position: absolute; inset: 4px auto auto 3px; }
+.madar-account-switcher-icon svg:last-child {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  padding: 1px;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--gold);
+}
+.madar-account-switcher-trigger > span:nth-child(2) { display: inline; }
+@media (max-width: 600px) {
+  .madar-account-switcher-trigger { min-height: 38px; gap: 6px; padding-inline: 8px; }
+  .madar-account-switcher-trigger > span:nth-child(2) { display: inline; }
+  .madar-account-switcher-trigger .madar-account-count { min-width: 16px; height: 16px; }
+}
