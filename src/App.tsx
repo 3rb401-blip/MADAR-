@@ -42,6 +42,7 @@ import GoogleProfileSetup from "./components/GoogleProfileSetup";
 import TraderDashboard from "./components/TraderDashboard";
 import BusinessDirectory from "./components/BusinessDirectory";
 import AdminDashboard from "./components/AdminDashboard";
+import PaidAdBooking from "./components/PaidAdBooking";
 import UserProfile from "./components/UserProfile";
 import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
@@ -387,6 +388,7 @@ export default function App() {
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
   const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;video_url:string|null;target_url:string}|null>(null);
+  const [paidAdOpen, setPaidAdOpen] = useState(false);
 
   useEffect(() => {
     const client = supabase;
@@ -1550,6 +1552,11 @@ export default function App() {
                 </>
               )}
             </section>
+            <div className="madar-ad-booking-cta">
+              <button type="button" onClick={() => { if (!userId) { setAuthMode("login"); setAuthOpen(true); return; } setPaidAdOpen(true); }}>
+                {isArabic ? "أعلن معنا الآن" : "Advertise with MADAR"} <ArrowLeft size={17}/>
+              </button>
+            </div>
 
             <MarketHighlights
               language={language}
@@ -1764,6 +1771,8 @@ export default function App() {
           }}
         />
       )}
+
+      {paidAdOpen && userId && <PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} />}
 
       <AuthModal
         open={authOpen}
