@@ -10246,3 +10246,81 @@ html[data-theme="light"] .madar-app :is(.gold-dot,.category-info svg,.supplier-i
 html[data-theme="light"] .admin-console .admin-ad-type-icon {
   color: #98702D;
 }
+
+
+/* Trader profile page: explicit high-contrast text colors in light mode.
+   Keep the dark trader-code panel and gold/green action buttons intentional. */
+html[data-theme="light"] .madar-app .madar-profile-page {
+  color: #26342e;
+  --muted: #625d53;
+  --text: #26342e;
+  --text-soft: #514c43;
+}
+html[data-theme="light"] .madar-app .madar-profile-page :is(
+  h1,h2,h3,h4,p,label,small,li,strong,time,
+  .madar-profile-role,.madar-profile-verified,
+  .madar-trader-share-heading,.madar-trader-gallery-heading,
+  .madar-trader-gallery-grid strong,.madar-trader-gallery-grid small,
+  .madar-reviews,.madar-reviews-heading p,.madar-reviews-hint,
+  .madar-reviews-empty,.madar-review-content p,.madar-review-meta strong,
+  .madar-review-meta time
+) {
+  color: #26342e !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page :is(
+  .madar-profile-bio,.madar-profile-public-business p,
+  .madar-trader-gallery>p,.madar-trader-gallery-grid small,
+  .madar-reviews-hint,.madar-reviews-empty
+) {
+  color: #625d53 !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page :is(
+  .eyebrow,.madar-profile-public-business h3,
+  .madar-trader-share-heading,.madar-trader-gallery-heading,
+  .madar-reviews-heading .eyebrow,.madar-review-reply strong
+) {
+  color: #765116 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-profile-aside,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-profile-main,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-share,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-gallery,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-reviews {
+  color: #26342e;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-code-panel {
+  color: #f5e5c4 !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-code-panel small {
+  color: #c9b58e !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-code-panel strong {
+  color: #f5e5c4 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-code-panel span {
+  color: #aaa69b !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-profile-whatsapp-top,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-whatsapp,
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-call {
+  opacity: 1 !important;
+  visibility: visible !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-share-links code {
+  color: #58665f !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-qr-grid :is(strong,small,a) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  -webkit-text-fill-color: currentColor !important;
+}
