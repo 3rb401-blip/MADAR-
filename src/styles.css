@@ -10033,3 +10033,64 @@ html[data-theme="light"] .admin-console .admin-ad-schedule-heading strong {
   .madar-account-switcher-trigger > span:nth-child(2) { display: inline; }
   .madar-account-switcher-trigger .madar-account-count { min-width: 16px; height: 16px; }
 }
+
+
+/* Light-theme readability: keep all gold labels and actions fully opaque and legible. */
+html[data-theme="light"] .madar-app {
+  --gold: #8A641F;
+  --gold-light: #765116;
+  --gold-soft: #A77F36;
+  --muted: #625D53;
+  --border: rgba(118, 81, 22, .24);
+  --border-strong: rgba(118, 81, 22, .42);
+}
+html[data-theme="light"] .madar-app :is(
+  .eyebrow,
+  .text-link,
+  .supplier-link,
+  .catalog-eyebrow,
+  .catalog-heading h2,
+  .market-highlights-browse,
+  .market-highlight-type,
+  .market-highlight-details-link,
+  .market-highlight-seller button,
+  .service-type,
+  .service-contact-button,
+  .service-contact-links a,
+  .admin-heading .eyebrow,
+  .admin-tabs button.active,
+  .admin-panel h3,
+  .admin-notice,
+  .madar-profile-public-business h3
+) {
+  color: #765116 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-theme="light"] .madar-app .market-highlights-heading h2,
+html[data-theme="light"] .madar-app .section-heading h2 {
+  color: var(--text);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-theme="light"] .madar-app :is(
+  .market-highlights-heading p,
+  .market-highlight-meta,
+  .market-highlights-empty,
+  .market-highlights-empty-state p,
+  .service-card p,
+  .service-card small,
+  .admin-heading p
+) {
+  color: #625D53;
+  opacity: 1;
+}
+html[data-theme="light"] .madar-app :is(
+  .market-highlights-browse,
+  .market-highlight-details-link,
+  .service-contact-button,
+  .service-contact-links a
+) {
+  text-shadow: none;
+  filter: none;
+}
