@@ -19,7 +19,7 @@ const governorates = [
 ];
 type Profile = {
   user_id: string; full_name: string | null; avatar_url: string | null; bio: string | null;
-  city: string | null; governorate: string | null; account_type: string | null;
+  city: string | null; governorate: string | null; phone: string | null; whatsapp: string | null; account_type: string | null;
   business_name: string | null; business_description: string | null; business_logo_url: string | null; is_verified: boolean | null; trader_code: string | null;
 };
 
@@ -243,6 +243,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         bio: row?.bio ?? base?.bio ?? null,
         city: row?.city ?? business?.city ?? base?.city ?? null,
         governorate: row?.governorate ?? business?.governorate ?? base?.governorate ?? null,
+        phone: row?.phone ?? base?.phone ?? null,
+        whatsapp: row?.whatsapp ?? base?.whatsapp ?? null,
         account_type: role,
         business_name: row?.business_name ?? business?.business_name ?? null,
         business_description: row?.business_description ?? business?.description ?? null,
@@ -258,8 +260,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id", profileId).maybeSingle(),
         supabase.from("hf_listings").select("id,title,image_url,image_urls,video_urls,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
       ]);
-      setPhone(contactResult.data?.phone || legacyContactResult.data?.phone || "");
-      setWhatsapp(contactResult.data?.whatsapp || legacyContactResult.data?.whatsapp || "");
+      setPhone(contactResult.data?.phone || legacyContactResult.data?.phone || row?.phone || "");
+      setWhatsapp(contactResult.data?.whatsapp || legacyContactResult.data?.whatsapp || row?.whatsapp || "");
       setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>);
     } else { setPhone(""); setWhatsapp(""); setGallery([]); }
     setProfile(row);
