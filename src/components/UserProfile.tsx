@@ -192,6 +192,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [gallery, setGallery] = useState<Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>>([]);
   const [profileQr, setProfileQr] = useState("");
@@ -201,7 +202,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         { key: "traderName", done: Boolean(name.trim()) },
         { key: "factoryName", done: Boolean(businessName.trim()) },
         { key: "photo", done: Boolean(avatar) },
-        { key: "phone", done: Boolean(whatsapp.trim()) },
+        { key: "phone", done: Boolean(phone.trim()) },
       ]
     : [
         { key: "name", done: Boolean(name.trim()) },
@@ -228,7 +229,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     // has not yet been backfilled into the public-profile mirror table.
     if (own) {
       const [baseResult, rolesResult, businessResult] = await Promise.all([
-        supabase.from("hf_profiles").select("full_name,avatar_url,bio,website,city,governorate").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_profiles").select("full_name,avatar_url,bio,website,city,governorate,phone,whatsapp").eq("user_id", profileId).maybeSingle(),
         supabase.from("hf_account_roles").select("account_type").eq("user_id", profileId).order("created_at", { ascending: false }),
         supabase.from("hf_business_profiles").select("business_name,description,logo_url,is_verified,city,governorate").eq("user_id", profileId).maybeSingle(),
       ]);
@@ -253,13 +254,14 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
 
     if (row?.account_type === "trader") {
       const [contactResult, legacyContactResult, listingsResult] = await Promise.all([
-        supabase.from("hf_seller_contacts").select("whatsapp").eq("user_id", profileId).maybeSingle(),
-        supabase.from("hf_profiles").select("whatsapp").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_seller_contacts").select("phone,whatsapp").eq("user_id", profileId).maybeSingle(),
+        supabase.from("hf_profiles").select("phone,whatsapp").eq("user_id", profileId).maybeSingle(),
         supabase.from("hf_listings").select("id,title,image_url,image_urls,video_urls,price,currency,unit").eq("seller_id", profileId).eq("status", "active").order("created_at", { ascending: false }),
       ]);
+      setPhone(contactResult.data?.phone || legacyContactResult.data?.phone || "");
       setWhatsapp(contactResult.data?.whatsapp || legacyContactResult.data?.whatsapp || "");
       setGallery((listingsResult.data || []) as Array<{id:number;title:string;image_url:string|null;image_urls?:string[]|null;video_urls?:string[]|null;price:number|string|null;currency:string;unit:string}>);
-    } else { setWhatsapp(""); setGallery([]); }
+    } else { setPhone(""); setWhatsapp(""); setGallery([]); }
     setProfile(row);
     setName(row?.full_name || "");
     setAvatar(row?.avatar_url || "");
@@ -309,8 +311,8 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     if (profile?.account_type !== "trader" || !profileUrl) { setProfileQr(""); setGalleryQr(""); return; }
     let cancelled = false;
     void Promise.all([
-      createBrandedQr(profileUrl, "profile", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided"), name, businessName),
-      createBrandedQr(galleryUrl, "gallery", ar, profile?.trader_code || "", whatsapp || (ar ? "غير مضاف" : "Not provided"), name, businessName),
+      createBrandedQr(profileUrl, "profile", ar, profile?.trader_code || "", phone || (ar ? "غير مضاف" : "Not provided"), name, businessName),
+      createBrandedQr(galleryUrl, "gallery", ar, profile?.trader_code || "", phone || (ar ? "غير مضاف" : "Not provided"), name, businessName),
     ]).then(([accountCode, galleryCode]) => {
       if (!cancelled) { setProfileQr(accountCode); setGalleryQr(galleryCode); }
     }).catch((qrError) => {
@@ -318,7 +320,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
       if (!cancelled) setError(ar ? "تعذر إنشاء صورة QR؛ حاول تحديث الصفحة." : "Could not generate QR images. Please refresh.");
     });
     return () => { cancelled = true; };
-  }, [profile?.account_type, profile?.trader_code, profile?.business_name, name, whatsapp, profileUrl, galleryUrl, ar]);
+  }, [profile?.account_type, profile?.trader_code, profile?.business_name, name, phone, whatsapp, profileUrl, galleryUrl, ar]);
 
   function whatsappHref() {
     const digits = whatsapp.replace(/\D/g, "");
@@ -326,7 +328,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     return international ? `https://wa.me/${international}` : "";
   }
   function phoneHref() {
-    const digits = whatsapp.replace(/\D/g, "");
+    const digits = phone.replace(/\D/g, "");
     const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
     return international ? `tel:+${international}` : "";
   }
