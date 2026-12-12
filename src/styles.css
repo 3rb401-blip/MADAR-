@@ -10206,3 +10206,43 @@ html[data-theme="light"] .admin-console :is(
   -webkit-text-fill-color: currentColor !important;
   opacity: 1 !important;
 }
+
+
+/* MADAR light theme — balanced medium antique gold palette.
+   Primary accents stay medium, text uses dark bronze, and pale gold is decorative only. */
+html[data-theme="light"] {
+  --gold: #98702D;
+  --gold-light: #765116;
+  --gold-soft: #C5A568;
+  --gold-tint: #F1E8D5;
+  --border: rgba(152,112,45,.22);
+  --border-strong: rgba(118,81,22,.42);
+}
+html[data-theme="light"] .madar-app,
+html[data-theme="light"] .admin-console {
+  --gold: #98702D;
+  --gold-light: #765116;
+  --gold-soft: #C5A568;
+}
+html[data-theme="light"] .madar-app :is(
+  .eyebrow,.text-link,.supplier-link,.catalog-eyebrow,
+  .catalog-heading h2,.market-highlights-browse,.market-highlight-type,
+  .market-highlight-details-link,.market-highlight-seller button,
+  .service-type,.service-contact-button,.service-contact-links a,
+  .admin-heading .eyebrow,.admin-tabs button.active,.admin-panel h3,
+  .admin-notice,.madar-profile-public-business h3
+),
+html[data-theme="light"] .admin-console :is(
+  .admin-ad-schedule-heading strong,.admin-ad-date-field > span,
+  .admin-ad-trader-menu button:hover,
+  .admin-ad-trader-menu button[aria-selected="true"],
+  .admin-ad-schedule-summary,.admin-ad-chevron,.admin-ad-trader-check
+) {
+  color: #765116 !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .madar-app :is(.gold-dot,.category-info svg,.supplier-icon,.feature-icon),
+html[data-theme="light"] .admin-console .admin-ad-type-icon {
+  color: #98702D;
+}
