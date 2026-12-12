@@ -10096,16 +10096,20 @@ html[data-theme="light"] .madar-app :is(
 }
 
 
-/* MADAR light theme: one consistent gold tone across all gold UI elements. */
+/* MADAR light theme: rich, opaque dark-gold scale for clear contrast.
+   Dark theme is intentionally untouched; lighter gold is limited to decoration. */
 html[data-theme="light"] {
-  --gold: #8B6428;
-  --gold-light: #8B6428;
+  --gold: #765116;
+  --gold-light: #765116;
   --gold-soft: #8B6428;
+  --gold-tint: #E8D8B5;
+  --border: rgba(118,81,22,.22);
+  --border-strong: rgba(118,81,22,.42);
 }
 html[data-theme="light"] .madar-app,
 html[data-theme="light"] .admin-console {
-  --gold: #8B6428;
-  --gold-light: #8B6428;
+  --gold: #765116;
+  --gold-light: #765116;
   --gold-soft: #8B6428;
 }
 html[data-theme="light"] .madar-app :is(
@@ -10137,7 +10141,7 @@ html[data-theme="light"] .admin-console :is(
   .admin-ad-chevron,
   .admin-ad-trader-check
 ) {
-  color: #8B6428 !important;
+  color: #68470F !important;
   -webkit-text-fill-color: currentColor;
   opacity: 1 !important;
 }
