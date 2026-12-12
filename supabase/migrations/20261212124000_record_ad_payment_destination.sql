@@ -1,0 +1,1 @@
+alter table public.hf_paid_ad_requests add column if not exists payment_destination text;
