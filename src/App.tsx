@@ -386,7 +386,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;target_url:string}|null>(null);
+  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;video_url:string|null;target_url:string}|null>(null);
 
   useEffect(() => {
     const client = supabase;
@@ -395,7 +395,7 @@ export default function App() {
     const loadHomepageAdvertisement = async () => {
       const { data, error } = await client
         .from("hf_advertisements")
-        .select("title,image_url,target_url,starts_at,ends_at")
+        .select("title,image_url,video_url,target_url,starts_at,ends_at")
         .eq("placement", "home_featured")
         .eq("is_active", true)
         .order("created_at", { ascending: false });
@@ -410,7 +410,7 @@ export default function App() {
         (!ad.ends_at || new Date(ad.ends_at).getTime() > now)
       );
       setHomepageAdvertisement(current
-        ? { title: current.title, image_url: current.image_url, target_url: current.target_url }
+        ? { title: current.title, image_url: current.image_url, video_url: current.video_url||null, target_url: current.target_url }
         : null
       );
     };
@@ -1515,7 +1515,7 @@ export default function App() {
             <section className={`madar-ad-space ${homepageAdvertisement ? "has-live-ad" : ""}`} aria-labelledby="madar-ad-title">
               {homepageAdvertisement ? (
                 <a className="madar-live-ad" href={homepageAdvertisement.target_url} target="_blank" rel="noopener noreferrer" aria-label={homepageAdvertisement.title}>
-                  <img src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" onError={() => setHomepageAdvertisement(null)} />
+                  {homepageAdvertisement.video_url ? <video className="madar-live-ad-media" src={homepageAdvertisement.video_url} autoPlay muted loop playsInline preload="metadata" aria-label={homepageAdvertisement.title} onError={() => setHomepageAdvertisement(null)} /> : <img className="madar-live-ad-media" src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" onError={() => setHomepageAdvertisement(null)} />}
                   <span className="madar-live-ad-copy">
                     <span className="madar-ad-eyebrow"><span className="madar-ad-status-dot" />{isArabic ? "إعلان مميز" : "FEATURED ADVERTISEMENT"}</span>
                     <strong id="madar-ad-title">{homepageAdvertisement.title}</strong>
