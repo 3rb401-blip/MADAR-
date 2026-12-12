@@ -10154,3 +10154,55 @@ html[data-theme="light"] .madar-app :is(
   text-shadow: none;
   filter: none;
 }
+
+
+/* Light-mode text safety net: prevent dark-theme white/transparent text from
+   disappearing on pale surfaces after switching themes. */
+html[data-theme="light"] .madar-app :is(
+  h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,
+  .description,.subtitle,.caption,.helper-text,.empty-state,
+  .product-title,.product-description,.seller-name,.seller-meta,
+  .market-highlight-meta,.market-highlights-empty,
+  .market-highlights-empty-state p,.service-card p,.service-card small,
+  .admin-heading p,.admin-panel p,.admin-panel small
+),
+html[data-theme="light"] .admin-console :is(
+  h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,
+  .description,.subtitle,.caption,.helper-text,.empty-state,
+  .admin-ad-info strong,.admin-ad-info small,.admin-ad-info a,
+  .admin-ad-schedule-heading small,.admin-ad-date-field small,
+  .admin-ad-image-picker small
+) {
+  color: #26342e !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: currentColor !important;
+  visibility: visible;
+}
+html[data-theme="light"] .madar-app :is(
+  input,textarea,select,option
+),
+html[data-theme="light"] .admin-console :is(
+  input,textarea,select,option
+) {
+  color: #26342e;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-theme="light"] .madar-app :is(
+  .eyebrow,.text-link,.supplier-link,.catalog-eyebrow,
+  .catalog-heading h2,.market-highlights-browse,.market-highlight-type,
+  .market-highlight-details-link,.market-highlight-seller button,
+  .service-type,.service-contact-button,.service-contact-links a,
+  .admin-heading .eyebrow,.admin-tabs button.active,.admin-panel h3,
+  .admin-notice,.madar-profile-public-business h3
+),
+html[data-theme="light"] .admin-console :is(
+  .admin-ad-schedule-heading strong,.admin-ad-date-field > span,
+  .admin-ad-trader-menu button:hover,
+  .admin-ad-trader-menu button[aria-selected="true"],
+  .admin-ad-schedule-summary,.admin-ad-type-icon,
+  .admin-ad-chevron,.admin-ad-trader-check
+) {
+  color: #68470F !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+}
