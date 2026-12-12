@@ -10324,3 +10324,42 @@ html[data-theme="light"] .madar-app .madar-profile-page .madar-trader-qr-grid :i
   visibility: visible !important;
   -webkit-text-fill-color: currentColor !important;
 }
+
+
+/* Homepage light theme: keep the photographic hero cinematic and its text legible.
+   The global light-theme text-visibility rule must not turn hero copy dark. */
+html[data-theme="light"] .madar-app .hero {
+  background: #080808 !important;
+  color: #fff !important;
+}
+html[data-theme="light"] .madar-app .hero :is(h1, .hero-description, .hero-note, .hero-bottom, .hero-caption, .hero-slide-caption) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html[data-theme="light"] .madar-app .hero .hero-description {
+  color: rgba(255,255,255,.88) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.88) !important;
+}
+html[data-theme="light"] .madar-app .hero .hero-note,
+html[data-theme="light"] .madar-app .hero .hero-bottom {
+  color: rgba(255,255,255,.72) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.72) !important;
+}
+html[data-theme="light"] .madar-app .hero .hero-label,
+html[data-theme="light"] .madar-app .hero h1 span {
+  color: #D7B36C !important;
+  -webkit-text-fill-color: #D7B36C !important;
+}
+html[data-theme="light"] .madar-app .hero .secondary-button {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: #C5A568;
+}
+html[data-theme="light"] .madar-app .hero .primary-button {
+  color: #17130c !important;
+  -webkit-text-fill-color: #17130c !important;
+  background: #C5A568;
+  border-color: #C5A568;
+}
