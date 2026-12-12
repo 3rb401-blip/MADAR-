@@ -336,6 +336,13 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
     try { await navigator.clipboard.writeText(value); setNotice(ar ? "تم نسخ الرابط." : "Link copied."); }
     catch { setError(ar ? "تعذر نسخ الرابط؛ انسخه من شريط العنوان." : "Could not copy the link."); }
   }
+  async function copyTraderPhone() {
+    const value = phone.trim();
+    if (!value) return;
+    try { await navigator.clipboard.writeText(value); setNotice(ar ? "تم نسخ رقم الهاتف." : "Phone number copied."); }
+    catch { setError(ar ? "تعذر نسخ رقم الهاتف." : "Could not copy the phone number."); }
+  }
+
   async function copyTraderCode() {
     if (!profile?.trader_code) return;
     try { await navigator.clipboard.writeText(profile.trader_code); setNotice(ar ? "تم نسخ كود التاجر." : "Trader code copied."); }
@@ -531,6 +538,7 @@ export default function UserProfile({ language, profileId, viewerId, onDashboard
         </>}
         {profile?.account_type === "trader" && <section className="madar-trader-share">
           <div className="madar-trader-share-heading"><QrCode size={19}/><h3>{ar ? "روابط وQR المعرض" : "Store links & QR codes"}</h3></div>
+          <div className="madar-trader-code-panel"><div><small>{ar ? "رقم الهاتف" : "PHONE NUMBER"}</small><strong dir="ltr">{formatQrPhone(phone) || (ar ? "غير مضاف" : "Not provided")}</strong><span>{ar ? "رقم الاتصال المسجل لدى التاجر." : "Trader's registered contact number."}</span></div><button type="button" className="secondary-button" onClick={() => void copyTraderPhone()} disabled={!phone.trim()}><Copy size={15}/>{ar ? "نسخ رقم الهاتف" : "Copy phone"}</button></div>
           {profile.trader_code && <div className="madar-trader-code-panel"><div><small>{ar ? "رقم التعريف الفريد للتاجر" : "UNIQUE TRADER IDENTIFICATION CODE"}</small><strong dir="ltr">{profile.trader_code}</strong><span>{ar ? "استخدم هذا الرقم للوصول إلى حساب التاجر بسهولة." : "Use this number to find this trader on MADAR."}</span></div><button type="button" className="secondary-button" onClick={() => void copyTraderCode()}><Copy size={15}/>{ar ? "نسخ الكود" : "Copy code"}</button></div>}
           <div className="madar-trader-share-links">
             <div><strong>{ar ? "رابط الحساب" : "Profile link"}</strong><code>{profileUrl}</code><button type="button" className="secondary-button" onClick={() => void copyLink(profileUrl)}><Copy size={15}/>{ar ? "نسخ الرابط" : "Copy link"}</button></div>
