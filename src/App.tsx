@@ -1152,6 +1152,8 @@ export default function App() {
 
           </nav>
 
+          {page === "home" && (
+            <>
           <div className="header-search-row">
           <form
             className="header-search"
@@ -1292,6 +1294,9 @@ export default function App() {
               </div>
             )}
           </div>
+            </>
+          )}
+
         </div>
       </header>
 
