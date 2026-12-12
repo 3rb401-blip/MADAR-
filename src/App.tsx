@@ -17,7 +17,8 @@ import {
   Building2,
   Globe,
   UserRound,
-  Layers3,
+  UsersRound,
+  ArrowLeftRight,
   ShieldCheck,
   Sun,
   Moon,
@@ -1244,8 +1245,8 @@ export default function App() {
             {userId && (
               <div className="madar-account-switcher-wrap">
                 <button className="madar-account-switcher-trigger" type="button" aria-expanded={accountSwitcherOpen} onClick={() => setAccountSwitcherOpen((open) => !open)} disabled={accountSwitchBusy}>
-                  <Layers3 size={16} />
-                  <span>{isArabic ? "تبديل الحساب" : "Switch account"}</span>
+                  <span className="madar-account-switcher-icon" aria-hidden="true"><UsersRound size={17} /><ArrowLeftRight size={12} /></span>
+                  <span>{isArabic ? "تبديل الحسابات" : "Switch accounts"}</span>
                   <span className="madar-account-count">{knownGoogleAccounts.length || 1}</span>
                 </button>
                 {accountSwitcherOpen && createPortal(
