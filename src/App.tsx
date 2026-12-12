@@ -387,7 +387,10 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [page, setPage] = useState<Page>(getCurrentPage);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [homepageAdvertisement, setHomepageAdvertisement] = useState<{title:string;image_url:string;video_url:string|null;target_url:string}|null>(null);
+  type HomepageAd = {title:string;image_url:string;video_url:string|null;target_url:string};
+  const [homepageAdvertisements, setHomepageAdvertisements] = useState<HomepageAd[]>([]);
+  const [activeHomepageAdIndex, setActiveHomepageAdIndex] = useState(0);
+  const homepageAdvertisement = homepageAdvertisements[activeHomepageAdIndex] ?? null;
   const [paidAdOpen, setPaidAdOpen] = useState(false);
 
   useEffect(() => {
@@ -407,14 +410,12 @@ export default function App() {
       }
       if (cancelled) return;
       const now = Date.now();
-      const current = (data ?? []).find((ad) =>
+      const activeAds = (data ?? []).filter((ad) =>
         (!ad.starts_at || new Date(ad.starts_at).getTime() <= now) &&
         (!ad.ends_at || new Date(ad.ends_at).getTime() > now)
-      );
-      setHomepageAdvertisement(current
-        ? { title: current.title, image_url: current.image_url, video_url: current.video_url||null, target_url: current.target_url }
-        : null
-      );
+      ).map((ad) => ({ title: ad.title, image_url: ad.image_url, video_url: ad.video_url||null, target_url: ad.target_url }));
+      setHomepageAdvertisements(activeAds);
+      setActiveHomepageAdIndex(0);
     };
     void loadHomepageAdvertisement();
     const channel = client
@@ -435,6 +436,14 @@ export default function App() {
       void client.removeChannel(channel);
     };
   }, [page]);
+  useEffect(() => {
+    if (homepageAdvertisements.length < 2) return;
+    const rotation = window.setInterval(() => {
+      setActiveHomepageAdIndex((current) => (current + 1) % homepageAdvertisements.length);
+    }, 8000);
+    return () => window.clearInterval(rotation);
+  }, [homepageAdvertisements.length]);
+
   const [heroTouchStartX, setHeroTouchStartX] = useState<number | null>(null);
   const [profileTargetId, setProfileTargetId] = useState<string | null>(getProfileTargetId);
 
@@ -1517,7 +1526,7 @@ export default function App() {
             <section className={`madar-ad-space ${homepageAdvertisement ? "has-live-ad" : ""}`} aria-labelledby="madar-ad-title">
               {homepageAdvertisement ? (
                 <a className="madar-live-ad" href={homepageAdvertisement.target_url} target="_blank" rel="noopener noreferrer" aria-label={homepageAdvertisement.title}>
-                  {homepageAdvertisement.video_url ? <video className="madar-live-ad-media" src={homepageAdvertisement.video_url} autoPlay muted loop playsInline preload="metadata" aria-label={homepageAdvertisement.title} onError={() => setHomepageAdvertisement(null)} /> : <img className="madar-live-ad-media" src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" onError={() => setHomepageAdvertisement(null)} />}
+                  {homepageAdvertisement.video_url ? <video className="madar-live-ad-media" src={homepageAdvertisement.video_url} autoPlay muted loop playsInline preload="metadata" aria-label={homepageAdvertisement.title} onError={() => { setHomepageAdvertisements((current) => current.filter((_, index) => index !== activeHomepageAdIndex)); setActiveHomepageAdIndex(0); }} /> : <img className="madar-live-ad-media" src={homepageAdvertisement.image_url} alt={homepageAdvertisement.title} loading="lazy" onError={() => setHomepageAdvertisement(null)} />}
                   <span className="madar-live-ad-copy">
                     <span className="madar-ad-eyebrow"><span className="madar-ad-status-dot" />{isArabic ? "إعلان مميز" : "FEATURED ADVERTISEMENT"}</span>
                     <strong id="madar-ad-title">{homepageAdvertisement.title}</strong>
