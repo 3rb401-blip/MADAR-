@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, CheckCircle2, Clock3, ExternalLink, Loader2, Save, Settings2, Wallet, XCircle } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./AdminPaidAdRequests.css";
 
 type Language="AR"|"EN";
 type WalletItem={provider:string;number:string};
