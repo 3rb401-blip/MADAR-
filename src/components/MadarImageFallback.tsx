@@ -12,7 +12,7 @@ type MadarImageFallbackProps = {
   imageStyle?: CSSProperties;
 };
 
-/** Consistent image fallback: a calm person avatar for profiles and branded stone marks for listings. */
+/** Neutral image fallback. Product photos must never receive an automatic MADAR watermark. */
 export default function MadarImageFallback({
   src,
   alt = "",
@@ -29,7 +29,7 @@ export default function MadarImageFallback({
 
   const isProfile = variant === "profile";
   const Icon = variant === "trader" ? Store : variant === "gallery" ? Images : isProfile ? UserRound : Gem;
-  const label = variant === "trader" ? "MADAR BUSINESS" : variant === "gallery" ? "MADAR SHOWROOM" : isProfile ? "" : "MADAR STONES";
+  const label = "";
 
   return (
     <div
@@ -68,35 +68,17 @@ export default function MadarImageFallback({
           borderRadius: "50%",
           display: "grid",
           placeItems: "center",
-          color: "#d7b56d",
-          border: "1px solid rgba(215,181,109,.9)",
-          outline: "1px solid rgba(215,181,109,.24)",
-          outlineOffset: "5px",
-          background: "radial-gradient(circle, rgba(215,181,109,.16), rgba(0,0,0,.24) 68%)",
-          boxShadow: "0 0 28px rgba(215,181,109,.14), inset 0 0 18px rgba(215,181,109,.1)",
+          color: "var(--muted)",
+          border: "1px solid var(--border)",
+          outline: "none",
+          outlineOffset: "0",
+          background: "color-mix(in srgb, var(--muted) 8%, var(--surface))",
+          boxShadow: "none",
         }}
       >
         <Icon size={isProfile ? 38 : 42} strokeWidth={1.45} />
       </span>
-      {!isProfile && (
-        <span
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: 9,
-            left: 8,
-            right: 8,
-            color: "#d7b56d",
-            fontSize: 9,
-            fontWeight: 700,
-            letterSpacing: "2px",
-            textAlign: "center",
-            opacity: .88,
-          }}
-        >
-          {label}
-        </span>
-      )}
+
     </div>
   );
 }
