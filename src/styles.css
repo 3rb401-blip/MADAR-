@@ -10730,3 +10730,11 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
     height:min(520px,calc(100dvh - 180px));
   }
 }
+
+
+/* Product detail: the global brand footer is redundant and visually distracting on mobile. */
+@media (max-width: 700px) {
+  .madar-app .footer.footer-product-hidden {
+    display: none !important;
+  }
+}
