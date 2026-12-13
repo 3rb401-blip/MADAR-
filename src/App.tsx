@@ -1635,10 +1635,6 @@ export default function App() {
               className="brand"
               href="/"
               aria-label="MADAR Home"
-              onClick={(event) => {
-                event.preventDefault();
-                navigateTo("/");
-              }}
             >
               <BrandLogo language={language} theme={theme} />
             </a>
