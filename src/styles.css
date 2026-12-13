@@ -10369,3 +10369,221 @@ html[data-theme="light"] .madar-app .hero .primary-button {
 .admin-ad-image-preview video{display:block;width:100%;height:100%;object-fit:cover}
 .madar-live-ad>.madar-live-ad-media{display:block;width:100%;height:100%;min-height:290px;max-height:380px;object-fit:cover;background:var(--surface-2)}
 @media(max-width:900px){.madar-live-ad>.madar-live-ad-media{min-height:160px;max-height:220px}}
+
+
+/* =========================================================
+   MADAR EXPERIENCE UPGRADE — tactile depth, clarity & speed
+   Visual-only layer: preserves all existing routes and actions.
+   ========================================================= */
+:root {
+  --madar-ease: cubic-bezier(.2,.75,.25,1);
+  --madar-gold-glow: 0 12px 34px rgba(190,151,77,.16);
+}
+.madar-app {
+  isolation: isolate;
+  text-rendering: optimizeLegibility;
+}
+.madar-app :is(button,a,[role="button"],input,select,textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+.madar-app :is(button,a,[role="button"]):focus-visible,
+.madar-app :is(input,select,textarea):focus-visible {
+  outline: 2px solid var(--gold, #c9a45c);
+  outline-offset: 3px;
+}
+.madar-app :is(.header,.site-header,.main-header) {
+  box-shadow: 0 10px 34px rgba(0,0,0,.12);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.madar-app .brand-logo {
+  filter: drop-shadow(0 5px 12px rgba(201,164,92,.22));
+}
+.madar-app .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.22);
+}
+.madar-app .hero::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 12px;
+  border: 1px solid rgba(226,195,132,.18);
+  border-radius: 22px;
+  pointer-events: none;
+}
+.madar-app .hero-background { transform: translateZ(0); }
+.madar-app .hero-slide {
+  filter: saturate(.88) contrast(1.04);
+  will-change: transform, opacity;
+}
+.madar-app .hero-content {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 2px 18px rgba(0,0,0,.24);
+}
+.madar-app .hero h1 {
+  letter-spacing: -.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.madar-app .hero-label {
+  box-shadow: inset 0 1px rgba(255,255,255,.12), 0 8px 26px rgba(0,0,0,.16);
+}
+.madar-app .hero-decoration {
+  filter: drop-shadow(0 28px 35px rgba(0,0,0,.24));
+  transform: perspective(1000px) rotateY(-7deg) rotateX(3deg);
+}
+.madar-app .stone-shape {
+  transform: translateZ(28px);
+  filter: drop-shadow(0 22px 30px rgba(0,0,0,.28));
+}
+.madar-app .hero-buttons :is(.primary-button,.secondary-button) {
+  min-height: 52px;
+  border-radius: 14px;
+  transition: transform .24s var(--madar-ease), box-shadow .24s var(--madar-ease), filter .24s ease;
+}
+.madar-app .hero-buttons :is(.primary-button,.secondary-button):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(0,0,0,.22), var(--madar-gold-glow);
+}
+.madar-app .hero-pagination-dot { transition: width .25s var(--madar-ease), transform .25s var(--madar-ease); }
+.madar-app .hero-pagination-dot:hover { transform: scale(1.25); }
+
+.madar-app .madar-ad-space {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 18px 46px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.08);
+  transform: translateZ(0);
+}
+.madar-app .madar-ad-space::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(201,164,92,.28);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.madar-app .madar-ad-art-frame {
+  transform: perspective(850px) rotateY(-9deg) rotateX(4deg) translateZ(12px);
+  box-shadow: 18px 22px 42px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.18);
+  transition: transform .45s var(--madar-ease);
+}
+.madar-app .madar-ad-space:hover .madar-ad-art-frame {
+  transform: perspective(850px) rotateY(-3deg) rotateX(1deg) translateZ(24px);
+}
+.madar-app .madar-ad-booking-cta button {
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(190,151,77,.2);
+  transition: transform .2s var(--madar-ease), box-shadow .2s ease;
+}
+.madar-app .madar-ad-booking-cta button:hover { transform: translateY(-2px); box-shadow: 0 15px 34px rgba(190,151,77,.25); }
+
+.madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card) {
+  border-radius: 20px;
+  overflow: hidden;
+  transform: translateZ(0);
+  box-shadow: 0 10px 28px rgba(0,0,0,.075), inset 0 1px rgba(255,255,255,.06);
+  transition: transform .28s var(--madar-ease), box-shadow .28s var(--madar-ease), border-color .28s ease;
+}
+.madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 42px rgba(0,0,0,.14), 0 0 0 1px rgba(201,164,92,.14);
+}
+.madar-app .market-highlight-image {
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(201,164,92,.12), rgba(0,0,0,.08));
+}
+.madar-app .market-highlight-image img,
+.madar-app .directory-logo {
+  transition: transform .5s var(--madar-ease), filter .35s ease;
+}
+.madar-app .market-highlight-card:hover .market-highlight-image img { transform: scale(1.055); }
+.madar-app .market-highlight-copy { padding: 18px; }
+.madar-app .market-highlight-price { text-shadow: 0 3px 14px rgba(190,151,77,.15); }
+.madar-app .market-highlight-seller {
+  border-top: 1px solid var(--border, rgba(201,164,92,.18));
+  background: linear-gradient(180deg, transparent, rgba(201,164,92,.035));
+}
+.madar-app .directory-card {
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+.madar-app .directory-card-top { gap: 13px; }
+.madar-app .directory-logo {
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.madar-app .directory-card-actions :is(button,a),
+.madar-app .directory-contact {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.madar-app .directory-quick-filters button {
+  border-radius: 999px;
+  transition: transform .2s var(--madar-ease), background .2s ease;
+}
+.madar-app .directory-quick-filters button:hover { transform: translateY(-2px); }
+
+.madar-app :is(input,select,textarea) {
+  border-radius: 14px;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.madar-app :is(input,select,textarea):focus {
+  box-shadow: 0 0 0 4px rgba(190,151,77,.12);
+}
+.madar-app :is(.primary-button,.secondary-button,.catalog-back-button,.directory-profile,.directory-contact) {
+  transition: transform .2s var(--madar-ease), box-shadow .2s ease, background .2s ease;
+}
+.madar-app :is(.primary-button,.secondary-button,.catalog-back-button,.directory-profile,.directory-contact):active {
+  transform: translateY(1px) scale(.985);
+}
+.madar-app .section-heading h2,
+.madar-app .catalog-heading h2 {
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+.madar-app :is(.section,.catalog-page,.business-directory) {
+  scroll-margin-top: 100px;
+}
+.madar-app :is(.market-offer-modal,.auth-modal,.modal-content) {
+  border-radius: 24px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.32), 0 0 0 1px rgba(201,164,92,.12);
+}
+.madar-app :is(.market-offer-modal-close,.modal-close) {
+  border-radius: 50%;
+  transition: transform .2s var(--madar-ease), background .2s ease;
+}
+.madar-app :is(.market-offer-modal-close,.modal-close):hover { transform: rotate(8deg) scale(1.06); }
+
+html[data-theme="light"] .madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card) {
+  background: linear-gradient(155deg, #fffefa 0%, #f7f3e9 100%);
+  border-color: rgba(137,103,45,.22);
+  box-shadow: 0 12px 30px rgba(61,48,25,.075), inset 0 1px #fff;
+}
+html[data-theme="light"] .madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card):hover {
+  box-shadow: 0 20px 42px rgba(61,48,25,.12), 0 0 0 1px rgba(152,112,45,.2);
+}
+html[data-theme="dark"] .madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card) {
+  background: linear-gradient(150deg, rgba(43,42,35,.98), rgba(27,27,24,.98));
+  border-color: rgba(201,164,92,.2);
+}
+@media (max-width: 760px) {
+  .madar-app .hero { border-radius: 0 0 22px 22px; }
+  .madar-app .hero::before { inset: 7px; border-radius: 17px; }
+  .madar-app .hero-decoration { opacity: .16; transform: scale(.76); }
+  .madar-app :is(.market-highlight-card,.directory-card,.feature-card,.catalog-card,.product-card,.stone-card):hover { transform: none; }
+  .madar-app .market-highlight-copy { padding: 14px; }
+  .madar-app :is(.directory-card-actions button,.directory-contact) { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .madar-app *, .madar-app *::before, .madar-app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
