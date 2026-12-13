@@ -10762,9 +10762,10 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
     border-radius: 18px !important;
   }
   /* A brand/logo element must not appear as a separate block between the product photo and specs. */
-  .stone-modal-body > .brand-logo,
-  .stone-modal-body > img[src*="madar-icon"],
-  .stone-modal-body > img[src*="logo"],
+  .stone-modal-body .brand-logo,
+  .stone-modal-body img[src*="madar-icon"],
+  .stone-modal-body img[src*="logo"],
+  .stone-modal-body [class*="brand-logo"],
   .stone-modal-body .stone-detail-brand-logo,
   .stone-modal-body .madar-watermark-preview {
     display: none !important;
