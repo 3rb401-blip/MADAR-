@@ -10789,3 +10789,22 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
     margin-top: 18px !important;
   }
 }
+
+
+/* Registration account-type selection */
+.madar-account-type-choice { display: grid; gap: 10px; margin-bottom: 2px; }
+.madar-account-type-choice > p { margin: 0; color: var(--text); font-size: 14px; font-weight: 750; }
+.madar-account-type-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.madar-account-type-options button {
+  min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--input);
+  color: var(--text); font: inherit; font-weight: 750; cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.madar-account-type-options button.selected {
+  border-color: var(--gold); background: rgba(198,161,91,.14); color: var(--gold-light);
+}
+.madar-google-setup-mark {
+  display: block; width: 64px; height: 64px; object-fit: contain; padding: 0;
+  border: 0; border-radius: 0; background: transparent;
+}
