@@ -53,24 +53,27 @@ async function removeListingMedia(urls:string[],userId:string,bucket:"listing-im
 async function compressListingImage(file:File):Promise<File>{
  if(!file.type.startsWith("image/"))throw new Error("Unsupported image file.");
  if(typeof createImageBitmap!=="function")throw new Error("لا يمكن تجهيز العلامة المائية على هذا الجهاز. حدّث المتصفح وحاول مرة أخرى.");
- const bitmap=await createImageBitmap(file);
+ const [bitmap,logo]=await Promise.all([
+  createImageBitmap(file),
+  new Promise<HTMLImageElement>((resolve,reject)=>{
+   const image=new Image();
+   image.onload=()=>resolve(image);
+   image.onerror=()=>reject(new Error("تعذر تحميل شعار MADAR لإضافته إلى الصورة."));
+   image.src="/madar-icon.svg";
+  })
+ ]);
  try{
   const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement("canvas");
   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   const context=canvas.getContext("2d");if(!context)throw new Error("Image processing is unavailable.");
   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  const fontSize=Math.max(18,Math.round(Math.min(canvas.width,canvas.height)*0.055));
-  const pad=Math.max(12,Math.round(fontSize*0.55));
+  const logoSize=Math.round(Math.min(canvas.width,canvas.height)*0.24);
+  const x=Math.round((canvas.width-logoSize)/2);
+  const y=Math.round((canvas.height-logoSize)/2);
   context.save();
-  context.font=`700 ${fontSize}px Arial, sans-serif`;
-  context.textAlign="right";
-  context.textBaseline="bottom";
-  context.shadowColor="rgba(0,0,0,.72)";
-  context.shadowBlur=Math.max(3,fontSize*.22);
-  context.shadowOffsetX=1;context.shadowOffsetY=1;
-  context.fillStyle="rgba(255,255,255,.78)";
-  context.fillText("◆ MADAR",canvas.width-pad,canvas.height-pad);
+  context.globalAlpha=0.19;
+  context.drawImage(logo,x,y,logoSize,logoSize);
   context.restore();
   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Watermarked image export failed.")),"image/webp",0.84));
   return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
