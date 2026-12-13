@@ -449,6 +449,7 @@ export default function App() {
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [accountWelcomeName, setAccountWelcomeName] = useState<string>("");
   const [authReady, setAuthReady] = useState(false);
   const [googleProfileSetupOpen, setGoogleProfileSetupOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -677,6 +678,30 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setAccountWelcomeName("");
+      return;
+    }
+    let active = true;
+    void (async () => {
+      try {
+        const [profileResult, businessResult] = await Promise.all([
+          supabase.from("hf_profiles").select("full_name").eq("user_id", userId).maybeSingle(),
+          supabase.from("hf_business_profiles").select("business_name").eq("user_id", userId).maybeSingle(),
+        ]);
+        if (!active) return;
+        setAccountWelcomeName(
+          (businessResult.data?.business_name || profileResult.data?.full_name || "").trim()
+        );
+      } catch (error) {
+        console.error("MADAR welcome name could not be loaded:", error);
+        if (active) setAccountWelcomeName("");
+      }
+    })();
+    return () => { active = false; };
+  }, [userId]);
 
   // First-time Google users must complete their MADAR profile before using account features.
   useEffect(() => {
@@ -1303,7 +1328,7 @@ export default function App() {
       </header>
 
       <div className="announcement">
-        <span>{t.announcement}</span>
+        <span>{userId ? (accountWelcomeName ? (isArabic ? `مرحباً، ${accountWelcomeName}` : `Welcome, ${accountWelcomeName}`) : (isArabic ? "مرحباً بك في MADAR" : "Welcome to MADAR")) : t.announcement}</span>
       </div>
 
       <main>
