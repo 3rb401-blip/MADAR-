@@ -107,7 +107,7 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
   return (
     <div className="madar-google-setup-overlay">
       <section className="madar-google-setup-card" dir={ar ? "rtl" : "ltr"} lang={language.toLowerCase()} role="dialog" aria-modal="true" aria-labelledby="madar-google-setup-title">
-        <div className="madar-google-setup-mark">M</div>
+        <img className="madar-google-setup-mark" src="/madar-icon.svg?v=7" alt="MADAR" />
         <span className="madar-google-setup-eyebrow">{t.eyebrow}</span>
         <h1 id="madar-google-setup-title">{t.title}</h1>
         <p className="madar-google-setup-description">{t.description}</p>
