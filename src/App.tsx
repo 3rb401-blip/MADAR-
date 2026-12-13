@@ -1497,7 +1497,6 @@ export default function App() {
 
                 <div className="stone-shape">
                   <Gem size={105} strokeWidth={0.7} />
-                  <span>M</span>
                 </div>
 
                 <div className="decoration-caption">
