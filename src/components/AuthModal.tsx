@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import type { FormEvent } from "react";
-import { Chrome, Loader2, X } from "lucide-react";
+import { Chrome, Loader2, X, ShoppingBag, Store } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
@@ -17,7 +17,7 @@ type AuthModalProps = {
 const copy = {
   AR: {
     title: "مرحبًا بك في MADAR",
-    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",
+    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",\n    chooseRole: "هتستخدم مدار بصفتك إيه؟",\n    buyer: "مشتري",\n    trader: "تاجر",
     action: "المتابعة باستخدام Google",
     loading: "جارٍ تحويلك إلى Google...",
     note: "لن تحتاج إلى كلمة مرور جديدة. استخدم حساب Google الخاص بك.",
@@ -28,7 +28,7 @@ const copy = {
   },
   EN: {
     title: "Welcome to MADAR",
-    description: "Sign in or create your account securely with Google.",
+    description: "Sign in or create your account securely with Google.",\n    chooseRole: "How will you use MADAR?",\n    buyer: "Buyer",\n    trader: "Trader",
     action: "Continue with Google",
     loading: "Redirecting to Google...",
     note: "No new password is needed. Use your Google account.",
