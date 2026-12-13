@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Search, SlidersHorizontal, Gem, MapPin, Layers3, RefreshCw, X, MessageCircle, Heart, Share2,
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy, Plus,
@@ -1130,7 +1131,7 @@ export default function StoneCatalog({
         </div>
       )}
       {favoriteNotice && <div className="stone-catalog-notice" role="status">{favoriteNotice}<button type="button" onClick={()=>setFavoriteNotice("")}><X size={14}/></button></div>}
-      {selectedStone && (
+      {selectedStone && createPortal((
         <div className="stone-modal-overlay" onClick={() => setSelectedStone(null)} role="presentation">
           <div
             className="stone-modal"
@@ -1288,7 +1289,7 @@ export default function StoneCatalog({
             })()}
           </div>
         </div>
-      )}
+      ), document.body)}
       {shareTarget && <ShareDialog open={!!shareTarget} onClose={()=>setShareTarget(null)} title={shareTarget.title} url={`/product/${shareTarget.id}`} image={shareTarget.image_url} language={language}/>}
     </section>
   );
