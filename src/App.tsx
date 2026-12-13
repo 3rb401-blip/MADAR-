@@ -1655,7 +1655,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="footer">
+      <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
         <div className="footer-main">
           <div className="footer-brand">
             <a
