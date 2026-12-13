@@ -54,6 +54,7 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
     }
     setLoading(true);
     try {
+      if (initialMode === "register") localStorage.setItem("madar-selected-account-role", accountType);
       const isNative = Capacitor.isNativePlatform();
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
