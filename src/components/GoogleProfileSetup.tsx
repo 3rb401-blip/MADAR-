@@ -75,6 +75,11 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
 
     setLoading(true);
     try {
+      const selectedRole = localStorage.getItem("madar-selected-account-role");
+      const role = selectedRole === "trader" ? "trader" : "buyer";
+      const { error: roleError } = await supabase.rpc("hf_set_accounts", { p_types: [role] });
+      if (roleError) throw roleError;
+      localStorage.removeItem("madar-selected-account-role");
       const { error: profileError } = await supabase.from("hf_profiles").upsert({
         user_id: userId,
         full_name: name,
