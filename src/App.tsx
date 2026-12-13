@@ -453,6 +453,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [googleProfileSetupOpen, setGoogleProfileSetupOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPreviewRole, setAdminPreviewRole] = useState<"buyer" | "trader" | null>(null);
   const [adminCheckReady, setAdminCheckReady] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings" | "inquiries">("profile");
@@ -1412,13 +1413,35 @@ export default function App() {
             <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} onMessage={(id) => openMessages(id)} />
           </section>
         ) : page === "admin" ? (
-          <section className="catalog-page">
-            <div className="catalog-page-top">
-              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17}/>{t.backHome}</button>
-              <span className="catalog-page-brand">MADAR / ADMIN</span>
-            </div>
-            <AdminDashboard language={language} />
-          </section>
+          adminPreviewRole ? (
+            <section className="catalog-page admin-mode-preview">
+              <div className="catalog-page-top">
+                <button className="catalog-back-button" onClick={() => { setAdminPreviewRole(null); navigateTo("/admin"); }} type="button"><ArrowLeft size={17}/>{isArabic ? "العودة للإدارة" : "Back to administration"}</button>
+                <span className="catalog-page-brand">MADAR / {adminPreviewRole === "buyer" ? (isArabic ? "وضع المشتري" : "BUYER MODE") : (isArabic ? "وضع التاجر" : "TRADER MODE")}</span>
+              </div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"14px 18px",margin:"0 0 18px",border:"1px solid var(--gold, #c7a45b)",borderRadius:16,background:"var(--surface, rgba(20,20,20,.06))"}}>
+                <div><strong>{isArabic ? "أنت تتصفح المنصة بوضع تجريبي للمدير" : "Administrator preview mode"}</strong><div style={{fontSize:13,opacity:.78,marginTop:4}}>{isArabic ? "حسابك وصلاحيات الإدارة لم تتغير." : "Your administrator account and permissions are unchanged."}</div></div>
+                <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                  <button type="button" className="secondary-button" onClick={() => setAdminPreviewRole("buyer")}>{isArabic ? "المشتري" : "Buyer"}</button>
+                  <button type="button" className="secondary-button" onClick={() => setAdminPreviewRole("trader")}>{isArabic ? "التاجر" : "Trader"}</button>
+                  <button type="button" className="primary-button" onClick={() => { setAdminPreviewRole(null); navigateTo("/admin"); }}>{isArabic ? "إنهاء التبديل" : "Exit preview"}</button>
+                </div>
+              </div>
+              {adminPreviewRole === "buyer" ? (
+                <StoneCatalog language={language} mode="buy" initialSearch={search} />
+              ) : (
+                <TraderDashboard language={language} initialTab="profile" onOpenCreateListing={() => navigateTo("/dashboard/new-listing")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
+              )}
+            </section>
+          ) : (
+            <section className="catalog-page">
+              <div className="catalog-page-top">
+                <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17}/>{t.backHome}</button>
+                <span className="catalog-page-brand">MADAR / ADMIN</span>
+              </div>
+              <AdminDashboard language={language} onSwitchMode={setAdminPreviewRole} />
+            </section>
+          )
         ) : page === "listing-create" ? (
           <section className="catalog-page trader-create-route">
             <div className="catalog-page-top trader-page-top">
@@ -1715,7 +1738,7 @@ export default function App() {
         <button type="button" className={page === "market" ? "active" : ""} aria-current={page === "market" ? "page" : undefined} onClick={openMarket}>
           <Store size={20} strokeWidth={page === "market" ? 2.4 : 1.9}/><span>{isArabic ? "السوق" : "Market"}</span>
         </button>
-        {isTrader ? (
+        {(isTrader || (isAdmin && adminPreviewRole === "trader")) ? (
           <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "مساحة التاجر" : "Trader workspace"} title={isArabic ? "مساحة التاجر" : "Trader workspace"}>
             <Plus size={21} strokeWidth={2.6}/><span>{isArabic ? "إضافة" : "Create"}</span>
           </button>
