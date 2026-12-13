@@ -10380,7 +10380,7 @@ html[data-theme="light"] .madar-app .hero .primary-button {
   --madar-gold-glow: 0 12px 34px rgba(190,151,77,.16);
 }
 .madar-app {
-  isolation: isolate;
+  /* Do not isolate the whole app: fixed dialogs must stack above the site header/navigation. */
   text-rendering: optimizeLegibility;
 }
 .madar-app :is(button,a,[role="button"],input,select,textarea) {
