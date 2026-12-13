@@ -10638,3 +10638,95 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
   .hero h1 { max-width: 540px; font-size: clamp(38px, 5vw, 58px); }
   .hero-description { max-width: 440px; }
 }
+
+
+/* Mobile marketplace polish: compact page header, clearer hierarchy and safe space for fixed controls. */
+.madar-app > .announcement{
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 14px;
+  text-align:center;
+  font-size:13px;
+  line-height:1.4;
+  font-weight:700;
+}
+.madar-app > .announcement span{
+  max-width:min(100%, 720px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media(max-width:700px){
+  .madar-app .catalog-page-top{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:14px 14px 0;
+    margin-bottom:4px;
+  }
+  .madar-app .catalog-page-top .catalog-back-button{
+    min-height:46px;
+    padding:9px 13px;
+    border-radius:12px;
+    font-size:14px;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .madar-app .catalog-page-brand{
+    min-width:0;
+    font-size:10px;
+    letter-spacing:.04em;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+  }
+  .madar-app .stone-catalog{
+    padding:18px 14px calc(150px + env(safe-area-inset-bottom,0px));
+  }
+  .madar-app .stone-catalog .catalog-heading{
+    margin:0 auto 18px;
+  }
+  .madar-app .stone-catalog .catalog-heading h2{
+    margin:12px 0 8px;
+    font-size:clamp(24px,6.4vw,30px);
+    line-height:1.3;
+  }
+  .madar-app .stone-catalog .catalog-heading>p{
+    max-width:36rem;
+    margin:0 auto;
+    font-size:13px;
+    line-height:1.75;
+  }
+  .madar-app .stone-catalog .catalog-mode-indicator{
+    margin-top:12px;
+  }
+  .madar-app .stone-catalog .catalog-filter-panel{
+    margin-bottom:15px;
+    padding:13px;
+  }
+  .madar-app .stone-catalog .catalog-search{
+    min-height:50px;
+  }
+  .madar-app .stone-catalog .catalog-results{
+    margin-bottom:12px;
+  }
+  .madar-app .stone-catalog .stone-grid{
+    padding-bottom:18px;
+  }
+  .madar-app .madar-support{
+    inset-inline-end:12px;
+    bottom:calc(102px + env(safe-area-inset-bottom,0px));
+  }
+  .madar-app .madar-support-launcher{
+    min-height:44px;
+    padding:0 14px;
+    font-size:13px;
+    box-shadow:0 5px 18px rgba(0,0,0,.25);
+  }
+  .madar-app .madar-support-panel{
+    bottom:54px;
+    height:min(520px,calc(100dvh - 180px));
+  }
+}
