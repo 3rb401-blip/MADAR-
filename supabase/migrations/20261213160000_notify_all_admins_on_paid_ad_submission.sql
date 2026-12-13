@@ -12,7 +12,7 @@ begin
          null,
          false
   from public.hf_admins a
-  where a.user_id is distinct from new.user_id;
+;
   return new;
 end;
 $$;
