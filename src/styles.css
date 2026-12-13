@@ -10742,11 +10742,17 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
 
 /* Mobile stone details dialog: suppress stray site-brand marks and keep the dialog above app chrome. */
 @media (max-width: 700px) {
+  /* Keep the fixed navigation/logo visible, but always behind the product dialog. */
   body:has(.stone-modal-overlay) .madar-bottom-nav,
   body:has(.stone-modal-overlay) .mobile-bottom-nav,
   body:has(.stone-modal-overlay) .madar-support,
   body:has(.stone-modal-overlay) .madar-support-launcher {
-    display: none !important;
+    z-index: 1000 !important;
+  }
+  body:has(.stone-modal-overlay) .stone-modal-overlay {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    isolation: isolate;
   }
   .stone-modal-overlay {
     z-index: 2147483647 !important;
