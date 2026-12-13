@@ -1430,7 +1430,7 @@ export default function App() {
               {adminPreviewRole === "buyer" ? (
                 <StoneCatalog language={language} mode="buy" initialSearch={search} />
               ) : (
-                <TraderDashboard language={language} initialTab="profile" onOpenCreateListing={() => navigateTo("/dashboard/new-listing")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
+                <TraderDashboard language={language} isAdminPreview initialTab="profile" onOpenCreateListing={() => navigateTo("/dashboard/new-listing")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
               )}
             </section>
           ) : (
