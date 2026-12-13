@@ -765,7 +765,7 @@ export default function App() {
     let active = true;
     const loadUnread = async () => {
       let unreadQuery = client.from("hf_notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
-      if (isTrader) unreadQuery = unreadQuery.eq("type", "inquiry");
+      if (isTrader && !isAdmin) unreadQuery = unreadQuery.eq("type", "inquiry");
       const { count, error } = await unreadQuery;
       if (active && !error) setUnreadNotifications(count ?? 0);
     };
@@ -788,7 +788,7 @@ export default function App() {
       })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
-  }, [userId, language, isTrader]);
+  }, [userId, language, isTrader, isAdmin]);
 
   // Keep the signed-in user's avatar in the global header, including after
   // profile-photo uploads made from the account page.
