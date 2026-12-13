@@ -10738,3 +10738,47 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
     display: none !important;
   }
 }
+
+
+/* Mobile stone details dialog: suppress stray site-brand marks and keep the dialog above app chrome. */
+@media (max-width: 700px) {
+  body:has(.stone-modal-overlay) .madar-bottom-nav,
+  body:has(.stone-modal-overlay) .mobile-bottom-nav,
+  body:has(.stone-modal-overlay) .madar-support,
+  body:has(.stone-modal-overlay) .madar-support-launcher {
+    display: none !important;
+  }
+  .stone-modal-overlay {
+    z-index: 2147483647 !important;
+    align-items: flex-start !important;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 8px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .stone-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    border-radius: 18px !important;
+  }
+  /* A brand/logo element must not appear as a separate block between the product photo and specs. */
+  .stone-modal-body > .brand-logo,
+  .stone-modal-body > img[src*="madar-icon"],
+  .stone-modal-body > img[src*="logo"],
+  .stone-modal-body .stone-detail-brand-logo,
+  .stone-modal-body .madar-watermark-preview {
+    display: none !important;
+  }
+  .stone-modal-image {
+    height: clamp(220px, 48vh, 360px) !important;
+  }
+  .stone-modal-body {
+    padding: 16px !important;
+  }
+  .stone-modal-body > .stone-category-tag {
+    margin-bottom: 8px !important;
+  }
+  .stone-modal-body h3 {
+    margin-top: 18px !important;
+  }
+}
