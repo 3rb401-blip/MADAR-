@@ -777,7 +777,7 @@ export default function App() {
         void loadUnread();
         if (payload.eventType === "INSERT") {
           const incoming = payload.new as { user_id?: string; type?: string; message_id?: string };
-          if (incoming.user_id === userId && (!isTrader || incoming.type === "inquiry") && "Notification" in window && Notification.permission === "granted") {
+          if (incoming.user_id === userId && (!isTrader || incoming.type === "inquiry" || (isAdmin && incoming.type === "paid_ad_request")) && "Notification" in window && Notification.permission === "granted") {
             if (incoming.type === "inquiry") {
               new Notification("MADAR", { body: language === "AR" ? "وصلك استفسار جديد من أحد المشترين" : "A buyer sent you a new product inquiry", tag: "madar-inquiry-" + String((payload.new as { ref_id?: number }).ref_id ?? "new") });
             } else if (isAdmin && incoming.type === "paid_ad_request") {
