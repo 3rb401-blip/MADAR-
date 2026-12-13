@@ -149,13 +149,19 @@ export default function TraderDashboard({language,onOpenProfile,onBrowse,onOpenC
     const file=await compressListingImage(original);
     if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error(ar?"صيغة الصورة غير مدعومة.":"Unsupported image format.");
     if(file.size>4*1024*1024)throw new Error(ar?"حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت.":"Each optimized image must be 4 MB or smaller.");
-    const extension=file.type==="image/png"?"png":file.type==="image/avif"?"avif":file.type==="image/webp"?"webp":"jpg";
-    const objectPath=`${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
-    const {data:storedImage,error:storageError}=await supabase.storage.from("listing-images").upload(objectPath,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
-    if(storageError)throw storageError;
-    const {data:publicImage}=supabase.storage.from("listing-images").getPublicUrl(storedImage.path);
-    if(!publicImage?.publicUrl)throw new Error(ar?"تعذر إنشاء رابط صورة المنتج.":"Could not create the product image URL.");
-    uploaded.push(publicImage.publicUrl);
+    const {data:signed,error:signError}=await supabase.functions.invoke("madar-cloudinary-media",{body:{action:"sign",listing_id:listingId,resource_type:"image"}});
+    if(signError||!signed?.cloud_name||!signed?.api_key||!signed?.signature||!signed?.public_id||!signed?.folder||!signed?.timestamp)throw signError||new Error(ar?"تعذر تجهيز رفع الصورة إلى التخزين السحابي.":"Could not prepare the secure cloud upload.");
+    const form=new FormData();
+    form.append("file",file);
+    form.append("api_key",signed.api_key);
+    form.append("timestamp",String(signed.timestamp));
+    form.append("folder",signed.folder);
+    form.append("public_id",signed.public_id);
+    form.append("signature",signed.signature);
+    const response=await fetch(`https://api.cloudinary.com/v1_1/${signed.cloud_name}/image/upload`,{method:"POST",body:form});
+    const result=await response.json();
+    if(!response.ok||!result?.secure_url)throw new Error(result?.error?.message|| (ar?"فشل رفع الصورة إلى Cloudinary.":"Cloudinary image upload failed."));
+    uploaded.push(result.secure_url);
    }
    return uploaded;
   }catch(error){
