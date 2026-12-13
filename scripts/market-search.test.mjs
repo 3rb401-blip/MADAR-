@@ -23,8 +23,7 @@ test("finds imported stone by origin and material", () => {
 });
 
 test("tolerates a one-character typo in a meaningful word", () => {
-  assert.equal(matchesMadarSearch("جرانيت", "جرانيت مصري أسواني"), true);
-  assert.equal(matchesMadarSearch("جرانيت", "جرانيت مصري أسواني".replace("جرانيت", "جرانيت")), true);
+  assert.equal(matchesMadarSearch("كرارا", "كراره"), true);
 });
 
 test("matches trader directory names and locations", () => {
