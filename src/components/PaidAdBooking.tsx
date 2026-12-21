@@ -22,6 +22,7 @@ export default function PaidAdBooking({language,userId,onClose}:Props){
  const [image,setImage]=useState<File|null>(null),[video,setVideo]=useState<File|null>(null),[proof,setProof]=useState<File|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState(false);
  const [myRequests,setMyRequests]=useState<MyAdRequest[]>([]);
+ useEffect(()=>{window.dispatchEvent(new CustomEvent("madar:modal-transition"));},[]);
  useEffect(()=>{let alive=true;(async()=>{if(!supabase)return;const [{data:s},{data:p},{data:mine}]=await Promise.all([supabase.from("hf_ad_settings").select("*").eq("id",true).maybeSingle(),supabase.from("hf_profiles").select("full_name").eq("user_id",userId).maybeSingle(),supabase.from("hf_paid_ad_requests").select("id,title,total_amount,duration_days,status,created_at,published_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(10)]);if(!alive)return;if(s){setSettings(s as Settings);setTier(s.launch_offer_enabled&&new Date(s.launch_offer_ends_at)>new Date()?"launch":"standard");const first=(s.wallet_numbers||[])[0];if(first)setSelectedWallet(first.provider+": "+first.number);}if(p?.full_name)setName(p.full_name);setMyRequests((mine||[]) as MyAdRequest[]);})();return()=>{alive=false};},[userId]);
  const launchOfferActive=Boolean(settings && settings.launch_offer_enabled && new Date(settings.launch_offer_ends_at)>new Date());
  const dailyPrice=settings?(tier==="launch"&&launchOfferActive?settings.launch_daily_price:settings.base_daily_price):0;
