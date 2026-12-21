@@ -46,7 +46,7 @@ function getAnswer(key: string, ar: boolean): Message {
     upload: { role: "bot", text: "Upload JPG, PNG, WebP, or AVIF images up to 10 MB each. If an upload fails, try a smaller image and check your connection, then share the error message here." },
     catalog: { role: "bot", text: "Browse material types in the catalog and published trader offers in the marketplace. New offers may require review before appearing.", link: { label: "Open catalog", href: "/catalog" } },
     contact: { role: "bot", text: "Open the listing or trader profile and use its contact option. If it is missing, tell me which listing you are viewing.", link: { label: "Browse offers", href: "/market" } },
-    default: { role: "bot", text: "I'm MADAR's support assistant. I can help with login, trader accounts, listings, image uploads, and the catalog. Choose a topic or describe your problem." },
+    default: { role: "bot", text: "I’m MADAR’s smart assistant. I can help with login, trader accounts, listings, image uploads, and the catalog. Choose a topic or describe your problem." },
   };
   return answers[key] || answers.default;
 }
@@ -79,7 +79,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
           <button type="button" onClick={() => setOpen(false)} aria-label={ar ? "إغلاق" : "Close"}><ChevronDown size={20} /></button>
         </header>
         <div className="madar-support-messages" aria-live="polite">
-          <div className="madar-support-bubble bot">{ar ? "أهلًا بك! أنا مساعد MADAR. اختار المشكلة اللي محتاج مساعدة فيها." : "Welcome! I'm MADAR's support assistant. Choose what you need help with."}</div>
+          <div className="madar-support-bubble bot">{ar ? "أهلاً بيك! أنا مساعد MADAR الذكي. اختار موضوع أو اكتب سؤالك عن المنصة." : "Welcome! I’m MADAR’s smart assistant. Choose a topic or type your MADAR question."}</div>
           {messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
             <div className={`madar-support-bubble ${message.role}`}>{message.text}</div>
             {message.link && <a className="madar-support-link" href={message.link.href}>{message.link.label}</a>}
