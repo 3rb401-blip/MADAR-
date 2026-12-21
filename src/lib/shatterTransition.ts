@@ -1,13 +1,17 @@
 // MADAR SHATTER — restrained CSS 3D route transition, no heavy runtime dependency.
 type TransitionDetail = { x?: number; y?: number };
 
+let lastInteractionPoint: { x: number; y: number } | null = null;
+let lastInteractionAt = 0;
+
 function runShatter(detail: TransitionDetail = {}) {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.visibilityState === "hidden") return;
   document.querySelectorAll(".madar-shatter-layer").forEach((node) => node.remove());
   const layer = document.createElement("div");
   layer.className = "madar-shatter-layer";
-  const x = Math.max(0, Math.min(window.innerWidth, detail.x ?? window.innerWidth / 2));
-  const y = Math.max(0, Math.min(window.innerHeight, detail.y ?? window.innerHeight / 3));
+  const recentPoint = Date.now() - lastInteractionAt < 1500 ? lastInteractionPoint : null;
+  const x = Math.max(0, Math.min(window.innerWidth, detail.x ?? recentPoint?.x ?? window.innerWidth / 2));
+  const y = Math.max(0, Math.min(window.innerHeight, detail.y ?? recentPoint?.y ?? window.innerHeight / 3));
   layer.style.setProperty("--impact-x", x + "px");
   layer.style.setProperty("--impact-y", y + "px");
   const flash = document.createElement("i");
@@ -47,6 +51,20 @@ function runShatter(detail: TransitionDetail = {}) {
 
 if (typeof window !== "undefined" && !(window as Window & { __madarShatterInstalled?: boolean }).__madarShatterInstalled) {
   (window as Window & { __madarShatterInstalled?: boolean }).__madarShatterInstalled = true;
+  window.addEventListener("pointerdown", (event: PointerEvent) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest("button,a,[role=button]")) return;
+    lastInteractionPoint = { x: event.clientX, y: event.clientY };
+    lastInteractionAt = Date.now();
+  }, true);
+  window.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const target = document.activeElement;
+    if (!(target instanceof Element)) return;
+    const rect = target.getBoundingClientRect();
+    lastInteractionPoint = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    lastInteractionAt = Date.now();
+  }, true);
   window.addEventListener("madar:page-transition", (event: Event) => runShatter((event as CustomEvent<TransitionDetail>).detail));
 }
 

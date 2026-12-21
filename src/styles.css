@@ -10880,3 +10880,149 @@ html[data-theme="light"] .stone-card:hover{box-shadow:0 16px 38px rgba(73,54,25,
 @keyframes madar-hero-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(hover:none),(pointer:coarse){.directory-card:hover,.workspace-product-post:hover,.buyer-saved-card:hover,.feature-card:hover{transform:none}.directory-card:hover:before,.workspace-product-post:hover:before,.feature-card:hover:before{opacity:0}.directory-card:hover .directory-logo,.workspace-product-post:hover .workspace-product-post-cover,.workspace-product-post:hover .workspace-product-post-media img,.buyer-saved-card:hover .buyer-saved-image img{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.directory-card,.workspace-product-post,.buyer-saved-card,.feature-card,.directory-card:before,.workspace-product-post:before,.feature-card:before,.directory-logo,.workspace-product-post-cover,.workspace-product-post-media img,.buyer-saved-image img,.workspace-social-profile-cover,.hero-decoration,.orbit-one,.orbit-two,.hero .hero-content{animation:none!important;transition:none!important}}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   MADAR / FUTURE INTERFACE — cinematic spatial glass, gold circuitry
+   CSS-only, responsive, touch-aware and reduced-motion safe.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --future-gold: #e4c27c;
+  --future-line: rgba(220,183,111,.22);
+  --future-glass: color-mix(in srgb,var(--surface,#171717) 84%,transparent);
+  --future-glow: 0 0 34px rgba(205,164,91,.12);
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--page,#101010);
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(197,151,70,.075),transparent 36%),
+    radial-gradient(ellipse at 88% 34%,rgba(77,105,126,.065),transparent 40%),
+    linear-gradient(rgba(195,160,99,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(195,160,99,.018) 1px,transparent 1px);
+  background-size:auto,auto,48px 48px,48px 48px;
+  background-attachment:fixed;
+}
+.madar-app{isolation:isolate;background:transparent}
+.madar-app>.header{
+  background:linear-gradient(105deg,color-mix(in srgb,var(--header,#111) 96%,#6b5733 4%),color-mix(in srgb,var(--header,#111) 92%,#263746 8%))!important;
+  border-bottom:1px solid var(--future-line);
+  box-shadow:0 10px 34px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,.025);
+}
+.header-inner{position:relative}
+.header-inner:after{
+  content:"";position:absolute;inset-inline:clamp(14px,2.6vw,35px);bottom:0;height:1px;
+  pointer-events:none;background:linear-gradient(90deg,transparent,rgba(225,190,120,.4),rgba(124,157,178,.24),transparent);
+}
+.header .brand{filter:drop-shadow(0 0 14px rgba(211,174,103,.13))}
+.header .brand-symbol,.header .brand-logo{transition:filter .35s ease,transform .35s ease}
+.header .brand:hover .brand-symbol,.header .brand:hover .brand-logo{filter:drop-shadow(0 0 12px rgba(228,194,124,.38));transform:translateY(-1px)}
+.header .header-search{
+  border-color:rgba(207,171,103,.32)!important;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--input,#202020) 92%,#6d5429 8%),color-mix(in srgb,var(--surface,#171717) 90%,#294354 10%))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 25px rgba(0,0,0,.12);
+  transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+.header .header-search:focus-within{border-color:rgba(230,196,129,.72)!important;box-shadow:0 0 0 3px rgba(208,169,99,.1),0 0 28px rgba(208,169,99,.13);transform:translateY(-1px)}
+.header .header-qr-button,.header .header-install-button,.header .theme-button,.header .language-button,.header .login-button{
+  transition:transform .22s ease,box-shadow .25s ease,border-color .25s ease,filter .25s ease;
+}
+.header .header-qr-button:hover,.header .header-install-button:hover,.header .theme-button:hover,.header .language-button:hover,.header .login-button:hover{
+  transform:translateY(-2px);box-shadow:0 8px 24px rgba(205,164,91,.14);filter:brightness(1.06)
+}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-bottom:1px solid rgba(220,183,111,.22);
+  box-shadow:0 24px 70px rgba(0,0,0,.2);
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.26;
+  background-image:linear-gradient(rgba(224,190,126,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(224,190,126,.08) 1px,transparent 1px);
+  background-size:58px 58px;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 40%,#000 85%,transparent 100%);
+}
+.hero .hero-content,.hero .hero-decoration,.hero .hero-bottom,.hero .hero-pagination{z-index:2}
+.hero h1{text-wrap:balance}
+.hero .hero-label,.hero .eyebrow,.hero .hero-note{filter:drop-shadow(0 0 12px rgba(224,190,126,.12))}
+.hero .primary-button,.hero .secondary-button{
+  border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero .primary-button:hover,.hero .secondary-button:hover{transform:translateY(-3px);box-shadow:0 15px 36px rgba(0,0,0,.28),0 0 22px rgba(218,178,102,.14)}
+.section-heading .eyebrow,.catalog-eyebrow{
+  letter-spacing:.16em;text-shadow:0 0 18px rgba(212,174,101,.18)
+}
+.catalog-filter-panel,.catalog-heading,.madar-ad-space,.feature-card,.stone-card{
+  border-color:color-mix(in srgb,var(--border-strong,var(--border,#333)) 72%,var(--future-gold) 28%);
+}
+.catalog-filter-panel{
+  background:linear-gradient(145deg,var(--future-glass),color-mix(in srgb,var(--surface-2,#222) 92%,#5a4727 8%));
+  box-shadow:0 16px 42px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.stone-card{
+  overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--surface,#171717) 95%,#8b6a34 5%),var(--surface,#171717));
+  box-shadow:0 12px 30px rgba(0,0,0,.11),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.stone-card:after{
+  content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.045),transparent 36%,rgba(214,175,103,.035));
+}
+.stone-card-content{position:relative;z-index:1}
+.stone-card:hover{box-shadow:0 24px 54px rgba(0,0,0,.2),0 0 32px rgba(204,164,91,.1)!important}
+.madar-bottom-nav{
+  background:linear-gradient(115deg,color-mix(in srgb,var(--surface,#171717) 91%,#5c4826 9%),color-mix(in srgb,var(--surface,#171717) 91%,#263b4a 9%))!important;
+  border-color:rgba(220,183,111,.32)!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.34),0 0 26px rgba(202,162,87,.075),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.madar-bottom-nav button.active{box-shadow:inset 0 0 18px rgba(212,174,101,.075),0 0 18px rgba(212,174,101,.08)}
+button,a,[role="button"]{ -webkit-tap-highlight-color:transparent }
+::selection{background:rgba(202,164,94,.32);color:var(--text,#fff)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:20px;background:color-mix(in srgb,var(--gold,#c9a45c) 52%,var(--surface-3,#333));background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+html[data-theme="light"] body{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(197,151,70,.09),transparent 36%),
+    radial-gradient(ellipse at 88% 34%,rgba(77,105,126,.055),transparent 40%),
+    linear-gradient(rgba(126,99,53,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,99,53,.035) 1px,transparent 1px);
+}
+html[data-theme="light"] .madar-app>.header{box-shadow:0 8px 30px rgba(63,48,25,.08),inset 0 -1px 0 rgba(255,255,255,.65)}
+html[data-theme="light"] .stone-card{box-shadow:0 12px 30px rgba(73,54,25,.075),inset 0 1px 0 rgba(255,255,255,.8)}
+@media(max-width:760px){
+  body{background-attachment:scroll;background-size:auto,auto,38px 38px,38px 38px}
+  .hero:after{opacity:.15;background-size:42px 42px}
+  .header .brand:hover .brand-symbol,.header .brand:hover .brand-logo{transform:none}
+}
+@media(hover:none),(pointer:coarse){
+  .header .header-qr-button:hover,.header .header-install-button:hover,.header .theme-button:hover,.header .language-button:hover,.header .login-button:hover{transform:none;box-shadow:none}
+  .hero .primary-button:hover,.hero .secondary-button:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .header .brand-symbol,.header .brand-logo,.header .header-search,.header .header-qr-button,.header .header-install-button,.header .theme-button,.header .language-button,.header .login-button,.hero .primary-button,.hero .secondary-button{transition:none!important}
+}
+
+
+/* MADAR FUTURE NAVIGATION — click-origin shatter + smooth page arrival */
+.madar-app main > section,
+.madar-app main > .catalog-page {
+  animation: madar-page-arrive .72s cubic-bezier(.2,.78,.18,1) both;
+  transform-origin: 50% 18%;
+}
+@keyframes madar-page-arrive {
+  0% { opacity: 0; filter: blur(5px); transform: translate3d(0,12px,0) scale(.992); }
+  48% { opacity: 1; filter: blur(1px); }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+.madar-shatter-layer { isolation: isolate; }
+.madar-shatter-afterglow { will-change: transform, opacity; }
+@media (max-width: 640px) {
+  .madar-app main > section,
+  .madar-app main > .catalog-page { animation-duration: .54s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .madar-app main > section,
+  .madar-app main > .catalog-page { animation: none !important; }
+}
