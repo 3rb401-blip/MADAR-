@@ -11215,3 +11215,49 @@ html[data-performance="lite"] img {
   .madar-support { inset-inline-end: 10px; }
   .madar-support-launcher { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 }
+
+
+/* Definitive mobile support control sizing — override legacy catalog rules. */
+@media (max-width: 760px) {
+  .madar-app .madar-support,
+  .madar-support {
+    inset-inline-end: 14px !important;
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .madar-app .madar-support .madar-support-launcher,
+  .madar-support .madar-support-launcher {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+  }
+  .madar-app .madar-support .madar-support-launcher span,
+  .madar-support .madar-support-launcher span {
+    display: none !important;
+  }
+  .madar-app .madar-support .madar-support-panel,
+  .madar-support .madar-support-panel {
+    bottom: 58px !important;
+    inset-inline-end: 0 !important;
+    width: min(350px, calc(100vw - 28px)) !important;
+    height: min(500px, calc(100dvh - 190px)) !important;
+  }
+}
+@media (max-width: 390px) {
+  .madar-app .madar-support .madar-support-launcher,
+  .madar-support .madar-support-launcher {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+}
