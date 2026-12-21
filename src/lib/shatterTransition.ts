@@ -7,7 +7,13 @@ let cleanupTimer = 0;
 let parallaxFrame = 0;
 
 function runShatter(detail: TransitionDetail = {}) {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.visibilityState === "hidden") return;
+  const device = navigator as Navigator & { deviceMemory?: number; hardwareConcurrency?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+  const lowEnd = document.documentElement.dataset.performance === "lite" ||
+    (device.deviceMemory !== undefined && device.deviceMemory <= 2) ||
+    (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4) ||
+    device.connection?.saveData === true ||
+    ["slow-2g", "2g", "3g"].includes(device.connection?.effectiveType || "");
+  if (lowEnd || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.visibilityState === "hidden") return;
   activeLayer?.remove();
   window.clearTimeout(cleanupTimer);
   if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
