@@ -55,7 +55,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
   const ar = language === "AR";
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);\n  const [sending, setSending] = useState(false);
   const suggestions = useMemo(() => topics[language], [language]);
 
   function choose(key: string) {
@@ -88,9 +88,9 @@ export default function CustomerSupportChat({ language }: { language: Language }
         </div>
         <form className="madar-support-form" onSubmit={send}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={ar ? "اكتب مشكلتك هنا..." : "Describe your problem..."} aria-label={ar ? "رسالتك" : "Your message"} />
-          <button type="submit" disabled={!draft.trim()} aria-label={ar ? "إرسال" : "Send"}><Send size={18} /></button>
+          <button type="submit" disabled={!draft.trim() || sending} aria-label={ar ? "إرسال" : "Send"}><Send size={18} /></button>
         </form>
-        <small className="madar-support-note">{ar ? "مساعد إرشادي؛ لا يرسل بياناتك لأي جهة." : "Guided help; your message is not sent to a third party."}</small>
+        <small className="madar-support-note">{sending ? (ar ? "المساعد بيفكر..." : "Assistant is thinking...") : (ar ? "مساعد MADAR الذكي — لا ترسل كلمات المرور أو رموز التحقق." : "MADAR Smart Assistant — never share passwords or verification codes.")}</small>
       </section>}
       <button type="button" className="madar-support-launcher" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={ar ? "افتح مساعد MADAR" : "Open MADAR assistant"}>
         {open ? <X size={22} /> : <><MessageCircle size={21} /><span>{ar ? "محتاج مساعدة؟" : "Need help?"}</span></>}
