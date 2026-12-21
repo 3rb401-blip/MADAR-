@@ -11069,3 +11069,119 @@ html[data-performance="lite"] .madar-shatter-layer {
 html[data-performance="lite"] img {
   content-visibility: auto;
 }
+
+
+/* Header repair: keep install and admin together, with a clean mobile grid. */
+.header-inner { position: relative; }
+.header-install-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: 0 0 auto;
+  z-index: 12;
+}
+.header .header-install-button {
+  position: static;
+  inset: auto;
+  top: auto;
+  transform: none;
+}
+.header-admin-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(225,190,112,.72);
+  border-radius: 12px;
+  color: #f4dfad;
+  background: linear-gradient(145deg,rgba(48,40,25,.98),rgba(20,19,17,.98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 5px 16px rgba(0,0,0,.18);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.header-admin-shortcut:hover { border-color: #f0d69b; filter: brightness(1.07); }
+.header-admin-shortcut:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+@media (max-width:760px) {
+  .header-inner {
+    min-height: 0;
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 8px;
+    row-gap: 12px;
+  }
+  .header .header-install-group {
+    order: 1;
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: calc(100% - 145px);
+    gap: 6px;
+  }
+  .header .header-install-button,
+  .header .header-admin-shortcut {
+    position: static;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+    gap: 5px;
+    border-radius: 12px;
+    font-size: 10px;
+    transform: none;
+  }
+  .header .header-install-button svg,
+  .header .header-admin-shortcut svg { width: 15px; height: 15px; }
+  .header .brand { order: 2; margin-inline-start: auto !important; }
+  .header .mobile-menu-button { order: 3; flex: 0 0 40px; width: 40px; height: 40px; }
+  .header .header-actions {
+    order: 4;
+    width: 100%;
+    min-width: 0;
+    display: flex !important;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .header .header-actions .madar-account-switcher-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .header .header-actions .madar-account-switcher-trigger {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    min-height: 42px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .header .header-actions .theme-button,
+  .header .header-actions .language-button {
+    flex: 0 0 42px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+  }
+  .header .header-search-row {
+    order: 5;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .header .header-search { min-width: 0; }
+}
+@media (max-width:390px) {
+  .header .header-install-group { max-width: calc(100% - 132px); }
+  .header .header-install-button span { font-size: 9px; }
+  .header .header-admin-shortcut { padding-inline: 8px; }
+}
