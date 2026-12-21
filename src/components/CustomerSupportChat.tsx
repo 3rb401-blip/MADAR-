@@ -72,7 +72,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
 
   return (
     <div className={`madar-support ${ar ? "is-ar" : "is-en"}`} dir={ar ? "rtl" : "ltr"}>
-      {open && <section className="madar-support-panel" aria-label={ar ? "مساعد MADAR" : "MADAR support"}>
+      {open && <section className="madar-support-panel" aria-label={ar ? "مساعد MADAR" : "MADAR smart support"}>
         <header className="madar-support-header">
           <span className="madar-support-avatar"><Bot size={22} /></span>
           <span><strong>{ar ? "مساعد MADAR" : "MADAR Assistant"}</strong><small>{ar ? "مساعدة فورية للعملاء" : "Customer help desk"}</small></span>
