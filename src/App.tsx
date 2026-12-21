@@ -1491,9 +1491,13 @@ export default function App() {
                     key={slide.image}
                     className={`hero-slide ${
                       index === activeSlide ? "active" : ""
+                    } ${
+                      index === activeSlide || index === (activeSlide + 1) % heroSlides.length ? "loaded" : ""
                     }`}
                     style={{
-                      backgroundImage: `url("${slide.image}")`,
+                      backgroundImage: index === activeSlide || index === (activeSlide + 1) % heroSlides.length
+                        ? `url("${slide.image}")`
+                        : "none",
                     }}
                     aria-hidden="true"
                   />
