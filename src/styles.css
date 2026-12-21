@@ -11261,3 +11261,119 @@ html[data-performance="lite"] img {
     min-height: 44px !important;
   }
 }
+
+
+/* FINAL MOBILE CTA ALIGNMENT — remove inherited absolute positioning and browser button skin. */
+@media (max-width: 760px) {
+  .header .header-inner {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  .header .header-install-group {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    transform: none !important;
+    order: 3 !important;
+    display: flex !important;
+    flex: 0 1 auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    max-width: calc(100vw - 150px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    gap: 7px !important;
+    overflow: visible !important;
+  }
+  .header .header-install-group .header-install-button,
+  .header .header-install-group .header-admin-shortcut {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    box-sizing: border-box !important;
+    padding: 0 11px !important;
+    border: 1px solid rgba(225,190,112,.72) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(145deg,#302719,#171713) !important;
+    color: #f4dfad !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.08) !important;
+    font-family: inherit !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+  .header .header-install-group .header-install-button svg,
+  .header .header-install-group .header-admin-shortcut svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: #e2bd72 !important;
+  }
+  .header .header-install-group .header-install-button:hover,
+  .header .header-install-group .header-admin-shortcut:hover,
+  .header .header-install-group .header-install-button:active,
+  .header .header-install-group .header-admin-shortcut:active {
+    transform: none !important;
+    filter: brightness(1.08) !important;
+  }
+  .madar-app .madar-ad-booking-cta {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 24px auto 34px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+  }
+  .madar-app .madar-ad-booking-cta button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: min(100%, 290px) !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    height: auto !important;
+    padding: 12px 22px !important;
+    border: 1px solid #e4c57f !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg,#d8bb7d 0%,#b89555 52%,#92713d 100%) !important;
+    color: #17140e !important;
+    box-shadow: 0 9px 24px rgba(190,151,77,.22), inset 0 1px rgba(255,255,255,.38) !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    line-height: 1.35 !important;
+    white-space: nowrap !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+  }
+  .madar-app .madar-ad-booking-cta button svg {
+    flex: 0 0 auto !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: #17140e !important;
+  }
+  .madar-app .madar-ad-booking-cta button:hover,
+  .madar-app .madar-ad-booking-cta button:active {
+    transform: none !important;
+    filter: brightness(1.04) !important;
+  }
+}
+@media (max-width: 390px) {
+  .header .header-install-group { max-width: calc(100vw - 140px) !important; }
+  .header .header-install-group .header-install-button { padding-inline: 9px !important; font-size: 10px !important; }
+  .madar-app .madar-ad-booking-cta button { width: min(100%,270px) !important; }
+}
