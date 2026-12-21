@@ -48,6 +48,7 @@ import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
 import "./lib/shatterTransition";
+import "./future-interface.css";
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
