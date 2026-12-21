@@ -1277,11 +1277,12 @@ export default function App() {
             <QrCode size={19} strokeWidth={2.1} />
           </button>
           </div>
-          {installPrompt && !appInstalled && (
+          {(installPrompt && !appInstalled || authReady && adminCheckReady && userId && isAdmin) && (
             <div className="header-install-group">
-              <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}>
+              {installPrompt && !appInstalled && <button className="header-install-button" type="button" onClick={() => void handleInstallApp()} aria-label={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"} title={isArabic ? "ثبّت MADAR على هاتفك" : "Install MADAR"}>
                 <Download size={17} /><span>{isArabic ? "تثبيت التطبيق" : "Install app"}</span>
-              </button>
+              </button>}
+              {authReady && adminCheckReady && userId && isAdmin && <button className="header-admin-shortcut" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/><span>{isArabic ? "الإدارة" : "Admin"}</span></button>}
             </div>
           )}
 
@@ -1312,7 +1313,6 @@ export default function App() {
               </span>
             </button>
 
-            {authReady && adminCheckReady && userId && isAdmin && <button className="login-button" onClick={() => navigateTo("/admin")} type="button"><ShieldCheck size={17}/>{isArabic ? "الإدارة" : "Admin"}</button>}
 
             <button
               className="language-button"
