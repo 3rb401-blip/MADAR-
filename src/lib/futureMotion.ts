@@ -1,6 +1,11 @@
 // MADAR FUTURE MOTION — lightweight, progressive enhancement for real marketplace elements.
 const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-if (!reduced && !((window as Window & { __madarFutureMotion?: boolean }).__madarFutureMotion)) {
+const device = navigator as Navigator & { deviceMemory?: number; hardwareConcurrency?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+const lowEnd = (device.deviceMemory !== undefined && device.deviceMemory <= 2) ||
+  (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4) ||
+  device.connection?.saveData === true ||
+  ["slow-2g", "2g", "3g"].includes(device.connection?.effectiveType || "");
+if (!reduced && !lowEnd && !((window as Window & { __madarFutureMotion?: boolean }).__madarFutureMotion)) {
   (window as Window & { __madarFutureMotion?: boolean }).__madarFutureMotion = true;
   const root = document.documentElement;
   let frame = 0;
