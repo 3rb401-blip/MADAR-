@@ -17,7 +17,7 @@ function runShatter(detail: TransitionDetail = {}) {
   const flash = document.createElement("i");
   flash.className = "madar-shatter-flash";
   layer.appendChild(flash);
-  const count = window.innerWidth < 640 ? 10 : 18;
+  const count = window.innerWidth < 640 ? 6 : 10;
   for (let i = 0; i < count; i += 1) {
     const shard = document.createElement("i");
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
@@ -31,7 +31,7 @@ function runShatter(detail: TransitionDetail = {}) {
     shard.style.setProperty("--rx", (Math.random() * 220 - 110) + "deg");
     shard.style.setProperty("--ry", (Math.random() * 260 - 130) + "deg");
     shard.style.setProperty("--rz", (Math.random() * 300 - 150) + "deg");
-    shard.style.setProperty("--duration", (850 + Math.random() * 350) + "ms");
+    shard.style.setProperty("--duration", (520 + Math.random() * 180) + "ms");
     shard.style.setProperty("--delay", Math.random() * 55 + "ms");
     layer.appendChild(shard);
   }
@@ -46,7 +46,7 @@ function runShatter(detail: TransitionDetail = {}) {
     layer.appendChild(fragment);
   }
   document.body.appendChild(layer);
-  window.setTimeout(() => layer.remove(), 3800);
+  window.setTimeout(() => layer.remove(), 1900);
 }
 
 if (typeof window !== "undefined" && !(window as Window & { __madarShatterInstalled?: boolean }).__madarShatterInstalled) {
