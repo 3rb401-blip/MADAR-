@@ -11003,3 +11003,26 @@ html[data-theme="light"] .stone-card{box-shadow:0 12px 30px rgba(73,54,25,.075),
   html{scroll-behavior:auto}
   .header .brand-symbol,.header .brand-logo,.header .header-search,.header .header-qr-button,.header .header-install-button,.header .theme-button,.header .language-button,.header .login-button,.hero .primary-button,.hero .secondary-button{transition:none!important}
 }
+
+
+/* MADAR FUTURE NAVIGATION — click-origin shatter + smooth page arrival */
+.madar-app main > section,
+.madar-app main > .catalog-page {
+  animation: madar-page-arrive .72s cubic-bezier(.2,.78,.18,1) both;
+  transform-origin: 50% 18%;
+}
+@keyframes madar-page-arrive {
+  0% { opacity: 0; filter: blur(5px); transform: translate3d(0,12px,0) scale(.992); }
+  48% { opacity: 1; filter: blur(1px); }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+.madar-shatter-layer { isolation: isolate; }
+.madar-shatter-afterglow { will-change: transform, opacity; }
+@media (max-width: 640px) {
+  .madar-app main > section,
+  .madar-app main > .catalog-page { animation-duration: .54s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .madar-app main > section,
+  .madar-app main > .catalog-page { animation: none !important; }
+}
