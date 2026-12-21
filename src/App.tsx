@@ -47,6 +47,7 @@ import UserProfile from "./components/UserProfile";
 import PublicListingPage from "./components/PublicListingPage";
 import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
+import { prefetchPublicSections } from "./lib/sectionDataCache";
 import "./lib/shatterTransition";
 import "./lib/futureMotion";
 import "./future-interface.css";
@@ -331,6 +332,15 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
 }
 
 export default function App() {
+  useEffect(() => {
+    // Warm public marketplace data shortly after the first screen becomes interactive.
+    // The same in-flight request/cache is consumed by the actual section components.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") return;
+    const timer = window.setTimeout(() => prefetchPublicSections(), 650);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
