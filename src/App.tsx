@@ -985,7 +985,7 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      window.dispatchEvent(new CustomEvent("madar:page-transition", { detail: { x: window.innerWidth / 2, y: 90 } }));
+      
       setPage(getCurrentPage());
       setProfileTargetId(getProfileTargetId());
       setMenuOpen(false);
@@ -999,7 +999,6 @@ export default function App() {
 
   function navigateTo(path: string) {
     if (window.location.pathname !== path) window.history.pushState({}, "", path);
-    window.dispatchEvent(new CustomEvent("madar:page-transition", { detail: {} }));
     setPage(path === "/catalog" ? "market" : path === "/market" ? "market" : path === "/favorites" ? "favorites" : (path === "/services" || path === "/suppliers" || path === "/traders") ? "traders" : path === "/dashboard/new-listing" ? "listing-create" : path === "/dashboard" ? "dashboard" : path === "/admin" ? "admin" : path === "/messages" ? "messages" : path === "/notifications" ? "notifications" : path === "/profile" || path.startsWith("/profile/") ? "profile" : path.startsWith("/product/") ? "product" : "home");
     setProfileTargetId(path.startsWith("/profile/") ? decodeURIComponent(path.slice(9)) : null);
     setMenuOpen(false);
