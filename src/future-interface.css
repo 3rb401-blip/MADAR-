@@ -323,7 +323,7 @@ section[id],.features-section,.suppliers-section,.market-highlights-section,.joi
 
 
 /* Responsive 3D depth: live pointer tilt on desktop, scroll atmosphere on all devices. */
-.hero-decoration { transform:translate3d(var(--madar-pointer-x,0px),calc(var(--madar-scroll-depth,0px) * -.22),0); }
+.hero-decoration { transform:translate3d(var(--madar-pointer-x,0px),var(--madar-scroll-depth,0px),0); }
 .hero-decoration .stone-shape { transform-style:preserve-3d; }
 .market-highlight-card,.stone-card,.feature-card,.journey-card {
   transform-style:preserve-3d;
@@ -346,4 +346,10 @@ section[id],.features-section,.suppliers-section,.market-highlights-section,.joi
 }
 @media(prefers-reduced-motion:reduce) {
   .hero-decoration,.hero-slide,.market-highlight-card,.stone-card,.feature-card,.journey-card { transform:none!important;translate:none!important; }
+}
+
+@media(hover:hover) and (min-width:761px) {
+  .market-highlight-card:hover,.stone-card:hover,.feature-card:hover,.journey-card:hover {
+    box-shadow:0 24px 52px rgba(0,0,0,.18),0 0 24px rgba(213,179,107,.11);
+  }
 }
