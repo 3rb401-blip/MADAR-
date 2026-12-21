@@ -11185,3 +11185,33 @@ html[data-performance="lite"] img {
   .header .header-install-button span { font-size: 9px; }
   .header .header-admin-shortcut { padding-inline: 8px; }
 }
+
+
+/* Mobile overlays: support stays compact and never covers hero copy. */
+@media (max-width:760px) {
+  .madar-support {
+    inset-inline-end: 14px;
+    bottom: calc(104px + env(safe-area-inset-bottom,0px));
+    z-index: 10000;
+  }
+  .madar-support-launcher {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    gap: 0;
+    border-radius: 50%;
+  }
+  .madar-support-launcher span { display: none; }
+  .madar-support-panel {
+    inset-inline-end: 0;
+    bottom: 58px;
+    width: min(350px,calc(100vw - 28px));
+    height: min(500px,calc(100dvh - 190px));
+  }
+}
+@media (max-width:390px) {
+  .madar-support { inset-inline-end: 10px; }
+  .madar-support-launcher { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+}
