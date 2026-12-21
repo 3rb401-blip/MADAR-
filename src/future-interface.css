@@ -170,3 +170,49 @@
   .hero-content,.hero h1 span,.stone-shape,.stone-orbit { animation:none!important; }
   .hero-slide,.feature-card,.market-highlight-card,.journey-card { transition:none!important; }
 }
+
+
+/* Cinematic arrival layer: fragments settle on the destination page without blocking it. */
+.madar-shatter-layer {
+  position:fixed; inset:0; z-index:9998; overflow:hidden; pointer-events:none;
+  transform:translate3d(var(--parallax-x,0),var(--parallax-y,0),0);
+  transition:transform .22s ease-out;
+}
+.madar-shatter-portal {
+  position:absolute; left:var(--impact-x); top:var(--impact-y);
+  width:clamp(190px,34vw,520px); aspect-ratio:1; border-radius:50%;
+  transform:translate(-50%,-50%) scale(.12) rotateX(68deg);
+  border:1px solid rgba(245,218,160,.78);
+  background:radial-gradient(circle,rgba(255,235,185,.24),rgba(196,151,69,.10) 38%,transparent 68%);
+  box-shadow:0 0 34px rgba(221,184,105,.24),inset 0 0 36px rgba(255,230,175,.12);
+  animation:madar-portal-open 760ms cubic-bezier(.16,1,.3,1) both;
+}
+.madar-shatter-afterglow {
+  position:absolute; left:var(--edge-x); top:var(--edge-y); width:12px; height:22px;
+  opacity:0; transform:translate3d(0,0,0) rotate(var(--edge-rotate)) scale(.35);
+  background:linear-gradient(145deg,rgba(255,246,218,.72),rgba(192,148,66,.38) 58%,rgba(75,60,34,.12));
+  border:1px solid rgba(255,229,172,.48);
+  clip-path:polygon(50% 0,100% 28%,72% 100%,0 67%);
+  filter:drop-shadow(0 0 9px rgba(213,179,107,.26));
+  animation:madar-fragment-arrive 1s cubic-bezier(.16,1,.3,1) var(--edge-delay) forwards;
+}
+.madar-shatter-exit .madar-shatter-afterglow { animation:madar-fragment-fade .75s ease forwards; }
+@keyframes madar-portal-open {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotateX(68deg)}
+  38%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.22) rotateX(68deg)}
+}
+@keyframes madar-fragment-arrive {
+  0%{opacity:0;transform:translate3d(0,20px,30px) rotate(var(--edge-rotate)) scale(.25)}
+  55%{opacity:.72}
+  100%{opacity:.34;transform:translate3d(0,0,0) rotate(var(--edge-rotate)) scale(1)}
+}
+@keyframes madar-fragment-fade { to{opacity:0;transform:translate3d(0,-8px,0) rotate(var(--edge-rotate)) scale(.7)} }
+@media(max-width:760px) {
+  .madar-shatter-portal { width:220px; }
+  .madar-shatter-afterglow { width:9px;height:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .madar-shatter-layer,.madar-shatter-portal,.madar-shatter-afterglow { animation:none!important;transition:none!important; }
+  .madar-shatter-afterglow { opacity:0!important; }
+}
