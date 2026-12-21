@@ -10835,3 +10835,26 @@ html[data-theme="dark"] .stone-card:hover{box-shadow:0 20px 46px rgba(0,0,0,.34)
 html[data-theme="light"] .stone-card:hover{box-shadow:0 16px 38px rgba(73,54,25,.12),0 0 0 1px rgba(174,132,56,.12)}
 @media(hover:none),(pointer:coarse){.stone-card:hover{transform:none}.stone-card:hover:before{opacity:0}.stone-card:hover .stone-card-image img{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.stone-card,.stone-card:before,.stone-card-image img,.stone-offer-action,.stone-contact-button,.stone-inquiry-open,.primary-button{transition:none!important;animation:none!important}}
+
+
+/* MADAR SIGNATURE — arrival fragments and interactive product gallery */
+.madar-shatter-afterglow{position:absolute;left:var(--edge-x);top:var(--edge-y);width:24px;height:38px;opacity:0;pointer-events:none;clip-path:polygon(50% 0,100% 72%,28% 100%,0 30%);border:1px solid rgba(232,199,133,.52);background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(205,164,87,.22) 48%,rgba(24,22,18,.55));filter:drop-shadow(0 5px 12px rgba(0,0,0,.18));transform:rotate(var(--edge-rotate)) scale(.35);animation:madar-edge-settle 2.8s ease-out var(--edge-delay) forwards}
+@keyframes madar-edge-settle{0%{opacity:0;transform:translateY(-16px) rotate(var(--edge-rotate)) scale(.35)}18%{opacity:.7}36%{opacity:.48;transform:translateY(0) rotate(var(--edge-rotate)) scale(.82)}100%{opacity:0;transform:translateY(8px) rotate(var(--edge-rotate)) scale(.72)}}
+.madar-product-gallery{min-width:0;perspective:1100px}
+.madar-product-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid rgba(194,155,86,.22);background:radial-gradient(ellipse at 50% 10%,rgba(222,185,111,.12),transparent 68%),var(--surface-2,rgba(128,128,128,.08));box-shadow:0 20px 48px rgba(0,0,0,.12);transform:translateZ(0);transition:transform .4s ease,box-shadow .4s ease,border-color .4s ease}
+.madar-product-stage:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent 25%,rgba(255,255,255,.09) 48%,transparent 70%);transform:translateX(-100%);transition:transform .8s ease}
+.madar-product-gallery:hover .madar-product-stage{transform:translateY(-3px) rotateX(.5deg);border-color:rgba(194,155,86,.48);box-shadow:0 26px 56px rgba(0,0,0,.17)}
+.madar-product-gallery:hover .madar-product-stage:after{transform:translateX(100%)}
+.madar-gallery-thumbnails{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 5px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.madar-gallery-thumb{flex:0 0 76px;width:76px;height:68px;padding:3px;overflow:hidden;border-radius:12px;border:1px solid rgba(150,150,150,.25);background:var(--surface-2,rgba(128,128,128,.08));cursor:pointer;opacity:.72;scroll-snap-align:start;transition:transform .22s ease,opacity .22s ease,border-color .22s ease,box-shadow .22s ease}
+.madar-gallery-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.madar-gallery-thumb:hover{opacity:1;transform:translateY(-2px)}
+.madar-gallery-thumb.is-active{opacity:1;border-color:#c9a45e;box-shadow:0 0 0 2px rgba(201,164,94,.2)}
+.market-highlight-card{transform:translateZ(0);transition:transform .35s cubic-bezier(.2,.72,.2,1),box-shadow .35s ease,border-color .35s ease}
+.market-highlight-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(0,0,0,.14);border-color:rgba(201,164,94,.45)}
+.market-highlight-image img{transition:transform .65s cubic-bezier(.18,.7,.2,1),filter .45s ease}
+.market-highlight-card:hover .market-highlight-image img{transform:scale(1.04);filter:saturate(1.04)}
+.madar-profile-card{transform:translateZ(0);transition:box-shadow .35s ease,border-color .35s ease}
+.madar-profile-card:hover{box-shadow:0 18px 48px rgba(0,0,0,.1)}
+@media(hover:none),(pointer:coarse){.madar-product-gallery:hover .madar-product-stage{transform:none}.madar-product-gallery:hover .madar-product-stage:after{transform:translateX(-100%)}.market-highlight-card:hover{transform:none}.market-highlight-card:hover .market-highlight-image img{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.madar-shatter-afterglow,.madar-product-stage,.madar-product-stage:after,.madar-gallery-thumb,.market-highlight-card,.market-highlight-image img,.madar-profile-card{animation:none!important;transition:none!important}}
