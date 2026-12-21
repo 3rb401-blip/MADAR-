@@ -31,8 +31,18 @@ function runShatter(detail: TransitionDetail = {}) {
     shard.style.setProperty("--delay", Math.random() * 55 + "ms");
     layer.appendChild(shard);
   }
+  // A few small fragments linger at the page edges as a short-lived arrival detail.
+  for (let i = 0; i < 3; i += 1) {
+    const fragment = document.createElement("i");
+    fragment.className = "madar-shatter-afterglow";
+    fragment.style.setProperty("--edge-x", (i === 0 ? 8 : i === 1 ? 92 : 50) + "%");
+    fragment.style.setProperty("--edge-y", (i === 2 ? 88 : 14 + i * 9) + "%");
+    fragment.style.setProperty("--edge-rotate", (i * 37 - 28) + "deg");
+    fragment.style.setProperty("--edge-delay", (520 + i * 110) + "ms");
+    layer.appendChild(fragment);
+  }
   document.body.appendChild(layer);
-  window.setTimeout(() => layer.remove(), 1900);
+  window.setTimeout(() => layer.remove(), 3800);
 }
 
 if (typeof window !== "undefined" && !(window as Window & { __madarShatterInstalled?: boolean }).__madarShatterInstalled) {
