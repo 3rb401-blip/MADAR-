@@ -10817,3 +10817,21 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
 @keyframes madar-shard-flight{0%{opacity:0;transform:translate3d(-50%,-50%,0) rotateX(0) rotateY(0) scale(.2)}12%{opacity:.96}72%{opacity:.82}100%{opacity:.13;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(.78)}}
 @media(max-width:640px){.madar-shard{box-shadow:0 4px 12px rgba(0,0,0,.16)}}
 @media(prefers-reduced-motion:reduce){.madar-shatter-layer{display:none!important}}
+
+
+/* MADAR DEPTH SYSTEM — premium surfaces, responsive 3D hover and ambient highlights */
+.stone-card{position:relative;isolation:isolate;transform:translateZ(0);transition:transform .42s cubic-bezier(.2,.72,.2,1),border-color .35s ease,box-shadow .42s ease;transform-style:preserve-3d;will-change:transform}
+.stone-card:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent 22%,rgba(229,190,112,.13) 48%,transparent 72%);opacity:0;transform:translateX(-65%);transition:opacity .35s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.stone-card:hover{transform:translateY(-5px) perspective(900px) rotateX(1.1deg);border-color:rgba(204,164,91,.55);box-shadow:0 18px 42px rgba(0,0,0,.16),0 0 0 1px rgba(204,164,91,.08)}
+.stone-card:hover:before{opacity:1;transform:translateX(65%)}
+.stone-card-image{overflow:hidden;isolation:isolate}
+.stone-card-image img{transition:transform .75s cubic-bezier(.18,.7,.2,1),filter .55s ease;transform:scale(1.001)}
+.stone-card:hover .stone-card-image img{transform:scale(1.045);filter:saturate(1.04) contrast(1.02)}
+.stone-card-content{transform:translateZ(12px)}
+.stone-offer-action,.stone-contact-button,.stone-inquiry-open,.primary-button{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease,background-color .25s ease}
+.stone-offer-action:active,.stone-contact-button:active,.stone-inquiry-open:active,.primary-button:active{transform:scale(.97)}
+:where(button,a,[role="button"]):focus-visible{outline:2px solid rgba(218,177,99,.9);outline-offset:3px}
+html[data-theme="dark"] .stone-card:hover{box-shadow:0 20px 46px rgba(0,0,0,.34),0 0 26px rgba(191,148,70,.08)}
+html[data-theme="light"] .stone-card:hover{box-shadow:0 16px 38px rgba(73,54,25,.12),0 0 0 1px rgba(174,132,56,.12)}
+@media(hover:none),(pointer:coarse){.stone-card:hover{transform:none}.stone-card:hover:before{opacity:0}.stone-card:hover .stone-card-image img{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.stone-card,.stone-card:before,.stone-card-image img,.stone-offer-action,.stone-contact-button,.stone-inquiry-open,.primary-button{transition:none!important;animation:none!important}}
