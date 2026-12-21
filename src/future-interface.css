@@ -410,13 +410,13 @@ section[id],.features-section,.suppliers-section,.market-highlights-section,.joi
   .header { padding-block:10px!important; }
   .header-inner {
     display:grid!important;
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"install brandmenu" "actions actions" "search search";
+    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:"install brand menu" "actions actions actions" "search search search";
     gap:9px 12px!important;
     align-items:center;
   }
-  .header .brand { grid-area:brandmenu; justify-self:end; }
-  .header .mobile-menu-button { grid-area:brandmenu; justify-self:start; margin-inline-end:0!important; }
+  .header .brand { grid-area:brand; justify-self:end; }
+  .header .mobile-menu-button { grid-area:menu; justify-self:end; margin-inline-end:0!important; }
   .header .header-install-group { grid-area:install; margin:0!important; justify-self:start; }
   .header .header-actions {
     grid-area:actions;
