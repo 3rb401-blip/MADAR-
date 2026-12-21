@@ -96,6 +96,6 @@ if (typeof window !== "undefined" && !(window as Window & { __madarShatterInstal
     lastInteractionPoint = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     lastInteractionAt = Date.now();
   }, true);
-  window.addEventListener("madar:page-transition", (event: Event) => runShatter((event as CustomEvent<TransitionDetail>).detail));
+  window.addEventListener("madar:modal-transition", (event: Event) => runShatter((event as CustomEvent<TransitionDetail>).detail));
 }
 export {};
