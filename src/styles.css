@@ -11119,7 +11119,7 @@ html[data-performance="lite"] img {
     row-gap: 12px;
   }
   .header .header-install-group {
-    order: 1;
+    order: 3;
     position: static;
     transform: none;
     width: auto;
@@ -11140,7 +11140,7 @@ html[data-performance="lite"] img {
   .header .header-install-button svg,
   .header .header-admin-shortcut svg { width: 15px; height: 15px; }
   .header .brand { order: 2; margin-inline-start: auto !important; }
-  .header .mobile-menu-button { order: 3; flex: 0 0 40px; width: 40px; height: 40px; }
+  .header .mobile-menu-button { order: 1; flex: 0 0 40px; width: 40px; height: 40px; }
   .header .header-actions {
     order: 4;
     width: 100%;
