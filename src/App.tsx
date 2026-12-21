@@ -1,11 +1,11 @@
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
-import CustomerSupportChat from "./components/CustomerSupportChat";
+
 import {
   Search,
   MessageCircle,
@@ -35,22 +35,37 @@ import {
   QrCode,
 } from "lucide-react";
 
-import StoneCatalog from "./components/StoneCatalog";
-import MarketHighlights from "./components/MarketHighlights";
-import AuthModal from "./components/AuthModal";
-import GoogleProfileSetup from "./components/GoogleProfileSetup";
-import TraderDashboard from "./components/TraderDashboard";
-import BusinessDirectory from "./components/BusinessDirectory";
-import AdminDashboard from "./components/AdminDashboard";
-import PaidAdBooking from "./components/PaidAdBooking";
-import UserProfile from "./components/UserProfile";
-import PublicListingPage from "./components/PublicListingPage";
-import MessagingCenter from "./components/MessagingCenter";
+
+
+
+
+
+
+
+
+
+
+
 import { supabase } from "./lib/supabase";
 import { prefetchPublicSections } from "./lib/sectionDataCache";
 import "./lib/shatterTransition";
 import "./lib/futureMotion";
 import "./future-interface.css";
+
+const CustomerSupportChat = lazy(() => import("./components/CustomerSupportChat"));
+const StoneCatalog = lazy(() => import("./components/StoneCatalog"));
+const MarketHighlights = lazy(() => import("./components/MarketHighlights"));
+const AuthModal = lazy(() => import("./components/AuthModal"));
+const GoogleProfileSetup = lazy(() => import("./components/GoogleProfileSetup"));
+const TraderDashboard = lazy(() => import("./components/TraderDashboard"));
+const BusinessDirectory = lazy(() => import("./components/BusinessDirectory"));
+const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
+const PaidAdBooking = lazy(() => import("./components/PaidAdBooking"));
+const UserProfile = lazy(() => import("./components/UserProfile"));
+const PublicListingPage = lazy(() => import("./components/PublicListingPage"));
+const MessagingCenter = lazy(() => import("./components/MessagingCenter"));
+
+const PageLoading = () => <div className="catalog-status madar-page-loading" role="status" aria-live="polite">جارٍ تجهيز الصفحة…</div>;
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
@@ -335,9 +350,20 @@ export default function App() {
   useEffect(() => {
     // Warm public marketplace data shortly after the first screen becomes interactive.
     // The same in-flight request/cache is consumed by the actual section components.
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") return;
-    const timer = window.setTimeout(() => prefetchPublicSections(), 650);
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      hardwareConcurrency?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const connection = device.connection;
+    // Avoid background database work on entry-level phones and constrained networks.
+    if (
+      connection?.saveData ||
+      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType || "") ||
+      (device.deviceMemory !== undefined && device.deviceMemory <= 4) ||
+      (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4)
+    ) return;
+    const timer = window.setTimeout(() => prefetchPublicSections(), 1800);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -936,11 +962,18 @@ export default function App() {
 
   /* Automatic hero slideshow */
   useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      hardwareConcurrency?: number;
+      connection?: { effectiveType?: string; saveData?: boolean };
+    };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lowEnd = (device.deviceMemory !== undefined && device.deviceMemory <= 2) ||
+      (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4) ||
+      device.connection?.saveData ||
+      ["slow-2g", "2g", "3g"].includes(device.connection?.effectiveType || "");
 
-    if (reduceMotion) return;
+    if (reduceMotion || lowEnd) return;
 
     const interval = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % heroSlides.length);
@@ -1347,6 +1380,7 @@ export default function App() {
       </div>
 
       <main>
+        <Suspense fallback={<PageLoading />}>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -1694,6 +1728,7 @@ export default function App() {
 
           </>
         )}
+        </Suspense>
       </main>
 
       <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
@@ -1836,9 +1871,9 @@ export default function App() {
         </div>
       )}
 
-      {page !== "admin" && <CustomerSupportChat language={language} />}
+      {page !== "admin" && <Suspense fallback={null}><CustomerSupportChat language={language} /></Suspense>}
 
-      {googleProfileSetupOpen && userId && (
+      {googleProfileSetupOpen && userId && <Suspense fallback={<PageLoading />}>(
         <GoogleProfileSetup
           language={language}
           userId={userId}
@@ -1847,17 +1882,17 @@ export default function App() {
             navigateTo("/profile/" + userId);
           }}
         />
-      )}
+      )}</Suspense>}
 
-      {paidAdOpen && userId && <PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} />}
+      {paidAdOpen && userId && <Suspense fallback={<PageLoading />}><PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} /></Suspense>}
 
-      <AuthModal
+      <Suspense fallback={null}><AuthModal
         open={authOpen}
         initialMode={authMode}
         language={language}
         passwordRecovery={passwordRecovery}
         onClose={() => { setAuthOpen(false); setPasswordRecovery(false); }}
-      />
+      /></Suspense>
     </div>
   );
 }
