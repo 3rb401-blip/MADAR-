@@ -1,6 +1,7 @@
 import { useCallback,useEffect,useMemo,useState } from "react";
 import { Search,Store,MessageCircle,RefreshCw,ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { getTraderSnapshot } from "../lib/sectionDataCache";
 import { matchesMadarSearch } from "../lib/search";
 import MadarImageFallback from "./MadarImageFallback";
 type Language="AR"|"EN";
@@ -27,14 +28,10 @@ export default function BusinessDirectory({language,onSignIn,tradersOnly=false,i
   try {
   // The public profile is created as soon as a trader role is registered.
   // A business/showroom profile is optional and may be completed later.
-  const [p,l]=await Promise.all([
-   supabase.from("hf_public_profiles").select("user_id,full_name,avatar_url,bio,city,governorate,account_type,business_name,business_description,business_logo_url,is_verified").eq("account_type","trader"),
-   supabase.from("hf_listings").select("seller_id").eq("status","active")
-  ]);
-  if(p.error||l.error){console.error("MADAR trader directory",p.error,l.error);setError("Unable to load the trader directory");setLoading(false);return;}
-  const traderRows:Trader[]=(p.data??[]).map(row=>({id:row.user_id,user_id:row.user_id,business_name:row.business_name?.trim()||row.full_name?.trim()||(ar?"تاجر MADAR":"MADAR Trader"),business_type:"trader",description:row.business_description||row.bio,city:row.city,governorate:row.governorate,logo_url:row.business_logo_url||row.avatar_url,is_verified:Boolean(row.is_verified)}));
+  const snapshot=await getTraderSnapshot();
+  const traderRows:Trader[]=(snapshot.profiles??[]).map(row=>({id:row.user_id,user_id:row.user_id,business_name:row.business_name?.trim()||row.full_name?.trim()||(ar?"تاجر MADAR":"MADAR Trader"),business_type:"trader",description:row.business_description||row.bio,city:row.city,governorate:row.governorate,logo_url:row.business_logo_url||row.avatar_url,is_verified:Boolean(row.is_verified)}));
   setTraders(traderRows);
-  const counts:Record<string,number>={};for(const row of l.data??[]){if(row.seller_id)counts[row.seller_id]=(counts[row.seller_id]??0)+1;}
+  const counts:Record<string,number>={};for(const row of snapshot.listings??[]){if(row.seller_id)counts[row.seller_id]=(counts[row.seller_id]??0)+1;}
   setListingCounts(counts);
   const client=supabase;
   const ratingResults=await Promise.all(traderRows.map(async trader=>{const {data,error}=await client.rpc("hf_seller_rating_summary",{p_seller:trader.user_id});if(error){console.warn("MADAR trader rating summary",trader.user_id,error);return [trader.user_id,{average:0,count:0}] as const;}const summary=data?.[0];return [trader.user_id,{average:Number(summary?.avg_rating??0),count:Number(summary?.review_count??0)}] as const;}));
