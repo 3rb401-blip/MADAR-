@@ -301,3 +301,22 @@ section[id],.features-section,.suppliers-section,.market-highlights-section,.joi
   .feature-card:hover,.market-highlight-card:hover,.journey-card:hover,
   .product-card:hover,.listing-card:hover { transform:none!important; }
 }
+
+
+/* Fine gold dust: a quiet architectural atmosphere, never a full-screen particle storm. */
+.madar-app::after {
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.16;
+  background-image:
+    radial-gradient(circle at 12% 22%,rgba(244,218,165,.72) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 73% 14%,rgba(213,179,107,.58) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 86% 61%,rgba(244,218,165,.5) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 32% 78%,rgba(213,179,107,.55) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 54% 42%,rgba(244,218,165,.42) 0 1px,transparent 1.8px);
+  background-size:310px 280px,390px 340px,460px 390px,520px 430px,610px 510px;
+  animation:madar-dust-drift 34s linear infinite alternate;
+}
+@keyframes madar-dust-drift {
+  from { background-position:0 0,0 0,0 0,0 0,0 0; opacity:.08; }
+  to { background-position:28px -22px,-34px 18px,18px 34px,-22px -16px,30px 26px; opacity:.19; }
+}
+@media(prefers-reduced-motion:reduce) { .madar-app::after { animation:none!important; } }
