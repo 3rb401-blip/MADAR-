@@ -1873,7 +1873,7 @@ export default function App() {
 
       {page !== "admin" && <Suspense fallback={null}><CustomerSupportChat language={language} /></Suspense>}
 
-      {googleProfileSetupOpen && userId && <Suspense fallback={<PageLoading />}>(
+      {googleProfileSetupOpen && userId && <Suspense fallback={<PageLoading />}>
         <GoogleProfileSetup
           language={language}
           userId={userId}
@@ -1882,7 +1882,7 @@ export default function App() {
             navigateTo("/profile/" + userId);
           }}
         />
-      )}</Suspense>}
+      </Suspense>}
 
       {paidAdOpen && userId && <Suspense fallback={<PageLoading />}><PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} /></Suspense>}
 
