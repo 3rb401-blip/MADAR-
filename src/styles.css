@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
+
 
 /* MADAR advertisement type selection and branded scheduling form */
 .admin-ad-type-picker{margin:18px 0 22px;padding:22px;border:1px solid rgba(190,151,77,.28);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(249,246,239,.96));box-shadow:0 12px 34px rgba(31,39,49,.055)}
@@ -24,8 +26,6 @@
 [dir=rtl] .admin-ad-type-card{text-align:right}
 @media(max-width:640px){.admin-ad-type-picker{padding:15px}.admin-ad-type-options{grid-template-columns:1fr}.admin-ad-type-card{min-height:unset}.admin-ad-form-heading{align-items:flex-start;flex-direction:column}.admin-ad-editor{padding:14px}}
 
-
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
 
 :root,
 html[data-theme="dark"] {
