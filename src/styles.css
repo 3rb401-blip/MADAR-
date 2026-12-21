@@ -1,6 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@400;500;600;700;800&display=swap');
-
-
 /* MADAR advertisement type selection and branded scheduling form */
 .admin-ad-type-picker{margin:18px 0 22px;padding:22px;border:1px solid rgba(190,151,77,.28);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(249,246,239,.96));box-shadow:0 12px 34px rgba(31,39,49,.055)}
 .admin-ad-type-heading,.admin-ad-form-heading{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
@@ -11025,4 +11022,50 @@ html[data-theme="light"] .stone-card{box-shadow:0 12px 30px rgba(73,54,25,.075),
 @media (prefers-reduced-motion: reduce) {
   .madar-app main > section,
   .madar-app main > .catalog-page { animation: none !important; }
+}
+
+
+/* Low-memory profile: preserve MADAR's layout and identity while reducing GPU work. */
+html[data-performance="lite"] *,
+html[data-performance="lite"] *::before,
+html[data-performance="lite"] *::after {
+  animation: none !important;
+  transition-duration: .12s !important;
+  scroll-behavior: auto !important;
+  will-change: auto !important;
+}
+html[data-performance="lite"] .header,
+html[data-performance="lite"] .site-header,
+html[data-performance="lite"] .main-header,
+html[data-performance="lite"] .bottom-nav,
+html[data-performance="lite"] .bottom-navigation {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-performance="lite"] .hero,
+html[data-performance="lite"] .hero-background,
+html[data-performance="lite"] .hero-decoration,
+html[data-performance="lite"] .stone-orbit,
+html[data-performance="lite"] .stone-shape,
+html[data-performance="lite"] .feature-card,
+html[data-performance="lite"] .stone-card,
+html[data-performance="lite"] .market-highlight-card {
+  filter: none !important;
+  transform: none !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
+html[data-performance="lite"] .hero::after {
+  display: none !important;
+}
+html[data-performance="lite"] .hero h1 span {
+  background: none !important;
+  color: var(--gold-light) !important;
+  filter: none !important;
+}
+html[data-performance="lite"] .madar-shatter-layer {
+  display: none !important;
+}
+html[data-performance="lite"] img {
+  content-visibility: auto;
 }
