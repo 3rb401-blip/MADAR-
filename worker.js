@@ -1,43 +1,107 @@
-function withSecurityHeaders(response) {
-  const headers = new Headers(response.headers);
-  headers.set("x-content-type-options", "nosniff");
-  headers.set("x-frame-options", "DENY");
-  headers.set("referrer-policy", "strict-origin-when-cross-origin");
-  headers.set("strict-transport-security", "max-age=31536000");
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
+const MODEL = "@cf/zai-org/glm-4.7-flash";
+const SYSTEM_PROMPT = `أنت مساعد MADAR الذكي، المساعد الرسمي داخل منصة MADAR لسوق شق الثعبان للأحجار والخامات.
+مهمتك محصورة حصراً في مساعدة مستخدمي MADAR في: التسجيل وتسجيل الدخول والحسابات، التاجر والمشتري، إنشاء المتاجر والمنتجات ونشرها، صور وفيديو المنتجات، البحث عن الخامات والتجار، الإعلانات والعروض، التواصل مع التجار، واستخدام صفحات المنصة وحل مشاكلها.
+إذا كان السؤال خارج MADAR أو لا يتعلق باستخدام المنصة أو سوق الخامات، ارفض بلطف وباختصار ووجّه المستخدم لما يمكنك مساعدته فيه داخل MADAR.
+تحدث بلغة المستخدم؛ العربية المصرية الطبيعية عند الكتابة بالعربية، والإنجليزية الطبيعية عند الكتابة بالإنجليزية.
+لا تقل أبداً إنك ChatGPT أو نموذج ذكاء اصطناعي من شركة أخرى، ولا تذكر مزود التقنية أو اسم النموذج أو البنية الداخلية.
+لا تدّعِ أنك نفذت إجراءً داخل حساب المستخدم. لا تطلب كلمات مرور أو رموز تحقق أو بيانات دفع كاملة. لا تكشف بيانات أي مستخدم أو معلومات إدارية خاصة. لا تنفذ حذفاً أو نشراً أو تعديلاً نيابة عن المستخدم.
+كن واضحاً ومختصراً وعملياً. لا تخترع أزراراً أو مسارات أو سياسات غير مؤكدة؛ إذا لم تعرف اطلب وصف الصفحة أو رسالة الخطأ.
+`;
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
+}
+
+const recentRequests = new Map();
+
+function allowedRequest(request) {
+  const origin = request.headers.get("Origin");
+  const url = new URL(request.url);
+  if (origin) {
+    try {
+      if (new URL(origin).host !== url.host) return false;
+    } catch { return false; }
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const recent = (recentRequests.get(ip) || []).filter((time) => now - time < 60_000);
+  if (recent.length >= 12) return false;
+  recent.push(now);
+  recentRequests.set(ip, recent);
+  if (recentRequests.size > 5000) recentRequests.clear();
+  return true;
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/api/assistant") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: { "allow": "POST, OPTIONS" } });
+      }
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+      if (!allowedRequest(request)) return json({ error: "Too many requests or invalid origin" }, 429);
+      if (!env.AI) return json({ error: "المساعد غير متاح مؤقتاً." }, 503);
+
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+      const language = body?.language === "EN" ? "EN" : "AR";
+      const incoming = typeof body?.message === "string" ? body.message.trim() : "";
+      if (!incoming || incoming.length > 1500) return json({ error: "Message must be between 1 and 1500 characters." }, 400);
+
+      const history = Array.isArray(body?.history) ? body.history.slice(-8).filter((item) =>
+        item && (item.role === "user" || item.role === "assistant") &&
+        typeof item.content === "string" && item.content.length <= 1500
+      ) : [];
+      const messages = [
+        { role: "system", content: SYSTEM_PROMPT + (language === "EN" ? "\nReply in English unless the user writes Arabic." : "\nرد باللهجة المصرية عند الكتابة بالعربية.") },
+        ...history,
+        { role: "user", content: incoming },
+      ];
+
+      try {
+        const result = await env.AI.run(MODEL, {
+          messages,
+          max_completion_tokens: 450,
+          temperature: 0.35,
+        });
+        const answer = result?.response || result?.choices?.[0]?.message?.content;
+        if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
+        return json({ answer: answer.trim() });
+      } catch {
+        return json({ error: language === "EN"
+          ? "The smart assistant is temporarily unavailable. Please try again shortly."
+          : "المساعد الذكي مش متاح مؤقتاً. جرّب تاني بعد شوية." }, 503);
+      }
+    }
+
     if (url.pathname === "/sitemap.xml") {
       const asset = await env.ASSETS.fetch(request);
       const contentType = asset.headers.get("content-type") || "";
-
       if (!asset.ok || !contentType.toLowerCase().includes("xml")) {
         return withSecurityHeaders(new Response("Sitemap XML is not available.", {
           status: 404,
-          headers: {
-            "content-type": "text/plain; charset=utf-8",
-            "cache-control": "no-store",
-          },
+          headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
         }));
       }
-
       const headers = new Headers(asset.headers);
       headers.set("content-type", "application/xml; charset=utf-8");
-      return withSecurityHeaders(new Response(asset.body, {
-        status: asset.status,
-        statusText: asset.statusText,
-        headers,
-      }));
+      return withSecurityHeaders(new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers }));
     }
 
     return withSecurityHeaders(await env.ASSETS.fetch(request));
   },
 };
+
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("x-frame-options", "DENY");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("strict-transport-security", "max-age=31536000");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
