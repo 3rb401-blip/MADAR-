@@ -17,7 +17,10 @@ type AuthModalProps = {
 const copy = {
   AR: {
     title: "مرحبًا بك في MADAR",
-    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",\n    chooseRole: "هتستخدم مدار بصفتك إيه؟",\n    buyer: "مشتري",\n    trader: "تاجر",
+    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",
+    chooseRole: "هتستخدم مدار بصفتك إيه؟",
+    buyer: "مشتري",
+    trader: "تاجر",
     action: "المتابعة باستخدام Google",
     loading: "جارٍ تحويلك إلى Google...",
     note: "لن تحتاج إلى كلمة مرور جديدة. استخدم حساب Google الخاص بك.",
@@ -28,7 +31,10 @@ const copy = {
   },
   EN: {
     title: "Welcome to MADAR",
-    description: "Sign in or create your account securely with Google.",\n    chooseRole: "How will you use MADAR?",\n    buyer: "Buyer",\n    trader: "Trader",
+    description: "Sign in or create your account securely with Google.",
+    chooseRole: "How will you use MADAR?",
+    buyer: "Buyer",
+    trader: "Trader",
     action: "Continue with Google",
     loading: "Redirecting to Google...",
     note: "No new password is needed. Use your Google account.",
@@ -39,8 +45,9 @@ const copy = {
   },
 };
 
-export default function AuthModal({ open, onClose, language }: AuthModalProps) {
+export default function AuthModal({ open, onClose, language, initialMode = "login" }: AuthModalProps) {
   const [loading, setLoading] = useState(false);
+  const [accountType, setAccountType] = useState<"buyer" | "trader">("buyer");
   const [error, setError] = useState("");
   if (!open) return null;
   const t = copy[language];
@@ -85,6 +92,7 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
         <p className="madar-auth-subtitle">{language === "AR" ? "إمبراطورية الأحجار" : "EMPIRE OF STONES"}</p>
         <h2 id="madar-auth-title">{t.title}</h2>
         <p className="madar-auth-description">{t.description}</p>
+        {initialMode === "register" && <div className="madar-account-type-choice"><p>{t.chooseRole}</p><div className="madar-account-type-options"><button type="button" className={accountType === "buyer" ? "selected" : ""} aria-pressed={accountType === "buyer"} onClick={() => setAccountType("buyer")}><ShoppingBag size={19} />{t.buyer}</button><button type="button" className={accountType === "trader" ? "selected" : ""} aria-pressed={accountType === "trader"} onClick={() => setAccountType("trader")}><Store size={19} />{t.trader}</button></div></div>}
         <form className="madar-auth-form madar-google-auth-form" onSubmit={handleGoogleSignIn}>
           <button type="submit" className="madar-google-signin-button" disabled={loading}>
             {loading ? <Loader2 className="madar-auth-spinner" size={20} /> : <Chrome size={21} />}
