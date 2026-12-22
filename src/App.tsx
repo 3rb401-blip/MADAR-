@@ -1,12 +1,11 @@
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
-
+import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   MessageCircle,
@@ -36,37 +35,18 @@ import {
   QrCode,
 } from "lucide-react";
 
-
-
-
-
-
-
-
-
-
-
-
+import StoneCatalog from "./components/StoneCatalog";
+import MarketHighlights from "./components/MarketHighlights";
+import AuthModal from "./components/AuthModal";
+import GoogleProfileSetup from "./components/GoogleProfileSetup";
+import TraderDashboard from "./components/TraderDashboard";
+import BusinessDirectory from "./components/BusinessDirectory";
+import AdminDashboard from "./components/AdminDashboard";
+import PaidAdBooking from "./components/PaidAdBooking";
+import UserProfile from "./components/UserProfile";
+import PublicListingPage from "./components/PublicListingPage";
+import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
-import { prefetchPublicSections } from "./lib/sectionDataCache";
-import "./lib/shatterTransition";
-import "./lib/futureMotion";
-import "./future-interface.css";
-
-const CustomerSupportChat = lazy(() => import("./components/CustomerSupportChat"));
-const StoneCatalog = lazy(() => import("./components/StoneCatalog"));
-const MarketHighlights = lazy(() => import("./components/MarketHighlights"));
-const AuthModal = lazy(() => import("./components/AuthModal"));
-const GoogleProfileSetup = lazy(() => import("./components/GoogleProfileSetup"));
-const TraderDashboard = lazy(() => import("./components/TraderDashboard"));
-const BusinessDirectory = lazy(() => import("./components/BusinessDirectory"));
-const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
-const PaidAdBooking = lazy(() => import("./components/PaidAdBooking"));
-const UserProfile = lazy(() => import("./components/UserProfile"));
-const PublicListingPage = lazy(() => import("./components/PublicListingPage"));
-const MessagingCenter = lazy(() => import("./components/MessagingCenter"));
-
-const PageLoading = () => <div className="catalog-status madar-page-loading" role="status" aria-live="polite">جارٍ تجهيز الصفحة…</div>;
 
 type Language = "AR" | "EN";
 type AuthMode = "login" | "register";
@@ -348,27 +328,6 @@ function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
 }
 
 export default function App() {
-  useEffect(() => {
-    // Warm public marketplace data shortly after the first screen becomes interactive.
-    // The same in-flight request/cache is consumed by the actual section components.
-    const device = navigator as Navigator & {
-      deviceMemory?: number;
-      hardwareConcurrency?: number;
-      connection?: { saveData?: boolean; effectiveType?: string };
-    };
-    const connection = device.connection;
-    // Avoid background database work on entry-level phones and constrained networks.
-    if (
-      connection?.saveData ||
-      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType || "") ||
-      (device.deviceMemory !== undefined && device.deviceMemory <= 4) ||
-      (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4)
-    ) return;
-    const timer = window.setTimeout(() => prefetchPublicSections(), 1800);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const liteMotion = document.documentElement.dataset.performance === "lite";
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -964,18 +923,11 @@ export default function App() {
 
   /* Automatic hero slideshow */
   useEffect(() => {
-    const device = navigator as Navigator & {
-      deviceMemory?: number;
-      hardwareConcurrency?: number;
-      connection?: { effectiveType?: string; saveData?: boolean };
-    };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lowEnd = (device.deviceMemory !== undefined && device.deviceMemory <= 2) ||
-      (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4) ||
-      device.connection?.saveData ||
-      ["slow-2g", "2g", "3g"].includes(device.connection?.effectiveType || "");
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    if (reduceMotion || lowEnd) return;
+    if (reduceMotion) return;
 
     const interval = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % heroSlides.length);
@@ -1020,7 +972,6 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      
       setPage(getCurrentPage());
       setProfileTargetId(getProfileTargetId());
       setMenuOpen(false);
@@ -1177,14 +1128,13 @@ export default function App() {
 
 
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
     <div
       className="madar-app"
       dir={isArabic ? "rtl" : "ltr"}
       lang={language.toLowerCase()}
       data-theme={theme}
     >
-      <motion.header className="header" initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
+      <header className="header">
         <div className="header-inner">
           <button
             className="mobile-menu-button"
@@ -1316,7 +1266,6 @@ export default function App() {
               </span>
             </button>
 
-
             <button
               className="language-button"
               onClick={() =>
@@ -1376,15 +1325,13 @@ export default function App() {
           )}
 
         </div>
-      </motion.header>
+      </header>
 
-      <motion.div className="announcement" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+      <div className="announcement">
         <span>{userId ? (accountWelcomeName ? (isArabic ? `مرحباً، ${accountWelcomeName}` : `Welcome, ${accountWelcomeName}`) : (isArabic ? "مرحباً بك في MADAR" : "Welcome to MADAR")) : t.announcement}</span>
-      </motion.div>
+      </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-      <motion.main key={page} initial={liteMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.995 }} animate={liteMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }} exit={liteMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.998 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-        <Suspense fallback={<PageLoading />}>
+      <main>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -1539,13 +1486,9 @@ export default function App() {
                     key={slide.image}
                     className={`hero-slide ${
                       index === activeSlide ? "active" : ""
-                    } ${
-                      index === activeSlide || index === (activeSlide + 1) % heroSlides.length ? "loaded" : ""
                     }`}
                     style={{
-                      backgroundImage: index === activeSlide || index === (activeSlide + 1) % heroSlides.length
-                        ? `url("${slide.image}")`
-                        : "none",
+                      backgroundImage: `url("${slide.image}")`,
                     }}
                     aria-hidden="true"
                   />
@@ -1701,18 +1644,13 @@ export default function App() {
               </div>
 
               <div className="features-grid">
-                {features.map((feature, index) => {
+                {features.map((feature) => {
                   const Icon = feature.icon;
 
                   return (
-                    <motion.div
+                    <div
                       className="feature-card"
                       key={feature.title}
-                      initial={liteMotion ? { opacity: 0 } : { opacity: 0, y: 24, rotateX: 4 }}
-                      whileInView={liteMotion ? { opacity: 1 } : { opacity: 1, y: 0, rotateX: 0 }}
-                      viewport={{ once: true, amount: 0.18 }}
-                      transition={{ duration: 0.55, delay: index * 0.09, ease: [0.22, 1, 0.36, 1] }}
-                      whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -7, rotateX: 2, rotateY: -1 }}
                     >
                       <div className="feature-icon">
                         <Icon size={25} />
@@ -1729,7 +1667,7 @@ export default function App() {
                           ? feature.description
                           : feature.englishDescription}
                       </p>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -1737,11 +1675,9 @@ export default function App() {
 
           </>
         )}
-        </Suspense>
-      </motion.main>
-      </AnimatePresence>
+      </main>
 
-      <motion.footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
+      <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
         <div className="footer-main">
           <div className="footer-brand">
             <a
@@ -1791,10 +1727,10 @@ export default function App() {
 
           <span>{t.footerTagline}</span>
         </div>
-      </motion.footer>
+      </footer>
 
 
-      <motion.nav initial={false} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35, delay: 0.06 }} className="madar-bottom-nav" aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
+      <nav className="madar-bottom-nav" aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
         <button type="button" className={page === "home" ? "active" : ""} aria-current={page === "home" ? "page" : undefined} onClick={() => navigateTo("/")}>
           <Home size={20} strokeWidth={page === "home" ? 2.4 : 1.9}/><span>{isArabic ? "الرئيسية" : "Home"}</span>
         </button>
@@ -1816,7 +1752,7 @@ export default function App() {
         <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
           {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
-      </motion.nav>
+      </nav>
 
 
       {qrModalOpen && (
@@ -1881,9 +1817,9 @@ export default function App() {
         </div>
       )}
 
-      {page !== "admin" && <Suspense fallback={null}><CustomerSupportChat language={language} /></Suspense>}
+      {page !== "admin" && <CustomerSupportChat language={language} />}
 
-      {googleProfileSetupOpen && userId && <Suspense fallback={<PageLoading />}>
+      {googleProfileSetupOpen && userId && (
         <GoogleProfileSetup
           language={language}
           userId={userId}
@@ -1892,18 +1828,17 @@ export default function App() {
             navigateTo("/profile/" + userId);
           }}
         />
-      </Suspense>}
+      )}
 
-      {paidAdOpen && userId && <Suspense fallback={<PageLoading />}><PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} /></Suspense>}
+      {paidAdOpen && userId && <PaidAdBooking language={language} userId={userId} onClose={() => setPaidAdOpen(false)} />}
 
-      <Suspense fallback={null}><AuthModal
+      <AuthModal
         open={authOpen}
         initialMode={authMode}
         language={language}
         passwordRecovery={passwordRecovery}
         onClose={() => { setAuthOpen(false); setPasswordRecovery(false); }}
-      /></Suspense>
+      />
     </div>
-    </MotionConfig>
   );
 }
