@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Bot, ChevronDown, MessageCircle, Send, X } from "lucide-react";
 
@@ -80,19 +80,32 @@ export default function CustomerSupportChat({ language }: { language: Language }
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const lastActionAt = useRef(0);
+  const messageSequence = useRef(0);
   const suggestions = useMemo(() => topics[language], [language]);
+
+  function appendExchange(userText: string, key: string) {
+    const now = Date.now();
+    if (now - lastActionAt.current < 450) return;
+    lastActionAt.current = now;
+    const id = ++messageSequence.current;
+    setMessages((current) => {
+      if (current.some((message) => message.text === userText && message.role === "user" && (message as Message & { _id?: number })._id === id)) return current;
+      return [...current, { role: "user", text: userText }, makeAnswer(key, ar)];
+    });
+  }
 
   function choose(key: string) {
     const topic = suggestions.find((item) => item.key === key);
     if (!topic) return;
-    setMessages((current) => [...current, { role: "user", text: topic.label }, makeAnswer(key, ar)]);
+    appendExchange(topic.label, key);
   }
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = draft.trim();
     if (!value) return;
-    setMessages((current) => [...current, { role: "user", text: value }, makeAnswer(classifyMessage(value), ar)]);
+    appendExchange(value, classifyMessage(value));
     setDraft("");
   }
 
@@ -103,19 +116,19 @@ export default function CustomerSupportChat({ language }: { language: Language }
 
   return (
     <div className={`madar-support ${ar ? "is-ar" : "is-en"}`} dir={ar ? "rtl" : "ltr"}>
-      {open && <section className="madar-support-panel" aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
+      {open && <section className="madar-support-panel" style={{ width: "min(420px, calc(100vw - 28px))", maxHeight: "min(68dvh, 620px)", height: "auto", position: "fixed", insetInline: "14px", bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)", marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10050 }} aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
         <header className="madar-support-header">
           <span className="madar-support-avatar"><Bot size={22} /></span>
           <span><strong>{ar ? "مساعد MADAR" : "MADAR Assistant"}</strong><small>{ar ? "مساعدة فورية للعملاء" : "Customer help desk"}</small></span>
           <button type="button" onClick={resetConversation} aria-label={ar ? "محادثة جديدة" : "New conversation"} title={ar ? "محادثة جديدة" : "New conversation"}><span>{ar ? "جديد" : "New"}</span></button>
           <button type="button" onClick={() => setOpen(false)} aria-label={ar ? "إغلاق" : "Close"}><ChevronDown size={21} /></button>
         </header>
-        <div className="madar-support-messages" aria-live="polite" aria-relevant="additions">
+        <div className="madar-support-messages" style={{ flex: "1 1 auto", minHeight: 0, maxHeight: "none", overflowY: "auto", overscrollBehavior: "contain" }} aria-live="polite" aria-relevant="additions">
           {messages.length === 0 ? <>
             <div className="madar-support-bubble bot">{ar ? "أهلاً بيك! أنا مساعد MADAR. اختار المشكلة من الأزرار أو اكتب سؤالك، وهساعدك خطوة بخطوة." : "Welcome to MADAR support. Choose a topic or type your question and I’ll guide you step by step."}</div>
-            <div className="madar-support-topics">{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)}>{topic.label}</button>)}</div>
+            <div className="madar-support-topics" style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)} style={{ maxWidth: "100%", whiteSpace: "normal" }}>{topic.label}</button>)}</div>
           </> : messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
-            <div className={`madar-support-bubble ${message.role}`}>{message.text}</div>
+            <div className={`madar-support-bubble ${message.role}`} style={{ overflowWrap: "anywhere" }}>{message.text}</div>
             {message.link && <a className="madar-support-link" href={message.link.href}>{message.link.label}</a>}
           </div>)}
         </div>
