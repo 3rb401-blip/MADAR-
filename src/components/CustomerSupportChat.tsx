@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Bot, ChevronDown, MessageCircle, Send, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 
 type Language = "AR" | "EN";
 type Message = { role: "bot" | "user"; text: string };
@@ -93,7 +94,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
 
   return (
     <div className={`madar-support ${ar ? "is-ar" : "is-en"}`} dir={ar ? "rtl" : "ltr"}>
-      {open && <section className="madar-support-panel" style={{ width: "min(390px, calc(100vw - 24px))", maxHeight: "min(56dvh, 520px)", height: "auto", position: "fixed", insetInline: "14px", bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)", marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10050 }} aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
+      <AnimatePresence>{open && <motion.section initial={{ opacity: 0, y: 18, scale: 0.97, transformOrigin: "bottom center" }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} className="madar-support-panel" style={{ width: "min(390px, calc(100vw - 24px))", maxHeight: "min(56dvh, 520px)", height: "auto", position: "fixed", insetInline: "14px", bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)", marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10050 }} aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
         <header className="madar-support-header">
           <span className="madar-support-avatar"><Bot size={22} /></span>
           <span><strong>{ar ? "مساعد MADAR" : "MADAR Assistant"}</strong><small>{ar ? "مساعدة فورية للعملاء" : "Customer help desk"}</small></span>
@@ -114,10 +115,10 @@ export default function CustomerSupportChat({ language }: { language: Language }
           <button type="submit" disabled={!draft.trim() || isSending} aria-label={ar ? "إرسال" : "Send"}><Send size={19} /></button>
         </form>
         <small className="madar-support-note">{ar ? "مساعد MADAR — لا ترسل كلمات المرور أو رموز التحقق." : "MADAR support — never share passwords or verification codes."}</small>
-      </section>}
-      <button type="button" className="madar-support-launcher" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={ar ? (open ? "إغلاق مساعد MADAR" : "افتح مساعد MADAR") : (open ? "Close MADAR assistant" : "Open MADAR assistant")}>
+      </motion.section>}</AnimatePresence>
+      <motion.button type="button" whileTap={{ scale: 0.94 }} className="madar-support-launcher" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={ar ? (open ? "إغلاق مساعد MADAR" : "افتح مساعد MADAR") : (open ? "Close MADAR assistant" : "Open MADAR assistant")}>
         {open ? <X size={23} /> : <><MessageCircle size={21} /><span>{ar ? "محتاج مساعدة؟" : "Need help?"}</span></>}
-      </button>
+      </motion.button>
     </div>
   );
 }
