@@ -11377,3 +11377,33 @@ html[data-performance="lite"] img {
   .header .header-install-group .header-install-button { padding-inline: 9px !important; font-size: 10px !important; }
   .madar-app .madar-ad-booking-cta button { width: min(100%,270px) !important; }
 }
+
+
+/* MADAR support assistant: compact, mobile-first and conversation-safe */
+.madar-support{position:fixed;inset-inline-end:18px;bottom:18px;z-index:10000;isolation:isolate}
+.madar-support-panel{position:absolute;inset-inline-end:0;bottom:70px;display:flex;flex-direction:column;width:min(410px,calc(100vw - 28px));height:min(620px,calc(100dvh - 130px));min-height:320px;overflow:hidden;border:1px solid var(--border-strong);border-radius:20px;background:var(--surface);box-shadow:0 22px 70px rgba(0,0,0,.48),0 0 0 1px rgba(201,164,92,.06);backdrop-filter:blur(18px)}
+.madar-support-header{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:13px 14px;background:linear-gradient(135deg,var(--surface-2),var(--surface));border-bottom:1px solid var(--border-strong);color:var(--text)}
+.madar-support-header>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}.madar-support-header strong{font-size:14px}.madar-support-header small,.madar-support-note{color:var(--muted);font-size:11px}
+.madar-support-header button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.madar-support-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.madar-support-bubble{max-width:94%;padding:12px 14px;border-radius:15px;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.madar-support-bubble.bot{align-self:flex-start;background:var(--surface-2);color:var(--text);border-end-start-radius:4px}
+.madar-support-bubble.user{align-self:flex-end;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#17130c;border-end-end-radius:4px}
+.madar-support-message{display:flex;flex-direction:column;align-items:flex-start;gap:7px}.madar-support-message.user{align-items:flex-end}
+.madar-support-link{align-self:flex-start;padding:7px 11px;border:1px solid var(--border-strong);border-radius:999px;color:var(--gold-light);font-size:12px;font-weight:800}
+.madar-support-topics{display:grid;grid-template-columns:1fr;gap:8px;margin-top:3px}
+.madar-support-topics button{min-height:42px;padding:9px 12px;border:1px solid var(--border-strong);border-radius:12px;background:color-mix(in srgb,var(--surface) 88%,var(--gold) 12%);color:var(--text);text-align:start;font:inherit;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.madar-support-topics button:hover{border-color:var(--gold-light);background:var(--surface-3);transform:translateY(-1px)}
+.madar-support-form{flex:0 0 auto;display:flex;gap:8px;padding:11px;border-top:1px solid var(--border-strong);background:var(--surface)}
+.madar-support-form input{flex:1;min-width:0;height:46px;padding:0 13px;border:1px solid var(--border-strong);border-radius:13px;background:var(--input);color:var(--text);font:inherit;font-size:13px;outline:none}
+.madar-support-form input:focus{border-color:var(--gold-light);box-shadow:0 0 0 3px rgba(201,164,92,.12)}
+.madar-support-form button{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#17130c;cursor:pointer}
+.madar-support-form button:disabled{opacity:.45;cursor:not-allowed}
+.madar-support-note{flex:0 0 auto;padding:0 12px 10px;text-align:center;background:var(--surface)}
+@media(max-width:600px){
+ .madar-support{inset-inline-end:12px;bottom:12px}
+ .madar-support-panel{position:fixed;inset-inline:12px;bottom:74px;width:auto;height:min(72dvh,590px);min-height:300px;max-height:calc(100dvh - 105px);border-radius:19px}
+ .madar-support-launcher{width:52px;min-width:52px;height:52px;min-height:52px;padding:0;border-radius:50%}
+ .madar-support-launcher span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.madar-support *{scroll-behavior:auto!important;transition:none!important}}
