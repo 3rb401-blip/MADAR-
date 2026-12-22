@@ -81,18 +81,13 @@ export default function CustomerSupportChat({ language }: { language: Language }
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const lastActionAt = useRef(0);
-  const messageSequence = useRef(0);
   const suggestions = useMemo(() => topics[language], [language]);
 
   function appendExchange(userText: string, key: string) {
     const now = Date.now();
     if (now - lastActionAt.current < 450) return;
     lastActionAt.current = now;
-    const id = ++messageSequence.current;
-    setMessages((current) => {
-      if (current.some((message) => message.text === userText && message.role === "user" && (message as Message & { _id?: number })._id === id)) return current;
-      return [...current, { role: "user", text: userText }, makeAnswer(key, ar)];
-    });
+    setMessages((current) => [...current, { role: "user", text: userText }, makeAnswer(key, ar)]);
   }
 
   function choose(key: string) {
