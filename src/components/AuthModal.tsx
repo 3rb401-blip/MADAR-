@@ -17,7 +17,10 @@ type AuthModalProps = {
 const copy = {
   AR: {
     title: "مرحبًا بك في MADAR",
-    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",\n    chooseRole: "هتستخدم مدار بصفتك إيه؟",\n    buyer: "مشتري",\n    trader: "تاجر",
+    description: "سجّل دخولك أو أنشئ حسابك بأمان باستخدام حساب Google.",
+    chooseRole: "هتستخدم مدار بصفتك إيه؟",
+    buyer: "مشتري",
+    trader: "تاجر",
     action: "المتابعة باستخدام Google",
     loading: "جارٍ تحويلك إلى Google...",
     note: "لن تحتاج إلى كلمة مرور جديدة. استخدم حساب Google الخاص بك.",
@@ -28,7 +31,10 @@ const copy = {
   },
   EN: {
     title: "Welcome to MADAR",
-    description: "Sign in or create your account securely with Google.",\n    chooseRole: "How will you use MADAR?",\n    buyer: "Buyer",\n    trader: "Trader",
+    description: "Sign in or create your account securely with Google.",
+    chooseRole: "How will you use MADAR?",
+    buyer: "Buyer",
+    trader: "Trader",
     action: "Continue with Google",
     loading: "Redirecting to Google...",
     note: "No new password is needed. Use your Google account.",
