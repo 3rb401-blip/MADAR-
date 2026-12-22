@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ShoppingBag, UserRound, BadgeCheck, X, Eye } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -77,9 +78,9 @@ export default function MarketHighlights({ language, isTrader, isAuthenticated, 
         <p>{isArabic ? "تصفح الخامات وافتح تفاصيل أي عرض مباشرة من الرئيسية." : "Browse materials and open any offer directly from the homepage."}</p>
       </div><button className="market-highlights-browse" type="button" onClick={onBrowse}>{isArabic ? "كل العروض" : "All offers"} <ArrowLeft size={17}/></button></div>
       {loading ? <div className="market-highlights-empty">{isArabic ? "جارٍ تحميل أحدث العروض..." : "Loading the latest offers..."}</div> : listings.length ? (
-        <div className="market-highlights-grid">{listings.map(item => {
+        <motion.div className="market-highlights-grid" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.075 } } }}>{listings.map(item => {
           const stone = stones[item.stone_type_id], profile = item.seller_id ? profiles[item.seller_id] : undefined, image = item.image_url || stone?.image_url;
-          return <article className="market-highlight-card" key={item.id}>
+          return <motion.article className="market-highlight-card" key={item.id} variants={{ hidden: { opacity: 0, y: 22, rotateX: 3 }, visible: { opacity: 1, y: 0, rotateX: 0 } }} transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }} whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -6, scale: 1.012 }} style={{ transformPerspective: 900 }}>
             <button className="market-highlight-open" type="button" onClick={() => setSelectedListing(item)} aria-label={isArabic ? "عرض تفاصيل المنتج" : "View offer details"}>
               <div className="market-highlight-image">{image ? <img src={image} alt={stone?.name_ar || item.title} loading="lazy"/> : <div className="market-highlight-image-fallback"><ShoppingBag size={34}/></div>}</div>
               <div className="market-highlight-copy"><span className="market-highlight-type">{stone ? (isArabic ? stone.name_ar : stone.name_en || stone.name_ar) : (isArabic ? "خامة حجر" : "Stone material")}</span>
@@ -92,16 +93,16 @@ export default function MarketHighlights({ language, isTrader, isAuthenticated, 
               {profile?.avatar_url ? <img className="market-highlight-avatar" src={profile.avatar_url} alt=""/> : <UserRound size={19}/>}
               <span>{profile?.business_name || profile?.full_name || (isArabic ? "ملف التاجر" : "Trader profile")}</span>{profile?.is_verified && <BadgeCheck size={15}/>}
             </button></div>}
-          </article>;
-        })}</div>
+          </motion.article>;
+        })}</motion.div>
       ) : <div className="market-highlights-empty-state"><span className="market-highlights-empty-icon"><ShoppingBag size={27}/></span>
         <h3>{isTrader ? (isArabic ? "لسه ما نشرتش عروضك" : "You have not published any offers yet") : isAuthenticated ? (isArabic ? "حسابك جاهز على MADAR" : "Your MADAR account is ready") : (isArabic ? "لسه مفيش عروض منشورة" : "No published offers yet")}</h3>
         <p>{isTrader ? (isArabic ? "حسابك مسجل كتاجر بالفعل. أضف أول عرض لخاماتك من لوحة التاجر وسيظهر هنا بعد اعتماده." : "Your trader account is active. Add your first offer from the trader dashboard; it will appear here after approval.") : isAuthenticated ? (isArabic ? "أنت مسجل بالفعل. يمكنك إدارة حسابك ومتابعة نشاطك من هنا." : "You are signed in. Manage your account and continue from here.") : (isArabic ? "سوق العروض جاهز لاستقبال عروض التجار. كن أول من يعرض خاماته على MADAR." : "The marketplace is ready for trader listings.")}</p>
         {authReady && (isTrader || isAuthenticated) && <button className="primary-button" type="button" onClick={isTrader ? onTraderListings : onAccount}>{isTrader ? (isArabic ? "أضف عرضك الآن" : "Add your offer") : (isArabic ? "إدارة حسابي" : "Manage my account")} <ArrowLeft size={17}/></button>}
       </div>}
 
-      {selectedListing && <div className="market-offer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedListing(null); }}>
-        <section className="market-offer-modal" role="dialog" aria-modal="true" aria-labelledby="market-offer-modal-title" dir={isArabic ? "rtl" : "ltr"}>
+      <AnimatePresence>{selectedListing && <motion.div className="market-offer-modal-backdrop" role="presentation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={event => { if (event.target === event.currentTarget) setSelectedListing(null); }}>
+        <motion.section className="market-offer-modal" role="dialog" initial={{ opacity: 0, y: 24, scale: 0.97, rotateX: 2 }} animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} aria-modal="true" aria-labelledby="market-offer-modal-title" dir={isArabic ? "rtl" : "ltr"}>
           <button className="market-offer-modal-close" type="button" onClick={() => setSelectedListing(null)} aria-label={isArabic ? "إغلاق" : "Close"}><X size={21}/></button>
           <div className="market-offer-modal-content">
             <div className="market-offer-modal-gallery">{selectedImages.length ? <img src={selectedImages[0]} alt={selectedListing.title}/> : <div className="market-highlight-image-fallback"><ShoppingBag size={40}/></div>}
@@ -125,8 +126,8 @@ export default function MarketHighlights({ language, isTrader, isAuthenticated, 
               </div>}
             </div>
           </div>
-        </section>
-      </div>}
+        </motion.section>
+      </motion.div>}</AnimatePresence>
     </section>
   );
 }
