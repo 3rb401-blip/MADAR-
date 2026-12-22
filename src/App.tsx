@@ -1,6 +1,7 @@
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -1175,13 +1176,14 @@ export default function App() {
 
 
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
     <div
       className="madar-app"
       dir={isArabic ? "rtl" : "ltr"}
       lang={language.toLowerCase()}
       data-theme={theme}
     >
-      <header className="header">
+      <motion.header className="header" initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
         <div className="header-inner">
           <button
             className="mobile-menu-button"
@@ -1373,13 +1375,14 @@ export default function App() {
           )}
 
         </div>
-      </header>
+      </motion.header>
 
-      <div className="announcement">
+      <motion.div className="announcement" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
         <span>{userId ? (accountWelcomeName ? (isArabic ? `مرحباً، ${accountWelcomeName}` : `Welcome, ${accountWelcomeName}`) : (isArabic ? "مرحباً بك في MADAR" : "Welcome to MADAR")) : t.announcement}</span>
-      </div>
+      </motion.div>
 
-      <main>
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.main key={page} initial={{ opacity: 0, y: 14, scale: 0.995 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.998 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
         <Suspense fallback={<PageLoading />}>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
@@ -1697,13 +1700,18 @@ export default function App() {
               </div>
 
               <div className="features-grid">
-                {features.map((feature) => {
+                {features.map((feature, index) => {
                   const Icon = feature.icon;
 
                   return (
-                    <div
+                    <motion.div
                       className="feature-card"
                       key={feature.title}
+                      initial={{ opacity: 0, y: 24, rotateX: 4 }}
+                      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                      viewport={{ once: true, amount: 0.18 }}
+                      transition={{ duration: 0.55, delay: index * 0.09, ease: [0.22, 1, 0.36, 1] }}
+                      whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -7, rotateX: 2, rotateY: -1 }}
                     >
                       <div className="feature-icon">
                         <Icon size={25} />
@@ -1720,7 +1728,7 @@ export default function App() {
                           ? feature.description
                           : feature.englishDescription}
                       </p>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -1729,9 +1737,10 @@ export default function App() {
           </>
         )}
         </Suspense>
-      </main>
+      </motion.main>
+      </AnimatePresence>
 
-      <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
+      <motion.footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
         <div className="footer-main">
           <div className="footer-brand">
             <a
@@ -1781,10 +1790,10 @@ export default function App() {
 
           <span>{t.footerTagline}</span>
         </div>
-      </footer>
+      </motion.footer>
 
 
-      <nav className="madar-bottom-nav" aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
+      <motion.nav initial={false} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35, delay: 0.06 }} className="madar-bottom-nav" aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
         <button type="button" className={page === "home" ? "active" : ""} aria-current={page === "home" ? "page" : undefined} onClick={() => navigateTo("/")}>
           <Home size={20} strokeWidth={page === "home" ? 2.4 : 1.9}/><span>{isArabic ? "الرئيسية" : "Home"}</span>
         </button>
@@ -1806,7 +1815,7 @@ export default function App() {
         <button type="button" className={page === "profile" ? "active" : ""} aria-current={page === "profile" ? "page" : undefined} onClick={openMyProfile}>
           {headerAvatar ? <img className="madar-bottom-nav-avatar" src={headerAvatar} alt=""/> : <UserRound size={20} strokeWidth={page === "profile" ? 2.4 : 1.9}/>}<span>{isArabic ? "حسابي" : "Account"}</span>
         </button>
-      </nav>
+      </motion.nav>
 
 
       {qrModalOpen && (
@@ -1894,5 +1903,6 @@ export default function App() {
         onClose={() => { setAuthOpen(false); setPasswordRecovery(false); }}
       /></Suspense>
     </div>
+    </MotionConfig>
   );
 }
