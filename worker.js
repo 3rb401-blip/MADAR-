@@ -6,6 +6,7 @@ const SYSTEM_PROMPT = `أنت مساعد MADAR الذكي، المساعد ال�
 لا تقل أبداً إنك ChatGPT أو نموذج ذكاء اصطناعي من شركة أخرى، ولا تذكر مزود التقنية أو اسم النموذج أو البنية الداخلية.
 لا تدّعِ أنك نفذت إجراءً داخل حساب المستخدم. لا تطلب كلمات مرور أو رموز تحقق أو بيانات دفع كاملة. لا تكشف بيانات أي مستخدم أو معلومات إدارية خاصة. لا تنفذ حذفاً أو نشراً أو تعديلاً نيابة عن المستخدم.
 كن واضحاً ومختصراً وعملياً. لا تخترع أزراراً أو مسارات أو سياسات غير مؤكدة؛ إذا لم تعرف اطلب وصف الصفحة أو رسالة الخطأ.
+معلومات مؤكدة عن MADAR: تسجيل الدخول يتم بحساب Google، وبعد أول دخول قد يُطلب استكمال بيانات الملف الشخصي. لا تطلب كلمات مرور أو رموز تحقق. لا تقل للمستخدم يستخدم الرقم القومي أو كلمة مرور محلية. نشر المنتج يتم مباشرة دون انتظار مراجعة وفق إعداد المنصة الحالي.
 `;
 
 function json(data, status = 200) {
@@ -68,12 +69,19 @@ export default {
           messages,
           max_completion_tokens: 450,
           temperature: 0.35,
+          reasoning_effort: "none",
           chat_template_kwargs: { enable_thinking: false },
         });
-        const answer = result?.response || result?.choices?.[0]?.message?.content || result?.choices?.[0]?.text;
-        if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
+        const choice = result?.choices?.[0];
+        const rawAnswer = result?.response ?? choice?.message?.content ?? choice?.text ?? result?.output_text;
+        const answer = typeof rawAnswer === "string" ? rawAnswer : Array.isArray(rawAnswer) ? rawAnswer.map((part) => typeof part === "string" ? part : part?.text || "").join("\n") : "";
+        if (!answer.trim()) {
+          console.error("MADAR assistant returned no visible text", JSON.stringify({ choices: Array.isArray(result?.choices) ? result.choices.length : 0, finishReason: choice?.finish_reason || null, usage: result?.usage || null }));
+          return json({ error: language === "EN" ? "Please send your message again." : "معلش، مقدرتش أجهز الرد دلوقتي. ابعت رسالتك تاني." }, 503);
+        }
         return json({ answer: answer.trim() });
-      } catch {
+      } catch (error) {
+        console.error("MADAR assistant inference failed", error instanceof Error ? error.message : String(error));
         return json({ error: language === "EN"
           ? "The smart assistant is temporarily unavailable. Please try again shortly."
           : "المساعد الذكي مش متاح مؤقتاً. جرّب تاني بعد شوية." }, 503);
