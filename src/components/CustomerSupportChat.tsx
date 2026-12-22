@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Bot, ChevronDown, MessageCircle, Send, X } from "lucide-react";
 
 type Language = "AR" | "EN";
-type Message = { role: "bot" | "user"; text: string; link?: { label: string; href: string } };
+type Message = { role: "bot" | "user"; text: string };
 
 const topics = {
   AR: [
@@ -80,42 +80,58 @@ export default function CustomerSupportChat({ language }: { language: Language }
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const lastActionAt = useRef(0);
-  const lastTopic = useRef<string>("default");
+  const [isSending, setIsSending] = useState(false);
+  const requestInFlight = useRef(false);
   const suggestions = useMemo(() => topics[language], [language]);
 
-  function appendExchange(userText: string, key: string) {
-    const now = Date.now();
-    if (now - lastActionAt.current < 450) return;
-    lastActionAt.current = now;
-    lastTopic.current = key;
-    const followUp = /^(لا|لأ|لا برضه|لا برضو|لسه|لسه لا|مشتغلش|ما اشتغلش|برضه لا|نفس المشكلة|مش نافع|no|still not|doesn.t work)/i.test(normalizeArabic(userText));
-    const reply: Message = followUp && lastTopic.current === "login"
-      ? { role: "bot", text: ar ? "تمام، خلّينا نحدد مكان المشكلة بدل ما أكرر نفس الخطوات. إيه اللي بيحصل بالضبط؟ هل زر «تسجيل الدخول بحساب Google» مش ظاهر، ولا بتختار حساب Google وبيرجعك للصفحة كضيف، ولا بتظهر رسالة خطأ؟ اكتبلي اللي بيظهر أو ابعت صورة للشاشة، من غير كلمة مرور أو رمز تحقق." : "Let’s pinpoint where sign-in fails. Is the Google sign-in button missing, do you choose an account but return as a guest, or do you see an error? Tell me what appears or share a screenshot—never send a password or verification code." }
-      : followUp
-        ? { role: "bot", text: ar ? "فاهمك. قولي إيه اللي ظهر بعد آخر خطوة عملتها؟ اكتب نص رسالة الخطأ أو ابعت صورة، وأنا هكمل معاك من نفس النقطة." : "Got it. What happened after the last step? Send the error text or a screenshot and I’ll continue from there." }
-        : makeAnswer(key, ar);
-    setMessages((current) => [...current, { role: "user", text: userText }, reply]);
+  async function submitMessage(userText: string) {
+    const value = userText.trim();
+    if (!value || requestInFlight.current) return;
+    requestInFlight.current = true;
+    setIsSending(true);
+    const previousMessages = messages;
+    setMessages((current) => [...current, { role: "user", text: value }]);
+    setDraft("");
+    try {
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          language,
+          message: value,
+          history: previousMessages.slice(-8).map((message) => ({
+            role: message.role === "bot" ? "assistant" : "user",
+            content: message.text,
+          })),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data?.answer !== "string") {
+        throw new Error(typeof data?.error === "string" ? data.error : (ar ? "تعذر الحصول على رد حالياً." : "No reply available right now."));
+      }
+      setMessages((current) => [...current, { role: "bot", text: data.answer }]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : (ar ? "حصلت مشكلة في الاتصال. جرّب تاني." : "Connection problem. Please try again.");
+      setMessages((current) => [...current, { role: "bot", text: message }]);
+    } finally {
+      requestInFlight.current = false;
+      setIsSending(false);
+    }
   }
 
   function choose(key: string) {
     const topic = suggestions.find((item) => item.key === key);
-    if (!topic) return;
-    appendExchange(topic.label, key);
+    if (topic) void submitMessage(topic.label);
   }
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = draft.trim();
-    if (!value) return;
-    appendExchange(value, classifyMessage(value));
-    setDraft("");
+    void submitMessage(draft);
   }
 
   function resetConversation() {
+    if (requestInFlight.current) return;
     setMessages([]);
-    lastTopic.current = "default";
-    lastActionAt.current = 0;
     setDraft("");
   }
 
@@ -134,12 +150,12 @@ export default function CustomerSupportChat({ language }: { language: Language }
             <div className="madar-support-topics" style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)} style={{ maxWidth: "100%", whiteSpace: "normal" }}>{topic.label}</button>)}</div>
           </> : messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
             <div className={`madar-support-bubble ${message.role}`} style={{ overflowWrap: "anywhere" }}>{message.text}</div>
-            {message.link && <a className="madar-support-link" href={message.link.href}>{message.link.label}</a>}
           </div>)}
+          {isSending && <div className="madar-support-bubble bot" aria-live="polite">{ar ? "مساعد MADAR بيكتب..." : "MADAR is typing..."}</div>}
         </div>
         <form className="madar-support-form" onSubmit={send}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={ar ? "اكتب مشكلتك هنا..." : "Describe your problem..."} aria-label={ar ? "رسالتك" : "Your message"} />
-          <button type="submit" disabled={!draft.trim()} aria-label={ar ? "إرسال" : "Send"}><Send size={19} /></button>
+          <button type="submit" disabled={!draft.trim() || isSending} aria-label={ar ? "إرسال" : "Send"}><Send size={19} /></button>
         </form>
         <small className="madar-support-note">{ar ? "مساعد MADAR — لا ترسل كلمات المرور أو رموز التحقق." : "MADAR support — never share passwords or verification codes."}</small>
       </section>}
