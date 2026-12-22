@@ -26,6 +26,7 @@ function priceLabel(item: Listing, language: Language) {
 
 export default function MarketHighlights({ language, isTrader, isAuthenticated, authReady, onBrowse, onTraderListings, onAccount, onProfile }: Props) {
   const isArabic = language === "AR";
+  const liteMotion = document.documentElement.dataset.performance === "lite";
   const [listings, setListings] = useState<Listing[]>([]);
   const [stones, setStones] = useState<Record<number, StoneInfo>>({});
   const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
@@ -80,7 +81,7 @@ export default function MarketHighlights({ language, isTrader, isAuthenticated, 
       {loading ? <div className="market-highlights-empty">{isArabic ? "جارٍ تحميل أحدث العروض..." : "Loading the latest offers..."}</div> : listings.length ? (
         <motion.div className="market-highlights-grid" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.075 } } }}>{listings.map(item => {
           const stone = stones[item.stone_type_id], profile = item.seller_id ? profiles[item.seller_id] : undefined, image = item.image_url || stone?.image_url;
-          return <motion.article className="market-highlight-card" key={item.id} variants={{ hidden: { opacity: 0, y: 22, rotateX: 3 }, visible: { opacity: 1, y: 0, rotateX: 0 } }} transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }} whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -6, scale: 1.012 }} style={{ transformPerspective: 900 }}>
+          return <motion.article className="market-highlight-card" key={item.id} variants={liteMotion ? { hidden: { opacity: 0 }, visible: { opacity: 1 } } : { hidden: { opacity: 0, y: 22, rotateX: 3 }, visible: { opacity: 1, y: 0, rotateX: 0 } }} transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }} whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -6, scale: 1.012 }} style={{ transformPerspective: 900 }}>
             <button className="market-highlight-open" type="button" onClick={() => setSelectedListing(item)} aria-label={isArabic ? "عرض تفاصيل المنتج" : "View offer details"}>
               <div className="market-highlight-image">{image ? <img src={image} alt={stone?.name_ar || item.title} loading="lazy"/> : <div className="market-highlight-image-fallback"><ShoppingBag size={34}/></div>}</div>
               <div className="market-highlight-copy"><span className="market-highlight-type">{stone ? (isArabic ? stone.name_ar : stone.name_en || stone.name_ar) : (isArabic ? "خامة حجر" : "Stone material")}</span>
