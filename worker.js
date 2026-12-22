@@ -68,8 +68,9 @@ export default {
           messages,
           max_completion_tokens: 450,
           temperature: 0.35,
+          chat_template_kwargs: { enable_thinking: false },
         });
-        const answer = result?.response || result?.choices?.[0]?.message?.content;
+        const answer = result?.response || result?.choices?.[0]?.message?.content || result?.choices?.[0]?.text;
         if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
         return json({ answer: answer.trim() });
       } catch {
