@@ -81,13 +81,21 @@ export default function CustomerSupportChat({ language }: { language: Language }
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const lastActionAt = useRef(0);
+  const lastTopic = useRef<string>("default");
   const suggestions = useMemo(() => topics[language], [language]);
 
   function appendExchange(userText: string, key: string) {
     const now = Date.now();
     if (now - lastActionAt.current < 450) return;
     lastActionAt.current = now;
-    setMessages((current) => [...current, { role: "user", text: userText }, makeAnswer(key, ar)]);
+    lastTopic.current = key;
+    const followUp = /^(لا|لأ|لا برضه|لا برضو|لسه|لسه لا|مشتغلش|ما اشتغلش|برضه لا|نفس المشكلة|مش نافع|no|still not|doesn.t work)/i.test(normalizeArabic(userText));
+    const reply: Message = followUp && lastTopic.current === "login"
+      ? { role: "bot", text: ar ? "تمام، خلّينا نحدد مكان المشكلة بدل ما أكرر نفس الخطوات. إيه اللي بيحصل بالضبط؟ هل زر «تسجيل الدخول بحساب Google» مش ظاهر، ولا بتختار حساب Google وبيرجعك للصفحة كضيف، ولا بتظهر رسالة خطأ؟ اكتبلي اللي بيظهر أو ابعت صورة للشاشة، من غير كلمة مرور أو رمز تحقق." : "Let’s pinpoint where sign-in fails. Is the Google sign-in button missing, do you choose an account but return as a guest, or do you see an error? Tell me what appears or share a screenshot—never send a password or verification code." }
+      : followUp
+        ? { role: "bot", text: ar ? "فاهمك. قولي إيه اللي ظهر بعد آخر خطوة عملتها؟ اكتب نص رسالة الخطأ أو ابعت صورة، وأنا هكمل معاك من نفس النقطة." : "Got it. What happened after the last step? Send the error text or a screenshot and I’ll continue from there." }
+        : makeAnswer(key, ar);
+    setMessages((current) => [...current, { role: "user", text: userText }, reply]);
   }
 
   function choose(key: string) {
@@ -106,12 +114,14 @@ export default function CustomerSupportChat({ language }: { language: Language }
 
   function resetConversation() {
     setMessages([]);
+    lastTopic.current = "default";
+    lastActionAt.current = 0;
     setDraft("");
   }
 
   return (
     <div className={`madar-support ${ar ? "is-ar" : "is-en"}`} dir={ar ? "rtl" : "ltr"}>
-      {open && <section className="madar-support-panel" style={{ width: "min(420px, calc(100vw - 28px))", maxHeight: "min(68dvh, 620px)", height: "auto", position: "fixed", insetInline: "14px", bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)", marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10050 }} aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
+      {open && <section className="madar-support-panel" style={{ width: "min(390px, calc(100vw - 24px))", maxHeight: "min(56dvh, 520px)", height: "auto", position: "fixed", insetInline: "14px", bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)", marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10050 }} aria-label={ar ? "مساعد MADAR" : "MADAR smart support"} role="dialog" aria-modal="false">
         <header className="madar-support-header">
           <span className="madar-support-avatar"><Bot size={22} /></span>
           <span><strong>{ar ? "مساعد MADAR" : "MADAR Assistant"}</strong><small>{ar ? "مساعدة فورية للعملاء" : "Customer help desk"}</small></span>
