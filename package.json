@@ -18,8 +18,7 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/android": "^7.4.3",
     "@capacitor/app": "7.1.2",
-    "@capacitor/browser": "7.0.5",
-    "framer-motion": "^12.23.24"
+    "@capacitor/browser": "7.0.5"
   },
   "devDependencies": {
     "@types/qrcode": "1.5.5",
