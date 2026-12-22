@@ -3,14 +3,6 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
-// Select a lighter rendering profile before React mounts on entry-level phones.
-const device = navigator as Navigator & { deviceMemory?: number; hardwareConcurrency?: number; connection?: { saveData?: boolean; effectiveType?: string } };
-const lowEnd = (device.deviceMemory !== undefined && device.deviceMemory <= 2) ||
-  (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= 4) ||
-  device.connection?.saveData === true ||
-  ["slow-2g", "2g", "3g"].includes(device.connection?.effectiveType || "");
-document.documentElement.dataset.performance = lowEnd ? "lite" : "full";
-
 ReactDOM.createRoot(
   document.getElementById("root")!
 ).render(
