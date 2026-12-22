@@ -6,7 +6,6 @@ import {
   ChevronLeft, ChevronRight, Maximize2, ShoppingBag, Compass, ChevronDown, Phone, Copy, Plus,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import { getCatalogSnapshot } from "../lib/sectionDataCache";
 import { matchesMadarSearch } from "../lib/search";
 import MerchantReviews from "./MerchantReviews";
 import MadarImageFallback from "./MadarImageFallback";
@@ -518,17 +517,64 @@ export default function StoneCatalog({
     }
 
     try {
-      const snapshot = await getCatalogSnapshot();
+      const [categoryResult, stoneResult] = await Promise.all([
+        supabase
+          .from("hf_categories")
+          .select("id,name_ar,name_en")
+          .eq("is_active", true)
+          .order("sort_order"),
+        supabase
+          .from("hf_stone_types")
+          .select("id,category_id,name_ar,name_en,slug,origin_country,description_ar,image_url,finishes,specs")
+          .eq("is_active", true)
+          .order("name_ar"),
+      ]);
+
       if (!isCurrent()) return;
-      const allListings = snapshot.listings as Listing[];
-      const referenceStones:Stone[] = snapshot.stones as Stone[];
+
+      if (categoryResult.error || stoneResult.error) {
+        console.error("MADAR catalog error:", categoryResult.error || stoneResult.error);
+        setError(t.error);
+        return;
+      }
+
+      // Load active offers in pages to avoid Supabase's default row limit.
+      const allListings: Listing[] = [];
+      const pageSize = 500;
+      let from = 0;
+
+      while (true) {
+        const { data, error: listingError } = await supabase
+          .from("hf_listings")
+          .select("id,stone_type_id,seller_id,title,material_name,material_type,color,pattern,origin,grade,description,finish,dimensions,thickness_cm,image_url,image_urls,video_urls,availability,price,currency,unit,quantity")
+          .eq("status", "active")
+          .order("id")
+          .range(from, from + pageSize - 1);
+
+        if (!isCurrent()) return;
+
+        if (listingError) {
+          console.error("MADAR listings error:", listingError);
+          throw listingError;
+        }
+
+        const page = data ?? [];
+        allListings.push(...page);
+
+        if (page.length < pageSize) break;
+        from += pageSize;
+      }
+
+      if (!isCurrent()) return;
+
+      const referenceStones:Stone[] = stoneResult.data ?? [];
       const sellerProducts:Stone[] = allListings.filter((listing)=>!listing.stone_type_id).map((listing)=>({
         id:-listing.id,category_id:0,name_ar:listing.material_name||listing.title,name_en:listing.material_name||listing.title,
         slug:`seller-product-${listing.id}`,origin_country:listing.origin||null,description_ar:listing.description||null,
         image_url:listing.image_url||null,finishes:listing.finish?[listing.finish]:[],
         specs:{color:listing.color||"",pattern:listing.pattern||"",format:listing.material_type||"",grade:listing.grade||""}
       }));
-      setCategories(snapshot.categories as Category[]);
+      setCategories(categoryResult.data ?? []);
       setStones([...referenceStones,...sellerProducts]);
       setListings(allListings);
     } catch (err) {
