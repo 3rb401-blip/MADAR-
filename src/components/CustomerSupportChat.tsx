@@ -65,7 +65,8 @@ export default function CustomerSupportChat({ language }: { language: Language }
       if (!response.ok || typeof data.answer !== "string") {
         throw new Error(typeof data.error === "string" ? data.error : (ar ? "المساعد مش قادر يرد حالياً." : "The assistant is temporarily unavailable."));
       }
-      setMessages((current) => [...current, { role: "bot", text: data.answer }]);
+      const answer = data.answer;
+      setMessages((current) => [...current, { role: "bot", text: answer }]);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "";
       const technical = /json|syntax|unexpected|failed to fetch|network|fetch/i.test(detail);
