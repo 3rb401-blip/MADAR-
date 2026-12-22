@@ -52,9 +52,18 @@ export default function CustomerSupportChat({ language }: { language: Language }
           })),
         }),
       });
-      const data = await response.json();
-      if (!response.ok || typeof data?.answer !== "string") {
-        throw new Error(typeof data?.error === "string" ? data.error : (ar ? "تعذر الحصول على رد حالياً." : "No reply available right now."));
+      const raw = await response.text();
+      let data: { answer?: unknown; error?: unknown } = {};
+      if (!raw.trim()) {
+        throw new Error(ar ? "خدمة المساعد رجّعت رد فاضي. جرّب تاني بعد لحظة." : "The assistant service returned an empty response. Please try again.");
+      }
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(ar ? "وصل رد غير مفهوم من خدمة المساعد. جرّب مرة تانية بعد لحظة." : "The assistant service returned an unreadable response. Please try again.");
+      }
+      if (!response.ok || typeof data.answer !== "string") {
+        throw new Error(typeof data.error === "string" ? data.error : (ar ? "المساعد مش قادر يرد حالياً." : "The assistant is temporarily unavailable."));
       }
       setMessages((current) => [...current, { role: "bot", text: data.answer }]);
     } catch (error) {
