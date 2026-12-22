@@ -10848,3 +10848,131 @@ html[data-theme="light"] .hero{background:radial-gradient(ellipse at 18% 48%,rgb
 }
 @media(max-width:390px){.madar-support{inset-inline-end:10px}.madar-support-launcher{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
 @media(prefers-reduced-motion:reduce){.madar-support *{scroll-behavior:auto!important;transition:none!important}}
+
+/* FINAL MOBILE HEADER FIX — prevent the install/admin cluster from overflowing the viewport. */
+@media (max-width:760px) {
+  .madar-app > .header > .header-inner {
+    display: grid !important;
+    grid-template-columns: 40px minmax(0,1fr) minmax(0,auto) !important;
+    grid-template-areas:
+      "menu brand install"
+      "actions actions actions"
+      "search search search"
+      "nav nav nav" !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding-inline: 10px !important;
+    column-gap: 7px !important;
+    row-gap: 9px !important;
+    overflow: visible !important;
+  }
+  .madar-app > .header .mobile-menu-button {
+    grid-area: menu !important;
+    position: static !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    justify-self: center !important;
+    margin: 0 !important;
+  }
+  .madar-app > .header .brand {
+    grid-area: brand !important;
+    justify-self: center !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .madar-app > .header .brand-lockup {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 5px !important;
+  }
+  .madar-app > .header .brand-logo {
+    width: clamp(62px, 19vw, 76px) !important;
+    max-width: 76px !important;
+    height: 38px !important;
+    flex: 0 1 auto !important;
+  }
+  .madar-app > .header .brand-copy {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .madar-app > .header .header-install-group {
+    grid-area: install !important;
+    position: static !important;
+    justify-self: end !important;
+    align-self: center !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 5px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  .madar-app > .header .header-install-button,
+  .madar-app > .header .header-admin-shortcut {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    transform: none !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 36px !important;
+    height: auto !important;
+    padding: 0 7px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+    font-size: 9px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  .madar-app > .header .header-install-button svg,
+  .madar-app > .header .header-admin-shortcut svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 15px !important;
+  }
+  .madar-app > .header .header-actions {
+    grid-area: actions !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    margin: 0 !important;
+  }
+  .madar-app > .header .madar-account-switcher-wrap {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .madar-app > .header .header-search-row {
+    grid-area: search !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
+@media (max-width:390px) {
+  .madar-app > .header > .header-inner {
+    grid-template-columns: 36px minmax(0,1fr) minmax(0,auto) !important;
+    column-gap: 5px !important;
+    padding-inline: 8px !important;
+  }
+  .madar-app > .header .header-install-button,
+  .madar-app > .header .header-admin-shortcut {
+    padding-inline: 5px !important;
+    font-size: 8px !important;
+  }
+}
