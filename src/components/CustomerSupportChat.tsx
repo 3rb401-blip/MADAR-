@@ -67,7 +67,11 @@ export default function CustomerSupportChat({ language }: { language: Language }
       }
       setMessages((current) => [...current, { role: "bot", text: data.answer }]);
     } catch (error) {
-      const message = error instanceof Error ? error.message : (ar ? "حصلت مشكلة في الاتصال. جرّب تاني." : "Connection problem. Please try again.");
+      const detail = error instanceof Error ? error.message : "";
+      const technical = /json|syntax|unexpected|failed to fetch|network|fetch/i.test(detail);
+      const message = technical
+        ? (ar ? "حصلت مشكلة مؤقتة في الاتصال بالمساعد. جرّب تبعت رسالتك تاني بعد لحظة." : "The assistant connection had a temporary problem. Please try again.")
+        : (detail || (ar ? "حصلت مشكلة في الاتصال. جرّب تاني." : "Connection problem. Please try again."));
       setMessages((current) => [...current, { role: "bot", text: message }]);
     } finally {
       requestInFlight.current = false;
