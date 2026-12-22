@@ -368,6 +368,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  const liteMotion = document.documentElement.dataset.performance === "lite";
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -1382,7 +1383,7 @@ export default function App() {
       </motion.div>
 
       <AnimatePresence mode="wait" initial={false}>
-      <motion.main key={page} initial={{ opacity: 0, y: 14, scale: 0.995 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.998 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.main key={page} initial={liteMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.995 }} animate={liteMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }} exit={liteMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.998 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
         <Suspense fallback={<PageLoading />}>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
@@ -1707,8 +1708,8 @@ export default function App() {
                     <motion.div
                       className="feature-card"
                       key={feature.title}
-                      initial={{ opacity: 0, y: 24, rotateX: 4 }}
-                      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                      initial={liteMotion ? { opacity: 0 } : { opacity: 0, y: 24, rotateX: 4 }}
+                      whileInView={liteMotion ? { opacity: 1 } : { opacity: 1, y: 0, rotateX: 0 }}
                       viewport={{ once: true, amount: 0.18 }}
                       transition={{ duration: 0.55, delay: index * 0.09, ease: [0.22, 1, 0.36, 1] }}
                       whileHover={document.documentElement.dataset.performance === "lite" ? undefined : { y: -7, rotateX: 2, rotateY: -1 }}
