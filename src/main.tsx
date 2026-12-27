@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import CinematicIntro from "./components/CinematicIntro";
 import "./styles.css";
 import "./modern-foundation.css";
 import "./modern-experience.css";
@@ -10,6 +11,7 @@ ReactDOM.createRoot(
 ).render(
   <React.StrictMode>
     <App />
+    <CinematicIntro />
   </React.StrictMode>
 );
 
