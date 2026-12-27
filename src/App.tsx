@@ -49,6 +49,7 @@ import MessagingCenter from "./components/MessagingCenter";
 import { supabase } from "./lib/supabase";
 
 import type { Language, AuthMode, Page, Theme, InstallPromptEvent } from "./app/constants";
+import type { KnownGoogleAccount } from "./app/utils";
 import { LOGO_URL, heroSlides, features, translations } from "./app/constants";
 import { getCurrentPage, getProfileTargetId, getKnownGoogleAccounts, rememberGoogleAccount, forgetGoogleAccount, getInitialTheme } from "./app/utils";
 
