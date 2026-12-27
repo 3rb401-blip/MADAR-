@@ -60,6 +60,8 @@ jobs:
           git push --force origin HEAD:cloudflare-static
 
   android-apk:
+    # Android builds are paused until explicitly re-enabled with the MADAR_BUILD_ANDROID repository variable.
+    if: vars.MADAR_BUILD_ANDROID == 'true'
     name: Build MADAR Android Release APK
     runs-on: ubuntu-latest
     steps:
