@@ -52,32 +52,7 @@ import type { Language, AuthMode, Page, Theme, InstallPromptEvent } from "./app/
 import { LOGO_URL, heroSlides, features, translations } from "./app/constants";
 import { getCurrentPage, getProfileTargetId, getKnownGoogleAccounts, rememberGoogleAccount, forgetGoogleAccount, getInitialTheme } from "./app/utils";
 
-/* MADAR BRAND — COMPLETE LOGO LOCKUP */
-function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
-  const isArabic = language === "AR";
-
-  return (
-    <span
-      className={`brand-lockup ${isArabic ? "brand-ar" : "brand-en"}`}
-      dir={isArabic ? "rtl" : "ltr"}
-    >
-      <img
-        className="brand-logo"
-        src={theme === "light" ? "/madar-icon-light.svg?v=1" : LOGO_URL + "?v=7"}
-        alt="MADAR - Empire of Stones"
-      />
-
-      <span className="brand-copy">
-        <strong>MADAR</strong>
-        <span className="brand-arabic-name">
-          إمبراطورية الأحجار
-        </span>
-        <small>EMPIRE OF STONES</small>
-      </span>
-    </span>
-  );
-}
-
+import BrandLogo from "./components/BrandLogo";
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
