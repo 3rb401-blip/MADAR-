@@ -42,7 +42,6 @@
 .madar-intro-bottomline {position:absolute;z-index:4;left:5%;right:5%;bottom:23px;display:flex;align-items:center;gap:15px;justify-content:space-between;color:var(--muted);font:600 7px/1 Arial,sans-serif;letter-spacing:.2em}
 .madar-intro-progress {height:1px;flex:1;max-width:220px;background:rgba(211,177,116,.2);overflow:hidden}
 .madar-intro-progress i {display:block;width:100%;height:100%;background:var(--gold-hot);transform:scaleX(0);transform-origin:left;animation:intro-progress 10.5s linear both}
-.madar-intro-skip {position:absolute;z-index:8;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));padding:9px 13px;border:1px solid rgba(211,177,116,.3);border-radius:999px;background:rgba(100,90,70,.1);color:inherit;font:600 10px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px)}
 .madar-intro-exit-left,.madar-intro-exit-right {position:absolute;z-index:7;top:0;bottom:0;width:50%;background:var(--ink);pointer-events:none}
 .madar-intro-exit-left {left:0;transform:translateX(-105%)}
 .madar-intro-exit-right {right:0;transform:translateX(105%)}
@@ -50,7 +49,7 @@
 .is-entering .madar-intro-exit-right {animation:exit-right 1.35s cubic-bezier(.7,0,.2,1) both}
 .is-entering .madar-intro-content {animation:content-depart .65s ease both}
 .is-entering .madar-intro-world {animation:world-depart 1.35s ease both}
-.madar-intro-enter:focus-visible,.madar-intro-skip:focus-visible {outline:2px solid var(--gold-hot);outline-offset:4px}
+.madar-intro-enter:focus-visible {outline:2px solid var(--gold-hot);outline-offset:4px}
 @keyframes madar-world-in {from{opacity:0}to{opacity:1}}
 @keyframes stars-breathe {to{opacity:.8;transform:scale(1.04)}}
 @keyframes aurora-turn {to{transform:rotate(360deg)}}
