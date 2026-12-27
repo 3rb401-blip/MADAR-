@@ -63,7 +63,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
         throw new Error(ar ? "وصل رد غير مفهوم من خدمة المساعد. جرّب مرة تانية بعد لحظة." : "The assistant service returned an unreadable response. Please try again.");
       }
       if (!response.ok || typeof data.answer !== "string") {
-        throw new Error(typeof data.error === "string" ? data.error : (ar ? "المساعد مش قادر يرد حالياً." : "The assistant is temporarily unavailable."));
+        throw new Error(typeof data.error === "string" ? data.error : (ar ? "المساعد غير قادر على الرد حاليًا. يُرجى المحاولة مرة أخرى بعد قليل." : "The assistant is temporarily unavailable. Please try again shortly."));
       }
       const answer = data.answer;
       setMessages((current) => [...current, { role: "bot", text: answer }]);
@@ -107,12 +107,12 @@ export default function CustomerSupportChat({ language }: { language: Language }
         </header>
         <div className="madar-support-messages" style={{ flex: "1 1 auto", minHeight: 0, maxHeight: "none", overflowY: "auto", overscrollBehavior: "contain" }} aria-live="polite" aria-relevant="additions">
           {messages.length === 0 ? <>
-            <div className="madar-support-bubble bot">{ar ? "أهلاً بيك! أنا مساعد MADAR. اختار المشكلة من الأزرار أو اكتب سؤالك، وهساعدك خطوة بخطوة." : "Welcome to MADAR support. Choose a topic or type your question and I’ll guide you step by step."}</div>
+            <div className="madar-support-bubble bot">{ar ? "مرحبًا بحضرتك، أنا مساعد MADAR الرسمي. كيف يمكنني مساعدتك؟ يمكنك اختيار أحد الموضوعات أو كتابة استفسارك." : "Welcome to MADAR Support. How may I assist you? Please choose a topic or enter your question."}</div>
             <div className="madar-support-topics" style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)} style={{ maxWidth: "100%", whiteSpace: "normal" }}>{topic.label}</button>)}</div>
           </> : messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
             <div className={`madar-support-bubble ${message.role}`} style={{ overflowWrap: "anywhere" }}>{message.text}</div>
           </div>)}
-          {isSending && <div className="madar-support-bubble bot" aria-live="polite">{ar ? "مساعد MADAR بيكتب..." : "MADAR is typing..."}</div>}
+          {isSending && <div className="madar-support-bubble bot" aria-live="polite">{ar ? "جارٍ إعداد الرد..." : "Preparing a response..."}</div>}
         </div>
         <form className="madar-support-form" onSubmit={send}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={ar ? "اكتب مشكلتك هنا..." : "Describe your problem..."} aria-label={ar ? "رسالتك" : "Your message"} />
@@ -121,7 +121,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
         <small className="madar-support-note">{ar ? "مساعد MADAR — لا ترسل كلمات المرور أو رموز التحقق." : "MADAR support — never share passwords or verification codes."}</small>
       </section>}
       <button type="button" className="madar-support-launcher" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={ar ? (open ? "إغلاق مساعد MADAR" : "افتح مساعد MADAR") : (open ? "Close MADAR assistant" : "Open MADAR assistant")}>
-        {open ? <X size={23} /> : <><MessageCircle size={21} /><span>{ar ? "محتاج مساعدة؟" : "Need help?"}</span></>}
+        {open ? <X size={23} /> : <><MessageCircle size={21} /><span>{ar ? "هل تحتاج إلى مساعدة؟" : "Customer Support"}</span></>}
       </button>
     </div>
   );
