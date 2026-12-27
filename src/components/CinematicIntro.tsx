@@ -97,9 +97,6 @@ export default function CinematicIntro() {
         <span className="madar-intro-progress"><i /></span>
         <span>BUILT FOR THE WORLD</span>
       </div>
-      <button className="madar-intro-skip" type="button" onClick={enter}>
-        تخطي المقدمة <span aria-hidden="true">↗</span>
-      </button>
       <div className="madar-intro-exit-left" aria-hidden="true" />
       <div className="madar-intro-exit-right" aria-hidden="true" />
     </div>
