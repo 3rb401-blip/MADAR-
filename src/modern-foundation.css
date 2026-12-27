@@ -1,0 +1,336 @@
+/* MADAR modern foundation — visual system refresh, additive and reversible.
+   Keep the existing product flows and data contracts unchanged. */
+
+:root {
+  --md-radius-sm: 12px;
+  --md-radius-md: 18px;
+  --md-radius-lg: 26px;
+  --md-ease: cubic-bezier(.2,.75,.25,1);
+  --md-focus: 0 0 0 3px rgba(201,164,92,.22);
+}
+
+.madar-app {
+  --md-content: 1280px;
+  isolation: isolate;
+  text-rendering: optimizeLegibility;
+}
+
+.madar-app :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  box-shadow: var(--md-focus);
+}
+
+.header {
+  z-index: 30;
+  border-bottom-color: color-mix(in srgb, var(--border) 72%, transparent);
+  box-shadow: 0 8px 28px rgba(0,0,0,.045);
+}
+
+.header-inner {
+  max-width: 1440px;
+  min-height: 78px;
+  padding-inline: clamp(16px, 3.2vw, 42px);
+  gap: clamp(10px, 1.5vw, 22px);
+}
+
+.header .brand-logo {
+  width: 112px !important;
+  height: 50px !important;
+}
+
+.header-search-row {
+  min-width: 180px;
+  max-width: 470px;
+  flex: 1 1 360px;
+}
+
+.header-search {
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  transition: border-color .2s var(--md-ease), box-shadow .2s var(--md-ease);
+}
+
+.header-search:focus-within {
+  border-color: var(--gold);
+  box-shadow: var(--md-focus);
+}
+
+.navigation {
+  gap: clamp(10px, 1.5vw, 22px);
+}
+
+.navigation button {
+  position: relative;
+  min-height: 40px;
+  font-weight: 700;
+  transition: color .18s ease;
+}
+
+.navigation button::after {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .2s var(--md-ease);
+}
+
+.navigation button:hover::after,
+.navigation button:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.header-install-button,
+.header-admin-shortcut,
+.header-qr-button {
+  min-height: 42px;
+  border-radius: 999px;
+  font-weight: 800;
+  transition: transform .18s var(--md-ease), box-shadow .18s ease, filter .18s ease;
+}
+
+.header-install-button:hover,
+.header-admin-shortcut:hover,
+.header-qr-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.hero {
+  min-height: clamp(500px, 67vw, 680px);
+  border-radius: 0 0 30px 30px;
+  background: #0c0d0e !important;
+}
+
+.hero-background::after {
+  background:
+    linear-gradient(90deg, rgba(5,7,9,.12) 0%, rgba(5,7,9,.40) 42%, rgba(5,7,9,.78) 100%),
+    linear-gradient(0deg, rgba(5,7,9,.38), transparent 58%);
+}
+
+.hero-content {
+  max-width: 1440px;
+  padding: clamp(66px, 8vw, 112px) clamp(22px, 5vw, 72px) 112px;
+}
+
+.hero-label {
+  width: fit-content;
+  min-height: 32px;
+  padding: 6px 13px;
+  border: 1px solid rgba(230,201,137,.38);
+  border-radius: 999px;
+  background: rgba(16,17,18,.42);
+  color: #f0d79e;
+  backdrop-filter: blur(8px);
+}
+
+.hero h1 {
+  max-width: 760px;
+  font-size: clamp(40px, 6.4vw, 82px);
+  line-height: 1.22;
+  letter-spacing: -.035em;
+}
+
+.hero-description {
+  max-width: 570px;
+  font-size: clamp(14px, 1.25vw, 17px);
+  line-height: 2;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 48px;
+  padding: 0 23px;
+  border-radius: 999px;
+  font-weight: 800;
+  transition: transform .2s var(--md-ease), box-shadow .2s ease, background .2s ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0,0,0,.18);
+}
+
+.section {
+  max-width: 1440px;
+  padding: clamp(58px, 7vw, 96px) clamp(18px, 4vw, 52px);
+}
+
+.section-heading {
+  margin-bottom: 30px;
+}
+
+.section-heading h2,
+.catalog-heading h2 {
+  letter-spacing: -.025em;
+  line-height: 1.35;
+}
+
+.section-heading p {
+  max-width: 680px;
+  line-height: 1.9;
+}
+
+.features-grid {
+  gap: 16px;
+}
+
+.feature-card {
+  position: relative;
+  min-height: 190px;
+  padding: clamp(20px, 2.6vw, 30px);
+  border: 1px solid var(--border);
+  border-radius: var(--md-radius-md);
+  background: linear-gradient(145deg, var(--surface), var(--surface-2));
+  box-shadow: 0 10px 28px rgba(0,0,0,.055);
+  transition: transform .22s var(--md-ease), border-color .22s ease, box-shadow .22s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: 0 18px 38px rgba(0,0,0,.10);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+}
+
+.stone-catalog {
+  padding: clamp(34px, 5vw, 68px) clamp(14px, 4vw, 52px);
+}
+
+.catalog-filters {
+  gap: 10px;
+}
+
+.catalog-search,
+.catalog-filters select {
+  min-height: 48px;
+  border-radius: var(--md-radius-sm);
+}
+
+.catalog-page-top {
+  padding-inline: clamp(16px, 4vw, 52px);
+}
+
+.footer {
+  padding-top: clamp(38px, 5vw, 64px);
+}
+
+.footer-main {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.madar-bottom-nav {
+  border: 1px solid var(--border);
+  box-shadow: 0 -8px 28px rgba(0,0,0,.08);
+  backdrop-filter: blur(16px);
+}
+
+:where(.stone-card, .listing-card, .product-card) {
+  border-radius: var(--md-radius-md);
+}
+
+@media (max-width: 1100px) {
+  .header-inner {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-block: 10px;
+  }
+
+  .header-search-row {
+    order: 5;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-inner {
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  .header .brand-logo {
+    width: 76px !important;
+    height: 39px !important;
+  }
+
+  .header-search-row {
+    margin-top: 4px;
+  }
+
+  .hero {
+    min-height: 520px;
+    border-radius: 0 0 20px 20px;
+  }
+
+  .hero-content {
+    padding: 64px 20px 104px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 10vw, 52px);
+    line-height: 1.3;
+  }
+
+  .hero-description {
+    max-width: 100%;
+    font-size: 13px;
+  }
+
+  .hero-buttons {
+    align-items: stretch;
+  }
+
+  .hero-buttons :where(button, a) {
+    min-height: 46px;
+  }
+
+  .section {
+    padding: 54px 17px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    min-height: 0;
+  }
+
+  .footer-main {
+    gap: 24px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .madar-app *,
+  .madar-app *::before,
+  .madar-app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
