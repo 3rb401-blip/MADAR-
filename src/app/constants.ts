@@ -1,11 +1,11 @@
 import { MessageCircle, ShieldCheck } from "lucide-react";
 
-type Language = "AR" | "EN";
-type AuthMode = "login" | "register";
-type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "product" | "messages" | "notifications";
-type Theme = "dark" | "light";
+export type Language = "AR" | "EN";
+export type AuthMode = "login" | "register";
+export type Page = "home" | "market" | "favorites" | "dashboard" | "listing-create" | "traders" | "admin" | "profile" | "product" | "messages" | "notifications";
+export type Theme = "dark" | "light";
 
-type InstallPromptEvent = Event & {
+export type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
