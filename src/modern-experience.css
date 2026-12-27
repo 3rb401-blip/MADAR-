@@ -281,3 +281,17 @@
     transition: none !important;
   }
 }
+
+
+/* Keep the original white-and-gold logo legible on a light surface.
+   The logo artwork itself remains untouched; only its presentation backing changes. */
+.brand-theme-light .brand-logo {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 9px;
+  background: #20252b;
+}
+
+.brand-theme-dark .brand-logo {
+  background: transparent;
+}
