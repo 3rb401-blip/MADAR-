@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./cinematic-intro.css";
 
-/** Lightweight, once-per-session cinematic brand reveal. */
+/** Interactive, once-per-session MADAR cinematic entrance. */
 export default function CinematicIntro() {
   const [visible, setVisible] = useState(() => {
     try {
@@ -14,6 +14,7 @@ export default function CinematicIntro() {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-color-scheme: light)").matches
   );
+  const [entering, setEntering] = useState(false);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-color-scheme: light)");
@@ -23,73 +24,84 @@ export default function CinematicIntro() {
   }, []);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || entering) return;
     try {
       sessionStorage.setItem("madar-cinematic-intro-seen", "1");
     } catch {
-      // Continue without session storage.
+      // The intro remains available when storage is blocked.
     }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timeout = window.setTimeout(() => setVisible(false), reducedMotion ? 700 : 8000);
+    const timeout = window.setTimeout(() => setEntering(true), reducedMotion ? 900 : 10500);
     return () => window.clearTimeout(timeout);
-  }, [visible]);
+  }, [visible, entering]);
+
+  useEffect(() => {
+    if (!entering) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timeout = window.setTimeout(() => setVisible(false), reducedMotion ? 80 : 1450);
+    return () => window.clearTimeout(timeout);
+  }, [entering]);
 
   if (!visible) return null;
 
+  const enter = () => setEntering(true);
+
   return (
     <div
-      className={`madar-cinematic-intro ${lightTheme ? "intro-light" : "intro-dark"}`}
-      role="status"
-      aria-label="MADAR — Empire of Stones"
+      className={`madar-cinematic-intro ${lightTheme ? "intro-light" : "intro-dark"} ${entering ? "is-entering" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="مرحبًا بك في MADAR"
     >
-      <div className="madar-intro-backdrop" aria-hidden="true">
-        <span className="madar-intro-grain" />
-        <span className="madar-intro-beam madar-intro-beam-a" />
-        <span className="madar-intro-beam madar-intro-beam-b" />
-        <span className="madar-intro-horizon" />
-        <span className="madar-intro-dust madar-intro-dust-a" />
-        <span className="madar-intro-dust madar-intro-dust-b" />
-        <span className="madar-intro-dust madar-intro-dust-c" />
+      <div className="madar-intro-world" aria-hidden="true">
+        <div className="madar-intro-stars" />
+        <div className="madar-intro-aurora" />
+        <div className="madar-intro-floor" />
+        <div className="madar-intro-ring madar-intro-ring-one" />
+        <div className="madar-intro-ring madar-intro-ring-two" />
+        <div className="madar-intro-pillar">
+          <span className="madar-intro-pillar-front" />
+          <span className="madar-intro-pillar-side" />
+          <span className="madar-intro-pillar-cut" />
+        </div>
+        <div className="madar-intro-door madar-intro-door-left" />
+        <div className="madar-intro-door madar-intro-door-right" />
+        <div className="madar-intro-lightwell" />
       </div>
 
-      <div className="madar-intro-scene">
-        <div className="madar-intro-pretitle">A NEW WORLD OF NATURAL STONE</div>
-        <div className="madar-intro-monolith" aria-hidden="true">
-          <span className="madar-intro-stone-face" />
-          <span className="madar-intro-stone-edge" />
-          <span className="madar-intro-stone-light" />
-        </div>
+      <div className="madar-intro-content">
+        <p className="madar-intro-kicker">A NEW DIMENSION OF NATURAL STONE</p>
         <div className="madar-intro-emblem">
-          <span className="madar-intro-orbit madar-intro-orbit-outer" />
-          <span className="madar-intro-orbit madar-intro-orbit-inner" />
-          <span className="madar-intro-orbit-core" />
+          <span className="madar-intro-orbit orbit-a" />
+          <span className="madar-intro-orbit orbit-b" />
+          <span className="madar-intro-orbit orbit-c" />
           <img
             src={lightTheme ? "/madar-icon-light.svg?v=1" : "/madar-icon.svg?v=7"}
-            alt=""
+            alt="MADAR"
             className="madar-intro-logo"
           />
-          <span className="madar-intro-glint" />
+          <span className="madar-intro-spark" />
         </div>
-        <div className="madar-intro-brand">
-          <strong>MADAR</strong>
-          <span className="madar-intro-brand-rule" />
-          <span className="madar-intro-tagline">EMPIRE OF STONES</span>
-          <span className="madar-intro-arabic">من قلب الحجر... إلى آفاق العالم</span>
-        </div>
-        <div className="madar-intro-enter">THE WORLD IS YOURS TO DISCOVER</div>
+        <div className="madar-intro-wordmark">MADAR</div>
+        <div className="madar-intro-divider" />
+        <p className="madar-intro-tagline">EMPIRE OF STONES</p>
+        <p className="madar-intro-arabic">من قلب الحجر... إلى آفاق العالم</p>
+        <button className="madar-intro-enter" type="button" onClick={enter}>
+          <span>اكتشف عالم MADAR</span>
+          <span className="madar-intro-enter-arrow" aria-hidden="true">↗</span>
+        </button>
       </div>
 
-      <div className="madar-intro-progress" aria-hidden="true">
-        <span />
+      <div className="madar-intro-bottomline" aria-hidden="true">
+        <span>CRAFTED BY NATURE</span>
+        <span className="madar-intro-progress"><i /></span>
+        <span>BUILT FOR THE WORLD</span>
       </div>
-      <button
-        className="madar-intro-skip"
-        type="button"
-        onClick={() => setVisible(false)}
-        aria-label="تخطي المقدمة"
-      >
-        تخطي <span aria-hidden="true">/</span> SKIP
+      <button className="madar-intro-skip" type="button" onClick={enter}>
+        تخطي المقدمة <span aria-hidden="true">↗</span>
       </button>
+      <div className="madar-intro-exit-left" aria-hidden="true" />
+      <div className="madar-intro-exit-right" aria-hidden="true" />
     </div>
   );
 }
