@@ -1,7 +1,7 @@
 import type { Language, Theme } from "../app/constants";
 import { LOGO_URL } from "../app/constants";
 
-export default function BrandLogo({ language, theme }: { language: Language; theme: Theme }) {
+export default function BrandLogo({ language }: { language: Language; theme: Theme }) {
   const isArabic = language === "AR";
 
   return (
@@ -11,7 +11,7 @@ export default function BrandLogo({ language, theme }: { language: Language; the
     >
       <img
         className="brand-logo"
-        src={theme === "light" ? "/madar-icon-light.svg?v=1" : LOGO_URL + "?v=7"}
+        src={LOGO_URL}
         alt="MADAR - Empire of Stones"
       />
 
