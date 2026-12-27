@@ -10,9 +10,9 @@ export type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-const LOGO_URL = "/madar-icon.svg?v=5";
+export const LOGO_URL = "/madar-icon.svg?v=5";
 
-const heroSlides = [
+export const heroSlides = [
   {
     image: "https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp",
     labelAR: "من قلب محاجر الرخام",
@@ -75,7 +75,7 @@ const heroSlides = [
   },
 ];
 
-const features = [
+export const features = [
   {
     icon: ShieldCheck,
     title: "ملفات الموردين",
@@ -92,7 +92,7 @@ const features = [
   },
 ];
 
-const translations = {
+export const translations = {
   AR: {
     home: "الرئيسية",
     catalog: "سوق المنتجات",
