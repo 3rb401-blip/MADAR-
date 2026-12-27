@@ -1,166 +1,85 @@
 .madar-cinematic-intro {
-  --intro-gold: #c9a45f;
-  --intro-gold-bright: #f2d99f;
-  --intro-ink: #080a0a;
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  isolation: isolate;
-  color: #f7f0df;
-  background: var(--intro-ink);
-  animation: intro-screen-in .7s ease both;
+  --gold:#d5b477; --gold-hot:#f5dfb0; --ink:#050707; --muted:rgba(245,239,224,.66);
+  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;
+  isolation:isolate;background:var(--ink);color:#f8f3e8;animation:madar-world-in .8s ease both;
 }
-.madar-cinematic-intro.intro-light {
-  --intro-ink: #f4f1e9;
-  color: #191916;
-  background: #f4f1e9;
+.madar-cinematic-intro.intro-light {--ink:#eee9df;color:#24231f;background:var(--ink);--muted:rgba(36,35,31,.62)}
+.madar-intro-world,.madar-intro-stars {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.intro-dark .madar-intro-world {background:radial-gradient(ellipse at 50% 56%,#28251d 0,#111411 34%,#050707 75%)}
+.intro-light .madar-intro-world {background:radial-gradient(ellipse at 50% 56%,#fff9e9 0,#e4dccb 42%,#c9c0b0 100%)}
+.madar-intro-stars {opacity:.48;background-image:radial-gradient(1px 1px at 13% 24%,var(--gold-hot) 50%,transparent 100%),radial-gradient(1px 1px at 83% 19%,var(--gold-hot) 50%,transparent 100%),radial-gradient(2px 2px at 72% 72%,var(--gold) 50%,transparent 100%),radial-gradient(1px 1px at 24% 78%,var(--gold-hot) 50%,transparent 100%);animation:stars-breathe 5s ease-in-out infinite alternate}
+.madar-intro-aurora {position:absolute;inset:-30%;background:conic-gradient(from 210deg at 50% 50%,transparent 0 22%,rgba(207,171,106,.09) 27%,transparent 34% 60%,rgba(207,171,106,.08) 68%,transparent 76%);filter:blur(35px);animation:aurora-turn 24s linear infinite}
+.madar-intro-floor {position:absolute;left:-20%;right:-20%;bottom:-34%;height:64%;transform:perspective(440px) rotateX(68deg);transform-origin:top;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(211,177,116,.11) 80px),repeating-linear-gradient(0deg,transparent 0 69px,rgba(211,177,116,.1) 70px);mask-image:linear-gradient(to bottom,transparent,#000 30%,transparent);opacity:.55}
+.madar-intro-ring {position:absolute;left:50%;top:55%;width:min(78vw,850px);aspect-ratio:1;border:1px solid rgba(211,177,116,.2);border-radius:50%;transform:translate(-50%,-50%) scale(.6) rotateX(68deg);opacity:0;box-shadow:0 0 55px rgba(211,177,116,.08),inset 0 0 55px rgba(211,177,116,.05)}
+.madar-intro-ring-one {animation:ring-arrive 9s 1s ease both}.madar-intro-ring-two {width:min(58vw,620px);animation:ring-arrive 9s 1.35s ease both}
+.madar-intro-pillar {position:absolute;left:50%;top:49%;width:clamp(105px,19vw,210px);height:clamp(210px,42vh,390px);transform:translate(-50%,-50%) perspective(900px) rotateY(-17deg);filter:drop-shadow(25px 40px 42px rgba(0,0,0,.4));animation:pillar-rise 10s cubic-bezier(.16,1,.3,1) both}
+.madar-intro-pillar-front {position:absolute;inset:0 15% 0 0;background:linear-gradient(110deg,rgba(255,255,255,.12),transparent 20%),linear-gradient(145deg,#5c594f,#242721 52%,#101310);clip-path:polygon(10% 0,100% 0,100% 96%,0 100%,0 8%);border:1px solid rgba(222,193,140,.28)}
+.intro-light .madar-intro-pillar-front {background:linear-gradient(110deg,rgba(255,255,255,.8),transparent 20%),linear-gradient(145deg,#e4dac7,#aaa08d 52%,#776f61)}
+.madar-intro-pillar-side {position:absolute;right:0;top:0;width:16%;height:96%;background:linear-gradient(90deg,#82745a,#24251f);clip-path:polygon(0 0,100% 5%,100% 100%,0 96%)}
+.intro-light .madar-intro-pillar-side {background:linear-gradient(90deg,#b7a98f,#80735e)}
+.madar-intro-pillar-cut {position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,231,183,.5) 49%,transparent 57%);transform:translateX(-120%);animation:stone-scan 8s 1.2s ease-in-out both}
+.madar-intro-door {position:absolute;top:0;bottom:0;width:50%;z-index:2;opacity:0;background:linear-gradient(90deg,rgba(5,7,7,.96),rgba(30,28,23,.86));border-color:rgba(211,177,116,.22)}
+.intro-light .madar-intro-door {background:linear-gradient(90deg,rgba(224,216,202,.97),rgba(197,185,163,.9))}
+.madar-intro-door-left {left:0;border-right:1px solid;transform:translateX(-105%);animation:door-left 10s cubic-bezier(.16,1,.3,1) both}
+.madar-intro-door-right {right:0;border-left:1px solid;transform:translateX(105%);animation:door-right 10s cubic-bezier(.16,1,.3,1) both}
+.madar-intro-lightwell {position:absolute;left:50%;top:50%;width:4px;height:0;transform:translate(-50%,-50%);background:var(--gold-hot);box-shadow:0 0 70px 28px rgba(228,193,126,.2);animation:lightwell-open 10s ease both}
+.madar-intro-content {position:relative;z-index:4;display:flex;align-items:center;flex-direction:column;text-align:center;width:min(92vw,620px);padding:22px 12px 76px}
+.madar-intro-kicker {font:600 9px/1.5 Arial,sans-serif;letter-spacing:.34em;color:var(--gold);opacity:0;animation:text-arrive 8s 1.4s ease both}
+.madar-intro-emblem {position:relative;display:grid;place-items:center;width:clamp(145px,29vw,220px);aspect-ratio:1;margin-top:16px}
+.madar-intro-logo {width:64%;height:64%;object-fit:contain;opacity:0;transform:scale(.55);filter:drop-shadow(0 0 30px rgba(211,177,116,.38));animation:logo-arrive 8s 1.6s cubic-bezier(.16,1,.3,1) both}
+.madar-intro-orbit {position:absolute;inset:0;border:1px solid rgba(211,177,116,.48);border-radius:50%;opacity:0}
+.orbit-a {border-left-color:transparent;border-bottom-color:var(--gold-hot);animation:orbit-arrive 8s 1.7s ease both}
+.orbit-b {inset:10%;border-right-color:transparent;border-top-color:rgba(211,177,116,.8);animation:orbit-arrive 8s 1.9s ease both}
+.orbit-c {inset:22%;border-style:dashed;border-color:rgba(211,177,116,.2);animation:orbit-arrive 8s 2.1s ease both}
+.madar-intro-spark {position:absolute;inset:4%;border-radius:50%;background:linear-gradient(110deg,transparent 42%,rgba(255,248,222,.9) 50%,transparent 58%);filter:blur(8px);opacity:0;animation:spark-pass 7s 2.5s ease-in-out both}
+.madar-intro-wordmark {font:500 clamp(39px,9vw,64px)/1 Georgia,"Times New Roman",serif;letter-spacing:.38em;padding-left:.38em;color:var(--gold);text-shadow:0 4px 35px rgba(211,177,116,.2);opacity:0;transform:translateY(20px);animation:text-arrive 7s 2.4s ease both}
+.madar-intro-divider {width:0;height:1px;margin:16px 0 12px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:divider-grow 6s 3s ease both}
+.madar-intro-tagline {font:600 9px/1.6 Arial,sans-serif;letter-spacing:.48em;opacity:0;animation:text-arrive 6s 3.1s ease both}
+.madar-intro-arabic {margin:8px 0 0;font:500 14px/1.9 system-ui,sans-serif;letter-spacing:.02em;opacity:0;animation:text-arrive 6s 3.35s ease both}
+.madar-intro-enter {display:flex;align-items:center;gap:18px;margin-top:27px;padding:12px 19px;border:1px solid rgba(211,177,116,.48);border-radius:999px;background:rgba(128,104,63,.12);color:inherit;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;opacity:0;backdrop-filter:blur(10px);transition:background .25s,border-color .25s,transform .25s;animation:text-arrive 5s 4.1s ease both}
+.madar-intro-enter:hover {background:rgba(211,177,116,.2);border-color:var(--gold-hot);transform:translateY(-2px)}
+.madar-intro-enter-arrow {color:var(--gold);font-size:17px}
+.madar-intro-bottomline {position:absolute;z-index:4;left:5%;right:5%;bottom:23px;display:flex;align-items:center;gap:15px;justify-content:space-between;color:var(--muted);font:600 7px/1 Arial,sans-serif;letter-spacing:.2em}
+.madar-intro-progress {height:1px;flex:1;max-width:220px;background:rgba(211,177,116,.2);overflow:hidden}
+.madar-intro-progress i {display:block;width:100%;height:100%;background:var(--gold-hot);transform:scaleX(0);transform-origin:left;animation:intro-progress 10.5s linear both}
+.madar-intro-exit-left,.madar-intro-exit-right {position:absolute;z-index:7;top:0;bottom:0;width:50%;background:var(--ink);pointer-events:none}
+.madar-intro-exit-left {left:0;transform:translateX(-105%)}
+.madar-intro-exit-right {right:0;transform:translateX(105%)}
+.is-entering .madar-intro-exit-left {animation:exit-left 1.35s cubic-bezier(.7,0,.2,1) both}
+.is-entering .madar-intro-exit-right {animation:exit-right 1.35s cubic-bezier(.7,0,.2,1) both}
+.is-entering .madar-intro-content {animation:content-depart .65s ease both}
+.is-entering .madar-intro-world {animation:world-depart 1.35s ease both}
+.madar-intro-enter:focus-visible {outline:2px solid var(--gold-hot);outline-offset:4px}
+@keyframes madar-world-in {from{opacity:0}to{opacity:1}}
+@keyframes stars-breathe {to{opacity:.8;transform:scale(1.04)}}
+@keyframes aurora-turn {to{transform:rotate(360deg)}}
+@keyframes pillar-rise {0%,12%{opacity:0;transform:translate(-50%,-42%) perspective(900px) rotateY(-28deg) scale(.8)}32%,70%{opacity:1;transform:translate(-50%,-50%) perspective(900px) rotateY(-8deg) scale(1)}100%{opacity:.1;transform:translate(-50%,-56%) perspective(900px) rotateY(8deg) scale(1.1)}}
+@keyframes stone-scan {0%,20%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes door-left {0%,15%{opacity:0;transform:translateX(-105%)}28%,65%{opacity:.94;transform:translateX(0)}100%{opacity:0;transform:translateX(-105%)}}
+@keyframes door-right {0%,15%{opacity:0;transform:translateX(105%)}28%,65%{opacity:.94;transform:translateX(0)}100%{opacity:0;transform:translateX(105%)}}
+@keyframes lightwell-open {0%,24%{height:0;opacity:0}40%,66%{height:75vh;opacity:1}100%{height:100vh;opacity:0}}
+@keyframes ring-arrive {0%,20%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotateX(68deg)}45%,75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotateX(68deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2) rotateX(68deg)}}
+@keyframes logo-arrive {0%,12%{opacity:0;transform:scale(.55) rotate(-12deg)}38%,78%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.08)}}
+@keyframes orbit-arrive {0%,15%{opacity:0;transform:scale(.55) rotate(-50deg)}48%,78%{opacity:1;transform:scale(1) rotate(22deg)}100%{opacity:0;transform:scale(1.2) rotate(70deg)}}
+@keyframes spark-pass {0%,25%{opacity:0;transform:rotate(0)}42%{opacity:.9}68%,100%{opacity:0;transform:rotate(70deg)}}
+@keyframes text-arrive {0%,12%{opacity:0;transform:translateY(18px)}32%,76%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes divider-grow {0%,20%{width:0}55%,82%{width:min(220px,48vw)}100%{width:0}}
+@keyframes intro-progress {to{transform:scaleX(1)}}
+@keyframes exit-left {to{transform:translateX(-105%)}}
+@keyframes exit-right {to{transform:translateX(105%)}}
+@keyframes content-depart {to{opacity:0;transform:scale(1.06)}}
+@keyframes world-depart {to{filter:brightness(2.5);opacity:0}}
+@media(max-width:520px) {
+ .madar-intro-content{padding:20px 8px 70px}
+ .madar-intro-kicker{font-size:7px;letter-spacing:.23em}
+ .madar-intro-emblem{width:clamp(140px,38vw,190px);margin-top:8px}
+ .madar-intro-wordmark{letter-spacing:.27em;padding-left:.27em}
+ .madar-intro-arabic{font-size:13px}
+ .madar-intro-bottomline{left:4%;right:4%;gap:8px;font-size:6px;letter-spacing:.12em}
+ .madar-intro-progress{max-width:70px}
+ .madar-intro-pillar{top:45%;height:34vh}
 }
-.madar-intro-backdrop, .madar-intro-grain { position: absolute; inset: 0; pointer-events: none; }
-.madar-intro-backdrop { z-index: -2; overflow: hidden; }
-.intro-dark .madar-intro-backdrop {
-  background:
-    radial-gradient(ellipse at 50% 48%, rgba(170,130,63,.2), transparent 31%),
-    radial-gradient(ellipse at 50% 110%, rgba(176,133,64,.12), transparent 47%),
-    linear-gradient(145deg,#050707 0%,#111311 48%,#050606 100%);
-}
-.intro-light .madar-intro-backdrop {
-  background:
-    radial-gradient(ellipse at 50% 48%, rgba(197,157,87,.18), transparent 32%),
-    radial-gradient(ellipse at 50% 110%, rgba(197,157,87,.13), transparent 48%),
-    linear-gradient(145deg,#fffefa 0%,#e9e4d8 52%,#fbf9f3 100%);
-}
-.madar-intro-grain {
-  opacity: .13;
-  background-image: repeating-linear-gradient(0deg,transparent 0 3px,rgba(180,150,95,.08) 4px);
-  animation: intro-grain-drift 8s linear infinite;
-}
-.madar-intro-beam {
-  position: absolute; top: -35%; left: 50%; width: min(34vw,390px); height: 170%;
-  transform-origin: 50% 0; filter: blur(24px); opacity: 0;
-  background: linear-gradient(180deg,rgba(226,190,122,.0),rgba(226,190,122,.17),rgba(226,190,122,0));
-}
-.madar-intro-beam-a { transform: rotate(28deg); animation: intro-beam-a 8s ease-in-out both; }
-.madar-intro-beam-b { transform: rotate(-28deg); animation: intro-beam-b 8s ease-in-out both; }
-.madar-intro-horizon {
-  position: absolute; left: 50%; bottom: 14%; width: min(90vw,900px); height: 1px;
-  transform: translateX(-50%) scaleX(0); transform-origin: center;
-  background: linear-gradient(90deg,transparent,var(--intro-gold),transparent);
-  box-shadow: 0 0 26px 3px rgba(201,164,95,.28);
-  animation: intro-horizon 8s ease both;
-}
-.madar-intro-dust { position:absolute; width:3px;height:3px;border-radius:50%;background:var(--intro-gold-bright);box-shadow:0 0 12px 2px var(--intro-gold);opacity:0; }
-.madar-intro-dust-a { left:19%;top:68%;animation:intro-dust 5.2s 1s ease-in-out infinite; }
-.madar-intro-dust-b { left:78%;top:34%;animation:intro-dust 6s 1.7s ease-in-out infinite; }
-.madar-intro-dust-c { left:67%;top:76%;animation:intro-dust 5.5s 2.3s ease-in-out infinite; }
-.madar-intro-scene {
-  position: relative; width: min(92vw,650px); min-height: min(76vh,660px);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center; padding:30px 16px 48px;
-}
-.madar-intro-pretitle {
-  position:relative; z-index:3; font:600 9px/1.5 Arial,sans-serif; letter-spacing:.34em;
-  color:var(--intro-gold); opacity:0; transform:translateY(12px);
-  animation:intro-pretitle 8s ease both;
-}
-.madar-intro-monolith {
-  position:absolute; z-index:0; top:19%; left:50%; width:clamp(110px,26vw,190px);
-  height:clamp(210px,43vh,330px); transform:translate(-50%,18px) perspective(700px) rotateY(-13deg) scale(.82);
-  opacity:0; filter:drop-shadow(0 30px 42px rgba(0,0,0,.25));
-  animation:intro-monolith 8s cubic-bezier(.16,1,.3,1) both;
-}
-.madar-intro-stone-face {
-  position:absolute; inset:0 10% 0 0; overflow:hidden;
-  background:linear-gradient(112deg,rgba(255,255,255,.08),transparent 20%),linear-gradient(145deg,#35352f,#171a18 52%,#090b0a);
-  border:1px solid rgba(218,190,137,.22);
-  clip-path:polygon(12% 0,100% 0,100% 94%,0 100%,0 9%);
-}
-.intro-light .madar-intro-stone-face {
-  background:linear-gradient(112deg,rgba(255,255,255,.9),transparent 22%),linear-gradient(145deg,#d8d0c0,#a9a18f 55%,#e9e2d5);
-  border-color:rgba(151,117,62,.25);
-}
-.madar-intro-stone-edge {
-  position:absolute;right:0;top:0;width:13%;height:96%;
-  background:linear-gradient(90deg,#77705f,#272821);transform:skewY(-5deg);
-}
-.intro-light .madar-intro-stone-edge { background:linear-gradient(90deg,#c7bda9,#8e846f); }
-.madar-intro-stone-light {
-  position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(235,207,151,.38) 49%,transparent 56%);
-  transform:translateX(-120%);animation:intro-stone-sweep 8s ease-in-out both;
-}
-.madar-intro-emblem {
-  position:relative; z-index:2; display:grid; place-items:center;
-  width:clamp(130px,29vw,205px); aspect-ratio:1; margin-top:20px;
-}
-.madar-intro-logo {
-  z-index:2; width:66%;height:66%;object-fit:contain;opacity:0;
-  transform:translateY(16px) scale(.7);
-  filter:drop-shadow(0 0 24px rgba(201,164,95,.24));
-  animation:intro-logo 8s cubic-bezier(.16,1,.3,1) both;
-}
-.madar-intro-orbit {
-  position:absolute;border:1px solid rgba(201,164,95,.42);border-radius:50%;
-  opacity:0;transform:scale(.55) rotate(-40deg);
-}
-.madar-intro-orbit-outer { inset:0;border-left-color:transparent;border-bottom-color:var(--intro-gold-bright);animation:intro-orbit 8s ease both; }
-.madar-intro-orbit-inner { inset:12%;border-right-color:transparent;border-top-color:rgba(201,164,95,.7);animation:intro-orbit 8s .2s ease both; }
-.madar-intro-orbit-core { position:absolute;inset:23%;border:1px solid rgba(201,164,95,.15);border-radius:50%;animation:intro-core 8s ease both; }
-.madar-intro-glint {
-  position:absolute;z-index:3;top:8%;bottom:8%;left:-45%;width:24%;
-  background:linear-gradient(90deg,transparent,rgba(255,245,218,.9),transparent);
-  filter:blur(7px);transform:skewX(-18deg);opacity:0;
-  animation:intro-glint 8s ease-in-out both;pointer-events:none;
-}
-.madar-intro-brand { position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:5px;opacity:0;transform:translateY(18px);animation:intro-brand 8s ease both; }
-.madar-intro-brand strong {
-  color:var(--intro-gold);font:500 clamp(35px,8vw,54px)/.95 Georgia,"Times New Roman",serif;
-  letter-spacing:.36em;padding-inline-start:.36em;text-shadow:0 2px 22px rgba(201,164,95,.16);
-}
-.madar-intro-brand-rule { width:0;height:1px;background:linear-gradient(90deg,transparent,var(--intro-gold),transparent);animation:intro-brand-rule 8s ease both; }
-.madar-intro-tagline { font:600 9px/1.5 Arial,sans-serif;letter-spacing:.42em;color:currentColor;opacity:.72; }
-.madar-intro-arabic { margin-top:5px;font:500 13px/1.8 system-ui,sans-serif;letter-spacing:.02em;color:currentColor;opacity:0;animation:intro-arabic 8s ease both; }
-.madar-intro-enter {
-  position:absolute;bottom:8%;font:600 8px/1.5 Arial,sans-serif;letter-spacing:.28em;
-  color:var(--intro-gold);opacity:0;animation:intro-enter 8s ease both;
-}
-.madar-intro-progress { position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(201,164,95,.12); }
-.madar-intro-progress span { display:block;width:100%;height:100%;background:linear-gradient(90deg,#8e6d36,var(--intro-gold-bright));transform:scaleX(0);transform-origin:left;animation:intro-progress 8s linear both; }
-.madar-intro-skip {
-  position:absolute;inset-inline-end:max(18px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));
-  z-index:5;padding:10px 14px;border:1px solid rgba(201,164,95,.38);border-radius:999px;
-  color:inherit;background:rgba(110,95,66,.08);font:600 10px/1 Arial,sans-serif;letter-spacing:.08em;cursor:pointer;
-  backdrop-filter:blur(8px);
-}
-.madar-intro-skip:focus-visible { outline:2px solid var(--intro-gold);outline-offset:3px; }
-@keyframes intro-screen-in { from{opacity:0}to{opacity:1} }
-@keyframes intro-pretitle { 0%,10%{opacity:0;transform:translateY(12px)}20%,83%{opacity:1;transform:none}100%{opacity:0} }
-@keyframes intro-monolith { 0%,10%{opacity:0;transform:translate(-50%,18px) perspective(700px) rotateY(-13deg) scale(.82)}28%,65%{opacity:.8;transform:translate(-50%,0) perspective(700px) rotateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-12px) perspective(700px) rotateY(5deg) scale(1.08)} }
-@keyframes intro-stone-sweep { 0%,24%{transform:translateX(-120%)}48%,100%{transform:translateX(120%)} }
-@keyframes intro-logo { 0%,23%{opacity:0;transform:translateY(16px) scale(.7)}42%,76%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-10px) scale(1.06)} }
-@keyframes intro-orbit { 0%,18%{opacity:0;transform:scale(.55) rotate(-40deg)}43%,78%{opacity:1;transform:scale(1) rotate(18deg)}100%{opacity:0;transform:scale(1.18) rotate(55deg)} }
-@keyframes intro-core { 0%,30%{opacity:0;transform:scale(.7)}48%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)} }
-@keyframes intro-glint { 0%,43%{left:-45%;opacity:0}50%{opacity:.9}66%,100%{left:125%;opacity:0} }
-@keyframes intro-brand { 0%,48%{opacity:0;transform:translateY(18px)}62%,84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)} }
-@keyframes intro-brand-rule { 0%,58%{width:0}72%,88%{width:min(190px,42vw)}100%{width:0} }
-@keyframes intro-arabic { 0%,65%{opacity:0}76%,88%{opacity:.82}100%{opacity:0} }
-@keyframes intro-enter { 0%,76%{opacity:0;transform:translateY(6px)}86%,94%{opacity:.7;transform:none}100%{opacity:0} }
-@keyframes intro-progress { to{transform:scaleX(1)} }
-@keyframes intro-horizon { 0%,12%{transform:translateX(-50%) scaleX(0);opacity:0}34%,80%{transform:translateX(-50%) scaleX(1);opacity:1}100%{opacity:0} }
-@keyframes intro-beam-a { 0%,15%{opacity:0}40%,68%{opacity:.55}100%{opacity:0} }
-@keyframes intro-beam-b { 0%,30%{opacity:0}53%,72%{opacity:.36}100%{opacity:0} }
-@keyframes intro-dust { 0%,100%{opacity:0;transform:translateY(12px) scale(.5)}40%,65%{opacity:.8;transform:translateY(-22px) scale(1)} }
-@keyframes intro-grain-drift { to{transform:translateY(3px)} }
-@media (max-width:480px) {
-  .madar-intro-scene { min-height:74vh;padding-inline:8px; }
-  .madar-intro-monolith { top:22%; }
-  .madar-intro-enter { bottom:7%;font-size:7px; }
-  .madar-intro-brand strong { letter-spacing:.29em;padding-inline-start:.29em; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .madar-cinematic-intro *, .madar-cinematic-intro *::before, .madar-cinematic-intro *::after {
-    animation-duration:.01ms !important;animation-delay:0ms !important;
-  }
-  .madar-intro-logo,.madar-intro-brand,.madar-intro-pretitle { opacity:1;transform:none; }
+@media(prefers-reduced-motion:reduce) {
+ .madar-cinematic-intro *, .madar-cinematic-intro *::before, .madar-cinematic-intro *::after {animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}
+ .madar-intro-kicker,.madar-intro-logo,.madar-intro-wordmark,.madar-intro-tagline,.madar-intro-arabic,.madar-intro-enter {opacity:1;transform:none}
 }
