@@ -13,6 +13,12 @@ const text = {
     namePlaceholder: "اكتب اسمك",
     phone: "رقم الهاتف",
     phonePlaceholder: "01xxxxxxxxx",
+    chooseRole: "Account type",
+    buyer: "Buyer",
+    trader: "Trader",
+    chooseRole: "نوع الحساب",
+    buyer: "مشتري",
+    trader: "تاجر",
     submit: "حفظ ومتابعة",
     loading: "جارٍ حفظ بياناتك...",
     required: "اكتب اسمك ورقم هاتفك للمتابعة.",
@@ -44,6 +50,12 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
   const t = text[language];
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [selectedRole, setSelectedRole] = useState<"buyer" | "trader" | "">(() => {
+    try {
+      const saved = window.localStorage.getItem("madar-pending-account-type");
+      return saved === "buyer" || saved === "trader" ? saved : "";
+    } catch { return ""; }
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -64,7 +76,7 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
     setError("");
     const name = fullName.trim();
     const mobile = phone.trim();
-    if (!name || !mobile) {
+    if (!name || !mobile || !selectedRole) {
       setError(t.required);
       return;
     }
@@ -75,6 +87,11 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
 
     setLoading(true);
     try {
+      const { error: roleError } = await supabase.rpc("hf_set_accounts", {
+        p_types: [selectedRole],
+      });
+      if (roleError) throw roleError;
+
       const { error: profileError } = await supabase.from("hf_profiles").upsert({
         user_id: userId,
         full_name: name,
@@ -95,6 +112,7 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
       });
       if (metadataError) console.warn("MADAR profile metadata update:", metadataError.message);
 
+      try { window.localStorage.removeItem("madar-pending-account-type"); } catch { /* Ignore unavailable storage. */ }
       onComplete();
     } catch (saveError) {
       console.error("MADAR Google profile completion failed:", saveError);
@@ -112,6 +130,17 @@ export default function GoogleProfileSetup({ language, userId, onComplete }: {
         <h1 id="madar-google-setup-title">{t.title}</h1>
         <p className="madar-google-setup-description">{t.description}</p>
         <form onSubmit={handleSubmit}>
+          <fieldset className="madar-google-setup-roles">
+            <legend>{t.chooseRole}</legend>
+            <label className={selectedRole === "buyer" ? "selected" : ""}>
+              <input type="radio" name="madar-profile-account-type" value="buyer" checked={selectedRole === "buyer"} onChange={() => setSelectedRole("buyer")} disabled={loading} required />
+              <span>{t.buyer}</span>
+            </label>
+            <label className={selectedRole === "trader" ? "selected" : ""}>
+              <input type="radio" name="madar-profile-account-type" value="trader" checked={selectedRole === "trader"} onChange={() => setSelectedRole("trader")} disabled={loading} />
+              <span>{t.trader}</span>
+            </label>
+          </fieldset>
           <label>{t.name}<input value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder={t.namePlaceholder} autoComplete="name" maxLength={100} required /></label>
           <label>{t.phone}<input value={phone} onChange={(event) => setPhone(event.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phonePlaceholder} maxLength={30} required /></label>
           {error && <p className="madar-google-setup-error" role="alert">{error}</p>}
