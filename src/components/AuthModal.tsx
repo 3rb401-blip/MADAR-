@@ -47,6 +47,7 @@ const copy = {
 
 export default function AuthModal({ open, onClose, language }: AuthModalProps) {
   const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"buyer" | "trader" | "">("");
   const [error, setError] = useState("");
   if (!open) return null;
   const t = copy[language];
@@ -54,12 +55,17 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
   async function handleGoogleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!selectedRole) {
+      setError(language === "AR" ? "اختر مشتري أو تاجر قبل المتابعة." : "Choose Buyer or Trader before continuing.");
+      return;
+    }
     if (!isSupabaseConfigured || !supabase) {
       setError(t.setup);
       return;
     }
     setLoading(true);
     try {
+      try { window.localStorage.setItem("madar-pending-account-type", selectedRole); } catch { /* Role is required again during profile setup if storage is unavailable. */ }
       const isNative = Capacitor.isNativePlatform();
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -91,6 +97,17 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
         <h2 id="madar-auth-title">{t.title}</h2>
         <p className="madar-auth-description">{t.description}</p>
         <form className="madar-auth-form madar-google-auth-form" onSubmit={handleGoogleSignIn}>
+          <fieldset className="madar-google-setup-roles" aria-label={language === "AR" ? "نوع الحساب" : "Account type"}>
+            <legend>{language === "AR" ? "هتستخدم مدار بصفتك إيه؟" : "How will you use MADAR?"}</legend>
+            <label className={selectedRole === "buyer" ? "selected" : ""}>
+              <input type="radio" name="madar-account-type" value="buyer" checked={selectedRole === "buyer"} onChange={() => setSelectedRole("buyer")} disabled={loading} />
+              <ShoppingBag size={19} /><span>{language === "AR" ? "مشتري" : "Buyer"}</span>
+            </label>
+            <label className={selectedRole === "trader" ? "selected" : ""}>
+              <input type="radio" name="madar-account-type" value="trader" checked={selectedRole === "trader"} onChange={() => setSelectedRole("trader")} disabled={loading} />
+              <Store size={19} /><span>{language === "AR" ? "تاجر" : "Trader"}</span>
+            </label>
+          </fieldset>
           <button type="submit" className="madar-google-signin-button" disabled={loading}>
             {loading ? <Loader2 className="madar-auth-spinner" size={20} /> : <Chrome size={21} />}
             <span>{loading ? t.loading : t.action}</span>
