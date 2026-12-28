@@ -431,6 +431,14 @@ export default function App() {
     return () => { active = false; };
   }, [userId]);
 
+  // Close the sign-in dialog as soon as Supabase confirms a session.
+  // The profile-completion screen remains responsible for first-time users.
+  useEffect(() => {
+    if (userId && authOpen && !passwordRecovery) {
+      setAuthOpen(false);
+    }
+  }, [userId, authOpen, passwordRecovery]);
+
   // First-time Google users must complete their MADAR profile before using account features.
   useEffect(() => {
     if (!supabase || !userId) {
