@@ -1,0 +1,30 @@
+.madar-showroom{min-width:0}
+.madar-showroom-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 2px 16px}
+.madar-showroom-toolbar h2{margin:5px 0 4px;font-size:clamp(20px,3vw,27px);font-weight:800}
+.madar-showroom-toolbar h2 small{font-size:.72em;color:var(--muted,#888);font-weight:600}
+.madar-showroom-toolbar p{margin:0;color:var(--muted,#888);font-size:13px;line-height:1.7}
+.madar-showroom-add{white-space:nowrap;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.madar-showroom-filters{display:flex;gap:8px;overflow-x:auto;padding:5px 0 18px;scrollbar-width:none}
+.madar-showroom-filters::-webkit-scrollbar{display:none}
+.madar-showroom-filters button{border:1px solid var(--border,rgba(128,128,128,.22));background:transparent;color:inherit;border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.madar-showroom-filters button.is-selected{background:var(--primary, #b68b43);border-color:var(--primary,#b68b43);color:#fff}
+.madar-showroom-filters button span{margin-inline-start:5px;opacity:.8}
+.madar-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px;align-items:start}
+.madar-product-card{min-width:0;overflow:hidden;border:1px solid var(--border,rgba(128,128,128,.2));border-radius:16px;background:var(--surface,rgba(128,128,128,.035));display:flex;flex-direction:column}
+.madar-product-card-image{position:relative;aspect-ratio:4/3;background:rgba(128,128,128,.08);overflow:hidden}
+.madar-product-card-image>img,.madar-product-card-image picture,.madar-product-card-image .madar-image-fallback{width:100%;height:100%;object-fit:cover}
+.madar-product-status{position:absolute;top:10px;inset-inline-start:10px;padding:5px 9px;border-radius:999px;background:rgba(35,35,35,.78);color:#fff;font-size:11px;font-weight:700}
+.madar-product-status.is-active{background:rgba(28,125,79,.92)}
+.madar-product-photo-count{position:absolute;bottom:9px;inset-inline-end:9px;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:11px}
+.madar-product-card-content{padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.madar-product-card-content h3{margin:0;font-size:16px;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
+.madar-product-category{font-size:11px;color:var(--muted,#888)}
+.madar-product-price{font-size:14px;color:var(--primary,#b68b43);line-height:1.6}
+.madar-product-meta{display:flex;flex-wrap:wrap;gap:6px}
+.madar-product-meta span{font-size:11px;color:var(--muted,#888);background:rgba(128,128,128,.09);padding:4px 7px;border-radius:7px}
+.madar-product-actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;border-top:1px solid var(--border,rgba(128,128,128,.16))}
+.madar-product-actions button{flex:1;min-width:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border,rgba(128,128,128,.2));border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:6px}
+.madar-product-actions button.workspace-delete{color:#c65b55}
+.madar-showroom-empty .workspace-primary{margin-top:10px;display:inline-flex;align-items:center;gap:8px}
+@media(max-width:600px){.madar-showroom-toolbar{align-items:stretch;flex-direction:column}.madar-showroom-add{width:100%}.madar-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.madar-product-card-content{padding:10px}.madar-product-card-content h3{font-size:14px}.madar-product-actions{gap:4px}.madar-product-actions button{font-size:10px;padding:5px 3px}.madar-product-price{font-size:12px}}
+@media(max-width:360px){.madar-product-grid{grid-template-columns:1fr}}
