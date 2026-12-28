@@ -71,12 +71,19 @@ export default function AuthModal({ open, onClose, language }: AuthModalProps) {
         provider: "google",
         options: {
           redirectTo: isNative ? "com.madar.marketplace://login-callback" : window.location.origin,
-          skipBrowserRedirect: isNative,
+          // Handle navigation explicitly so the web flow cannot remain stuck
+          // on the loading state if the SDK's automatic redirect is interrupted.
+          skipBrowserRedirect: true,
           queryParams: { prompt: "select_account" },
         },
       });
       if (authError) throw authError;
-      if (isNative && data.url) await Browser.open({ url: data.url });
+      if (!data.url) throw new Error("Google OAuth URL was not returned.");
+      if (isNative) {
+        await Browser.open({ url: data.url });
+      } else {
+        window.location.assign(data.url);
+      }
     } catch (signInError) {
       console.error("MADAR Google sign-in failed:", signInError);
       setError(t.error);
