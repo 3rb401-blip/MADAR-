@@ -66,8 +66,8 @@ export default function CustomerSupportChat({ language }: { language: Language }
     requestInFlight.current = true;
     setIsSending(true);
     const previousMessages = messages;
-    const catalogContext = await findRelevantOffers(value, language);
     setMessages((current) => [...current, { role: "user", text: value }]);
+    const catalogContext = await findRelevantOffers(value, language);
     setDraft("");
     try {
       const response = await fetch("/api/assistant", {
