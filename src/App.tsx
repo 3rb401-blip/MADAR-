@@ -1,11 +1,10 @@
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
-import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   MessageCircle,
@@ -35,17 +34,19 @@ import {
   QrCode,
 } from "lucide-react";
 
-import StoneCatalog from "./components/StoneCatalog";
-import MarketHighlights from "./components/MarketHighlights";
-import AuthModal from "./components/AuthModal";
-import GoogleProfileSetup from "./components/GoogleProfileSetup";
-import TraderDashboard from "./components/TraderDashboard";
-import BusinessDirectory from "./components/BusinessDirectory";
-import AdminDashboard from "./components/AdminDashboard";
-import PaidAdBooking from "./components/PaidAdBooking";
-import UserProfile from "./components/UserProfile";
-import PublicListingPage from "./components/PublicListingPage";
-import MessagingCenter from "./components/MessagingCenter";
+// Keep the first screen lean: load page-level features only when they are opened.
+const CustomerSupportChat = lazy(() => import("./components/CustomerSupportChat"));
+const StoneCatalog = lazy(() => import("./components/StoneCatalog"));
+const MarketHighlights = lazy(() => import("./components/MarketHighlights"));
+const AuthModal = lazy(() => import("./components/AuthModal"));
+const GoogleProfileSetup = lazy(() => import("./components/GoogleProfileSetup"));
+const TraderDashboard = lazy(() => import("./components/TraderDashboard"));
+const BusinessDirectory = lazy(() => import("./components/BusinessDirectory"));
+const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
+const PaidAdBooking = lazy(() => import("./components/PaidAdBooking"));
+const UserProfile = lazy(() => import("./components/UserProfile"));
+const PublicListingPage = lazy(() => import("./components/PublicListingPage"));
+const MessagingCenter = lazy(() => import("./components/MessagingCenter"));
 import { supabase } from "./lib/supabase";
 
 import type { Language, AuthMode, Page, Theme, InstallPromptEvent } from "./app/constants";
@@ -1067,6 +1068,7 @@ export default function App() {
       </div>
 
       <main>
+        <Suspense fallback={<div className="madar-route-loading" role="status" aria-label={isArabic ? "جارٍ تجهيز الصفحة" : "Loading page"} />}>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -1410,6 +1412,7 @@ export default function App() {
 
           </>
         )}
+        </Suspense>
       </main>
 
       <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
