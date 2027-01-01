@@ -56,6 +56,10 @@ import { getCurrentPage, getProfileTargetId, getKnownGoogleAccounts, rememberGoo
 
 import BrandLogo from "./components/BrandLogo";
 export default function App() {
+  useEffect(() => {
+    document.getElementById("madar-boot")?.remove();
+  }, []);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
