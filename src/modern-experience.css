@@ -288,3 +288,158 @@
 .madar-ad-booking-cta button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(197,161,91,.65);border-radius:999px;padding:12px 23px;background:linear-gradient(120deg,#b58c45,#dfc17e);color:#18140d;font-weight:800;box-shadow:0 8px 24px rgba(181,140,69,.18);cursor:pointer;transition:transform .2s,box-shadow .2s}
 .madar-ad-booking-cta button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(181,140,69,.27)}
 body[data-theme="light"] .madar-ad-booking-cta button{color:#241c0e}
+
+
+/* MADAR marketplace feed — familiar social-commerce layout, while keeping every existing action and data flow. */
+.madar-app .hero{
+  min-height:clamp(390px,48vw,520px);
+  border-radius:0 0 26px 26px;
+}
+.madar-app .hero-content{
+  padding-block:clamp(42px,6vw,76px);
+}
+.madar-app .hero-decoration{
+  opacity:.72;
+}
+.madar-app .madar-ad-space{
+  margin-top:26px;
+  margin-bottom:14px;
+}
+.madar-app .madar-ad-booking-cta{
+  margin:0 auto 30px;
+}
+.madar-app .market-highlights{
+  max-width:1240px;
+  margin:28px auto 64px;
+  padding:0 clamp(14px,3vw,28px);
+}
+.madar-app .market-highlights-heading{
+  align-items:center;
+  margin-bottom:18px;
+  padding:18px 20px;
+  border:1px solid color-mix(in srgb,var(--gold) 22%,var(--border));
+  border-radius:18px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--surface) 94%,var(--gold) 6%),var(--surface-2));
+}
+.madar-app .market-highlights-heading h2{
+  margin:5px 0;
+  font-size:clamp(22px,3vw,30px);
+}
+.madar-app .market-highlights-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.madar-app .market-highlight-card{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--surface);
+  box-shadow:0 8px 26px rgba(0,0,0,.10);
+}
+.madar-app .market-highlight-seller{
+  order:-1;
+  min-height:58px;
+  margin:0;
+  padding:10px 14px;
+  border:0;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.madar-app .market-highlight-seller button{
+  min-width:0;
+  color:var(--text);
+  font-size:13px;
+  font-weight:750;
+}
+.madar-app .market-highlight-avatar{
+  width:36px;
+  height:36px;
+  border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);
+}
+.madar-app .market-highlight-open{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+.madar-app .market-highlight-image{
+  height:auto;
+  aspect-ratio:16/10;
+  background:var(--surface-2);
+}
+.madar-app .market-highlight-copy{
+  gap:7px;
+  padding:15px 16px 17px;
+}
+.madar-app .market-highlight-type{
+  align-self:flex-start;
+  padding:4px 9px;
+  border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--gold) 9%,transparent);
+  font-weight:750;
+}
+.madar-app .market-highlight-copy h3{
+  font-size:clamp(16px,1.8vw,19px);
+  line-height:1.5;
+}
+.madar-app .market-highlight-price{
+  color:var(--gold-light);
+  font-size:17px;
+  font-weight:850;
+}
+.madar-app .market-highlight-details-link{
+  align-self:flex-start;
+  margin-top:5px;
+  padding-top:9px;
+  border-top:1px solid var(--border);
+}
+@media(max-width:760px){
+  .madar-app .hero{
+    min-height:430px;
+    border-radius:0 0 18px 18px;
+  }
+  .madar-app .hero-content{
+    padding:48px 18px 190px;
+  }
+  .madar-app .hero-decoration{
+    width:160px;
+    height:160px;
+    bottom:20px;
+  }
+  .madar-app .market-highlights{
+    margin:22px auto 44px;
+    padding-inline:12px;
+  }
+  .madar-app .market-highlights-heading{
+    flex-direction:row;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+  }
+  .madar-app .market-highlights-heading h2{
+    font-size:20px;
+  }
+  .madar-app .market-highlights-heading p{
+    font-size:12px;
+  }
+  .madar-app .market-highlights-grid{
+    grid-template-columns:1fr;
+    gap:13px;
+  }
+  .madar-app .market-highlight-image{
+    aspect-ratio:16/9;
+    height:auto;
+    max-height:260px;
+  }
+  .madar-app .market-highlight-copy{
+    padding:13px 14px 15px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .madar-app .market-highlight-card,
+  .madar-app .market-highlight-image img{
+    transition:none!important;
+  }
+}
