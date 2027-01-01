@@ -104,15 +104,27 @@ export default {
       }
       const headers = new Headers(asset.headers);
       headers.set("content-type", "application/xml; charset=utf-8");
-      return withSecurityHeaders(new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers }));
+      return withSecurityHeaders(new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers }), request);
     }
 
-    return withSecurityHeaders(await env.ASSETS.fetch(request));
+    return withSecurityHeaders(await env.ASSETS.fetch(request), request);
   },
 };
 
-function withSecurityHeaders(response) {
+function withSecurityHeaders(response, request) {
   const headers = new Headers(response.headers);
+  const pathname = new URL(request.url).pathname;
+  const hashedAsset = /^\\/assets\\/.+-[A-Za-z0-9_-]{8,}\\.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp|avif)$/i.test(pathname);
+  const imageAsset = /\\.(?:svg|png|jpe?g|webp|avif|ico)$/i.test(pathname);
+  if (hashedAsset) {
+    headers.set("cache-control", "public, max-age=31536000, immutable");
+  } else if (pathname === "/" || pathname.endsWith(".html") || pathname === "/sw.js" || pathname === "/manifest.webmanifest") {
+    headers.set("cache-control", "no-cache");
+  } else if (pathname === "/sitemap.xml") {
+    headers.set("cache-control", "public, max-age=300, stale-while-revalidate=3600");
+  } else if (imageAsset) {
+    headers.set("cache-control", "public, max-age=86400, stale-while-revalidate=604800");
+  }
   headers.set("x-content-type-options", "nosniff");
   headers.set("x-frame-options", "DENY");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
