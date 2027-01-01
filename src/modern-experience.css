@@ -281,3 +281,10 @@
     transition: none !important;
   }
 }
+
+
+/* Homepage ad booking CTA: keep its branded gold style available before the lazy booking modal loads. */
+.madar-ad-booking-cta{display:flex;justify-content:center;margin:-12px auto 34px}
+.madar-ad-booking-cta button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(197,161,91,.65);border-radius:999px;padding:12px 23px;background:linear-gradient(120deg,#b58c45,#dfc17e);color:#18140d;font-weight:800;box-shadow:0 8px 24px rgba(181,140,69,.18);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.madar-ad-booking-cta button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(181,140,69,.27)}
+body[data-theme="light"] .madar-ad-booking-cta button{color:#241c0e}
