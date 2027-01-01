@@ -27,11 +27,18 @@ async function findRelevantOffers(message: string, language: Language): Promise<
       return { offer, score };
     }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
     if (!ranked.length) return language === "AR" ? "تم فحص أحدث 180 عرضًا منشورًا ولم يظهر تطابق واضح مع كلمات الطلب. لا تقترح منتجات على أنها متاحة." : "The latest 180 active listings were checked, but no clear match was found. Do not claim that any product is available.";
-    const matches = ranked.map(({ offer }) => ({ listing_id: offer.id, title: offer.title, material: offer.material_name || offer.material_type || null, color: offer.color, pattern: offer.pattern, origin: offer.origin, grade: offer.grade, finish: offer.finish, dimensions: offer.dimensions, thickness_cm: offer.thickness_cm, price: offer.price, currency: offer.currency, unit: offer.unit, quantity: offer.quantity, availability: offer.availability, description: offer.description?.slice(0, 220) || null }));
+    const matches = ranked.map(({ offer }) => ({ listing_id: offer.id, product_url: `/product/${offer.id}`, title: offer.title, material: offer.material_name || offer.material_type || null, color: offer.color, pattern: offer.pattern, origin: offer.origin, grade: offer.grade, finish: offer.finish, dimensions: offer.dimensions, thickness_cm: offer.thickness_cm, price: offer.price, currency: offer.currency, unit: offer.unit, quantity: offer.quantity, availability: offer.availability, description: offer.description?.slice(0, 220) || null }));
     return JSON.stringify({ source: "MADAR active listings", checked: data.length, matches });
   } catch {
     return language === "AR" ? "تعذر البحث في عروض قاعدة البيانات حاليًا. لا تخترع نتائج." : "The listing search is temporarily unavailable. Do not invent results.";
   }
+}
+
+function renderAssistantText(value: string, ar: boolean) {
+  const parts = value.split(/(\\/product\\/\\d+)/g);
+  return parts.map((part, index) => /^\\/product\\/\\d+$/.test(part)
+    ? <a key={index} href={part} className="madar-assistant-product-link" style={{ display: "inline-flex", alignItems: "center", marginInline: 4, color: "var(--accent, #c7a45b)", fontWeight: 700, textDecoration: "underline" }}>{ar ? "فتح صفحة المنتج" : "Open product page"}</a>
+    : <span key={index}>{part}</span>);
 }
 
 const topics = {
@@ -141,7 +148,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
             <div className="madar-support-bubble bot">{ar ? "مرحبًا بحضرتك، أنا مساعد MADAR الرسمي. كيف يمكنني مساعدتك؟ يمكنك اختيار أحد الموضوعات أو كتابة استفسارك." : "Welcome to MADAR Support. How may I assist you? Please choose a topic or enter your question."}</div>
             <div className="madar-support-topics" style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>{suggestions.map((topic) => <button type="button" key={topic.key} onClick={() => choose(topic.key)} style={{ maxWidth: "100%", whiteSpace: "normal" }}>{topic.label}</button>)}</div>
           </> : messages.map((message, index) => <div className={`madar-support-message ${message.role}`} key={index}>
-            <div className={`madar-support-bubble ${message.role}`} style={{ overflowWrap: "anywhere" }}>{message.text}</div>
+            <div className={`madar-support-bubble ${message.role}`} style={{ overflowWrap: "anywhere" }}>{renderAssistantText(message.text, ar)}</div>
           </div>)}
           {isSending && <div className="madar-support-bubble bot" aria-live="polite">{ar ? "جارٍ إعداد الرد..." : "Preparing a response..."}</div>}
         </div>
