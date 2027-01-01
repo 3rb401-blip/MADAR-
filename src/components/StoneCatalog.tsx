@@ -1019,7 +1019,7 @@ export default function StoneCatalog({
         {canUseBuyerFeatures && !savedOnly && <button type="button" className={showSavedOnly?"stone-saved-filter is-active":"stone-saved-filter"} onClick={()=>setShowSavedOnly(value=>!value)}><Heart size={15} fill={showSavedOnly?"currentColor":"none"}/>{isArabic?"العروض المحفوظة":"Saved offers"}</button>}
       </div>
       <div className="stone-grid">
-        {filteredStones.map((stone) => {
+        {filteredStones.map((stone, index) => {
           const offers = getOffers(stone.id);
           const image = stone.image_url || offers.find((offer) => offer.image_url)?.image_url;
           const specifications = Object.entries(stone.specs ?? {})
@@ -1030,7 +1030,7 @@ export default function StoneCatalog({
           return (
             <article className="stone-card" key={stone.id}>
               <div className="stone-card-image">
-<MadarImageFallback src={image || null} variant="product" alt={getStoneName(stone)} className="stone-image-placeholder" />
+<MadarImageFallback src={image || null} variant="product" alt={getStoneName(stone)} className="stone-image-placeholder" loading={index < 2 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
                 <span className="stone-category-tag">{getCategoryName(stone.category_id)}</span>
                 {isBuyMode && (
                   <span className="stone-offer-count"><ShoppingBag size={13} />{offers.length}</span>
