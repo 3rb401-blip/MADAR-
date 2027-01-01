@@ -61,7 +61,7 @@
     <link rel="preload" as="image" href="https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" fetchpriority="high" />
     <style>
       #madar-boot{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:10px;background:#0b0b0a;color:#f3eee3;font-family:Arial,sans-serif}
-      #madar-boot .madar-boot-mark{display:grid;place-items:center;width:54px;height:54px;border:1px solid #b9985d;border-radius:16px;color:#d7b778;font-size:27px;font-weight:800}
+      #madar-boot .madar-boot-mark{display:block;width:54px;height:54px;object-fit:contain}
       #madar-boot strong{font-size:19px;letter-spacing:5px}
       #madar-boot span{font-size:13px;color:#b9ad96}
       #madar-boot i{width:34px;height:2px;margin-top:12px;background:#b9985d;animation:madar-boot-pulse 1s ease-in-out infinite alternate}
@@ -71,7 +71,7 @@
   </head>
   <body>
     <div id="madar-boot" role="status" aria-label="MADAR">
-      <div class="madar-boot-mark" aria-hidden="true">M</div>
+      <img class="madar-boot-mark" src="/madar-icon.svg?v=5" alt="" width="54" height="54" fetchpriority="high" />
       <strong>MADAR</strong>
       <span>عالم الأحجار</span>
       <i aria-hidden="true"></i>
