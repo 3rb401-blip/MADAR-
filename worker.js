@@ -100,7 +100,7 @@ export default {
         return withSecurityHeaders(new Response("Sitemap XML is not available.", {
           status: 404,
           headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-        }));
+        }), request);
       }
       const headers = new Headers(asset.headers);
       headers.set("content-type", "application/xml; charset=utf-8");
@@ -114,8 +114,8 @@ export default {
 function withSecurityHeaders(response, request) {
   const headers = new Headers(response.headers);
   const pathname = new URL(request.url).pathname;
-  const hashedAsset = /^\\/assets\\/.+-[A-Za-z0-9_-]{8,}\\.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp|avif)$/i.test(pathname);
-  const imageAsset = /\\.(?:svg|png|jpe?g|webp|avif|ico)$/i.test(pathname);
+  const hashedAsset = /^\/assets\/.+-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp|avif)$/i.test(pathname);
+  const imageAsset = /\.(?:svg|png|jpe?g|webp|avif|ico)$/i.test(pathname);
   if (hashedAsset) {
     headers.set("cache-control", "public, max-age=31536000, immutable");
   } else if (pathname === "/" || pathname.endsWith(".html") || pathname === "/sw.js" || pathname === "/manifest.webmanifest") {
