@@ -9,6 +9,7 @@ type MadarImageFallbackProps = {
   variant: FallbackVariant;
   className?: string;
   loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
   imageStyle?: CSSProperties;
 };
 
@@ -19,12 +20,13 @@ export default function MadarImageFallback({
   variant,
   className = "",
   loading = "lazy",
+  fetchPriority = "auto",
   imageStyle,
 }: MadarImageFallbackProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   if (src && !failed) {
-    return <img className={className} src={src} alt={alt} loading={loading} style={imageStyle} onError={() => setFailed(true)} />;
+    return <img className={className} src={src} alt={alt} loading={loading} decoding="async" fetchPriority={fetchPriority} style={imageStyle} onError={() => setFailed(true)} />;
   }
 
   const isProfile = variant === "profile";

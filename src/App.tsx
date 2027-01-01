@@ -1,11 +1,10 @@
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
-import CustomerSupportChat from "./components/CustomerSupportChat";
 import {
   Search,
   MessageCircle,
@@ -35,17 +34,19 @@ import {
   QrCode,
 } from "lucide-react";
 
-import StoneCatalog from "./components/StoneCatalog";
-import MarketHighlights from "./components/MarketHighlights";
-import AuthModal from "./components/AuthModal";
-import GoogleProfileSetup from "./components/GoogleProfileSetup";
-import TraderDashboard from "./components/TraderDashboard";
-import BusinessDirectory from "./components/BusinessDirectory";
-import AdminDashboard from "./components/AdminDashboard";
-import PaidAdBooking from "./components/PaidAdBooking";
-import UserProfile from "./components/UserProfile";
-import PublicListingPage from "./components/PublicListingPage";
-import MessagingCenter from "./components/MessagingCenter";
+// Keep the first screen lean: load page-level features only when they are opened.
+const CustomerSupportChat = lazy(() => import("./components/CustomerSupportChat"));
+const StoneCatalog = lazy(() => import("./components/StoneCatalog"));
+const MarketHighlights = lazy(() => import("./components/MarketHighlights"));
+const AuthModal = lazy(() => import("./components/AuthModal"));
+const GoogleProfileSetup = lazy(() => import("./components/GoogleProfileSetup"));
+const TraderDashboard = lazy(() => import("./components/TraderDashboard"));
+const BusinessDirectory = lazy(() => import("./components/BusinessDirectory"));
+const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
+const PaidAdBooking = lazy(() => import("./components/PaidAdBooking"));
+const UserProfile = lazy(() => import("./components/UserProfile"));
+const PublicListingPage = lazy(() => import("./components/PublicListingPage"));
+const MessagingCenter = lazy(() => import("./components/MessagingCenter"));
 import { supabase } from "./lib/supabase";
 
 import type { Language, AuthMode, Page, Theme, InstallPromptEvent } from "./app/constants";
@@ -55,6 +56,10 @@ import { getCurrentPage, getProfileTargetId, getKnownGoogleAccounts, rememberGoo
 
 import BrandLogo from "./components/BrandLogo";
 export default function App() {
+  useEffect(() => {
+    document.getElementById("madar-boot")?.remove();
+  }, []);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -180,7 +185,6 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [googleProfileSetupOpen, setGoogleProfileSetupOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [adminPreviewRole, setAdminPreviewRole] = useState<"buyer" | "trader" | null>(null);
   const [adminCheckReady, setAdminCheckReady] = useState(false);
   const [isTrader, setIsTrader] = useState(false);
   const [dashboardInitialTab, setDashboardInitialTab] = useState<"profile" | "listings" | "inquiries">("profile");
@@ -1067,6 +1071,7 @@ export default function App() {
       </div>
 
       <main>
+        <Suspense fallback={<div className="madar-route-loading" role="status" aria-label={isArabic ? "جارٍ تجهيز الصفحة" : "Loading page"} />}>
         {page === "messages" || page === "notifications" ? (
           <section className="catalog-page">
             <div className="catalog-page-top">
@@ -1147,35 +1152,13 @@ export default function App() {
             <BusinessDirectory language={language} onSignIn={() => openAuth("login")} tradersOnly initialQuery={search} onProfile={(id) => navigateTo("/profile/" + id)} onMessage={(id) => openMessages(id)} />
           </section>
         ) : page === "admin" ? (
-          adminPreviewRole ? (
-            <section className="catalog-page admin-mode-preview">
-              <div className="catalog-page-top">
-                <button className="catalog-back-button" onClick={() => { setAdminPreviewRole(null); navigateTo("/admin"); }} type="button"><ArrowLeft size={17}/>{isArabic ? "العودة للإدارة" : "Back to administration"}</button>
-                <span className="catalog-page-brand">MADAR / {adminPreviewRole === "buyer" ? (isArabic ? "وضع المشتري" : "BUYER MODE") : (isArabic ? "وضع التاجر" : "TRADER MODE")}</span>
-              </div>
-              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"14px 18px",margin:"0 0 18px",border:"1px solid var(--gold, #c7a45b)",borderRadius:16,background:"var(--surface, rgba(20,20,20,.06))"}}>
-                <div><strong>{isArabic ? "أنت تتصفح المنصة بوضع تجريبي للمدير" : "Administrator preview mode"}</strong><div style={{fontSize:13,opacity:.78,marginTop:4}}>{isArabic ? "حسابك وصلاحيات الإدارة لم تتغير." : "Your administrator account and permissions are unchanged."}</div></div>
-                <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                  <button type="button" className="secondary-button" onClick={() => setAdminPreviewRole("buyer")}>{isArabic ? "المشتري" : "Buyer"}</button>
-                  <button type="button" className="secondary-button" onClick={() => setAdminPreviewRole("trader")}>{isArabic ? "التاجر" : "Trader"}</button>
-                  <button type="button" className="primary-button" onClick={() => { setAdminPreviewRole(null); navigateTo("/admin"); }}>{isArabic ? "إنهاء التبديل" : "Exit preview"}</button>
-                </div>
-              </div>
-              {adminPreviewRole === "buyer" ? (
-                <StoneCatalog language={language} mode="buy" initialSearch={search} />
-              ) : (
-                <TraderDashboard language={language} isAdminPreview initialTab="profile" onOpenCreateListing={() => navigateTo("/dashboard/new-listing")} onOpenProfile={() => userId ? navigateTo("/profile/" + userId) : openAuth("login")} onBrowse={() => navigateTo("/market")} />
-              )}
-            </section>
-          ) : (
-            <section className="catalog-page">
-              <div className="catalog-page-top">
-                <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17}/>{t.backHome}</button>
-                <span className="catalog-page-brand">MADAR / ADMIN</span>
-              </div>
-              <AdminDashboard language={language} onSwitchMode={setAdminPreviewRole} />
-            </section>
-          )
+          <section className="catalog-page">
+            <div className="catalog-page-top">
+              <button className="catalog-back-button" onClick={() => navigateTo("/")} type="button"><ArrowLeft size={17}/>{t.backHome}</button>
+              <span className="catalog-page-brand">MADAR / ADMIN</span>
+            </div>
+            <AdminDashboard language={language} />
+          </section>
         ) : page === "listing-create" ? (
           <section className="catalog-page trader-create-route">
             <div className="catalog-page-top trader-page-top">
@@ -1410,6 +1393,7 @@ export default function App() {
 
           </>
         )}
+        </Suspense>
       </main>
 
       <footer className={`footer${page === "product" ? " footer-product-hidden" : ""}`}>
@@ -1472,7 +1456,7 @@ export default function App() {
         <button type="button" className={page === "market" ? "active" : ""} aria-current={page === "market" ? "page" : undefined} onClick={openMarket}>
           <Store size={20} strokeWidth={page === "market" ? 2.4 : 1.9}/><span>{isArabic ? "السوق" : "Market"}</span>
         </button>
-        {(isTrader || (isAdmin && adminPreviewRole === "trader")) ? (
+        {(isTrader || false) ? (
           <button type="button" className="madar-bottom-nav-create" onClick={openTraderListings} aria-label={isArabic ? "مساحة التاجر" : "Trader workspace"} title={isArabic ? "مساحة التاجر" : "Trader workspace"}>
             <Plus size={21} strokeWidth={2.6}/><span>{isArabic ? "إضافة" : "Create"}</span>
           </button>

@@ -55,9 +55,27 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fzlwdujhsnlqsedhnmqt.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://marbex.net" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="https://marbex.net/images/stones/galalah-classic/galalah-classic-2.webp" fetchpriority="high" />
+    <style>
+      #madar-boot{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:10px;background:#0b0b0a;color:#f3eee3;font-family:Arial,sans-serif}
+      #madar-boot .madar-boot-mark{display:block;width:54px;height:54px;object-fit:contain}
+      #madar-boot strong{font-size:19px;letter-spacing:5px}
+      #madar-boot span{font-size:13px;color:#b9ad96}
+      #madar-boot i{width:34px;height:2px;margin-top:12px;background:#b9985d;animation:madar-boot-pulse 1s ease-in-out infinite alternate}
+      @keyframes madar-boot-pulse{from{opacity:.25;transform:scaleX(.45)}to{opacity:1;transform:scaleX(1)}}
+      @media(prefers-reduced-motion:reduce){#madar-boot i{animation:none}}
+    </style>
   </head>
   <body>
+    <div id="madar-boot" role="status" aria-label="MADAR">
+      <img class="madar-boot-mark" src="/madar-icon.svg?v=5" alt="" width="54" height="54" fetchpriority="high" />
+      <strong>MADAR</strong>
+      <span>عالم الأحجار</span>
+      <i aria-hidden="true"></i>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
