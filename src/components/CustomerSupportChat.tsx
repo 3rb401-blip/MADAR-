@@ -1,9 +1,38 @@
 import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Bot, ChevronDown, MessageCircle, Send, X } from "lucide-react";
+import { supabase } from "../lib/supabase";
 
 type Language = "AR" | "EN";
 type Message = { role: "bot" | "user"; text: string };
+
+type PublicOffer = { id: number; title: string; material_name: string | null; material_type: string | null; color: string | null; pattern: string | null; origin: string | null; grade: string | null; finish: string | null; dimensions: string | null; thickness_cm: number | string | null; price: number | string | null; currency: string | null; unit: string | null; quantity: number | string | null; availability: string | null; description: string | null; };
+
+function normalizeSearchText(value: string): string {
+  return value.toLocaleLowerCase().replace(/[أإآ]/g, "ا").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+async function findRelevantOffers(message: string, language: Language): Promise<string> {
+  if (!supabase) return "";
+  const buyerIntent = /عايز|عاوزه|محتاج|محتاجه|بدور|ابحث|بحث عن|اشتري|شراء|سعر|بكام|عرض|رخام|جرانيت|كوارتز|حجر|marble|granite|quartz|stone|looking for|need to buy|price|offers?/i.test(message);
+  if (!buyerIntent) return "";
+  try {
+    const { data, error } = await supabase.from("hf_listings").select("id,title,material_name,material_type,color,pattern,origin,grade,finish,dimensions,thickness_cm,price,currency,unit,quantity,availability,description").eq("status", "active").order("id", { ascending: false }).limit(180);
+    if (error || !data?.length) return language === "AR" ? "لم يتم العثور على عروض منشورة ضمن أحدث 180 عرضًا تم فحصها." : "No published offers were found in the latest 180 listings checked.";
+    const stopWords = new Set(["عايز","عاوزه","محتاج","محتاجه","بدور","ابحث","بحث","عن","من","في","على","الى","مع","سعر","بكام","كام","متر","شراء","اشتري","the","and","for","with","need","want","price","looking","buy","some"]);
+    const terms = normalizeSearchText(message).split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 12);
+    const ranked = (data as PublicOffer[]).map((offer) => {
+      const searchable = normalizeSearchText([offer.title, offer.material_name, offer.material_type, offer.color, offer.pattern, offer.origin, offer.grade, offer.finish, offer.dimensions, offer.description].filter(Boolean).join(" "));
+      const score = terms.reduce((total, term) => total + (searchable.includes(term) ? (term.length > 3 ? 2 : 1) : 0), 0);
+      return { offer, score };
+    }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+    if (!ranked.length) return language === "AR" ? "تم فحص أحدث 180 عرضًا منشورًا ولم يظهر تطابق واضح مع كلمات الطلب. لا تقترح منتجات على أنها متاحة." : "The latest 180 active listings were checked, but no clear match was found. Do not claim that any product is available.";
+    const matches = ranked.map(({ offer }) => ({ listing_id: offer.id, title: offer.title, material: offer.material_name || offer.material_type || null, color: offer.color, pattern: offer.pattern, origin: offer.origin, grade: offer.grade, finish: offer.finish, dimensions: offer.dimensions, thickness_cm: offer.thickness_cm, price: offer.price, currency: offer.currency, unit: offer.unit, quantity: offer.quantity, availability: offer.availability, description: offer.description?.slice(0, 220) || null }));
+    return JSON.stringify({ source: "MADAR active listings", checked: data.length, matches });
+  } catch {
+    return language === "AR" ? "تعذر البحث في عروض قاعدة البيانات حاليًا. لا تخترع نتائج." : "The listing search is temporarily unavailable. Do not invent results.";
+  }
+}
 
 const topics = {
   AR: [
@@ -37,6 +66,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
     requestInFlight.current = true;
     setIsSending(true);
     const previousMessages = messages;
+    const catalogContext = await findRelevantOffers(value, language);
     setMessages((current) => [...current, { role: "user", text: value }]);
     setDraft("");
     try {
@@ -46,6 +76,7 @@ export default function CustomerSupportChat({ language }: { language: Language }
         body: JSON.stringify({
           language,
           message: value,
+          catalogContext,
           history: previousMessages.slice(-8).map((message) => ({
             role: message.role === "bot" ? "assistant" : "user",
             content: message.text,
